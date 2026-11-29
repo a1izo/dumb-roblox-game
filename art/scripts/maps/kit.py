@@ -772,9 +772,9 @@ def wall_clock(s, x, y, z, rot, r=1.0):
     pts = [add(face, add(scale(side, math.cos(a) * (r - 0.1)), (0, math.sin(a) * (r - 0.1), 0)))
            for a in (2 * math.pi * k / 20 for k in range(20))]
     s.polygon("Paper", list(reversed(pts)))  # side x up points into the wall, so wind it backwards
-    hands = add(face, scale(normal, 0.03))
-    s.box("BlackTrim", add(hands, add(scale(side, 0.0), (0, 0.3, 0))), (0.06, 0.6, 0.02), rot)
-    s.box("BlackTrim", add(hands, scale(side, 0.22)), (0.45, 0.06, 0.02), rot)
+    # The hands are the game's own parts (a dial point just in front of the face, SceneBuilder makes them and the
+    # client's World/Life/Clocks turns them): they used to be two baked boxes, which could not move.
+    s.clock(face, rot, r - 0.1, wall=True)
 
 
 def exit_sign(s, x, y, z, rot):

@@ -288,6 +288,14 @@ neighbouring rooms through the walls. What was built:
   offices (add rows to `FILL_ROOMS`: the factor is the look to tune), Tokyo, the frame rate. The hall's pools still sit at
   full strength and 20 studs of range elsewhere.
 
+**Result 2026-11-29 (finished; Blender previews only, not seen in Roblox).** One key per small room (rooms up to about 700 studs
+squared with two pools: HQ lockers, the University's exam headquarters, club locker room and kitchen; the second fitting is dead on
+the room's pattern); the north corridor leg beside HQ's clear glass and the science hall keep one fitting in three or four lit;
+darker 3.5 bands on HQ's interview hall, copy room, lockers' corridor side and the two corridors' west walls (the University's
+plaster already carries a 3.0 dado); cool strips under the kitchen's extractor hoods (neither the kitchen nor HQ's copy room has
+wall cabinets); `FILL_ROOMS` rows for HQ's other small and glazed rooms and the University's small rooms, first guesses to tune live.
+Tokyo untouched on purpose. See `docs/agent-memory/phase11-keys-bands-phase13-clocks-blinds.md`.
+
 ## Phase 12: surface detail
 
 **Why.** The cold rooms (HQ security, the University lab) were noted as flat. The pictures are full of small quiet
@@ -337,6 +345,12 @@ turning mirror balls, vending, arcade and claw screens that cycle, steam off the
 awnings in the rain. Skipped (baked in the meshes, needs a re-export): HQ blinds that sway, a clock's moving hand,
 vents. Already there before: rain running on HQ's glass, the CCTV screens, the clock tower's hands, snow off
 trees. To judge: stand ten seconds in each of the three rooms, then read the frame rate before and after.
+
+**Status 2026-11-29 (the baked items).** The wall clocks' hands (the `kit.wall_clock` ones, including phase 12's) and HQ's pulled-down
+roller blinds are now parts the game makes (`scene.clock(wall=True)`, `scene.blind`, SceneBuilder), turned by `World/Life/Clocks` (a plausible
+night, a game minute every ten seconds, the same on every client) and `World/Life/Blinds` (about a degree of sway, the 14 nearest). Off in
+Low graphics and still under Reduce motion. The `WallClock` prop's hands are in the Models mesh and still do not move. Vents: no vent mesh
+exists in HQ's service rooms or Tokyo, so no puffs were made. Imports owed: Maps Agency v45, Maps Campus v40.
 
 ## Phase 14: characters
 
@@ -543,7 +557,7 @@ Not done from Part B: the done-test itself (needs the owner's Rojo sync, the pla
 |---|---|---|
 | 14 characters | Looked at: a suited R6 body under HQ's sergeant's-office key at 6 studs (`refs/p14-suit-under-key.jpg`, `p14-suit-dark-east.jpg`). The cut reads, the wool was flat colour; in the dark east the body separates from the wood and blinds. Suit wool re-baked (`suitwool` look, roughness 0.85 to 0.62, stronger weave normal, 256 px kept): Core 43. Not seen in Roblox (a local texture cannot be put on a SurfaceAppearance live). Rim light not judged: it rims real players only, and the test bodies were bots. | Import `DeathsGambitModels_Core.fbx` v43, script sync, then look at a suited player under a key |
 | 15 low quality | Done: captures at levels 1, 3, 5, 10, 21 (`refs/p15-*.jpg`); bloom is what is lost between 10 and 5; maps take `LightingPresets.lowness` variant (more colour, contrast, air, fill under 55/255); `LightingController` reads the quality level. Spec 15 of 15 passed in a rojo bundle. Controller not run in the place. | Script sync |
-| 11 light like the pictures | Step 3 done (exit signs): a new green sign and light at the science hall's far wall, every exit light 8/0.4 to 13/0.8, Campus 36. Not done: strip lights under cabinets (the lab has no wall cabinets), a darker lower band on the hall wall (it already has a wood dado), keying more small rooms (`FILL_ROOMS` factors are tuned by eye, not blind), Tokyo. | Import Campus v36 and look at the hall from its south end |
+| 11 light like the pictures | FINISHED 2026-11-29 (Maps Agency 45, Maps Campus 40; previews only): keys, dark corridor, bands, kitchen strips, `FILL_ROOMS` rows to tune live (see the Phase 11 result). Earlier: step 3 done (exit signs): a new green sign and light at the science hall's far wall, every exit light 8/0.4 to 13/0.8, Campus 36. Not done: strip lights under cabinets (the lab has no wall cabinets), a darker lower band on the hall wall (it already has a wood dado), keying more small rooms (`FILL_ROOMS` factors are tuned by eye, not blind), Tokyo. | Import Campus v36 and look at the hall from its south end |
 | 12 surface detail | Built 2026-11-26 (Maps Agency 38, Maps Campus 37) and finished 2026-11-29 (Maps Agency 44, Maps Campus 39; seen in Blender previews only, not in Roblox): wear marks (scuffs, tape marks, switch grime, stains under pipe joints), pipe runs near ceilings, small notices and clocks in HQ's security office, interview hall, copy, locker, break rooms and corridor, and in the University's labs and science hall. See `docs/agent-memory/surface-detail-phase-12.md`. Part 2: the pipe stain drawn per wall colour (four tones in the one stain cell; colour carries the softness), things on top of things in HQ 38F's service rooms and the University's labs and hall (`venues/*/tidy.py`), 39F wear, pipe runs, notices and clocks, the canteen and library wear, notices and clocks. See `docs/agent-memory/phase12-part2-tidy-stain-tones.md`. | Import Maps Agency v44 and Maps Campus v39 (no Models file changed), then look at the copy room's and interview hall's pipe stains, the locker room's coats and the forensic lab's crates |
 
 Phase 12 note: the HQ sergeant's office walls east and south are wood dado plus a blinds window with no solid wall above it, so a clock or notice has no wall to stand on without an edit of the partition; the room's candidates are the west bookshelf wall (shelves) and the door's outer face. Do it with a Blender preview of the room before an export.

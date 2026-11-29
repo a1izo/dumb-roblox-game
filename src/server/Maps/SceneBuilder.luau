@@ -1020,6 +1020,10 @@ SceneBuilder.HELI_TAG = "LMapHeli"
 -- Snow the client shakes off the branches, and a clock tower's hands (the client turns them).
 SceneBuilder.BRANCH_SNOW_TAG = "LMapBranchSnow"
 SceneBuilder.CLOCK_TAG = "LMapClock"
+-- A small wall clock whose hands the client runs through a plausible night, and a roller blind it sways a little
+-- (client World/Life/Clocks and World/Life/Blinds).
+SceneBuilder.WALL_CLOCK_TAG = "LMapWallClock"
+SceneBuilder.BLIND_TAG = "LMapBlind"
 -- Boxes that shelter from rain and snow (client World/RainController, Weather/CoverIndex): an
 -- awning, a tree's crown. Attribute Cover is how much they stop, 1 all, 0.5 half.
 SceneBuilder.COVER_TAG = "LRainCover"
@@ -1060,7 +1064,8 @@ local function makeHand(
 	length: number,
 	width: number,
 	angle: number,
-	lift: number
+	lift: number,
+	thickness: number?
 ): BasePart
 	-- A short tail past the middle, the rest towards the rim.
 	local reach = length / 2 - length * 0.12
@@ -1073,7 +1078,7 @@ local function makeHand(
 		CastShadow = false,
 		Material = Enum.Material.SmoothPlastic,
 		Color = HAND_COLOUR,
-		Size = Vector3.new(width, length, 0.12),
+		Size = Vector3.new(width, length, thickness or 0.12),
 		CFrame = dial * CFrame.Angles(0, 0, angle) * CFrame.new(0, reach, -lift),
 	})
 	hand:SetAttribute("Reach", reach)
@@ -1082,8 +1087,15 @@ local function makeHand(
 end
 
 -- The hour and minute hands over a dial of `radius`, showing `minutes` past midnight.
-local function clockHands(dial: CFrame, radius: number, minutes: number): (BasePart, BasePart)
+local function clockHands(dial: CFrame, radius: number, minutes: number, wall: boolean?): (BasePart, BasePart)
 	local hours = (minutes / 60) % 12
+	if wall then
+		-- A small wall clock: hands thin and close to the paper face (the dial's point is the face itself).
+		local hour = makeHand(dial, "Hour", radius * 0.58, radius * 0.11, hours / 12 * math.pi * 2, 0.05, 0.04)
+		local minute =
+			makeHand(dial, "Minute", radius * 0.86, radius * 0.07, (minutes % 60) / 60 * math.pi * 2, 0.08, 0.04)
+		return hour, minute
+	end
 	local hour = makeHand(dial, "Hour", radius * 0.58, radius * 0.1, hours / 12 * math.pi * 2, 0.18)
 	local minute = makeHand(dial, "Minute", radius * 0.86, radius * 0.06, (minutes % 60) / 60 * math.pi * 2, 0.3)
 	return hour, minute
@@ -1208,13 +1220,33 @@ local function addAmbience(b, folder: Instance, dressing)
 			CFrame = b:world(b:cf(spec.at[1], spec.at[2], spec.at[3], spec.rot)),
 			Parent = clock,
 		})
-		local hour, minute = clockHands(dial.CFrame, spec.radius, 23 * 60)
+		local hour, minute =
+			clockHands(dial.CFrame, spec.radius, if spec.wall then 22 * 60 + 40 else 23 * 60, spec.wall)
 		hour.Parent = clock
 		minute.Parent = clock
 		clock.PrimaryPart = dial
 		clock:SetAttribute("Radius", spec.radius)
 		clock.Parent = folder
-		CollectionService:AddTag(clock, SceneBuilder.CLOCK_TAG)
+		-- (A wall clock is not the tower's countdown: the client's World/Life/Clocks runs it through a plausible night.)
+		CollectionService:AddTag(clock, if spec.wall then SceneBuilder.WALL_CLOCK_TAG else SceneBuilder.CLOCK_TAG)
+	end
+	for _, spec in ipairs(dressing.blinds or {}) do
+		-- A roller blind pulled part-way down at the curtain wall: a thin cloth part the client sways a little about
+		-- its top edge (World/Life/Blinds). Its top edge is the part's top; a hinge is worked out from Size.
+		local blind = Create("Part", {
+			Name = "Blind",
+			Anchored = true,
+			CanCollide = false,
+			CanQuery = false,
+			CanTouch = false,
+			CastShadow = false,
+			Material = Enum.Material.Fabric,
+			Color = Color3.fromRGB(186, 182, 172),
+			Size = Vector3.new(spec.w, spec.drop, 0.04),
+			CFrame = b:world(b:cf(spec.at[1], spec.at[2] - spec.drop / 2, spec.at[3], spec.rot)),
+			Parent = folder,
+		}) :: BasePart
+		CollectionService:AddTag(blind, SceneBuilder.BLIND_TAG)
 	end
 end
 

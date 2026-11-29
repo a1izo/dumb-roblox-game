@@ -480,8 +480,10 @@ def write_scene_v2(scene, module, source):
     look_zones = [f'{{ preset = {lua_string(z["preset"])}, min = {vec(z["min"])}, max = {vec(z["max"])} }}'
                   for z in scene.look_zones]
     waters = [f'{{ at = {vec(w["at"])}, size = {vec(w["size"])}, rot = {num(w["rot"], 2)} }}' for w in scene.waters]
-    clocks = [f'{{ at = {vec(c["pos"])}, rot = {num(c["rot"], 2)}, radius = {num(c["radius"], 2)} }}'
-              for c in scene.clocks]
+    clocks = [f'{{ at = {vec(c["pos"])}, rot = {num(c["rot"], 2)}, radius = {num(c["radius"], 2)}'
+              + (", wall = true" if c.get("wall") else "") + " }" for c in scene.clocks]
+    blinds = [f'{{ at = {vec(b["pos"])}, rot = {num(b["rot"], 2)}, w = {num(b["w"], 2)}, drop = {num(b["drop"], 2)} }}'
+              for b in scene.blinds]
     dressing_fields = [
         ("prop, x, y, z, degrees about Y, scale, flags (\"dark\": without its light)", "props", props),
         (None, "lights", lights),
@@ -503,6 +505,8 @@ def write_scene_v2(scene, module, source):
          "helicopter", helicopter),
         ("clock faces whose hands the client turns: the middle of the dial, facing rot, its radius",
          "clocks", clocks),
+        ("roller blinds the game makes and the client sways: the middle of the top edge, facing rot, width, how far it hangs",
+         "blinds", blinds),
     ]
 
     paths = [_write(os.path.join(folder, "init.luau"), init)]

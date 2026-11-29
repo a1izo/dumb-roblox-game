@@ -106,7 +106,8 @@ class Scene(LayoutMixin):
         self.waters = []  # boxes the game fills with Terrain water: (centre, size, rot)
         self.blinkers = []  # small lamps the client blinks (aircraft warning lights on towers)
         self.helicopter = None  # the searchlight helicopter's flight past the windows
-        self.clocks = []  # clock faces whose hands the client turns (the campus's tower)
+        self.clocks = []  # clock faces whose hands the client turns (the campus's tower, wall clocks)
+        self.blinds = []  # roller blinds the game makes and the client sways a little (HQ's curtain wall)
         self.checks = {}  # the venue's own targets for check_v2 (walk times and where to measure them)
         self.far_chunk = None  # (distance, cell size): bigger chunks for far scenery (see _cell)
         # A venue of separate sets (the scene deaths' venue): centre -> the set a piece belongs to. No mesh then
@@ -530,10 +531,16 @@ class Scene(LayoutMixin):
         self.helicopter = {"path": [tuple(p) for p in path], "target": [tuple(p) for p in target], "every": every,
                            "duration": duration}
 
-    def clock(self, pos, rot, radius):
+    def clock(self, pos, rot, radius, wall=False):
         """A clock face whose hands the game makes and turns: pos is the dial's middle (just in
-        front of its face), rot the way it faces, radius the dial's."""
-        self.clocks.append({"pos": pos, "rot": rot, "radius": radius})
+        front of its face), rot the way it faces, radius the dial's. wall: a small wall clock whose hands
+        run through a plausible night (client World/Life/Clocks), not the campus tower's countdown."""
+        self.clocks.append({"pos": pos, "rot": rot, "radius": radius, "wall": wall})
+
+    def blind(self, pos, rot, w, drop):
+        """A roller blind pulled part-way down, made by the game (a thin fabric part) so the client can sway it:
+        pos is the middle of its top edge, rot the way it faces, w its width and drop how far it hangs."""
+        self.blinds.append({"pos": pos, "rot": rot, "w": w, "drop": drop})
 
     def screen(self, pos, rot, w, h, loop="ads"):
         """A giant screen facing rot (its face at pos); the game plays `loop` on it."""

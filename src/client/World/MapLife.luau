@@ -38,6 +38,8 @@ local KINDS: { Util.Kind } = {
 	require(Life.Breath),
 	require(Life.RoofSnow),
 	require(Life.LabLight),
+	require(Life.Clocks),
+	require(Life.Blinds),
 }
 
 local STEP = 1 / 30
