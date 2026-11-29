@@ -69,6 +69,12 @@ local ZIGZAG = { pc = 40, phone = 20 }
 -- Where the left column starts, down from the top of the screen.
 local COLUMN_TOP = { pc = 0.25, phone = 0.13 }
 local DIAVOLO = "Diavolo"
+-- A phone's touch targets (Ready, Menu, a menu entry) in layout pixels: 62 is 44.6 px on the screen at the smallest
+-- phone scale (0.72), and more on a larger one.
+local PHONE_TOUCH = 62
+-- The phone's unfolded menu: three columns of cells this wide, this far apart.
+local GRID_CELL = 160
+local GRID_GAP = 4
 -- Where the title's letters come to rest, from the top of the screen (level with Roblox's buttons).
 local TITLE_TOP = 6
 
@@ -256,7 +262,10 @@ local function buildReady(ready: boolean)
 		icon = if ready then "cross" else "play",
 		variant = if ready then "secondary" else "primary",
 		size = "l",
-		Size = UDim2.fromOffset(if Kit.Layout.isPhone() then 260 else 320, if Kit.Layout.isPhone() then 48 else 60),
+		Size = UDim2.fromOffset(
+			if Kit.Layout.isPhone() then 260 else 320,
+			if Kit.Layout.isPhone() then PHONE_TOUCH else 60
+		),
 		Parent = readyHolder,
 	}, onReady)
 end
@@ -373,8 +382,27 @@ function buildContents(phone: boolean)
 	end
 	table.clear(menuRows)
 	contents:ClearAllChildren()
-	Kit.list(contents, 0)
-	local rowHeight = if phone then 37 else 54
+	-- On a phone's unfolded menu the entries are a grid that starts right of Roblox's thumbstick (a column of
+	-- them ran down under it) and every one is a touch target tall (44 px on the screen, whatever the scale).
+	local grid = phone and Device.touch() and menuOpen
+	local rowHeight = if phone then PHONE_TOUCH else 54
+	if grid then
+		local scale = Kit.Base.scaleOf(contents)
+		local stick = TouchControls.thumbstick()
+		local indent = 0
+		if stick then
+			indent = math.max(0, math.ceil((stick.Max.X + TouchSafe.GAP - contents.AbsolutePosition.X) / scale))
+		end
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft = UDim.new(0, indent)
+		pad.Parent = contents
+		contents.Size = UDim2.new(0, indent + 3 * GRID_CELL + 2 * GRID_GAP, 0, 0)
+		local layoutGrid = Kit.grid(contents, UDim2.fromOffset(GRID_CELL, rowHeight), GRID_GAP)
+		layoutGrid.SortOrder = Enum.SortOrder.LayoutOrder
+	else
+		contents.Size = UDim2.new(1, 0, 0, 0)
+		Kit.list(contents, 0)
+	end
 	local shown = 0
 	local running = caseRunning()
 	-- On a touch screen the entries show only while the menu is unfolded (the thumbstick lives under them).
@@ -382,7 +410,7 @@ function buildContents(phone: boolean)
 	toggleHolder:ClearAllChildren()
 	toggleHolder.Visible = folding
 	-- (a little taller than a row: it is the one thing a thumb has to find)
-	toggleHolder.Size = UDim2.new(1, 0, 0, if phone then 46 else 60)
+	toggleHolder.Size = UDim2.new(1, 0, 0, if phone then PHONE_TOUCH else 60)
 	if folding then
 		Kit.entry({
 			text = if menuOpen then "Close" else "Menu",
@@ -403,7 +431,7 @@ function buildContents(phone: boolean)
 			continue
 		end
 		shown += 1
-		local indent = if shown % 2 == 0 then (if phone then ZIGZAG.phone else ZIGZAG.pc) else 0
+		local indent = if shown % 2 == 0 and not grid then (if phone then ZIGZAG.phone else ZIGZAG.pc) else 0
 		local row = Kit.frame({
 			Name = item.text,
 			Size = UDim2.new(1, 0, 0, rowHeight),
@@ -416,10 +444,14 @@ function buildContents(phone: boolean)
 			Size = UDim2.new(1, -indent, 1, 0),
 			Parent = row,
 		})
-		local wrap = wrapper({ Name = "Wrap", Size = UDim2.new(0, if phone then 240 else 300, 1, 0), Parent = drift })
+		local wrap = wrapper({
+			Name = "Wrap",
+			Size = if grid then UDim2.fromScale(1, 1) else UDim2.new(0, if phone then 240 else 300, 1, 0),
+			Parent = drift,
+		})
 		Kit.entry({
 			text = item.text,
-			size = if phone then 30 else 42,
+			size = if grid then 26 elseif phone then 30 else 42,
 			seed = shown,
 			Size = UDim2.fromScale(1, 1),
 			Parent = wrap,
@@ -790,7 +822,7 @@ local function layout(class: string)
 	columnShare = if phone then COLUMN_TOP.phone else COLUMN_TOP.pc
 	placeColumn()
 	menu.Size = UDim2.fromOffset(if phone then 300 else 460, 0)
-	readyHolder.Size = UDim2.new(1, 0, 0, if phone then 48 else 60)
+	readyHolder.Size = UDim2.new(1, 0, 0, if phone then PHONE_TOUCH else 60)
 	profileGroup.Size = UDim2.fromOffset(if phone then T.notice.phoneWidth else T.notice.width, 0)
 	buildCard(phone)
 	placeProfile()

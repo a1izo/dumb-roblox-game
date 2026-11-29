@@ -721,7 +721,28 @@ end
 -- open on the left, the vote, which a tip under the objectives would cover). Returns a position and an anchor.
 function Hud.tipPlacement(clear: GuiObject?): (UDim2, Vector2)
 	if Kit.Layout.isPhone() then
-		return UDim2.new(0.5, 0, 0, bottomOf(banner) + T.space.s), Vector2.new(0.5, 0)
+		local y = bottomOf(banner) + T.space.s
+		-- Centred under the banner, unless that lands on the identity card's lines (they run well past the card):
+		-- then it starts just right of the furthest of them.
+		local scale = Kit.Base.scaleOf(Screens.hud)
+		local origin = Screens.hud.AbsolutePosition.X
+		local right = 0
+		for _, gui in ipairs({ badge, objectivesNotice.group }) do
+			if gui.Visible then
+				for _, item in ipairs(gui:GetDescendants()) do
+					if item:IsA("TextLabel") and item.Visible and item.Text ~= "" and item.TextTransparency < 1 then
+						right = math.max(right, item.AbsolutePosition.X + item.TextBounds.X)
+					end
+				end
+				right = math.max(right, gui.AbsolutePosition.X + gui.AbsoluteSize.X)
+			end
+		end
+		local centred = Screens.hud.AbsoluteSize.X / 2 - T.notice.phoneWidth * scale / 2
+		local start = right + T.space.s * scale - origin
+		if right > 0 and start > centred then
+			return UDim2.new(0, math.floor(start / scale), 0, y), Vector2.new(0, 0)
+		end
+		return UDim2.new(0.5, 0, 0, y), Vector2.new(0.5, 0)
 	end
 	if clear and clear.Visible then
 		local scale = Kit.Base.scaleOf(clear)

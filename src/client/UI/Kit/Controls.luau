@@ -478,6 +478,10 @@ function Controls.tabs(props: Props, onSelect: (string) -> ()): (Frame, (string)
 	local function paint()
 		for id, parts in pairs(buttons) do
 			local on = id == current
+			-- (a compact row, a phone's: only the chosen tab says its word, the rest are their icon)
+			if props.compact then
+				parts.label.Visible = on
+			end
 			-- (no tint behind the chosen tab: its words go white and a thick line runs under them)
 			parts.ribbon.Edge.Visible = false
 			local marker = parts.ribbon:FindFirstChild("Marker")
@@ -588,6 +592,14 @@ function Controls.tabs(props: Props, onSelect: (string) -> ()): (Frame, (string)
 		Base.round(dot)
 		if not props.vertical then
 			Base.fit(button, row, "X")
+			if props.compact then
+				-- (a tab that is only its icon is still a thumb wide)
+				local least = Instance.new("UISizeConstraint")
+				least.MinSize = Vector2.new(62, 0)
+				least.Parent = button
+				row.AnchorPoint = Vector2.new(0.5, 0)
+				row.Position = UDim2.fromScale(0.5, 0)
+			end
 		end
 		buttons[item.id] = { button = button, ribbon = ribbon, label = label, dot = dot }
 		HoverGlitch.wire(button)

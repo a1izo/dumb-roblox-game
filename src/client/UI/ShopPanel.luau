@@ -60,6 +60,10 @@ local ShopPanel = {}
 -- Layout (design px).
 local TOP = 40 -- the purse line
 local SUITS_HEIGHT = 48
+-- (a phone's tabs are touch targets: 44 px on the screen at the smallest scale)
+local function suitsHeight(): number
+	return if Kit.Layout.isPhone() then 62 else SUITS_HEIGHT
+end
 local BROWSE_HEIGHT = 40 -- the search, show and order row over a suit of kinds
 local LOOK_WIDTH = 300
 local SUITS_WIDTH = 210 -- the suit list down the left (the concept A board); a phone keeps the row across the top
@@ -787,8 +791,9 @@ local function buildSuits()
 		marker = not column,
 		vertical = column,
 		rowHeight = 44,
+		compact = not column,
 		textSize = if column then 30 else nil,
-		Size = if column then UDim2.new(1, 0, 0, 0) else UDim2.fromOffset(0, SUITS_HEIGHT),
+		Size = if column then UDim2.new(1, 0, 0, 0) else UDim2.fromOffset(0, suitsHeight()),
 		Parent = suitScroll,
 	}, function(id: string)
 		showTab(id)
@@ -829,7 +834,7 @@ end
 
 -- The table's top: under the suits, and under the browse row when it shows.
 local function tableTop(): number
-	local top = if Kit.Layout.isPhone() then TOP + SUITS_HEIGHT + T.space.s else TOP + T.space.s
+	local top = if Kit.Layout.isPhone() then TOP + suitsHeight() + T.space.s else TOP + T.space.s
 	return if browseRow.Visible then top + BROWSE_HEIGHT + T.space.s else top
 end
 
@@ -978,7 +983,7 @@ function arrange()
 	local left = if phone then 0 else SUITS_WIDTH + GAP
 	if phone then
 		suitStrip.Position = UDim2.fromOffset(0, TOP)
-		suitStrip.Size = UDim2.new(1, 0, 0, SUITS_HEIGHT)
+		suitStrip.Size = UDim2.new(1, 0, 0, suitsHeight())
 		suitScroll.ScrollingDirection = Enum.ScrollingDirection.X
 		suitScroll.AutomaticCanvasSize = Enum.AutomaticSize.X
 	else
@@ -987,7 +992,7 @@ function arrange()
 		suitScroll.ScrollingDirection = Enum.ScrollingDirection.Y
 		suitScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	end
-	browseRow.Position = UDim2.fromOffset(left, if phone then TOP + SUITS_HEIGHT + T.space.s else TOP + T.space.s)
+	browseRow.Position = UDim2.fromOffset(left, if phone then TOP + suitsHeight() + T.space.s else TOP + T.space.s)
 	browseRow.Size = if phone
 		then UDim2.new(1, 0, 0, BROWSE_HEIGHT)
 		else UDim2.new(1, -(LOOK_WIDTH + GAP + left), 0, BROWSE_HEIGHT)
@@ -1199,7 +1204,7 @@ function ShopPanel.init()
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Position = UDim2.fromOffset(0, TOP),
-		Size = UDim2.new(1, 0, 0, SUITS_HEIGHT),
+		Size = UDim2.new(1, 0, 0, suitsHeight()),
 		Parent = body,
 	}) :: any
 	suitFade = Instance.new("UIGradient")
@@ -1221,7 +1226,7 @@ function ShopPanel.init()
 			icon = "back",
 			size = 32,
 			AnchorPoint = Vector2.new(if side < 0 then 0 else 1, 0.5),
-			Position = UDim2.new(if side < 0 then 0 else 1, 0, 0, TOP + SUITS_HEIGHT / 2),
+			Position = UDim2.new(if side < 0 then 0 else 1, 0, 0, TOP + suitsHeight() / 2),
 			ZIndex = 5,
 			Parent = body,
 		}, function()
@@ -1239,7 +1244,7 @@ function ShopPanel.init()
 	-- Browsing a suit of kinds: a search, what to show, the order.
 	browseRow = Kit.frame({
 		Name = "Browse",
-		Position = UDim2.fromOffset(0, TOP + SUITS_HEIGHT + T.space.s),
+		Position = UDim2.fromOffset(0, TOP + suitsHeight() + T.space.s),
 		Size = UDim2.new(1, 0, 0, BROWSE_HEIGHT),
 		Visible = false,
 		Parent = body,

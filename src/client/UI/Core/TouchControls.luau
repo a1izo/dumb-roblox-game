@@ -22,6 +22,7 @@ local TouchControls = {}
 TouchControls.Changed = Signal.new()
 
 local button: GuiObject? = nil
+local stick: GuiObject? = nil
 -- Fills the full-screen layer: the whole screen, for the default place.
 local probe: Frame? = nil
 
@@ -45,6 +46,31 @@ function TouchControls.jump(): Rect?
 	return Rect.new(screen.AbsolutePosition + rect.Min, screen.AbsolutePosition + rect.Max)
 end
 
+-- The thumbstick's rectangle (its resting ring in Roblox's TouchGui, else the engine's default place), or nil
+-- where there are no touch controls.
+function TouchControls.thumbstick(): Rect?
+	if not Responsive.isTouch() then
+		return nil
+	end
+	local found = stick
+	if found and found.Parent then
+		local at, size = found.AbsolutePosition, found.AbsoluteSize
+		if size.X > 0 and size.Y > 0 then
+			return Rect.new(at - Vector2.new(14, 14), at + size + Vector2.new(14, 14))
+		end
+	end
+	local screen = probe
+	if not screen then
+		return nil
+	end
+	-- (the thumbstick rests with its centre about 66 px in and 56 px up from the bottom, 70 px across on a small screen)
+	local size = screen.AbsoluteSize
+	local edge = if math.min(size.X, size.Y) <= 500 then 70 else 120
+	local left, top = edge * 0.45, size.Y - edge * 1.3
+	local rect = Rect.new(left, top, left + edge, top + edge)
+	return Rect.new(screen.AbsolutePosition + rect.Min, screen.AbsolutePosition + rect.Max)
+end
+
 local function changed()
 	TouchControls.Changed:Fire()
 end
@@ -63,6 +89,9 @@ local function watch(touchGui: Instance)
 	local function look(item: Instance)
 		if item.Name == "JumpButton" and item:IsA("GuiObject") then
 			adopt(item)
+		elseif item.Name == "ThumbstickEnd" and item:IsA("GuiObject") then
+			stick = item
+			changed()
 		end
 	end
 	for _, item in ipairs(touchGui:GetDescendants()) do
