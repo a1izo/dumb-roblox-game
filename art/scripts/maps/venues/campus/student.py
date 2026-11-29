@@ -150,8 +150,9 @@ def locker_room(s):
         s.prop("CoinLockers", -107.5, z, -90)
     s.prop("Bench", -99.0, 91.0, 90)
     s.station("Fingerprint", "Club Locker Prints", -99.0, 106.3, 0, prop="StationPrintKit", spare=True)
+    # (One key over the bench and a dead fitting on the pattern: a small room has one light, graphics plan phase 11 step 1.)
     for z in (84.0, 98.0):
-        fit.room_tube(s, -99.0, C, z, length=6.0, rot=90, range_=16, brightness=0.6)
+        fit.room_tube(s, -99.0, C, z, length=6.0, rot=90, range_=16, brightness=0.6, on=z == 84.0, shadows=z == 84.0)
     fit.plaque(s, -99.0, 10.2, 76.7, 0, 4.4, 0.8, "更衣室  LOCKERS")
 
 
@@ -189,6 +190,12 @@ def cafeteria(s):
         s.box("BlackMetal", (x, 1.7, 104.0), (8.0, 3.4, 4.0), collide=True, mats={"+y": "Steel"})
         s.cylinder("Steel", (x - 1.5, 3.4, 104.0), 1.1, 1.6, 12)
         s.box("Steel", (x, 11.0, 104.0), (8.4, 1.4, 4.4))
+        # A cool strip light under each extractor hood over its range (graphics plan phase 11 step 4: the kitchen has hoods, not
+        # wall cabinets): lit from its work surface, with the ceiling panels over it turned down. A plain small light (range 7,
+        # a ceiling fitting's pool would be 28), TO BE TUNED LIVE.
+        s.box("DarkMetal", (x, 10.24, 104.0), (5.2, 0.12, 0.5), skip=("+y",))
+        s.box("NeonCool", (x, 10.16, 104.0), (4.8, 0.04, 0.3), skip=("+y",))
+        s.light("point", (x, 9.5, 104.0), (226, 236, 255), 7, 0.5)
     for k, text in enumerate(("カレーライス  ¥380", "日替わり定食  ¥450", "きつねうどん  ¥280")):
         s.sign((-72.0 + k * 12.0, 7.8, FZ1 - 0.3), 0, 10.0, 1.4, text, "GothamBold", (255, 236, 200), (60, 30, 20),
                (255, 200, 140))
@@ -203,8 +210,9 @@ def cafeteria(s):
     for x, sheet in ((-66.6, 1), (-53.4, 5)):
         poster(s, x, 6.4, FZ0 + 0.02, 180, 2.4, 3.39, sheet)
     s.prop("PinBoard", FX0 + 0.14, 82.0, -90, 1.0, 6.6)
+    # (The kitchen's own ceiling panels over the ranges: one, dimmer; the other dead, the hood strips light the work.)
     for x in (-66.0, -54.0):
-        fit.panel(s, x, 103.0, C, color=fit.COOL, brightness=0.7, range_=16)
+        fit.panel(s, x, 103.0, C, color=fit.COOL, brightness=0.5, range_=16, on=x == -66.0)
     s.sound("mapHeaterHum", (-60.0, 3.0, 100.0), 18.0, 0.15)
 
 

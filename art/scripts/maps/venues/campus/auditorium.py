@@ -128,7 +128,8 @@ def exam_hq(s):
     s.box("CreamTrim", (-58.5, 4.4, -64.6), (3.0, 2.4, 2.0), 0, collide=True, query=False)
     s.screen((-58.5, 4.4, -65.65), 0, 2.4, 1.8, "news")
     fit.panel(s, -54.0, -72.0, C, brightness=0.9, range_=20, shadows=True)
-    fit.panel(s, -60.0, -66.0, C, brightness=0.7, range_=16)
+    # (One key and a dead fitting: the exam headquarters is a small room, graphics plan phase 11 step 1.)
+    fit.panel(s, -60.0, -66.0, C, brightness=0.7, range_=16, on=False)
     s.sound("mapHeaterHum", (-46.2, 2.0, -76.2), 16.0, 0.25)
 
 

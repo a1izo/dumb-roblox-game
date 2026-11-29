@@ -58,7 +58,15 @@ STOP_POOLS = True
 # down in the rooms listed here so a pool keys them: (x0, z0, x1, z1, y0, y1, factor). The science hall: dark beside the lit
 # forensic lab, the owner's corridor reference.
 FIT_FILL = True
-FILL_ROOMS = [(49.4, 37.4, 68.0, 108.6, 0.0, 14.0, 0.3)]
+FILL_ROOMS = [
+    (49.4, 37.4, 68.0, 108.6, 0.0, 14.0, 0.3),  # the science hall (tuned live 2026-11-14)
+    # Graphics plan phase 11 step 1 (2026-11-29): the small rooms. First guesses (the hall is the reference): TO BE TUNED LIVE.
+    (-65.0, -78.0, -44.0, -63.0, 0.0, 14.0, 0.4),  # the exam headquarters
+    (4.0, -78.0, 25.0, -63.0, 0.0, 14.0, 0.5),  # the proctor's office
+    (-109.0, 77.0, -89.0, 109.0, 0.0, 14.0, 0.4),  # the club locker room
+    (-79.0, 96.0, -41.0, 109.0, 0.0, 14.0, 0.5),  # the cafeteria kitchen
+    (-2.0, 92.0, 18.0, 108.0, 0.0, 14.0, 0.5),  # the guard booth
+]
 
 CHECKS = {
     "walk": (22.0, 30.0),

@@ -158,8 +158,10 @@ def interview(s, x0, x1, table):
 
 
 def interviews(s):
+    # (A darker band 3.5 high on the hall's two long walls and the corridor's, the plain walls that had no dado: graphics plan
+    # phase 11 step 5. Both walls of the hall are solid, no window sill under 3.5.)
     fit.partition(s, (-44.0, -58.0), (-8.0, -58.0), Y, C, "PlasterDark", "PlasterGrey", doors=[(9.0, 4.4), (27.0, 4.4)],
-                  wear=True)
+                  dado_s=("PlasterDark", "BlackTrim"), dado_h=3.5, wear=True)
     fit.partition(s, (-26.0, -75.0), (-26.0, -58.0), Y, C, "PlasterDark", "PlasterDark", wear=True)
     fit.partition(s, (-8.0, -75.0), (-8.0, -48.0), Y, C, "PlasterGrey", "PlasterDark", wear=True)
     interview(s, -44.0, -26.0, (-35.0, -66.5))
@@ -170,7 +172,7 @@ def interviews(s):
     # corridor's end too, where a plant stood in the gap (the user's call of 2026-10-27: a solid wall); a bench, the
     # water cooler, a plant in its corner by the copy room, the room plates.
     fit.partition(s, (-44.0, -48.0), (-16.0, -48.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(14.0, 5.0)],
-                  wear=True)
+                  dado_n=("PlasterDark", "BlackTrim"), dado_h=3.5, wear=True)
     fit.partition(s, (-16.0, -48.0), (-8.0, -48.0), Y, C, "PlasterGrey", "PlasterGrey")
     s.prop("Bench", -30.0, -56.6, 180)
     s.prop("WaterCooler", -41.8, -56.9, 180)
@@ -193,7 +195,8 @@ def interviews(s):
 def copy_room(s):
     fit.partition(s, (-8.0, -48.0), (24.0, -48.0), Y, C, "PlasterLight", "PlasterGrey", doors=[(16.0, 5.0)],
                   glass="clear", wear=True)
-    fit.partition(s, (24.0, -75.0), (24.0, -48.0), Y, C, "PlasterGrey", "PlasterLight", wear=True)
+    fit.partition(s, (24.0, -75.0), (24.0, -48.0), Y, C, "PlasterGrey", "PlasterLight",
+                  dado_s=("PlasterDark", "BlackTrim"), dado_h=3.5, wear=True)
     for x in (-2.0, 6.0):
         s.prop("Photocopier", x, -71.4, 180)
     top = fit.counter(s, 16.0, -72.4, 180, 9.0, d=2.2, top="WhiteTrim", body="PlasterGrey")
@@ -220,7 +223,7 @@ def copy_room(s):
 
 def lockers(s):
     fit.partition(s, (24.0, -48.0), (50.0, -48.0), Y, C, "TileMetroGrey", "PlasterGrey", doors=[(13.0, 4.4)],
-                  wear=True)
+                  dado_s=("PlasterDark", "BlackTrim"), dado_h=3.5, wear=True)
     for z in (-70.8, -64.6, -58.4):
         s.prop("CoinLockers", 48.3, z, 90)
     for z in (-70.8, -64.6):
@@ -229,9 +232,9 @@ def lockers(s):
     s.prop("Bench", 44.6, -64.6, -90)
     fit.closed_door(s, 24.3, -55.0, -90, Y, 4.0, "Steel", sign="シャワー SHOWERS")
     s.prop("CoatStand", 44.5, -51.5, 0)
-    fit.ceiling_lights(s, P.ROOMS_L1["lockers"], C, "tube", [(37.0, -64.0), (37.0, -53.0)], spacing=10.0,
-                       color=lightbook.OFFICE, brightness=1.15, range_=18, flicker=[(37.0, -53.0)],
-                       shadows=[(37.0, -64.0)])
+    # (One key over the benches and a dead fitting on the pattern, graphics plan phase 11 step 1: a store room has one light.)
+    fit.ceiling_lights(s, P.ROOMS_L1["lockers"], C, "tube", [(37.0, -64.0)], spacing=10.0, dead=[(37.0, -53.0)],
+                       color=lightbook.OFFICE, brightness=1.15, range_=18, shadows=[(37.0, -64.0)])
     fit.plaque(s, 37.0, 10.6, -47.7, 180, 5.4, 0.9, "更衣室 LOCKERS")
     # Conduit along the wall over the benches, the fire notice by the door, the sign for authorised persons, a clock.
     kit.pipe_run(s, (24.6, -48.3), (49.4, -48.3), C - 1.1, (0.0, -1.0), seed=4, tone="pale")
@@ -476,7 +479,9 @@ def sergeant(s):
 def corridor_lights(s, ceiling):
     """The corridor round the core (both floors): narrow panels down the middle of each leg, turned along it, a pool
     at the corners and the doors with dimmer stretches between, the far end of the north leg dead."""
-    legs = [((-16.0, -48.0, 50.0, -40.0), [(-10.0, -44.0), (14.0, -44.0), (38.0, -44.0)], [(46.0, -44.0)]),
+    # (The north leg runs beside the copy room's and the server room's clear glass: one fitting in three is lit and the
+    # glazed rooms light the rest through their walls, graphics plan phase 11 step 2. West and east legs keep theirs.)
+    legs = [((-16.0, -48.0, 50.0, -40.0), [(14.0, -44.0)], [(-10.0, -44.0), (38.0, -44.0), (46.0, -44.0)]),
             ((-16.0, -40.0, -8.0, 2.0), [(-12.0, -24.0), (-12.0, -4.0)], []),
             ((42.0, -40.0, 50.0, -6.0), [(46.0, -20.0)], [])]
     for rect, over, dead in legs:
@@ -490,7 +495,7 @@ def corridor(s):
     # (the lobby's wall carried on south to the interview hall, two doorways into the bullpen: it lay open to the
     # corridor all along here, 2026-10-26)
     fit.partition(s, (-16.0, -48.0), (-16.0, 2.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(12.0, 5.0), (38.0, 5.0)],
-                  wear=True)
+                  dado_n=("PlasterDark", "BlackTrim"), dado_h=3.5, wear=True)
     corridor_lights(s, C)
     kit.extinguisher(s, P.CORE[0] - 0.5, -36.0, 90)
     # Conduit down the bullpen's wall, a fire notice between the two doorways.

@@ -54,7 +54,18 @@ STOP_POOLS = True
 # down in the rooms listed here so a pool keys them: (x0, z0, x1, z1, y0, y1, factor). The sergeant's office: one downlight, a
 # desk, the owner's office reference.
 FIT_FILL = True
-FILL_ROOMS = [(-100.0, 53.0, -76.0, 75.0, 0.0, 14.0, 0.4)]
+FILL_ROOMS = [
+    (-100.0, 53.0, -76.0, 75.0, 0.0, 14.0, 0.4),  # the sergeant's office (tuned live 2026-11-14)
+    # Graphics plan phase 11 step 1 (2026-11-29): the other small rooms and the glazed offices, keyed by their one pool. These
+    # factors are first guesses (the sergeant's office is the reference): TO BE TUNED LIVE, not seen in Roblox.
+    (-58.0, -75.0, -44.0, -48.0, 0.0, 14.0, 0.4),  # the observation room
+    (-100.0, -75.0, -58.0, -48.0, 0.0, 14.0, 0.6),  # security (glazed, the monitors' spill is its own light)
+    (-8.0, -75.0, 24.0, -48.0, 0.0, 14.0, 0.6),  # the copy room (glazed)
+    (24.0, -75.0, 50.0, -48.0, 0.0, 14.0, 0.5),  # the lockers (one key now)
+    (-100.0, -75.0, -50.0, -48.0, 14.0, 28.0, 0.7),  # 39F forensics (glazed)
+    (-50.0, -75.0, -16.0, -48.0, 14.0, 28.0, 0.6),  # 39F lock-up
+    (-16.0, -75.0, 30.0, -48.0, 14.0, 28.0, 0.5),  # 39F server room (glazed)
+]
 
 CHECKS = {
     "walk": (18.0, 25.0),

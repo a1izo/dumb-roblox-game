@@ -353,7 +353,8 @@ def ops(s):
 def corridor(s):
     # Walls where the floor changes (the owner, 2026-11-01): the analysts' carpet ran straight into the corridor's
     # along the whole west leg, and the corridor's mouths lay open onto the deck. Doorways as on 38F.
-    partition(s, (-16.0, -48.0), (-16.0, -6.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(12.0, 5.0), (38.0, 5.0)])
+    partition(s, (-16.0, -48.0), (-16.0, -6.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(12.0, 5.0), (38.0, 5.0)],
+              dado_n=("PlasterDark", "BlackTrim"), dado_h=3.5)
     for x0, x1 in ((-16.0, -8.0), (42.0, 50.0)):
         partition(s, (x0, -6.0), (x1, -6.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(4.0, 5.0)])
     corridor_lights(s, C)

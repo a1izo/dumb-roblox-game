@@ -52,12 +52,13 @@ def reset():
 
 
 def partition(s, a, b, y0, y1, mat_n="PlasterGrey", mat_s="PlasterGrey", doors=(), glass=None, spans=None,
-              sill=3.2, head=9.4, thick=0.6, trim=True, core=None, dado_n=None, dado_s=None, wear=False):
+              sill=3.2, head=9.4, thick=0.6, trim=True, core=None, dado_n=None, dado_s=None, wear=False, dado_h=None):
     """An inner wall from a to b (x, z) between floor y0 and ceiling y1. doors: [(distance from a
     to the door's middle, width)]. glass: a GLASS kind for windows along the wall above waist
     height, all along it between the doors, or only over spans [(u0, u1)] when given.
     dado_n / dado_s: the lower wall of that side in another finish up to a rail, (material, rail material[,
-    stiles every so many studs]): two-tone paint, or panelling when stiles are given. wear: scuffs, tape marks and the
+    stiles every so many studs]): two-tone paint, or panelling when stiles are given. dado_h: their height, DADO_H unless given (the plain-wall bands are 3.5, graphics plan phase 11 step 5; never
+    on a wall with a window sill, 3.2). wear: scuffs, tape marks and the
     dirt round a switch on both faces (kit.wear, graphics plan phase 12); only the rooms that get used."""
     JOINS.append((tuple(a), tuple(b), thick))
     length = math.dist(a, b)
@@ -87,7 +88,7 @@ def partition(s, a, b, y0, y1, mat_n="PlasterGrey", mat_s="PlasterGrey", doors=(
         if not spec:
             return trims
         # (A side with a dado always has its skirting, even on a wall otherwise left bare.)
-        out = dict(trims or {"base": "BlackTrim", "grime": True, "wear": wear}, wainscot=(spec[0], DADO_H), rail=spec[1])
+        out = dict(trims or {"base": "BlackTrim", "grime": True, "wear": wear}, wainscot=(spec[0], dado_h or DADO_H), rail=spec[1])
         if len(spec) > 2:
             out["stiles"] = spec[2]
         return out

@@ -240,11 +240,11 @@ PENDANT_ROOM = lightbook.PENDANT_ROOM
 ROOM_RANGE = 1.25
 
 
-def room_tube(s, x, ceiling, z, length=6.0, rot=0.0, range_=16, brightness=0.6):
+def room_tube(s, x, ceiling, z, length=6.0, rot=0.0, range_=16, brightness=0.6, on=True, shadows=False):
     """kit.tube_light with the rooms' scaling (ROOM_RANGE, ROOM_BRIGHTNESS), like every other ceiling fitting
     here: the stacks and the lockers hung theirs straight from the kit and stayed a step darker than the rest."""
     kit.tube_light(s, x, ceiling, z, length=length, rot=rot, range_=range_ * ROOM_RANGE,
-                   brightness=brightness * ROOM_BRIGHTNESS)
+                   brightness=brightness * ROOM_BRIGHTNESS, on=on, shadows=shadows)
 
 
 def room_pendant(s, x, ceiling, z, drop=3.5, shade="BlackMetal", color=WARM, range_=18, brightness=0.9, wide=1.0,

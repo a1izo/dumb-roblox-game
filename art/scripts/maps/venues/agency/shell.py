@@ -154,7 +154,8 @@ def _curtain(s):
                 s.box("DarkMetal", (p[0], top - 0.35, p[1]), (u1 - u0 - 0.3, 0.4, 0.35), rot, skip=("+y",))
                 if rng.random() < 0.22:
                     drop = rng.uniform(2.0, 7.0)
-                    s.box("Fabric", (p[0], top - 0.55 - drop / 2, p[1]), (u1 - u0 - 0.4, drop, 0.04), rot)
+                    # (the game's own cloth part, swayed a little by the client: World/Life/Blinds)
+                    s.blind((p[0], top - 0.55, p[1]), rot, u1 - u0 - 0.4, drop)
         # Mullions inside and fins outside, the full height of both floors.
         for u in regular:
             p = at(u)
