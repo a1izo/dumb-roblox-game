@@ -832,7 +832,8 @@ local function lightningLoop()
 		task.wait(math.random(14, 32))
 		local preset = LightingController.preset()
 		if preset.lightning and preset.rain > 0 then
-			if not Settings.get("reduceMotion") then
+			-- (a strike blows the whole scene out twice: the Screen flashes setting turns it off too, 2026-11-29)
+			if not Settings.get("reduceMotion") and Settings.get("screenFlashes") ~= false then
 				Lightning.strike()
 			end
 			task.delay(0.6 + math.random() * 1.6, function()

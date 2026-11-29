@@ -294,6 +294,10 @@ local function build(real)
 			e0.Parent, e1.Parent = arm, arm
 			local edge = Instance.new("Trail")
 			edge.Attachment0, edge.Attachment1 = e0, e1
+			-- (2026-11-29, eye check: with no texture this Trail is a flat white band, the plain pale slab beside the
+			-- heads at the blade lock; it wears the slash band like the sheet, so its edges and ends fade)
+			edge.Texture = Vfx.Tex.id("VfxSlashBand")
+			edge.TextureMode = Enum.TextureMode.Stretch
 			edge.Color = ColorSequence.new(Color3.fromRGB(255, 246, 240))
 			edge.Transparency = NumberSequence.new(0, 1)
 			edge.WidthScale = NumberSequence.new(1, 0.1)

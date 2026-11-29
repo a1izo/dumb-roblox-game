@@ -455,6 +455,16 @@ local function qualityLevel(): number?
 	if ok and typeof(level) == "EnumItem" then
 		return (level :: any).Value
 	end
+	-- (2026-11-29, eye check: settings() is refused to game scripts in a Studio play test, "lacking capability Plugin",
+	-- so the variant never applied there; the saved level of the player's own graphics setting, 0 = Automatic and 1 to
+	-- 10, is readable and stands for Enum.QualityLevel's 1 to 21 as 2n - 1)
+	local okSaved, saved = pcall(function()
+		return (UserSettings():GetService("UserGameSettings") :: any).SavedQualityLevel
+	end)
+	if okSaved and typeof(saved) == "EnumItem" then
+		local value = (saved :: any).Value
+		return if value <= 0 then 0 else math.min(21, 2 * value - 1)
+	end
 	return nil
 end
 local quality: number? = qualityLevel()

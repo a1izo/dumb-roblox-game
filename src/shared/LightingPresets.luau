@@ -844,11 +844,13 @@ LightingPresets.moods = {
 		vignette = 0.6,
 	}),
 	Vote = mood({
-		exposure = -0.25,
-		brightness = 0.4,
-		ambient = 0.3,
+		-- (2026-11-29 eye check: after the meeting's own brightness fix the vote room read as pure black, ambient 21 of
+		-- 255, only a skull face over the red creep; up to ambient about 40, still the dimmest living phase)
+		exposure = -0.1,
+		brightness = 0.6,
+		ambient = 0.55,
 		saturation = -0.25,
-		contrast = 0.24,
+		contrast = 0.15,
 		tint = rgb(205, 222, 255),
 		tintAmount = 0.4,
 		key = 1.25,
