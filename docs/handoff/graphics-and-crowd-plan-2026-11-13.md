@@ -1,4 +1,4 @@
-# Graphics plan, part two, and the Tokyo crowd's logic
+﻿# Graphics plan, part two, and the Tokyo crowd's logic
 
 Written 2026-11-13 for another agent to carry out. The owner's words: "something like this for photo ref, and do all
 of those, and while youre at it fix the logic of the npcs on the tokyo map".
@@ -565,3 +565,14 @@ Phase 12 note: the HQ sergeant's office walls east and south are wood dado plus 
 Phase 12 result 2026-11-26: the ceiling tile grid already existed in the `Ceiling` surfaces (a normal-mapped 4 x 4 joint), drawer labels already sit on the Agency's `BureauCabinet`, cork boards are the `PinBoard` prop. Added: `maps/wear.py` (WearOffice sheet, Agency only, 0.26 MP), `kit.wear`, `kit.pipe_run`, the `AgencyNotes` print sheet (0.26 MP) with `fit.notice`, geometry fire notices for the campus (it is 0.07 MP over its line and stays so: its wear is drawn from the grime sheet's own cells). Agency 125.20 / 127.66 MP, 107,838 / 112,761 triangles; Campus 160.35 MP (unchanged), 161,927 / 166,763 triangles. The sergeant's office was left alone (see the note above). Left: step 4 (things on top of things), Tokyo, 39F, the canteen and library.
 
 Phase 12 part 2 result 2026-11-29: the stain (WearOffice cell 1) is now four patches, one per wall family (light, grey, dark, pale), each a darker, quarter-duller version of its wall, so it reads as damp on every wall and its rim vanishes into the wall (the engine's alpha cut-off is left alone). Step 4 is done as map geometry from flat materials (no props file, no megapixels): cartons, mugs, folders, coats on a rail and a briefcase in HQ's security, interview, copy, locker and break rooms; wooden crates, books, mugs, a satchel and white lab coats in the forensic lab, chemistry lab, specimen room and science hall. 39F got wear on every partition but the director's, pipe runs (forensics, lockup, servers, archive, corridor), notices by doors and clocks; the campus cafeteria got scuffs, switch plates, notices and a clock, and the library wear, notices and clocks. Agency 125.20 / 127.66 MP, 110,692 / 112,761 triangles; Campus 160.35 MP (unchanged), 163,787 / 166,763 triangles; no budget exception added. Left: Tokyo (no triangle allowance, a wear sheet would add megapixels), the sergeant's office, a look in Roblox.
+
+### Done-test, 2026-11-29 (another agent, play test on Tokyo, scripts = main at 8e817825)
+
+Watched in a play test (`MapService.build("TokyoDistrict")` + `Mechanics.adopt`, lamps turned to WALK, a server-side sampler
+at 5 Hz over about two lamp cycles, stills from `screen_capture` with its own camera) and on the real layout through the
+bundle (`watch.luau`, seed 2, 300 s). Results and the exact method are in `docs/agent-memory/crowd-done-test-2026-11-29.md`.
+Kerb groups, crossing together, thinning, passing, leaving and arriving: seen. "Nobody walks through anybody": 0.06 to 0.08% of pair samples under 1.2 studs, 0.011% under 0.6; no walker stepping through anyone. The spec "Tokyo's crowd adds
+nobody" (expected 91, got 19) was the spec: its toy walk was 40 studs long and seeding drops a walker with no free place,
+the live crowd has 90 walkers (94 records with the 4 clerks). The spec's walk is 600 studs now. Still open: the two leftovers
+(side-by-side release at a turn; two queues meeting at a corner hub) are not fixed.
+

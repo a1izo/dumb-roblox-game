@@ -112,7 +112,7 @@ return function(t)
 					origin = Vector3.zero,
 					layout = {
 						crowd = {
-							nodes = { { x = 0, y = 0, z = 0, kind = "walk" }, { x = 40, y = 0, z = 0, kind = "walk" } },
+							nodes = { { x = 0, y = 0, z = 0, kind = "walk" }, { x = 600, y = 0, z = 0, kind = "walk" } },
 							links = { { a = 1, b = 2, kind = "walk", width = 2 } },
 							posts = { { x = 5, y = 0, z = 9, rot = 0 } },
 						},
@@ -126,6 +126,7 @@ return function(t)
 			expect(#Match.list).to.equal(listed)
 			expect(#Match.living()).to.equal(living)
 			expect(#Players:GetPlayers()).to.equal(players)
+			-- (The toy walk is long enough for the whole crowd: seeding leaves out a walker with no free place.)
 			-- Its bodies stand in sight lines while it is out, and in none once it is gone.
 			expect(type(Match.occluder)).to.equal("function")
 			Crowd.stop()
