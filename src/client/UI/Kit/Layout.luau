@@ -30,6 +30,17 @@ function Layout.isTouch(): boolean
 	return Responsive.isTouch()
 end
 
+-- Tokens.touch is in layout px and the phone UIScale goes down to 0.72, so 48 shows as 35 px.
+-- On a phone it is 62 (44.6 px on screen at 0.72); everywhere else it stays 48. Screens read
+-- Tokens.touch when they build, and they rebuild when the class changes.
+local PHONE_TOUCH = 62
+local DEFAULT_TOUCH = Tokens.touch
+local function syncTouch(class: string)
+	Tokens.touch = if class == "phone" then PHONE_TOUCH else DEFAULT_TOUCH
+end
+syncTouch(Responsive.class())
+Responsive.Changed:Connect(syncTouch)
+
 local M = Tokens.space.l
 
 Layout.ZONES = {

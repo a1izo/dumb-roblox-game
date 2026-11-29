@@ -55,7 +55,12 @@ end
 
 -- Every size is at least the touch minimum tall; the lettering is spaced capitals, 16 px and up, and 18 px
 -- and up on a button inside a window (it is read before it is pressed): Montserrat Bold, Melodrama from 22 px.
-local HEIGHT = { s = Tokens.touch, m = Tokens.touch, l = 60 }
+local function heightOf(sizeKey: string): number
+	if sizeKey == "l" then
+		return math.max(60, Tokens.touch)
+	end
+	return Tokens.touch -- 62 on phones (see Layout): 44 px on screen at the smallest phone scale
+end
 local TEXT = { s = 16, m = 18, l = 22 }
 
 type Look = {
@@ -86,7 +91,7 @@ local states: { [GuiObject]: ButtonState } = setmetatable({}, { __mode = "k" }) 
 function Controls.button(props: Props, onClick: (() -> ())?): TextButton
 	local look = LOOKS[props.variant or "secondary"] or LOOKS.secondary
 	local sizeKey = props.size or "m"
-	local height = HEIGHT[sizeKey] or HEIGHT.m
+	local height = heightOf(sizeKey)
 	local autoWidth = props.Size == nil and props.width == nil
 	local button = Base.hit({
 		Name = props.Name or "Button",
@@ -1104,8 +1109,8 @@ function Controls.slider(
 	local track = Base.hit({
 		Name = "Track",
 		Selectable = false,
-		Position = UDim2.new(0, Tokens.touch, 0.5, -12),
-		Size = UDim2.new(1, -(Tokens.touch * 2 + 60), 0, 24),
+		Position = UDim2.new(0, Tokens.touch, 0.5, -math.max(24, Tokens.touch) // 2),
+		Size = UDim2.new(1, -(Tokens.touch * 2 + 60), 0, math.max(24, Tokens.touch)),
 		ZIndex = z,
 		Parent = slot,
 	})

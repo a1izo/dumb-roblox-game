@@ -159,3 +159,4 @@
 - [phone-fixes-2026-11-29](phone-fixes-2026-11-29.md) — phone menu grid/shop tabs/tip placement, private-copy client method for UI, moods and auras seen; touch height 37 px game-wide left
 - [phase11-keys-bands-phase13-clocks-blinds](phase11-keys-bands-phase13-clocks-blinds.md): 2026-11-29 phase 11 finished (one key per small room, dark corridor, 3.5 bands, kitchen hood strips, FILL_ROOMS rows to tune live) and phase 13's baked items (wall-clock hands + HQ blinds as game-made parts, no vents exist); Maps Agency 45 + Campus 40 to import
 - [crowd-done-test-2026-11-29](crowd-done-test-2026-11-29.md) — Tokyo crowd done-test run in a play test; the "adds nobody 91 vs 19" failure was a too-short toy graph in the spec; method + traps
+- [Phone touch targets](phone-touch-kit-2026-11-29.md) - Tokens.touch 62 on phones via Kit/Layout; buttons under 44 px on screen 139 to 10 (debug only) (2026-11-29)

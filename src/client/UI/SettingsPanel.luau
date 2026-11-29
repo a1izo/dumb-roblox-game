@@ -74,7 +74,7 @@ function SettingsPanel.init()
 		},
 		selected = current,
 		vertical = true,
-		rowHeight = 50,
+		rowHeight = math.max(50, Kit.Tokens.touch),
 		textSize = 30,
 		Size = UDim2.new(0, SECTIONS_WIDTH, 0, 0),
 		Parent = win.body,

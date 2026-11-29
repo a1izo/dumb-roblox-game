@@ -743,12 +743,21 @@ local function buildCard(phone: boolean)
 	})
 	-- Your profile and the leaderboards open from the card, side by side (so the card stays short). Each
 	-- sits in a wrapper that blips like the rest of the lobby.
-	local links = Kit.frame({ Name = "Links", Size = UDim2.new(1, 0, 0, 48), LayoutOrder = 6, Parent = profileContent })
+	local links = Kit.frame({
+		Name = "Links",
+		Size = UDim2.new(1, 0, 0, math.max(48, T.touch)),
+		LayoutOrder = 6,
+		Parent = profileContent,
+	})
 	local linksLayout = Kit.list(links, T.space.s, true)
 	linksLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 	for index, item in ipairs({ { "Profile", "profile" }, { "Leaderboards", "leaderboards" } }) do
-		local wrap =
-			wrapper({ Name = item[1], Size = UDim2.new(0.5, -T.space.xs, 0, 40), LayoutOrder = index, Parent = links })
+		local wrap = wrapper({
+			Name = item[1],
+			Size = UDim2.new(0.5, -T.space.xs, 0, math.max(40, T.touch)),
+			LayoutOrder = index,
+			Parent = links,
+		})
 		Kit.button({
 			text = item[1],
 			variant = "secondary",

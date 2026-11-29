@@ -835,7 +835,7 @@ end
 -- The table's top: under the suits, and under the browse row when it shows.
 local function tableTop(): number
 	local top = if Kit.Layout.isPhone() then TOP + suitsHeight() + T.space.s else TOP + T.space.s
-	return if browseRow.Visible then top + BROWSE_HEIGHT + T.space.s else top
+	return if browseRow.Visible then top + math.max(BROWSE_HEIGHT, T.touch) + T.space.s else top
 end
 
 function ShopPanel.rebuild()
@@ -994,8 +994,8 @@ function arrange()
 	end
 	browseRow.Position = UDim2.fromOffset(left, if phone then TOP + suitsHeight() + T.space.s else TOP + T.space.s)
 	browseRow.Size = if phone
-		then UDim2.new(1, 0, 0, BROWSE_HEIGHT)
-		else UDim2.new(1, -(LOOK_WIDTH + GAP + left), 0, BROWSE_HEIGHT)
+		then UDim2.new(1, 0, 0, math.max(BROWSE_HEIGHT, T.touch))
+		else UDim2.new(1, -(LOOK_WIDTH + GAP + left), 0, math.max(BROWSE_HEIGHT, T.touch))
 	if phone then
 		tableScroll.Position = UDim2.fromOffset(0, top)
 		tableScroll.Size = UDim2.new(1, 0, 1, -top)
@@ -1245,7 +1245,7 @@ function ShopPanel.init()
 	browseRow = Kit.frame({
 		Name = "Browse",
 		Position = UDim2.fromOffset(0, TOP + suitsHeight() + T.space.s),
-		Size = UDim2.new(1, 0, 0, BROWSE_HEIGHT),
+		Size = UDim2.new(1, 0, 0, math.max(BROWSE_HEIGHT, T.touch)),
 		Visible = false,
 		Parent = body,
 	})

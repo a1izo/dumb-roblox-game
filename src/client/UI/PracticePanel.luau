@@ -139,7 +139,7 @@ local function grimoireDrill()
 			text = "Go and stare",
 			icon = "eye",
 			variant = "primary",
-			Size = UDim2.new(1, 0, 0, 56),
+			Size = UDim2.new(1, 0, 0, math.max(56, Kit.Tokens.touch)),
 			LayoutOrder = 2,
 			Parent = body,
 		}, function()
@@ -169,7 +169,7 @@ local function grimoireDrill()
 		text = "Write the name",
 		icon = "quill",
 		variant = "primary",
-		Size = UDim2.new(1, 0, 0, 56),
+		Size = UDim2.new(1, 0, 0, math.max(56, Kit.Tokens.touch)),
 		LayoutOrder = 4,
 		Parent = body,
 	}, function()
@@ -243,7 +243,7 @@ local function warrantDrill()
 		text = "Arrest",
 		icon = "cuffs",
 		variant = "primary",
-		Size = UDim2.new(1, 0, 0, 56),
+		Size = UDim2.new(1, 0, 0, math.max(56, Kit.Tokens.touch)),
 		LayoutOrder = 5,
 		Parent = body,
 	}, function()
@@ -278,7 +278,7 @@ local function eyesDrill()
 		text = "Look at the dummies",
 		icon = "eye",
 		variant = "primary",
-		Size = UDim2.new(1, 0, 0, 56),
+		Size = UDim2.new(1, 0, 0, math.max(56, Kit.Tokens.touch)),
 		LayoutOrder = 3,
 		Parent = body,
 	}, function()

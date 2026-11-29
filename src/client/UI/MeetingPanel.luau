@@ -90,7 +90,7 @@ local function buildArrest()
 		variant = "primary",
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(1, 0, 0, 56),
+		Size = UDim2.new(1, 0, 0, math.max(56, Kit.Tokens.touch)),
 		Parent = body,
 	}, function()
 		if not suspect then
