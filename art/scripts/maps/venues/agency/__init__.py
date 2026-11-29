@@ -10,7 +10,7 @@ exported with it (src/server/Maps/Scenes/Agency/). The layout is in plan.py.
 """
 
 from maps import catalog, city
-from maps.venues.agency import clutter, fit, gameplay, lower, mood, outside, shell, upper
+from maps.venues.agency import clutter, fit, gameplay, lower, mood, outside, shell, tidy, upper
 from maps.venues.agency import plan as P
 
 FORMAT = 2
@@ -100,6 +100,7 @@ def build(s):
     upper.build(s, g)
     shell.flush(s)  # the curtain wall, now that every inner wall is known (a mullion where one meets the glass)
     clutter.build(s)
+    tidy.build(s)
     outside.build(s)
     gameplay.build(s)
     mood.build(s)

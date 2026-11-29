@@ -64,29 +64,47 @@ def _grit(r, shape):
     return np.clip(n / (3.0 * n.std() + 1e-6), -1.0, 1.0)
 
 
-def _stain(r):
-    """Cell 1: damp under a pipe joint: a wide patch, darkest just under the collar, fading down and out, no hard line.
-    Two lessons from Roblox (2026-11-26): thin run streaks read as a black crack, and the engine's alpha acts close to a
-    cut-off near 0.5 (a soft 0.3 to 0.6 fan showed as a small hard dot, the rest invisible). So the patch is drawn above that
-    line over a wide ragged area in a colour only a little darker than a wall, with an uneven edge from noise, and it still
-    fades smoothly where the engine does blend."""
-    shape = (CELL, CELL)
-    yy, xx = np.mgrid[0:CELL, 0:CELL].astype(np.float32)
-    depth = (CELL - yy) / CELL  # 0 at the top (the joint), 1 at the foot
-    sway = 6.0 * np.sin(depth * 3.0 + r.uniform(0, 6))
-    half = 52.0 + 44.0 * np.sqrt(depth)  # a fan that widens as it falls (px; the cell is 256 wide)
-    d = np.abs(xx - CELL / 2 - sway) / half
+# The walls a stain lands on (the base colours of PlasterLight, PlasterGrey, PlasterDark and ConcreteDark (a middle), TileMetroGrey in scanlib): the stain
+# cell holds one 2 x 2 stud patch per wall family, each drawn in a darker, slightly duller version of that wall.
+STAIN_WALLS = {"light": (150, 144, 132), "grey": (104, 110, 120), "dark": (56, 58, 63), "pale": (150, 154, 156)}
+STAIN_TONES = tuple(STAIN_WALLS)  # a stain's variant is its index here (kit.wear_quad: quadrant k of the stain cell)
+STAIN_N = 128  # a variant's pixels a side (2 studs at 64 pixels a stud)
+
+
+def _edge_n(n):
+    ramp = grime._smooth(np.minimum(np.arange(n), np.arange(n)[::-1]) / 6.0)
+    return ramp[:, None] * ramp[None, :]
+
+
+def _stain(r, wall, n=STAIN_N):
+    """One variant of cell 1: damp under a pipe joint on a wall of colour `wall`. Roblox treats this sheet's alpha almost
+    as a cut-off near 0.5 (a smooth fade never showed, 2026-11-26), so the softness is carried by COLOUR, not alpha: the
+    patch is opaque wherever it is more than a trace, and its colour runs from the wall's own colour at the rim to a
+    darker, slightly duller version of it at the heart, so the rim vanishes into the wall and the edge reads soft. A darker
+    tide line sits just inside the rim, and fine grit breaks the rim up for the case where alpha is blended after all."""
+    shape = (n, n)
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    depth = (n - yy) / n  # 0 at the top (the joint), 1 at the foot
+    sway = 3.0 * np.sin(depth * 3.0 + r.uniform(0, 6))
+    half = 0.2 * n + 0.17 * n * np.sqrt(depth)  # a fan that widens as it falls
+    d = np.abs(xx - n / 2 - sway) / half
     fan = 1.0 - grime._smooth(d)
     fall = (1.0 - grime._smooth((depth - 0.3) / 0.65)) * grime._smooth(depth / 0.1)
-    rag = 0.5 + 0.5 * np.tanh(2.2 * grime._periodic(r, shape, 1.1))  # 0..1, uneven at about a quarter stud
-    base = np.clip(1.25 * fan * fall * (0.6 + 0.8 * rag), 0.0, 1.0)
-    # A stippled fringe: where the patch is thinning, fine noise pushes single dots across the engine's cut-off, so the
-    # edge breaks up into grit and reads soft from a few studs away instead of as a clean outline.
+    rag = 0.5 + 0.5 * np.tanh(2.2 * grime._periodic(r, shape, 1.1))
+    dens = np.clip(1.25 * fan * fall * (0.6 + 0.8 * rag), 0.0, 1.0)  # how damp: 0 dry .. 1 soaked
     hf = _grit(r, shape)
-    fringe = np.minimum(base * 4.0, 1.0) * (1.0 - base)
-    alpha = np.clip(base + 1.1 * hf * fringe, 0.0, 0.85)
-    alpha = grime._blur(alpha, 0.6)
-    return alpha * _edge(), (118, 110, 100)
+    edge = dens + 0.12 * hf * np.minimum(dens * 5.0, 1.0)  # a stippled rim
+    alpha = np.where(edge > 0.10, 0.92, 0.0).astype(np.float32)
+    w = np.array(wall, dtype=np.float32)
+    luma = float(w @ np.array([0.3, 0.59, 0.11], dtype=np.float32))
+    heart = (w * 0.75 + luma * 0.25) * 0.72  # darker, a quarter duller
+    heart = heart * np.array([1.0, 0.97, 0.90], dtype=np.float32)  # damp plaster goes a touch brown
+    mix = grime._smooth(np.clip(dens / 0.65, 0.0, 1.0))[..., None]
+    rgb = w * (1.0 - mix) + heart * mix
+    tide = np.exp(-(((dens - 0.2) / 0.07) ** 2))[..., None] * 0.13  # the line where the water stopped
+    rgb = rgb * (1.0 - tide) + (rgb * 0.8) * tide
+    rgb = rgb * (1.0 + 0.035 * hf[..., None])  # the wall's own grain
+    return alpha * _edge_n(n), np.clip(rgb, 0, 255) / 255.0
 
 
 def _switch(r):
@@ -134,9 +152,16 @@ def build(seed=21):
     """The sheet as an RGBA float array (SIZE x SIZE x 4, rows from the bottom), sRGB values."""
     r = np.random.default_rng(seed)
     sheet = np.zeros((SIZE, SIZE, 4), dtype=np.float32)
-    for k, make in enumerate((_scuff, _stain, _switch, _tape)):
-        alpha, rgb = make(r)
+    for k, make in enumerate((_scuff, None, _switch, _tape)):
         c, row = k % 2, k // 2
+        if make is None:  # the stain cell: four patches, one per wall family (STAIN_TONES), STAIN_N pixels a side
+            for v, tone in enumerate(STAIN_TONES):
+                alpha, rgb = _stain(r, STAIN_WALLS[tone])
+                y0, x0 = row * CELL + (v // 2) * STAIN_N, c * CELL + (v % 2) * STAIN_N
+                sheet[y0:y0 + STAIN_N, x0:x0 + STAIN_N, 3] = alpha
+                sheet[y0:y0 + STAIN_N, x0:x0 + STAIN_N, :3] = rgb
+            continue
+        alpha, rgb = make(r)
         sheet[row * CELL:(row + 1) * CELL, c * CELL:(c + 1) * CELL, 3] = alpha
         sheet[row * CELL:(row + 1) * CELL, c * CELL:(c + 1) * CELL, :3] = np.array(rgb, dtype=np.float32) / 255.0
     return sheet

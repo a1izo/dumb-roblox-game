@@ -24,6 +24,23 @@ FLAT = {
     # Painted service pipes (kit.pipe_run): flat, no texture. The Steel scan tiled over a thin pipe read as lumpy white-grey
     # marble up close in Roblox (2026-11-26), and a flat colour costs no megapixels.
     "PipeSteel": ("Metal", (128, 132, 140), 0, 0.08),
+    # Small things set on top of other things (graphics plan phase 12, step 4): cartons, manila folders, mugs and coffee,
+    # coats, books. Flat colours, so they cost no megapixels.
+    "Cardboard": ("SmoothPlastic", (168, 130, 88), 0, 0),
+    "CardboardDark": ("SmoothPlastic", (134, 100, 66), 0, 0),
+    "Manila": ("SmoothPlastic", (208, 184, 126), 0, 0),
+    "MugWhite": ("SmoothPlastic", (222, 220, 212), 0, 0.05),
+    "MugBlue": ("SmoothPlastic", (52, 86, 128), 0, 0.05),
+    "Coffee": ("SmoothPlastic", (38, 24, 16), 0, 0.1),
+    "CoatTan": ("SmoothPlastic", (150, 124, 90), 0, 0),
+    "CoatNavy": ("SmoothPlastic", (36, 42, 62), 0, 0),
+    "CoatGrey": ("SmoothPlastic", (88, 90, 96), 0, 0),
+    "BagBrown": ("SmoothPlastic", (84, 54, 36), 0, 0.02),  # the campus satchel: leather colour without the Leather texture (megapixels)
+    "CoatWhite": ("SmoothPlastic", (216, 216, 208), 0, 0),
+    "BookRed": ("SmoothPlastic", (122, 40, 36), 0, 0),
+    "BookGreen": ("SmoothPlastic", (48, 84, 62), 0, 0),
+    "BookBlue": ("SmoothPlastic", (40, 58, 104), 0, 0),
+    "BookTan": ("SmoothPlastic", (170, 148, 106), 0, 0),
     # Tokyo's metro line colours, painted: the band round the station hall and the route map's lines.
     "LinePurple": ("SmoothPlastic", (98, 64, 150), 0, 0.05),
     "LineGreen": ("SmoothPlastic", (54, 140, 84), 0, 0.05),

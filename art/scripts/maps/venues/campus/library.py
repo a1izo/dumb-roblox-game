@@ -70,9 +70,9 @@ def rooms(s):
     s.box("Wood", ((72.0 + X1) / 2, GY + 0.1, P.GALLERY[3] - 0.1), (X1 - 72.0, 0.2, 0.3))
     # Partitions: circulation | microfilm; the reading room's west wall; stacks | reading room;
     # rare books | gallery.
-    fit.partition(s, (X0, -64.0), (72.0, -64.0), 0.0, C, "PlasterLight", "PlasterLight", doors=[(66.0 - X0, 4.4)])
+    fit.partition(s, (X0, -64.0), (72.0, -64.0), 0.0, C, "PlasterLight", "PlasterLight", doors=[(66.0 - X0, 4.4)], wear=True)
     fit.partition(s, (72.0, Z0), (72.0, Z1), 0.0, H, "PlasterLight", "PlasterLight",
-                  doors=[(-96.0 - Z0, 4.4), (-52.0 - Z0, 8.0)])
+                  doors=[(-96.0 - Z0, 4.4), (-52.0 - Z0, 8.0)], wear=True)
     fit.partition(s, (72.0, -84.0), (X1, -84.0), 0.0, SLAB, "WoodPanel", "WoodPanel",
                   doors=[(89.0 - 72.0, 4.4), (131.0 - 72.0, 4.4)])
     fit.partition(s, (72.0, -84.0), (X1, -84.0), GY, H, "PlasterLight", "WoodPanel", doors=[(110.0 - 72.0, 4.4)],

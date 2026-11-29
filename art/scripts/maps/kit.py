@@ -130,6 +130,7 @@ def grime(s, a, t, outward, length, spans, doors, ops, base, seed):
 # "wear": True gets up to three, of three different kinds in a row, picked by a hash of where the wall stands.
 
 WEAR = "WearOffice"
+STAIN_TONES = ("light", "grey", "dark", "pale")  # = wear.STAIN_TONES (that file needs Blender to import)
 WEAR_CELLS = {"scuff": 0, "stain": 1, "switch": 2, "tape": 3}
 # A venue that cannot afford the wear sheet's megapixels ("wear": "grime" in a trim spec) wears the grime sheet's own cells
 # instead: kicks for scuffs, spots and runs for a stain, the soft rub round a switch; no tape marks.
@@ -138,8 +139,10 @@ WEAR_OFFSET = 0.07  # off a bare face (the grime is 0.03: two alpha layers withi
 PLATE = (0.34, 0.55, 0.12)  # a light switch's plate: across, up, deep
 
 
-def wear_quad(s, kind, a, b, y0, y1, out, flip=False, sheet=None):
-    """One mark of the wear sheet on an upright face from ground point a to b (x, z), facing out (x, z), between y0 and y1."""
+def wear_quad(s, kind, a, b, y0, y1, out, flip=False, sheet=None, tone="light"):
+    """One mark of the wear sheet on an upright face from ground point a to b (x, z), facing out (x, z), between y0 and y1.
+    tone: the wall family a stain lands on, one of wear.STAIN_TONES ("light", "grey", "dark", "pale"): the stain cell holds
+    a patch drawn for each."""
     if sheet == "grime":
         cell = GRIME_WEAR_CELLS.get(kind)
         if cell is not None:
@@ -148,10 +151,14 @@ def wear_quad(s, kind, a, b, y0, y1, out, flip=False, sheet=None):
         return
     cell = WEAR_CELLS[kind]
     c, row = cell % 2, cell // 2
-    u0, u1 = (c * 0.5, c * 0.5 + 0.5)
+    u0, u1, v0, v1 = c * 0.5, c * 0.5 + 0.5, row * 0.5, row * 0.5 + 0.5
+    if kind == "stain":  # one quadrant of the cell, drawn for this wall family
+        q = STAIN_TONES.index(tone)
+        u0, v0 = u0 + (q % 2) * 0.25, v0 + (q // 2) * 0.25
+        u1, v1 = u0 + 0.25, v0 + 0.25
     if flip:
         u0, u1 = u1, u0
-    overlay(s, a, b, y0, y1, out, u0, u1, row * 0.5, row * 0.5 + 0.5, sheet=WEAR)
+    overlay(s, a, b, y0, y1, out, u0, u1, v0, v1, sheet=WEAR)
 
 
 def _clash(ops, u0, u1, y0, y1, base):
@@ -215,7 +222,7 @@ def wear(s, a, t, outward, length, spans, doors, ops, base, seed, dado=False, sh
 
 
 def pipe_run(s, a, b, y, out, radius=0.2, off=0.38, mat="PipeSteel", clamp="DarkMetal", step=6.0, joint=9.0, seed=0,
-             sheet=None):
+             sheet=None, tone="light"):
     """A run of pipe along a wall face from ground point a to b (x, z) at height y, standing `off` out from the face
     (out: the unit vector away from the wall): clamps every `step` studs, a collar at every joint, and a damp stain on
     the wall under the first two or three collars. 8-sided: about 250 triangles a 25-stud run."""
@@ -244,7 +251,7 @@ def pipe_run(s, a, b, y, out, radius=0.2, off=0.38, mat="PipeSteel", clamp="Dark
     for u in joints[:3]:
         if r.random() < 0.75:
             wear_quad(s, "stain", at(u - 1.0, WEAR_OFFSET), at(u + 1.0, WEAR_OFFSET), y - radius * 1.4 - 2.1,
-                      y - radius * 1.4 - 0.1, out, flip=r.random() < 0.5, sheet=sheet)
+                      y - radius * 1.4 - 0.1, out, flip=r.random() < 0.5, sheet=sheet, tone=tone)
 
 
 def trims(s, a, t, outward, spans, height, spec, base=0.0):

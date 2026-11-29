@@ -16,6 +16,12 @@ Y = P.L2
 C = P.CEIL2
 
 
+def partition(*args, **kw):
+    """fit.partition with wear marks on both faces (graphics plan phase 12), unless the call says wear=False."""
+    kw.setdefault("wear", True)
+    return fit.partition(*args, **kw)
+
+
 # Everything placed from here stands on 39F's floor unless told otherwise.
 def prop(s, key, x, z, rot=0.0, scale=1.0, y=None):
     s.prop(key, x, z, rot, scale, Y if y is None else y)
@@ -54,9 +60,9 @@ def floors(s):
 
 
 def forensics(s):
-    fit.partition(s, (-100.0, -48.0), (-50.0, -48.0), Y, C, "PlasterLight", "PlasterGrey",
+    partition(s, (-100.0, -48.0), (-50.0, -48.0), Y, C, "PlasterLight", "PlasterGrey",
                   doors=[(12.0, 5.0), (40.0, 5.0)], glass="clear")
-    fit.partition(s, (-50.0, -75.0), (-50.0, -48.0), Y, C, "ConcreteDark", "PlasterLight")
+    partition(s, (-50.0, -75.0), (-50.0, -48.0), Y, C, "ConcreteDark", "PlasterLight")
     station(s, "Fingerprint", "Print Analyzer", -86.0, -70.8, 180, prop="StationPrintKit")
     station(s, "Forensics", "Trace Analysis Bench", -66.0, -70.8, 180, prop="StationLabBench")
     for z in (-70.0, -62.0):
@@ -94,11 +100,16 @@ def forensics(s):
                        spacing=12.5, flicker=[(-66.0, -66.0)], color=fit.COOL, brightness=1.15,
                        shadows=[(-86.0, -66.0)])
     fit.plaque(s, -88.0, Y + 10.6, -47.7, 180, 6.0, 0.9, "鑑識課 FORENSICS")
+    # Surface detail (graphics plan phase 12): conduit down the east wall over the light box and the evidence fridge, a notice
+    # and the clock on the stretch of it between the light box and the corner (the south wall is glass).
+    kit.pipe_run(s, (-50.3, -74.4), (-50.3, -48.6), C - 1.1, (-1.0, 0.0), seed=7, tone="light")
+    fit.notice(s, -50.3, -55.0, (-1.0, 0.0), Y + 6.0, 1.0, 4)
+    prop(s, "WallClock", -50.6, -51.8, 90, 0.6, Y + 9.0)
 
 
 def lockup(s):
-    fit.partition(s, (-50.0, -48.0), (-16.0, -48.0), Y, C, "ConcreteDark", "PlasterGrey", doors=[(17.0, 4.4)])
-    fit.partition(s, (-16.0, -75.0), (-16.0, -48.0), Y, C, "PlasterGrey", "ConcreteDark")
+    partition(s, (-50.0, -48.0), (-16.0, -48.0), Y, C, "ConcreteDark", "PlasterGrey", doors=[(17.0, 4.4)])
+    partition(s, (-16.0, -75.0), (-16.0, -48.0), Y, C, "PlasterGrey", "ConcreteDark")
     for x in (-44.0, -35.0, -26.0):
         prop(s, "EvidenceCage", x, -71.9, 180)
     for z in (-62.0,):
@@ -112,12 +123,16 @@ def lockup(s):
                        spacing=11.0, color=lightbook.OFFICE, brightness=0.9, range_=18, flicker=[(-38.0, -55.0)],
                        shadows=[(-38.0, -68.0)])
     fit.plaque(s, -33.0, Y + 10.6, -47.7, 180, 6.0, 0.9, "証拠品保管庫 EVIDENCE")
+    # Conduit down the east wall (concrete, painted over the wall to the servers), the notices by the door.
+    kit.pipe_run(s, (-16.3, -74.4), (-16.3, -48.6), C - 1.1, (-1.0, 0.0), seed=8, tone="dark")
+    for x, idx in ((-28.8, 4), (-21.4, 1)):
+        fit.notice(s, x, -48.3, (0.0, -1.0), Y + 6.0, 1.0, idx)
 
 
 def server_room(s):
-    fit.partition(s, (-16.0, -48.0), (30.0, -48.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(9.0, 4.4)],
+    partition(s, (-16.0, -48.0), (30.0, -48.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(9.0, 4.4)],
                   glass="clear", spans=[(12.0, 45.4)])
-    fit.partition(s, (30.0, -75.0), (30.0, -48.0), Y, C, "PlasterGrey", "PlasterGrey")
+    partition(s, (30.0, -75.0), (30.0, -48.0), Y, C, "PlasterGrey", "PlasterGrey")
     for row_z, rot in ((-71.5, 180), (-63.5, 0), (-60.2, 180)):
         for k in range(8):
             prop(s, "ServerRack", 3.0 + k * 3.1, row_z, rot)
@@ -135,10 +150,14 @@ def server_room(s):
                        shadows=[(14.0, -52.0)])
     s.sound("mapServerHum", (14.0, Y + 6.0, -66.0), 34.0, 0.3)
     fit.plaque(s, -7.0, Y + 10.6, -47.7, 180, 6.0, 0.9, "サーバー室 SERVERS")
+    # Conduit down the east wall behind the last rack, the notices by the door.
+    kit.pipe_run(s, (29.7, -74.4), (29.7, -48.6), C - 1.1, (-1.0, 0.0), seed=9, tone="grey")
+    for x, idx in ((-11.6, 4), (-14.6, 0)):
+        fit.notice(s, x, -48.3, (0.0, -1.0), Y + 6.0, 1.0, idx)
 
 
 def archive(s):
-    fit.partition(s, (30.0, -48.0), (100.0, -48.0), Y, C, "PlasterGrey", "PlasterLight", doors=[(10.0, 4.4), (50.0, 4.4)],
+    partition(s, (30.0, -48.0), (100.0, -48.0), Y, C, "PlasterGrey", "PlasterLight", doors=[(10.0, 4.4), (50.0, 4.4)],
                   glass="frosted", spans=[(13.0, 47.2)])
     # Rolling shelving in columns north to south, aisles between them.
     for x in (54.0, 61.0, 68.0, 75.0, 82.0, 89.0):
@@ -158,6 +177,11 @@ def archive(s):
                        spacing=11.5, dead=[(71.0, -64.0)], color=lightbook.OFFICE, brightness=0.9, range_=18,
                        shadows=[(60.0, -64.0)])
     fit.plaque(s, 40.0, Y + 10.6, -47.7, 180, 5.0, 0.9, "資料室 ARCHIVE")
+    # Conduit along the corridor wall above the frosted glass east of the second door, the notices by the doors, a clock.
+    kit.pipe_run(s, (84.0, -48.3), (99.4, -48.3), C - 1.1, (0.0, -1.0), seed=10, tone="grey")
+    for x, idx in ((35.0, 0), (33.0, 5), (84.8, 4)):
+        fit.notice(s, x, -48.3, (0.0, -1.0), Y + 6.0, 1.0, idx)
+    prop(s, "WallClock", 92.0, -48.6, 0, 0.7, Y + 10.2)
 
 
 # The east, the director ------------------------------------------------------------------------------------
@@ -165,13 +189,13 @@ def archive(s):
 
 def canteen(s):
     # (solid where the corridor's mouth wall meets it, at z -6: a pane ran through that wall)
-    fit.partition(s, (50.0, -48.0), (50.0, 16.3), Y, C, "PlasterLight", "PlasterGrey", doors=[(18.0, 5.0), (54.0, 5.0)],
+    partition(s, (50.0, -48.0), (50.0, 16.3), Y, C, "PlasterLight", "PlasterGrey", doors=[(18.0, 5.0), (54.0, 5.0)],
                   glass="clear", spans=[(0.6, 15.0), (21.0, 40.5), (43.5, 51.0), (57.0, 63.7)])
     # (In two: the deck's short stretch with the canteen's door, then the director's office, its side in damask like
     # the office's west wall.)
-    fit.partition(s, (50.3, 16.0), (60.0, 16.0), Y, C, "PlasterLight", "PlasterGrey", doors=[(4.7, 4.4)])
-    fit.partition(s, (60.0, 16.0), (100.0, 16.0), Y, C, "PlasterLight", "Damask", glass="frosted", spans=[(0.4, 39.4)],
-                  core="PlasterLight")
+    partition(s, (50.3, 16.0), (60.0, 16.0), Y, C, "PlasterLight", "PlasterGrey", doors=[(4.7, 4.4)])
+    partition(s, (60.0, 16.0), (100.0, 16.0), Y, C, "PlasterLight", "Damask", glass="frosted", spans=[(0.4, 39.4)],
+                  core="PlasterLight", wear=False)
     prop(s, "MealTicketMachine", 53.2, -45.6, 180)
     top = fit.counter(s, 70.5, -45.8, 180, 11.0, d=2.4, y=Y, top="WhiteTrim", body="WoodPanel")
     prop(s, "CoffeeMachine", 68.0, -45.9, 180, 1.0, top)
@@ -191,12 +215,16 @@ def canteen(s):
                        [(70.0, -44.0), (62.0, -27.0), (84.0, -20.0), (62.0, -6.0)],
                        spacing=12.5, dead=[(84.0, 1.0)], brightness=1.05, shadows=[(62.0, -27.0)])
     fit.plaque(s, 49.7, Y + 10.6, -40.0, 90, 5.0, 0.9, "食堂 CANTEEN")
+    # (a clock on the narrow solid stretch of the west wall where the corridor's mouth wall meets it, a notice by the door at the
+    # deck's end)
+    prop(s, "WallClock", 50.6, -6.0, -90, 0.7, Y + 8.6)
+    fit.notice(s, 58.8, 15.7, (0.0, -1.0), Y + 6.0, 1.0, 5)
 
 
 def director(s):
     # The west wall: dark red damask over walnut panelling, the frosted glass onto the deck through it.
-    fit.partition(s, (60.0, 16.0), (60.0, 75.0), Y, C, "Damask", "PlasterGrey", doors=[(14.0, 4.4)], glass="frosted",
-                  spans=[(18.0, 52.0)], core="WoodPanel", dado_n=("WoodPanel", "Wood", 3.2))
+    partition(s, (60.0, 16.0), (60.0, 75.0), Y, C, "Damask", "PlasterGrey", doors=[(14.0, 4.4)], glass="frosted",
+                  spans=[(18.0, 52.0)], core="WoodPanel", dado_n=("WoodPanel", "Wood", 3.2), wear=False)
     prop(s, "ExecutiveDesk", 80.0, 34.0, 0)
     s.light("point", (82.3, Y + 4.2, 33.7), fit.LAMP, 14, 0.9)  # the desk's lamp
     prop(s, "OfficeChair", 80.0, 37.3, 0)
@@ -231,7 +259,7 @@ def director(s):
 
 
 def analysts(s):
-    fit.partition(s, (-16.0, -6.0), (-16.0, 40.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(12.0, 5.0), (36.0, 5.0)],
+    partition(s, (-16.0, -6.0), (-16.0, 40.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(12.0, 5.0), (36.0, 5.0)],
                   glass="clear")
     rows = [(-90.0, -36.0), (-58.0, -36.0), (-30.0, -36.0), (-90.0, -14.0), (-58.0, -18.0), (-30.0, -18.0),
             (-90.0, 12.0), (-58.0, 18.0), (-30.0, 20.0)]
@@ -262,9 +290,9 @@ def analysts(s):
 
 def training(s):
     # (Painted dark below a black rail on the room's side, as the security office below it is.)
-    fit.partition(s, (-100.0, 40.0), (-16.0, 40.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(16.0, 5.0), (70.0, 5.0)],
+    partition(s, (-100.0, 40.0), (-16.0, 40.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(16.0, 5.0), (70.0, 5.0)],
                   glass="clear", dado_s=("PlasterDark", "BlackTrim"))
-    fit.partition(s, (-16.0, 40.0), (-16.0, 75.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(20.0, 5.0)], glass="blinds",
+    partition(s, (-16.0, 40.0), (-16.0, 75.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(20.0, 5.0)], glass="blinds",
                   spans=[(0.6, 3.6), (23.3, 34.4)], dado_s=("PlasterDark", "BlackTrim"))
     # The east wall's solid stretch: the Bureau's citations and the tower's blueprint framed; the clock over the glass.
     for z, index in ((46.5, 0), (50.5, 3), (54.5, 1)):
@@ -325,11 +353,15 @@ def ops(s):
 def corridor(s):
     # Walls where the floor changes (the owner, 2026-11-01): the analysts' carpet ran straight into the corridor's
     # along the whole west leg, and the corridor's mouths lay open onto the deck. Doorways as on 38F.
-    fit.partition(s, (-16.0, -48.0), (-16.0, -6.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(12.0, 5.0), (38.0, 5.0)])
+    partition(s, (-16.0, -48.0), (-16.0, -6.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(12.0, 5.0), (38.0, 5.0)])
     for x0, x1 in ((-16.0, -8.0), (42.0, 50.0)):
-        fit.partition(s, (x0, -6.0), (x1, -6.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(4.0, 5.0)])
+        partition(s, (x0, -6.0), (x1, -6.0), Y, C, "PlasterGrey", "PlasterGrey", doors=[(4.0, 5.0)])
     corridor_lights(s, C)
     kit.extinguisher(s, P.CORE[2] + 0.5, -24.0, -90, Y)
+    # Conduit down the corridor's west wall as on 38F, a notice by each doorway.
+    kit.pipe_run(s, (-15.7, -47.0), (-15.7, -7.0), C - 1.1, (1.0, 0.0), seed=12, tone="grey")
+    for z, idx in ((-24.0, 0), (-42.5, 4)):
+        fit.notice(s, -15.7, z, (1.0, 0.0), Y + 6.0, 1.0, idx)
 
 
 def build(s, g):

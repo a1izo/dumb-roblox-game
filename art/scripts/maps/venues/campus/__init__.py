@@ -12,7 +12,7 @@ exported with it (src/server/Maps/Scenes/Campus/). The layout is in plan.py."""
 
 from maps import catalog, city
 from maps.venues.campus import (auditorium, clutter, faculties, fit, gameplay, ground, grounds, library, masonry, mood,
-                                outside, student)
+                                outside, student, tidy)
 from maps.venues.campus import plan as P
 
 FORMAT = 2
@@ -98,6 +98,7 @@ def build(s):
     # and the booth stood as a roof on posts. Whatever was queued since is built here.)
     masonry.flush(s)
     clutter.build(s)
+    tidy.build(s)
     outside.build(s, g)
     gameplay.build(s)
     mood.build(s)

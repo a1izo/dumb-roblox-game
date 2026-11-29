@@ -109,7 +109,7 @@ def security(s):
                        flicker=[(-80.0, -66.0)], color=fit.COOL, brightness=0.85, shadows=[(-84.0, -57.0)])
     fit.plaque(s, -86.0, 10.6, -47.7, 180, 5.2, 0.9, "警備室 SECURITY")
     # Conduit along the south wall above the blinds, running into the bulkhead's side (the cables go on over the monitors).
-    kit.pipe_run(s, (-99.4, -48.3), (-61.8, -48.3), C - 1.1, (0.0, -1.0), seed=1)
+    kit.pipe_run(s, (-99.4, -48.3), (-61.8, -48.3), C - 1.1, (0.0, -1.0), seed=1, tone="grey")
 
 
 def observation(s):
@@ -183,7 +183,7 @@ def interviews(s):
     kit.wall_clock(s, -26.0, 10.6, -57.7, 180, 0.9)
     # Conduit along the interview rooms' wall, notices by the doors: the fire notice, the roster, a memo, the sign for
     # authorised persons.
-    kit.pipe_run(s, (-43.6, -57.7), (-8.4, -57.7), C - 1.1, (0.0, 1.0), seed=2)
+    kit.pipe_run(s, (-43.6, -57.7), (-8.4, -57.7), C - 1.1, (0.0, 1.0), seed=2, tone="grey")
     for x, idx in ((-38.9, 4), (-31.1, 0), (-21.1, 1), (-12.9, 2)):
         fit.notice(s, x, -57.7, (0.0, 1.0), 6.0, 1.0, idx)
     for x, idx in ((-33.8, 5), (-26.3, 0)):
@@ -209,7 +209,7 @@ def copy_room(s):
     s.sheet(8.0, 2.8, -60.0, spare=True)
     s.prop("TrashCan", 21.8, -66.0, 0)
     # Conduit down the wall onto the lockers, the fire notice, a memo and a clock on it.
-    kit.pipe_run(s, (23.7, -74.0), (23.7, -49.0), C - 1.1, (-1.0, 0.0), seed=3)
+    kit.pipe_run(s, (23.7, -74.0), (23.7, -49.0), C - 1.1, (-1.0, 0.0), seed=3, tone="light")
     fit.notice(s, 23.7, -56.0, (-1.0, 0.0), 6.0, 1.0, 0)
     fit.notice(s, 23.7, -69.0, (-1.0, 0.0), 6.0, 1.0, 2)
     s.prop("WallClock", 23.4, -62.5, 90, 0.6, 9.0)
@@ -234,7 +234,7 @@ def lockers(s):
                        shadows=[(37.0, -64.0)])
     fit.plaque(s, 37.0, 10.6, -47.7, 180, 5.4, 0.9, "更衣室 LOCKERS")
     # Conduit along the wall over the benches, the fire notice by the door, the sign for authorised persons, a clock.
-    kit.pipe_run(s, (24.6, -48.3), (49.4, -48.3), C - 1.1, (0.0, -1.0), seed=4)
+    kit.pipe_run(s, (24.6, -48.3), (49.4, -48.3), C - 1.1, (0.0, -1.0), seed=4, tone="pale")
     fit.notice(s, 40.3, -48.3, (0.0, -1.0), 6.0, 1.0, 0)
     fit.notice(s, 33.7, -48.3, (0.0, -1.0), 6.0, 1.0, 4)
     s.prop("WallClock", 29.5, -48.6, 0, 0.7, 9.4)
@@ -275,7 +275,7 @@ def break_room(s):
     fit.plaque(s, 64.0, 10.6, -40.4, 0, 5.0, 0.9, "休憩室 BREAK ROOM")
     # Conduit along the west wall over the vending machines (the kitchenette's supply), the fire notice by the door, the
     # cleaning rota by the other one.
-    kit.pipe_run(s, (50.3, -74.4), (50.3, -40.6), C - 1.1, (1.0, 0.0), seed=5)
+    kit.pipe_run(s, (50.3, -74.4), (50.3, -40.6), C - 1.1, (1.0, 0.0), seed=5, tone="light")
     fit.notice(s, 50.3, -49.0, (1.0, 0.0), 6.0, 1.0, 0)
     fit.notice(s, 80.0, -40.3, (0.0, -1.0), 6.0, 1.0, 5)
 
@@ -494,7 +494,7 @@ def corridor(s):
     corridor_lights(s, C)
     kit.extinguisher(s, P.CORE[0] - 0.5, -36.0, 90)
     # Conduit down the bullpen's wall, a fire notice between the two doorways.
-    kit.pipe_run(s, (-15.7, -47.0), (-15.7, 1.0), C - 1.1, (1.0, 0.0), seed=6)
+    kit.pipe_run(s, (-15.7, -47.0), (-15.7, 1.0), C - 1.1, (1.0, 0.0), seed=6, tone="grey")
     fit.notice(s, -15.7, -24.0, (1.0, 0.0), 6.0, 1.0, 0)
     kit.extinguisher(s, P.CORE[2] + 0.5, -24.0, -90)
     fit.exit_sign(s, P.CORE[0] - 0.5, 10.0, -20.0, 90)
