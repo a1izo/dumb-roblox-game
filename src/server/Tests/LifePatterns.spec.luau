@@ -75,6 +75,16 @@ return function(t)
 			end
 		end)
 
+		it("runs a wall clock's hands round at a steady, shared pace", function()
+			expect(LifePatterns.clockMinutes(0)).to.equal((22 * 60 + 40) % 720)
+			expect(LifePatterns.clockMinutes(600)).to.equal((22 * 60 + 40 + 60) % 720)
+			local hour, minute = LifePatterns.handAngles(3 * 60 + 15)
+			expect(math.abs(minute - math.pi / 2) < 1e-9).to.equal(true)
+			expect(math.abs(hour - (3.25 / 12) * 2 * math.pi) < 1e-9).to.equal(true)
+			local _, wrapped = LifePatterns.handAngles(60)
+			expect(wrapped).to.equal(0)
+		end)
+
 		it("gives a place the same phase every time, inside its span", function()
 			local a = LifePatterns.phaseOf(12.5, -40, 9)
 			expect(a).to.equal(LifePatterns.phaseOf(12.5, -40, 9))

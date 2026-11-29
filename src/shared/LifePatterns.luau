@@ -100,6 +100,22 @@ function LifePatterns.sway(t: number, period: number, phase: number): number
 	return 0.75 * math.sin(a) + 0.25 * math.sin(1.7 * a + 1.3)
 end
 
+-- The time a wall clock shows (the clocks in HQ and the campus), as minutes past midnight, for a server time in seconds:
+-- 22:40 at second 0, then one game minute every ten seconds (a quiet hour in about ten minutes, which is about one
+-- investigation), the same on every client. Wraps every twelve hours.
+local CLOCK_START = 22 * 60 + 40
+local CLOCK_RATE = 0.1 -- game minutes a second
+function LifePatterns.clockMinutes(serverNow: number): number
+	return (CLOCK_START + serverNow * CLOCK_RATE) % 720
+end
+
+-- The angles (radians, clockwise from twelve) of a clock's hour and minute hands at `minutes` past midnight.
+function LifePatterns.handAngles(minutes: number): (number, number)
+	local hour = ((minutes / 60) % 12) / 12 * 2 * math.pi
+	local minute = (minutes % 60) / 60 * 2 * math.pi
+	return hour, minute
+end
+
 -- A steady number from 0 up to `span` for a place (its x and z), so the same thing always gets the same phase.
 function LifePatterns.phaseOf(x: number, z: number, span: number): number
 	local value = math.sin(x * 12.9898 + z * 78.233) * 43758.5453
