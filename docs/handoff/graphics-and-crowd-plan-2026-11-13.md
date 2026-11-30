@@ -1,4 +1,6 @@
-﻿# Graphics plan, part two, and the Tokyo crowd's logic
+﻿> **Superseded 2026-11-30 by plans 14 and 15 in [plans-2026-11-30](plans-2026-11-30/README.md) for the floor and wall sheen still wanted; the other work was carried out 2026-11-13 to 2026-11-29 (status tables at the end).**
+
+# Graphics plan, part two, and the Tokyo crowd's logic
 
 Written 2026-11-13 for another agent to carry out. The owner's words: "something like this for photo ref, and do all
 of those, and while youre at it fix the logic of the npcs on the tokyo map".

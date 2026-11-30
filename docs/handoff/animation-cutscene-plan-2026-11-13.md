@@ -1,3 +1,5 @@
+> **Superseded 2026-11-30 by [plans-2026-11-30](plans-2026-11-30/README.md) (plans 04 to 13) for what is left to do. Its tools and Part 3, the loop, are still the method.**
+
 # Animation and cutscene plan: from stiff to cinematic
 
 Written 2026-11-13 for another agent to carry out. The owner's words: "everything besides the muerto intro cutscene

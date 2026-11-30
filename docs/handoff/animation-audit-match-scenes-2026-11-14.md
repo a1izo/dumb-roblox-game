@@ -1,3 +1,5 @@
+> **Finished 2026-11-14 (the audit and the watch). The revamps it feeds are plans 08 to 10 in [plans-2026-11-30](plans-2026-11-30/README.md); "How to watch them" below is still the recipe.**
+
 # Audit: the match scenes built in Luau (plan item 1i)
 
 Written 2026-11-14 for the owner. The plan (`animation-cutscene-plan-2026-11-13.md`, item 1i) asks for a short list of

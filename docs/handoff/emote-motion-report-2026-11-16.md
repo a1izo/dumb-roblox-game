@@ -1,3 +1,5 @@
+> **Finished 2026-11-16 (a measurement as of that day). The three emotes it marks "redo, low" are in no plan: see "Not planned" in [plans-2026-11-30](plans-2026-11-30/README.md).**
+
 # Emote motion report, 2026-11-16
 
 Stage 4 of the animation plan (docs/handoff/animation-cutscene-plan-2026-11-13.md): every emote clip in the game through the motion report (`art/scripts/check_motion.py --emotes`, Tool 1), run on the committed clips after Parade March and Not My Problem were removed and Griddy was rebuilt (main 1fd1b3e0 and later). Read-only: no clip was changed by this pass except Griddy (its own commit).

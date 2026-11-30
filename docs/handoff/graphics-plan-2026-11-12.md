@@ -1,3 +1,5 @@
+> **Finished 2026-11-13 (status at the end). Part two is graphics-and-crowd-plan-2026-11-13.md.**
+
 # Graphics plan: from balanced lighting to a great-looking game
 
 Written 2026-11-12 for another agent to carry out. The owner's words: "i want the graphics to be insanely good" and

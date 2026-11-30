@@ -1,3 +1,5 @@
+> **Finished 2026-11-09 (all imports done, see the progress log). Later death work is plans 04 to 06 in [plans-2026-11-30](plans-2026-11-30/README.md). Do not paste the old prompt below.**
+
 # Handoff: the scene deaths rework (started 2026-11-08)
 
 ## For the next Claude: paste this to start
