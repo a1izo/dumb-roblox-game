@@ -125,3 +125,4 @@ Animations.blend (the VIP emote).
 
 | Date | Who | What |
 |---|---|---|
+| 2026-11-30 | a1izo: a18-shop | Gate 1 asked (prices, VIP title and emote, what VIP's 1.5x covers, the old Emote Pack, who creates the passes and products). Checked against the code: the Emote Pack's four emotes are already sold for 250 Reál each; an unallowed cause of death is replaced, not refused; Roblox's receipt does not say who a gift is for, so the server must save that before the purchase window opens; `InventoryPanel`, `QuickChatPanel` and `DirectorPanel` also change. No code yet |
