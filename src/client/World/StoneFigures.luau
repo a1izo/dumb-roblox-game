@@ -459,11 +459,6 @@ function StoneFigures.play(figure: Figure, clipId: string, options: Options?)
 	end
 end
 
--- Stops moving, where it is.
-function StoneFigures.hold(figure: Figure)
-	playing[figure] = nil
-end
-
 function StoneFigures.isPlaying(figure: Figure): boolean
 	return playing[figure] == true
 end

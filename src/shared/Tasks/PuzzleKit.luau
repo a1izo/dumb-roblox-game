@@ -85,24 +85,6 @@ function PuzzleKit.pickDistinct(n: number, lo: number, hi: number, rng: Random):
 	return table.move(pool, 1, n, 1, {})
 end
 
--- Random bits (0/1) of length n.
-function PuzzleKit.bits(n: number, rng: Random): { number }
-	local out = {}
-	for i = 1, n do
-		out[i] = if rng:NextNumber() < 0.5 then 1 else 0
-	end
-	return out
-end
-
--- A copy of bits with `flips` distinct positions flipped.
-function PuzzleKit.flipped(bits: { number }, flips: number, rng: Random): { number }
-	local copy = table.clone(bits)
-	for _, index in ipairs(PuzzleKit.pickDistinct(flips, 1, #bits, rng)) do
-		copy[index] = 1 - copy[index]
-	end
-	return copy
-end
-
 -- A shuffled list of the target and decoys; returns the list and the target's position.
 function PuzzleKit.lineup<T>(target: T, decoys: { T }, rng: Random): ({ T }, number)
 	local items = { target }

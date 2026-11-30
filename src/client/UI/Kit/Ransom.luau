@@ -275,13 +275,6 @@ function Ransom.play(self: Ransom)
 	end
 end
 
--- Hides the letters (ready for play()).
-function Ransom.hide(self: Ransom)
-	for _, letter in ipairs(self.letters) do
-		letter.holder.GroupTransparency = 1
-	end
-end
-
 function Ransom.destroy(self: Ransom)
 	self.frame:Destroy()
 end

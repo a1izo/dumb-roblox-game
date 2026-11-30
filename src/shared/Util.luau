@@ -11,13 +11,6 @@ function Util.shuffle<T>(list: { T }, rng: Random): { T }
 	return list
 end
 
-function Util.pick<T>(list: { T }, rng: Random): T?
-	if #list == 0 then
-		return nil
-	end
-	return list[rng:NextInteger(1, #list)]
-end
-
 -- 83 -> "01:23"
 function Util.formatClock(seconds: number): string
 	local total = math.max(0, math.floor(seconds))
@@ -57,14 +50,6 @@ function Util.deepCopy(value: any): any
 		copy[Util.deepCopy(key)] = Util.deepCopy(item)
 	end
 	return copy
-end
-
-function Util.count(map: { [any]: any }): number
-	local n = 0
-	for _ in pairs(map) do
-		n += 1
-	end
-	return n
 end
 
 return Util

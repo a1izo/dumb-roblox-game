@@ -115,13 +115,4 @@ function CollisionGroups.body(character: Model, group: string, force: boolean?)
 	return character.DescendantAdded:Connect(apply)
 end
 
--- Puts every part of a model (and parts added later) in a group.
-function CollisionGroups.assign(model: Instance, group: string)
-	for _, item in ipairs(model:GetDescendants()) do
-		if item:IsA("BasePart") then
-			item.CollisionGroup = group
-		end
-	end
-end
-
 return CollisionGroups

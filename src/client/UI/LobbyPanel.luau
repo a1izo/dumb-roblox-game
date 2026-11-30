@@ -892,9 +892,4 @@ function LobbyPanel.profileCard(): GuiObject
 	return profilePage
 end
 
--- The READY button, for gamepad selection.
-function LobbyPanel.readyButton(): TextButton
-	return readyButton
-end
-
 return LobbyPanel

@@ -241,9 +241,4 @@ function Life.apply(rig: any, amount: number, dt: number, now: number)
 	add(rig, "lShoulder", state.armL.x * lFree * k, 0, -BREATH_ARMS * (breath + 1) * 0.5 * k)
 end
 
--- Forgets a body's life (it left, or its scene ended).
-function Life.forget(rig: any)
-	states[rig] = nil
-end
-
 return Life

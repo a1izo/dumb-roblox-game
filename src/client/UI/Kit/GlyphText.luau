@@ -301,11 +301,6 @@ function GlyphText.face(faceName: string?): Face
 	return (faceOf(faceName))
 end
 
--- The atlas content ids of a face, or nil while any is missing.
-function GlyphText.atlases(faceName: string?): { string }?
-	return atlasIds((faceOf(faceName)))
-end
-
 -- Texts that moved, waiting to come to rest: text -> where its frame was on the last pass.
 local settling: { [any]: number } = {}
 local settleConnection: RBXScriptConnection? = nil
