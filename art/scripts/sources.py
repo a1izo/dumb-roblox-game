@@ -94,7 +94,7 @@ AMBIENTCG = {
     "Carpet015": "CarpetRed, CarpetGrey, CarpetNavy, CarpetPurple, CarpetGreen",
     "Carpet016": "CarpetTile, CarpetTileBlue",
     "Concrete048": "clean concrete (Bureau HQ)",
-    "Terrazzo019L": "Terrazzo, TerrazzoDark",
+    "Terrazzo019L": "Terrazzo, TerrazzoDark, TerrazzoPolished",
     "Tiles002": "TileWhite",
     "Snow006": "SnowPath (trodden snow)",
     "Snow014": "Ice",

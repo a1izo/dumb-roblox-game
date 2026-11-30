@@ -71,7 +71,7 @@ def vestibule(s):
 
 def foyer(s):
     # Floors, ceilings and the partitions.
-    fit.floor_faces(s, P.box(X0, FOYER_N + 0.3, X1, Z1), 0.0, "Terrazzo",
+    fit.floor_faces(s, P.box(X0, FOYER_N + 0.3, X1, Z1), 0.0, "TerrazzoPolished",
                     holes=[P.rect_of(P.EXAM_HQ), P.rect_of(P.PROCTOR)])
     fit.floor_faces(s, P.rect_of(P.EXAM_HQ), 0.0, "CarpetTile")
     fit.floor_faces(s, P.rect_of(P.PROCTOR), 0.0, "WoodFloorDark")
