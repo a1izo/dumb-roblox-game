@@ -642,7 +642,8 @@ export type NameLine = {
 -- A name written on a ruled line (the vote, the roster, results). Props: text, sub (small
 -- print after the name), right (text at the right), seed, paper (ignored: pages are dark now),
 -- plus frame properties. setMarked draws a red line through the name (it is out: danger);
--- setSelected marks it as chosen.
+-- setSelected marks it as chosen. A name too long for its line (a Roblox username runs to 20
+-- characters) is drawn smaller until it fits, and small print that will not stand beside it goes under it.
 function Controls.nameLine(props: Props, onClick: (() -> ())?): NameLine
 	local height = props.height or 56
 	local onPaper = false
@@ -758,13 +759,39 @@ function Controls.nameLine(props: Props, onClick: (() -> ())?): NameLine
 		})
 	end
 	Boil.attach(ring, 1)
+	local squeeze = Instance.new("UIScale")
+	squeeze.Name = "Fit"
+	squeeze.Parent = name.frame
+	local marked = false
+	local function fit()
+		local scale = Base.scaleOf(button)
+		local width = button.AbsoluteSize.X / scale
+		if width <= 0 or name.width <= 0 then
+			return
+		end
+		local room = math.max(width - 48 - (if right.text ~= "" then right.width + 12 else 0), 1)
+		local small = if sub.Visible then sub.AbsoluteSize.X / scale else 0
+		local under = sub.Visible and name.width + 12 + small > room
+		local middle = if under then -8 else 2
+		squeeze.Scale = math.min(1, room / name.width)
+		local shown = name.width * squeeze.Scale
+		name.frame.Position = UDim2.new(0, 40, 0.5, middle)
+		strike.Position = UDim2.new(0, 34, 0.5, middle)
+		if marked then
+			strike.Size = UDim2.fromOffset(shown + 14, 3)
+		end
+		sub.Position = if under then UDim2.new(0, 40, 0.5, 5) else UDim2.fromOffset(52 + shown, 0)
+		sub.Size = if under then UDim2.new(0, 0, 0.5, -5) else UDim2.fromScale(0, 1)
+	end
 	local enabled = true
 	local line: NameLine
 	line = {
 		button = button,
 		name = name,
 		setMarked = function(on: boolean)
-			Motion.tween(strike, { Size = UDim2.fromOffset(if on then name.width + 14 else 0, 3) }, Tokens.motion.slow)
+			marked = on
+			local across = if on then name.width * squeeze.Scale + 14 else 0
+			Motion.tween(strike, { Size = UDim2.fromOffset(across, 3) }, Tokens.motion.slow)
 		end,
 		setSelected = function(on: boolean)
 			check.Visible = false
@@ -808,9 +835,11 @@ function Controls.nameLine(props: Props, onClick: (() -> ())?): NameLine
 			end
 		end)
 	end
-	name.Changed:Connect(function()
-		sub.Position = UDim2.new(0, 52 + name.width, 0, 0)
-	end)
+	name.Changed:Connect(fit)
+	right.Changed:Connect(fit)
+	button:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	sub:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
 	return line
 end
 

@@ -21,7 +21,7 @@ local T = Kit.Tokens
 local ButlerPanel = {}
 
 local renderCandidates: (any, any?, boolean?) -> { any }
-local candidates: { { userId: number, alias: string } } = {}
+local candidates: { { userId: number, publicName: string } } = {}
 local endsAt = 0
 local chosen: number? = nil
 local open = false
@@ -29,7 +29,7 @@ local open = false
 local function refresh()
 	local options = {}
 	for _, entry in ipairs(candidates) do
-		table.insert(options, { id = entry.userId, text = entry.alias })
+		table.insert(options, { id = entry.userId, text = entry.publicName })
 	end
 	renderCandidates(options, chosen)
 end

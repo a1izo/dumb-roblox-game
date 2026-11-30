@@ -271,10 +271,10 @@ function Models.specter(): Model
 end
 
 -- A small standing card with a name, for the empty place of a dead player at the table.
-function Models.memorial(alias: string): Model
+function Models.memorial(publicName: string): Model
 	local imported = custom("Memorial")
 	if imported then
-		-- The alias goes on an invisible card over the mesh card.
+		-- The name goes on an invisible card over the mesh card.
 		local pivot = imported:GetPivot()
 		local label = part(imported, {
 			Name = "Label",
@@ -293,7 +293,7 @@ function Models.memorial(alias: string): Model
 		Create("TextLabel", {
 			BackgroundTransparency = 1,
 			Size = UDim2.fromScale(1, 0.6),
-			Text = string.upper(alias),
+			Text = string.upper(publicName),
 			TextScaled = true,
 			TextColor3 = INK,
 			FontFace = WorldFont.face(Enum.Font.Oswald),
@@ -336,7 +336,7 @@ function Models.memorial(alias: string): Model
 	Create("TextLabel", {
 		BackgroundTransparency = 1,
 		Size = UDim2.fromScale(1, 0.62),
-		Text = string.upper(alias),
+		Text = string.upper(publicName),
 		TextScaled = true,
 		TextColor3 = INK,
 		FontFace = WorldFont.face(Enum.Font.Oswald),

@@ -522,7 +522,7 @@ local function buildPuppet(torso: BasePart)
 	local pivot = torso.CFrame
 		* (if typeof(feet) == "CFrame" then feet else CFrame.new(0, -3.8, 0))
 		* CFrame.new(0, HANG, 0)
-	model.Name = "Puppet_" .. tostring(torso:GetAttribute("Alias") or "")
+	model.Name = "Puppet_" .. tostring(torso:GetAttribute("PublicName") or "")
 	model:PivotTo(pivot)
 	model.Parent = folder
 	local names = {}

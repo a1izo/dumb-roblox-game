@@ -106,7 +106,7 @@ function VoteService.tally(): Result
 			table.insert(counts, { name = "Skip", count = count })
 		else
 			local ps = Match.getByUserId(tonumber(key) or 0)
-			table.insert(counts, { name = if ps then ps.alias else "?", count = count, userId = tonumber(key) })
+			table.insert(counts, { name = if ps then ps.publicName else "?", count = count, userId = tonumber(key) })
 		end
 	end
 	table.sort(counts, function(a, b)
@@ -133,7 +133,7 @@ function VoteService.present(result: Result)
 	VoteResultRemote:FireAllClients({
 		counts = result.counts,
 		removedUserId = if removed then removed.userId else nil,
-		removedAlias = if removed then removed.alias else nil,
+		removedPublicName = if removed then removed.publicName else nil,
 		tie = result.tie,
 		total = result.total,
 	})
@@ -141,7 +141,7 @@ function VoteService.present(result: Result)
 	Cues.fire("verdict", {
 		counts = result.counts,
 		removedUserId = if removed then removed.userId else nil,
-		removedAlias = if removed then removed.alias else nil,
+		removedPublicName = if removed then removed.publicName else nil,
 		tie = result.tie,
 		total = result.total,
 		climax = climax,
@@ -166,18 +166,18 @@ function VoteService.present(result: Result)
 			EventLog.add(
 				string.format(
 					"%s (%s) was voted out with %d votes.",
-					removed.alias,
+					removed.publicName,
 					Terms.role(removed.role),
 					result.votesAgainst
 				),
 				"vote"
 			)
 			Match.announce(
-				removed.alias .. " was voted out",
+				removed.publicName .. " was voted out",
 				string.format("%d of %d votes.", result.votesAgainst, result.total),
 				"neutral"
 			)
-			Elimination.eliminate(removed, "voted", nil, removed.alias .. " was voted out.", {})
+			Elimination.eliminate(removed, "voted", nil, removed.publicName .. " was voted out.", {})
 		else
 			local subtitle = if result.total == 0
 				then "Nobody voted."

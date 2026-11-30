@@ -98,9 +98,9 @@ local function learn(ps, target)
 	EventLog.add(
 		string.format(
 			"%s (%s) learned %s's real name%s.",
-			ps.alias,
+			ps.publicName,
 			Terms.role(ps.role),
-			target.alias,
+			target.publicName,
 			if ps.eyes then Terms.f(" with {eyes}") else " by staring"
 		),
 		"eyes"
@@ -133,19 +133,23 @@ end
 
 local function dieOfDeal(ps)
 	ps.eyes = nil
-	EventLog.add(Terms.f("{alias} died after a deal with {eyes}.", { alias = ps.alias }), "death")
+	EventLog.add(Terms.f("{who} died after a deal with {eyes}.", { who = ps.publicName }), "death")
 	Match.requestMeeting("death", ps)
-	Cues.fire("death", { userId = ps.userId, alias = ps.alias, cause = Terms.f("{Eyes} deal") }, { hold = 5.5 })
+	Cues.fire(
+		"death",
+		{ userId = ps.userId, publicName = ps.publicName, cause = Terms.f("{Eyes} deal") },
+		{ hold = 5.5 }
+	)
 	Elimination.eliminate(
 		ps,
 		"dead",
 		Terms.f("{Eyes} deal"),
-		Terms.f("{alias} collapsed. {Eyes} claimed them. They worked with {hand}.", {
-			alias = ps.alias,
+		Terms.f("{who} collapsed. {Eyes} claimed them. They worked with {hand}.", {
+			who = ps.publicName,
 		}),
 		{}
 	)
-	Match.announce(ps.alias .. " is dead", Terms.f("Killed by {eyes}. They worked with {hand}."), "danger")
+	Match.announce(ps.publicName .. " is dead", Terms.f("Killed by {eyes}. They worked with {hand}."), "danger")
 end
 
 local function deal(ps, force: boolean?)
@@ -187,7 +191,7 @@ local function deal(ps, force: boolean?)
 			"secret"
 		)
 		Cues.fire("eyesDeal", { lifespan = Config.OCULUS_LIFESPAN }, { to = { ps.player }, lead = 0.1 })
-		EventLog.add(Terms.f("{alias} ({cultist}) accepted {eyes}.", { alias = ps.alias }), "eyes")
+		EventLog.add(Terms.f("{who} ({cultist}) accepted {eyes}.", { who = ps.publicName }), "eyes")
 		Match.pushPrivate(ps)
 	end)
 end

@@ -5,7 +5,7 @@
 --                                called anyway), the Bureau's task bar, and the place under it. Hidden
 --                                while a cutscene plays.
 --   objectives    (top left)     lines, filled in by the objective tracker
---   identity      (bottom left)  your ID seal, role, alias and, one per line, what you
+--   identity      (bottom left)  your ID seal, role, username and, one per line, what you
 --                                carry and can do
 --   actions       (bottom right) square chips with an icon and a key, from Input/Actions;
 --                                the name shows on hover
@@ -72,7 +72,7 @@ local badge: Frame
 local seal: Frame
 local sealHolder: Frame
 local roleText: any
-local aliasLabel: TextLabel
+local nameLabel: TextLabel
 local abilities: Frame
 local alliesLabel: TextLabel
 local cardHint: TextLabel
@@ -189,7 +189,10 @@ local function alliesText(private): string
 	local parts = {}
 	for _, ally in ipairs(private.allies or {}) do
 		local info = Roles.get(ally.role)
-		table.insert(parts, string.format("%s: %s%s", info.display, ally.alias, if ally.alive then "" else " (dead)"))
+		table.insert(
+			parts,
+			string.format("%s: %s%s", info.display, ally.publicName, if ally.alive then "" else " (dead)")
+		)
 	end
 	return table.concat(parts, "   ")
 end
@@ -304,7 +307,7 @@ local function updateBadge()
 		roleText:setColor(if hostile then C.danger else C.bone)
 	end
 	local status = if me then Terms.status(me.status) else ""
-	aliasLabel.Text = string.format("%s   %s", tostring(private.alias or (me and me.alias) or ""), status)
+	nameLabel.Text = string.format("%s   %s", tostring(me and me.publicName or ""), status)
 	alliesLabel.Text = alliesText(private)
 	alliesLabel.Visible = alliesLabel.Text ~= ""
 	renderAbilities(abilityLines(private, phase))
@@ -565,7 +568,7 @@ local function buildBadge()
 		Parent = top,
 	})
 	Kit.list(column, 2)
-	-- The role in big lowercase, boiling; alias and state in mono under it.
+	-- The role in big lowercase, boiling; username and state in mono under it.
 	local roleLabel = Kit.label({
 		Text = "",
 		font = "title",
@@ -589,7 +592,7 @@ local function buildBadge()
 			roleLabel.TextColor3 = color
 		end,
 	}
-	aliasLabel = Kit.label({ font = "mono", size = "small", LayoutOrder = 2, Parent = column })
+	nameLabel = Kit.label({ font = "mono", size = "small", LayoutOrder = 2, Parent = column })
 	alliesLabel = Kit.label({ size = "micro", color = C.dim, LayoutOrder = 3, Parent = column })
 	abilities = Kit.frame({
 		Name = "Abilities",

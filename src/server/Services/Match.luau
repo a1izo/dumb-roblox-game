@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local NameUtil = require(Shared:WaitForChild("NameUtil"))
 local Net = require(Shared:WaitForChild("Net"))
 local Signal = require(Shared:WaitForChild("Signal"))
 
@@ -72,8 +73,8 @@ local function newState(player: Player)
 	return {
 		player = player,
 		userId = player.UserId,
-		displayName = player.DisplayName,
-		alias = "",
+		-- The name everyone sees; the secret one is first, last and realName.
+		publicName = NameUtil.publicName(player),
 		role = "TaskForce",
 		first = "",
 		last = "",
@@ -397,7 +398,7 @@ function Match.publicState()
 	for _, ps in ipairs(Match.list) do
 		table.insert(players, {
 			userId = ps.userId,
-			alias = ps.alias,
+			publicName = ps.publicName,
 			alive = ps.alive,
 			status = ps.status,
 			cause = ps.cause,
@@ -435,7 +436,7 @@ local function allyList(ps)
 			if visible then
 				table.insert(allies, {
 					userId = other.userId,
-					alias = other.alias,
+					publicName = other.publicName,
 					-- The Butler sees the title, never the side (a fake Ace shows as Ace too).
 					role = if ps.role == "Watari" then "L" else other.role,
 					alive = other.alive,
@@ -458,7 +459,6 @@ function Match.privateState(ps)
 		inMatch = true,
 		alive = ps.alive,
 		role = ps.role,
-		alias = ps.alias,
 		realName = ps.realName,
 		allies = allyList(ps),
 		carrying = if ps.carrying then ps.carrying.kind else nil,
@@ -479,14 +479,14 @@ function Match.privateState(ps)
 			if other then
 				table.insert(learned, {
 					userId = other.userId,
-					alias = other.alias,
+					publicName = other.publicName,
 					realName = other.realName,
 					alive = other.alive,
 				})
 			end
 		end
 		table.sort(learned, function(a, b)
-			return a.alias < b.alias
+			return string.lower(a.publicName) < string.lower(b.publicName)
 		end)
 		payload.learned = learned
 	end

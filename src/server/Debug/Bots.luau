@@ -273,8 +273,8 @@ function Bots.remove(bot)
 	table.remove(Bots.list, index)
 	local ps = Match.getLiving(bot)
 	if ps then
-		Elimination.eliminate(ps, "left", nil, ps.alias .. " left the investigation.", {})
-		Match.announce(ps.alias .. " left the case", "A test bot was removed.", "neutral")
+		Elimination.eliminate(ps, "left", nil, ps.publicName .. " left the investigation.", {})
+		Match.announce(ps.publicName .. " left the case", "A test bot was removed.", "neutral")
 	end
 	MatchmakingService.setReady(bot, false)
 	bot.Parent = nil

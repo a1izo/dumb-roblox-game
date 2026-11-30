@@ -64,7 +64,7 @@ local function refreshArrest()
 	local options = {}
 	for _, entry in ipairs(ClientState.living()) do
 		if entry.userId ~= LocalPlayer.UserId then
-			table.insert(options, { id = entry.userId, text = entry.alias })
+			table.insert(options, { id = entry.userId, text = entry.publicName })
 		end
 	end
 	renderSuspects(options, suspect)

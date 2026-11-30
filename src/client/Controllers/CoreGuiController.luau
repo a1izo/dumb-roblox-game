@@ -1,5 +1,5 @@
 -- Roblox core UI tweaks: no reset button (it would kill the character), and the player
--- list is hidden during a match so account names stay out of view next to aliases. It also makes room
+-- list is hidden during a match (the case keeps its own list of who is in it). It also makes room
 -- while the Trial runs: the Trial's step sits in the top right corner, where the list is. And no backpack: the game
 -- hands out no tools, and Roblox's own inventory opened over it on the ` key (2026-11-10, "it opens the roblox
 -- inventory").

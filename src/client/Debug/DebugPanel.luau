@@ -229,7 +229,7 @@ local function selectedName(): string
 	if not entry then
 		return "nobody"
 	end
-	return (entry.alias or entry.name) .. (if entry.me then " (you)" else "")
+	return entry.name .. (if entry.me then " (you)" else "")
 end
 
 local function sortedKeys(t: { [string]: any }): { string }
@@ -331,9 +331,8 @@ builders.People = function()
 	heading("Everyone (click to pick)")
 	for _, entry in ipairs(people()) do
 		local text = string.format(
-			"%s%s  ·  %s  ·  %s%s%s%s%s",
-			entry.alias or entry.name,
-			if entry.alias then " (" .. entry.name .. ")" else "",
+			"%s  ·  %s  ·  %s%s%s%s%s",
+			entry.name,
 			if entry.role then roleName(entry.role) else (if entry.ready then "ready" else "lobby"),
 			entry.realName or "-",
 			if entry.alive == false then "  [" .. tostring(entry.status) .. "]" else "",
@@ -492,19 +491,17 @@ builders.Bots = function()
 	r = row()
 	for _, entry in ipairs(people()) do
 		if entry.bot then
-			button(r, entry.alias or entry.name, function()
+			button(r, entry.name, function()
 				selected = entry.userId
 				lastSignature = ""
 			end, if entry.userId == selected then COLORS.pick else nil)
 		end
 	end
-	heading(
-		"Order target: " .. (if find(orderTarget) then find(orderTarget).alias or find(orderTarget).name else "none")
-	)
+	heading("Order target: " .. (if find(orderTarget) then find(orderTarget).name else "none"))
 	r = row()
 	for _, entry in ipairs(people()) do
 		if entry.alive then
-			button(r, entry.alias or entry.name, function()
+			button(r, entry.name, function()
 				orderTarget = entry.userId
 				lastSignature = ""
 			end, if entry.userId == orderTarget then COLORS.pick else nil)
@@ -1269,7 +1266,6 @@ local function signature(): string
 				tostring(entry.eyes),
 				tostring(entry.ace),
 				tostring(entry.forced),
-				tostring(entry.alias),
 			}, ":")
 		)
 	end

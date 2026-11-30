@@ -176,7 +176,7 @@ Every action also has an on-screen button for touch devices, and gamepads are su
 - **Characters** (`client/Anim`, `shared/Anim`): procedural poses played on every character from
   public events only (writing, a raised hand when a vote is cast, a collapse per cause of death,
   cuffs, victory and defeat). Deaths ragdoll and leave a body until the next round, then a card
-  with the alias. In matches everyone wears a noir suit and red tie, and one movement set replaces
+  with their name. In matches everyone wears a noir suit and red tie, and one movement set replaces
   owned animation packs.
 - **World** (`client/World`, `shared/LightingPresets.luau`): "noir night"
   lighting per venue (the lobby's Grey Realm is a sunless grey day) (cold moonlight, warm lamps with hard shadows, haze, a washed-out grade,
@@ -221,8 +221,8 @@ Every action also has an on-screen button for touch devices, and gamepads are su
 - Cutscene cues and poses carry only public information. Writing in the Manual, staring and a failed hack are
   seen on purpose (the glowing book, the glowing eyes, the station's alarm); no pop-up tells anyone what they saw, and the name
   written is never shown to anyone but the writer until it kills.
-- No cosmetic may reveal or hide a role, and no in-match display may reveal who is behind an
-  alias (titles and VIP tags are lobby-only).
+- Everyone in a case is shown by their Roblox username; the real name is the secret. No cosmetic may
+  reveal or hide a role (titles and VIP tags are lobby-only).
 - Deathsingers are invisible to the living and cannot touch the world; their chat only reaches
   Deathsingers.
 

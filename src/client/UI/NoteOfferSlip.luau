@@ -83,7 +83,7 @@ local function show(payload, role: string)
 	}
 	NoteOfferSlip.pending = role == "giver"
 	if role == "receiver" then
-		notice:setBody(string.format("%s offers you a note", tostring(payload.fromAlias or "Someone")))
+		notice:setBody(string.format("%s offers you a note", tostring(payload.fromPublicName or "Someone")))
 		takeButton.Visible = true
 		Kit.setText(leaveButton, "Leave it")
 		refreshTake()
@@ -94,7 +94,7 @@ local function show(payload, role: string)
 			return Enum.ContextActionResult.Sink
 		end, false, Enum.ContextActionPriority.High.Value + 10, table.unpack(takeKeys()))
 	else
-		notice:setBody(string.format("Offering to %s", tostring(payload.toAlias or "them")))
+		notice:setBody(string.format("Offering to %s", tostring(payload.toPublicName or "them")))
 		takeButton.Visible = false
 		Kit.setText(leaveButton, "Cancel")
 		ContextActionService:UnbindAction(TAKE_ACTION)

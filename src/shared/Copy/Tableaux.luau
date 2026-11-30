@@ -10,7 +10,7 @@ export type Tableau = { id: string, line: string }
 local RAW: { { id: string, line: string } } = {
 	{
 		id = "name",
-		line = "Everyone uses an alias. Keep your real name to yourself.",
+		line = "Everyone has a secret real name. Keep yours to yourself.",
 	},
 	{
 		id = "leak",

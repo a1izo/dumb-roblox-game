@@ -122,7 +122,7 @@ return function(cue)
 				and type(data.realName) == "string"
 				and data.realName ~= ""
 			then data.realName
-			else tostring(data.alias or "")
+			else tostring(data.publicName or "")
 		SceneDeaths.play(scene, {
 			victim = data.userId,
 			saluter = if type(data.saluter) == "number" then data.saluter else nil,
@@ -140,7 +140,7 @@ return function(cue)
 			CameraDirector.move(token, CFrame.lookAt(at + Vector3.new(2.2, 4.4, 2.2), at), ManualTiming.SCENE_AFTER, 42)
 			local closeCard = Cinema.card({
 				kicker = "Cause of death: " .. tostring(data.cause or ""),
-				title = tostring(data.alias or ""),
+				title = tostring(data.publicName or ""),
 				subtitle = "is dead.",
 				color = C.danger,
 				y = 0.74,
@@ -212,7 +212,7 @@ return function(cue)
 					cleanup,
 					Cinema.card({
 						kicker = "Cause of death: " .. tostring(data.cause or ""),
-						title = tostring(data.alias or ""),
+						title = tostring(data.publicName or ""),
 						subtitle = "is dead.",
 						color = C.danger,
 						y = 0.74,

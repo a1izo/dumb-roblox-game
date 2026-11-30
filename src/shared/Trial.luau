@@ -4,7 +4,7 @@
 -- things a case turns on, in the order a case tells them, one step at a time, using the Academy's own
 -- drills:
 --
---   card     read your role card: an alias for everyone to see, a real name to keep
+--   card     read your role card: your role, and a real name to keep secret
 --   file     work a case file: it fills the Bureau's shared task bar
 --   write    hack the station Dummy B just used to learn its real name, then write it in full in the Manual
 --   arrest   point at the suspect, as Ace does in a meeting (the Academy's "warrant" drill)
@@ -40,7 +40,7 @@ local RAW: { Step } = {
 		id = "card",
 		line = "Read your role card",
 		how = "{cardKey} to flip it.",
-		why = "Keep your real name secret. Others only see your alias.",
+		why = "Others see your Roblox name. Your real name is the secret.",
 	},
 	{
 		id = "file",
@@ -92,8 +92,7 @@ end
 Trial.OFFER_TITLE = "The Trial"
 Trial.OFFER_LINE = string.format("Learn to play  +%d Reál", Config.TRAINING_REWARD)
 
--- The practice identity on the Trial's role card (an alias and a real name from nobody's case).
-Trial.ALIAS = "Raven"
+-- The practice identity on the Trial's role card (a real name from nobody's case).
 Trial.REAL_NAME = "Akira Noda"
 
 local NUMBER_WORDS =

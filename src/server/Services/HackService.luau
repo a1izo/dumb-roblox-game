@@ -58,7 +58,7 @@ local function alarm(ps, hack: Hack)
 	end
 	info.desk:SetAttribute("AlarmUntil", now() + Config.ALARM_TIME)
 	EventLog.add(
-		string.format("%s (%s) set off the alarm hacking %s.", ps.alias, Terms.role(ps.role), info.name),
+		string.format("%s (%s) set off the alarm hacking %s.", ps.publicName, Terms.role(ps.role), info.name),
 		"hack"
 	)
 end
@@ -80,7 +80,7 @@ local function finish(ps, hack: Hack)
 	end
 	ps.learned[target.userId] = true
 	ps.stats.reads += 1
-	HackStateRemote:FireClient(ps.player, { state = "read", alias = target.alias, name = target.realName })
+	HackStateRemote:FireClient(ps.player, { state = "read", publicName = target.publicName, name = target.realName })
 	EyesNameRemote:FireClient(ps.player, {
 		userId = target.userId,
 		name = target.realName,
@@ -89,10 +89,10 @@ local function finish(ps, hack: Hack)
 	EventLog.add(
 		string.format(
 			"%s (%s) hacked %s and read %s's real name.",
-			ps.alias,
+			ps.publicName,
 			Terms.role(ps.role),
 			stationName,
-			target.alias
+			target.publicName
 		),
 		"hack"
 	)

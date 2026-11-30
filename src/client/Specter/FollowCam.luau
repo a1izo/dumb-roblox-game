@@ -18,12 +18,12 @@ local LocalPlayer = Players.LocalPlayer
 
 local FollowCam = {}
 
--- Fired as (following, alias?) when following starts, stops or moves to someone else.
+-- Fired as (following, publicName?) when following starts, stops or moves to someone else.
 FollowCam.Changed = Signal.new()
 
 local following = false
 local targetUserId: number? = nil
-local targetAlias: string? = nil
+local targetName: string? = nil
 
 local function ownHumanoid(): Humanoid?
 	local character = LocalPlayer.Character
@@ -51,7 +51,7 @@ end
 local function focus()
 	local list = targets()
 	if #list == 0 then
-		targetUserId, targetAlias = nil, nil
+		targetUserId, targetName = nil, nil
 		resetCamera()
 		FollowCam.Changed:Fire(following, nil)
 		return
@@ -64,7 +64,7 @@ local function focus()
 	end
 	local entry = list[index]
 	targetUserId = entry.userId
-	targetAlias = entry.alias
+	targetName = entry.publicName
 	SpectateRemote:FireServer(entry.userId)
 	local character = Characters.byUserId(entry.userId)
 	local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
@@ -72,7 +72,7 @@ local function focus()
 	if camera and humanoid then
 		camera.CameraSubject = humanoid
 	end
-	FollowCam.Changed:Fire(following, targetAlias)
+	FollowCam.Changed:Fire(following, targetName)
 end
 
 -- True when this player may follow someone right now.
@@ -84,8 +84,8 @@ function FollowCam.isFollowing(): boolean
 	return following
 end
 
-function FollowCam.alias(): string?
-	return targetAlias
+function FollowCam.targetName(): string?
+	return targetName
 end
 
 function FollowCam.start()
@@ -101,7 +101,7 @@ function FollowCam.stop()
 		return
 	end
 	following = false
-	targetUserId, targetAlias = nil, nil
+	targetUserId, targetName = nil, nil
 	SpectateRemote:FireServer(nil)
 	resetCamera()
 	FollowCam.Changed:Fire(false, nil)

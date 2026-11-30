@@ -163,7 +163,7 @@ local function refresh()
 	local learned = {}
 	for _, entry in ipairs(private.learned or {}) do
 		if entry.alive then
-			table.insert(learned, { id = entry.userId, text = entry.alias, sub = entry.realName })
+			table.insert(learned, { id = entry.userId, text = entry.publicName, sub = entry.realName })
 		end
 	end
 	renderLearned(learned, picked, ready)

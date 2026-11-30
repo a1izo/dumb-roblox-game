@@ -17,6 +17,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local Cosmetics = require(Shared:WaitForChild("Cosmetics"))
 local ModelCatalog = require(Shared:WaitForChild("ModelCatalog"))
 local ModelLibrary = require(Shared:WaitForChild("ModelLibrary"))
+local NameUtil = require(Shared:WaitForChild("NameUtil"))
 local Net = require(Shared:WaitForChild("Net"))
 local Products = require(Shared:WaitForChild("Products"))
 local RoleLogic = require(Shared:WaitForChild("RoleLogic"))
@@ -114,7 +115,6 @@ local function snapshot(viewer: Player)
 		table.insert(people, {
 			userId = player.UserId,
 			name = player.Name,
-			alias = if ps then ps.alias else nil,
 			role = if ps then ps.role else nil,
 			realName = if ps then ps.realName else nil,
 			alive = if ps then ps.alive else nil,
@@ -380,10 +380,10 @@ COMMANDS.setRole = function(player, args)
 			other.isAce = false
 		end
 	end
-	EventLog.add(string.format("Debug: %s became %s.", ps.alias, Terms.role(role, "a")), "role")
+	EventLog.add(string.format("Debug: %s became %s.", ps.publicName, Terms.role(role, "a")), "role")
 	Match.pushAllPrivate()
 	Match.notify(ps.player, "[debug] Your role is now " .. Terms.role(role, "Name") .. ".", "secret")
-	reply(player, string.format("%s is now %s.", ps.alias, Terms.role(role, "Name")), "good")
+	reply(player, string.format("%s is now %s.", ps.publicName, Terms.role(role, "Name")), "good")
 end
 
 COMMANDS.forceRole = function(player, args)
@@ -420,7 +420,7 @@ COMMANDS.voteOut = function(player, args)
 	end
 	-- The real verdict: cutscene, announcement, and removal at the climax.
 	VoteService.present({
-		counts = { { name = ps.alias, count = 3, userId = ps.userId }, { name = "Skip", count = 1 } },
+		counts = { { name = ps.publicName, count = 3, userId = ps.userId }, { name = "Skip", count = 1 } },
 		removed = ps,
 		votesAgainst = 3,
 		valid = {},
@@ -442,8 +442,8 @@ COMMANDS.leave = function(player, args)
 		Bots.remove(target)
 		reply(player, target.Name .. " removed.")
 	elseif ps and ps.alive then
-		Elimination.eliminate(ps, "left", nil, ps.alias .. " left the investigation.", {})
-		Match.announce(ps.alias .. " left the case", "They disconnected.", "neutral")
+		Elimination.eliminate(ps, "left", nil, ps.publicName .. " left the investigation.", {})
+		Match.announce(ps.publicName .. " left the case", "They disconnected.", "neutral")
 	end
 end
 
@@ -465,14 +465,14 @@ COMMANDS.revive = function(player, args)
 	CharacterService.load(ps.player)
 	Match.pushState()
 	Match.pushAllPrivate()
-	reply(player, ps.alias .. " is alive again.", "good")
+	reply(player, ps.publicName .. " is alive again.", "good")
 end
 
 COMMANDS.eyes = function(player, args)
 	local ps = needTarget(player, args)
 	if ps and ps.alive then
 		EyesService.debugGrant(ps)
-		reply(player, Terms.f("{alias} has {eyes}.", { alias = ps.alias }))
+		reply(player, Terms.f("{who} has {eyes}.", { who = ps.publicName }))
 	end
 end
 
@@ -480,7 +480,7 @@ COMMANDS.learnAll = function(player, args)
 	local ps = needTarget(player, args)
 	if ps then
 		EyesService.debugLearnAll(ps)
-		reply(player, ps.alias .. " now knows every real name.")
+		reply(player, ps.publicName .. " now knows every real name.")
 	end
 end
 
@@ -490,7 +490,7 @@ COMMANDS.manualReady = function(player, args)
 		DeathNoteService.debugReady(ps)
 		ps.sabotageReadyAt = 0
 		Match.pushPrivate(ps)
-		reply(player, ps.alias .. ": the Manual and sabotage are ready.")
+		reply(player, ps.publicName .. ": the Manual and sabotage are ready.")
 	end
 end
 
@@ -906,7 +906,6 @@ COMMANDS.briefing = function(player, args)
 	local role = if type(args) == "table" and table.find(RoleLogic.ALL, args.role) then args.role else "TaskForce"
 	BriefingRemote:FireClient(player, {
 		role = role,
-		alias = "Raven",
 		realName = "Kenji Mori",
 		allies = {},
 		hint = if role == "Watari" then Terms.f('The 2nd letter of {Hand}\'s last name is "O".') else nil,
@@ -923,8 +922,10 @@ COMMANDS.results = function(player, args)
 	for i, id in ipairs(RoleLogic.ALL) do
 		table.insert(roster, {
 			userId = if i == 1 then player.UserId else -i,
-			alias = ({ "Raven", "Moth", "Echo", "Vale", "Sable" })[i] or "Ash",
-			displayName = if i == 1 then player.DisplayName else "Player " .. i,
+			-- (usernames run to 20 characters: the long ones show how the results sheet takes them)
+			publicName = if i == 1
+				then NameUtil.publicName(player)
+				else ({ "Moth_2009", "xX_NightWatcher_Xx", "Vale", "TheQuietOne_77777" })[i - 1] or "Player" .. i,
 			realName = "Test Name " .. i,
 			role = id,
 			status = if i == 2 then "dead" else "alive",
