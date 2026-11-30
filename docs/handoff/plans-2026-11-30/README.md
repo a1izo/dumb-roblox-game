@@ -95,7 +95,7 @@ RULES.md, "Shared files"). Studio = needs the Roblox place open.
 | 15 | [Walls sheen, contact shadows, room light](15-maps-sheen-contact-fill.md) | Painted walls catch the light, dark creases and corners, each room's fill light tuned | Yes | After 14 | Agency, Campus, Tokyo venues | Open |
 | 16 | [Cleanup 2: the old effects code](16-cleanup-old-effects.md) | Delete the old effects system once the plans above no longer use it | Yes | Last | Fx file | Open |
 | 17 | [Ink out](17-ink-out.md) | Find and remove the last ink splatters (likely old leftovers in the place itself) | Yes | Now | The place, Core props (with 11 or 12) | Open |
-| 18 | [Premium shop](18-premium-shop.md) | Reál packs, VIP, More Emotes, Mass Murderer (8 death slots) and gifting, all in the Premium tab; Double Reál and Director passes removed | For tests | Now | ShopPanel, Products, Animations.blend (VIP emote) | a1izo: a18-shop |
+| 18 | [Premium shop](18-premium-shop.md) | Reál packs, VIP, More Emotes, Mass Murderer (8 death slots) and gifting, all in the Premium tab; Double Reál and Director passes removed | For tests | Now | ShopPanel, Products, Animations.blend (VIP emote) | a1izo: waiting on the owner (gate 1) |
 | 19 | [Usernames instead of aliases](19-usernames-not-aliases.md) | Show each player's Roblox username in a case; delete the alias system; real names stay secret | For a test case | Now | ShopPanel, Products | a1izo: a19-usernames |
 
 ### Order in short
