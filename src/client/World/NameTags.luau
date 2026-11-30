@@ -77,7 +77,7 @@ local function build(character: Model, player: Player)
 	line.ZIndex = 2
 	line.Parent = plate
 	local label = Instance.new("TextLabel")
-	label.Name = "Name"
+	label.Name = "NameText"
 	label.BackgroundTransparency = 1
 	label.AutomaticSize = Enum.AutomaticSize.X
 	label.Size = UDim2.fromOffset(0, 28)
