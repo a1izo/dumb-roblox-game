@@ -483,6 +483,8 @@ LIBRARY = {
     "BrickRed": surface("brick_wall_001", (128, 58, 44), 10, "wall", 1, keep=0.45, contrast=0.8, seed=26),
     "BrickDark": surface("red_brick_03", (70, 48, 44), 7, "wall", 2, keep=0.6, seed=27),
     "Terrazzo": surface("Terrazzo019L", (170, 166, 156), 12, "floor", 4, True, keep=0.8, rough=0.2, quiet=True, seed=60),
+    # (The University's science hall and foyer: the same scan graded dark and polished, 2026-11-30, plan 14.)
+    "TerrazzoPolished": surface("Terrazzo019L", (105, 110, 120), 12, "floor", 4, True, keep=0.8, rough=0.18, quiet=True, seed=60),
     "TerrazzoDark": surface("Terrazzo019L", (86, 88, 92), 12, "floor", 4, True, keep=0.8, rough=0.2, quiet=True, seed=61),
     # Wood.
     "WoodFloor": surface("wood_floor", (118, 80, 52), 12, "floor", 2, keep=0.6, rough=0.34, quiet=True, seed=13),
@@ -613,7 +615,7 @@ from maps import scenesurf  # noqa: E402
 LIBRARY.update(scenesurf.SURFACES)
 
 SHARPER = frozenset("""
-    WoodFloorDark WoodFloor WoodHerringbone Terrazzo VinylClinic CarpetTile CarpetTileBlue Linoleum TerrazzoDark
+    WoodFloorDark WoodFloor WoodHerringbone Terrazzo VinylClinic CarpetTile CarpetTileBlue Linoleum TerrazzoDark TerrazzoPolished
     TileChecker MarbleWhite CarpetPurple Tatami TileMetroFloor CarpetGreen PaversWarmWet PaversWet PaversWarm
     Paper CreamTrim Vermilion TileWhite Gold Photo TarpBlue Rubber ChainLink
 """.split())

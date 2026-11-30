@@ -204,7 +204,7 @@ def science_exterior(s):
 
 
 def science_rooms(s, g):
-    for r, mat in ((P.SCI_HALL, "Terrazzo"), (P.FORENSIC, "VinylLab"), (P.CHEMISTRY, "VinylClinic"),
+    for r, mat in ((P.SCI_HALL, "TerrazzoPolished"), (P.FORENSIC, "VinylLab"), (P.CHEMISTRY, "VinylClinic"),
                    (P.SPECIMENS, "WoodFloorDark"), (P.LECTURE_ROOM, "WoodFloor")):
         fit.floor_faces(s, P.rect_of(r), 0.0, mat)
     ceiling(s, (SX0, SZ0, SX1, SZ1), holes=[stair_well(52.2, 90.0, 104.0)])

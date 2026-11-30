@@ -17,7 +17,7 @@ no other Studio or Roblox running):
   PrintsAgency/Notes/Campus/Tokyo textures "do not load" ([[stuck-texture-packs]]), the Mechanics spec's deliberate "Broken"
   errors, "VFX moment gather failed" from the VfxMoment spec's own negative test. One map warning: Campus "Exam HQ
   Switchboard: the screen can be seen from fewer than 3 of 8 sides" (plan 15's).
-- Saved to Roblox (Team Create), not published: place version 675.
+- Saved to Roblox (Team Create), not published: place version 675; after the ink folders were deleted (below) and the stills, v676.
 
 **How to fingerprint with no rojo on the machine (this machine has none):** `git show <ref>:<file>` every src script
 into one .rbxmx (ModuleScript/Script/LocalScript items named by their place path, Source in CDATA), write it to
@@ -25,5 +25,6 @@ into one .rbxmx (ModuleScript/Script/LocalScript items named by their place path
 and compare each place script's `.Source` string to it. No hashes needed. The same file is the sync source: copy `.Source`
 with `ScriptEditorService:UpdateSourceAsync`. Delete the dg_*.rbxmx from the content folder when done. `init.server` and
 `init.client` of Server and Client are keyed with a trailing "/" by the generator; they are the folder's own script.
-**Left in the place (ink, plan 17):** `ReplicatedStorage.InkboundAssets` (old InkboundModels, 55 meshes incl.
-Tex_InkSplat1-3 and Tex_InkDrop) and an empty `ServerStorage.InkboundAssets`; no src file mentions them.
+**Plan 17 (owner said "Delete the folder", 2026-11-30):** ReplicatedStorage.InkboundAssets (old InkboundModels, 55 meshes incl. Tex_InkSplat1-3, Tex_InkDrop) and the empty ServerStorage.InkboundAssets were deleted from the place; Core InkPad kept. To look at a room with the screen: Studio in front (SetForegroundWindow by PID), play, skipTo Investigation, pause, then a Client BindToRenderStep that sets a Scriptable camera from _G.camTarget; map world coords = layout coords with z + 3000 for HQ and Campus; screen_capture needs capture_id.
+
+**Campus v41 (2026-11-30, place v677):** imported as asset 139329444683321 (shared with the universe), cubes lined up on the old model, old v40 deleted; the three changed scripts copied from an rbxmx of main c025879a; every script equals main; Campus match plays, forensic lab still draws well, texture check now 1 of 1 loads.
