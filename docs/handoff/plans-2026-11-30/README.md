@@ -1,0 +1,104 @@
+# The 2026-11-30 list and its plans
+
+The owner's answers of 2026-11-30, turned into separate plans. Each plan is its own file in this folder and stands
+alone: hand one file to one agent or one person. Everyone reads [RULES.md](RULES.md) first.
+
+Picture: `art/refs/list_2026-11-30/gallery_match_cutscenes.png` (the debug panel's row of match cutscenes).
+
+## The owner's words (kept as written)
+
+1. "i want to get RID of that dumbass fire, i hate that everything relies on it (im talking about the fire from aura
+   and its 3 levels) everything that uses it should use their own individualized effect"
+2. "we need a cleanup session in general theres a lot unused stuff"
+3. "i dont care for it, but there are some university map assets that are bugged and need revamped" ("it" = the size
+   budget exceptions)
+4. "yeah sure" (to: the Deathsinger forming on "EAT IT!" in Diavolo's scene, keep or remove)
+5. "yes" (to: a darker polished University floor, a sheen on painted walls, more contact shadows)
+6. "wdym" (to: where effect textures come from, and which effects are the bar; see Open questions)
+7. "butler and ace are perfect just a bit short, diavolo has a few clipping issues and ryuk is still weird, operative
+   has a few clipping issues with player accesories and the id when camera zooms in, i dont know if the custom deaths
+   have been remade but they still suck, and the things from the screen shot and the winning animations all need
+   revamps"
+8. "move the base deaths and custom deaths in the same categories just deaths. make the list and plan of what needs to
+   be done, separate all plans so that i can take some for my agents and my partner can take some for his"
+
+## Decisions taken from these words
+
+- The aura (the body flame with 3 levels) goes. Every emote that wears it gets an effect of its own. No shared body
+  flame replaces it. (Plans 02, 03.)
+- The size budget exceptions stand (Fx 4 and Fx 5 lines in `art/budget.json`, the University's 0.07 megapixels over).
+  Roblox's hard limits still hold (20,000 triangles a mesh, 20 MB an upload).
+- The Deathsinger forming on "EAT IT!" stays. ("yeah sure" read as keep. Say so if you meant remove.)
+- Yes to the darker polished University floor, the painted-wall sheen and contact shadows in ceiling creases and wall
+  corners. (Plans 14, 15.)
+- RoleAce and RoleButler are approved as they are. They only get longer: new beats added, nothing existing changed.
+  (Plan 13.)
+- Base deaths (Heart attack, Disease, Accident) and custom deaths are one category, **Deaths**, in the plans and in the
+  game's menus. (Plans 04, 05, 06.)
+
+## The plans
+
+"Shares" lists the shared files a plan rebuilds: two plans that share one must not rebuild it at the same moment (see
+RULES.md, "Shared files"). Studio = needs the Roblox place open.
+
+| # | Plan | In plain words | Studio | Can start | Shares | State |
+|---|---|---|---|---|---|---|
+| 00 | [Place up to date](00-place-up-to-date.md) | Bring the two newest maps and the newest code into the game, so everyone can judge their work there | Yes, all of it | Now | The place | Open |
+| 01 | [Cleanup 1: repo, disk, dead code](01-cleanup-repo-disk-dead-code.md) | Delete old copies, old branches, dead code and leftovers that nothing uses (about 10 GB of disk) | One play test | Now | Animations.blend (once) | Open |
+| 02 | [Aura out 1: Menacing, Blindfold, Write in the Air](02-aura-out-poses-props-older.md) | Their own effect for Menacing Pose (all six forms), Blindfold Lift and Write in the Air | For pictures | Now | EmoteFx/init, Fx file | Open |
+| 03 | [Aura out 2: the four Godhood emotes](03-aura-out-godhood.md) | Their own effect for New World, Reaper's Eyes, Just As Planned, Final Breakdown; then the aura is deleted | For pictures | Now | EmoteFx/init, Fx file | Open |
+| 04 | [Deaths 1: one category, the owner's notes, the three plain deaths](04-deaths-1-category-notes-plain.md) | One "Deaths" group in the menus; watch all 18 deaths and get your marks; remake Heart attack, Disease, Accident | Yes | Now | Animations.blend, Fx file | Open |
+| 05 | [Deaths 2: the nine from films and games](05-deaths-2-sourced-scenes.md) | Remake requiem, Blackwall, God, Iron Man, Sam, Walrider, sans, patriot, selection as you marked them | Yes | After 04's notes | Scenes venue, Animations.blend, Fx file | Open |
+| 06 | [Deaths 3: the six of our own](06-deaths-3-original-scenes.md) | Remake broken heart, frost, lightning, potato chip, clock, dark as you marked them | Yes | After 04's notes | Scenes venue, Animations.blend, Fx file | Open |
+| 07 | [Win cutscenes](07-win-cutscenes.md) | Revamp all eight win cutscenes, one first for your verdict | Yes | Now | Sets venue, Animations.blend, Fx file | Open |
+| 08 | [Match scenes 1: Verdict and Arrest](08-match-verdict-arrest.md) | Revamp the voted-out scene and the arrest | Yes | Now | Animations.blend if acted | Open |
+| 09 | [Match scenes 2: the two Outros](09-match-outros.md) | Revamp the end of a case for the Bureau and for Diavolo | Yes | Now | Animations.blend if acted | Open |
+| 10 | [Match scenes 3: the case intro](10-match-intros.md) | Find which intro you saw, then revamp the case openings | Yes | Now | Animations.blend | Open |
+| 11 | [Diavolo, Ryuk and the Eyes deal](11-diavolo-ryuk-eyes-deal.md) | Fix Diavolo's clipping, give Ryuk a body that bends, remake the Eyes deal | Yes | Now | Core props, Animations.blend | Open |
+| 12 | [Operative clipping](12-operative-clipping.md) | Stop player accessories and the ID card clipping in the Operative scene (and build the fix every scene can use) | Yes | Now | Animations.blend, Core props (maybe) | Open |
+| 13 | [Ace and Butler, longer](13-ace-butler-longer.md) | Add a few seconds of new beats to both, change nothing you liked | Yes | Now | Animations.blend | Open |
+| 14 | [University map](14-maps-university.md) | Find and remake the bugged University props; the darker polished floor | Yes | Now (best after 00) | Campus venue | Open |
+| 15 | [Walls sheen, contact shadows, room light](15-maps-sheen-contact-fill.md) | Painted walls catch the light, dark creases and corners, each room's fill light tuned | Yes | After 14 | Agency, Campus, Tokyo venues | Open |
+| 16 | [Cleanup 2: the old effects code](16-cleanup-old-effects.md) | Delete the old effects system once the plans above no longer use it | Yes | Last | Fx file | Open |
+
+### Order in short
+
+- **Start any time:** 00, 01, 02, 03, 04, 07, 08, 09, 10, 11, 12, 13, 14.
+- **After 04's notes from you:** 05 and 06.
+- **After 14:** 15.
+- **Last, once 02 to 10 are merged:** 16.
+- 00 should run early: everything else is judged in the game, and the game is behind the repo today.
+- Every revamp shows you its first piece and waits for your yes before doing the rest.
+
+### Picking plans so two people never collide
+
+- One person per plan.
+- Plans that share a row in RULES.md's "Shared files" table can still run at the same time, as long as their owners
+  take turns on that file (a quick message: "taking Animations.blend", "done").
+- These work in completely separate places and never collide: 02 or 03 (emote effects), 04 to 06 (deaths), 07 (wins),
+  08 to 10 (match scenes), 11 (Diavolo), 12 (Operative), 13 (Ace and Butler), 14 and 15 (maps).
+- Only one person at a time changes the place itself (imports, script syncs, saving). Plan 00 sets up how.
+
+## Open questions for the owner
+
+1. **Effects (your "wdym"):** two questions the effects plan left open.
+   - Where effect textures may come from. Today every flame, smoke puff and spark picture is drawn by our own scripts.
+     Should agents also be allowed to use free texture packs (free to use, credit not needed) or AI-generated
+     pictures? Until you answer: made here only.
+   - Which effects you think are great. Name three to five effects from other Roblox games (a move, an emote, a
+     game and what happens) that are the level you want. Agents copy that level. Until you answer: Ink Game's emotes
+     and Jujutsu Shenanigans' hits (what you named on 2026-10-24).
+2. **The Manual's, the Trial's and the braziers' fire** (not the aura): the new flame looked worse in the lobby, so
+   they still use the old one. Default: keep the old flame for good, and plan 16 deletes the unused new one.
+3. **Remote branches** `wip/scene-deaths` and `wip/scene-sets` on GitHub: fully merged. Plan 01 asks before deleting
+   them.
+
+## Not planned (say if you want any of these)
+
+- Three emotes the motion check marked "redo, low": The Long Climb, Dice Tower, Pre-Dawn Bonk
+  (`docs/handoff/emote-motion-report-2026-11-16.md`).
+- The Tokyo crowd's two leftovers: walkers released side by side brush at a turn; two queues meeting at one corner
+  stand too close (`docs/agent-memory/crowd-done-test-2026-11-29.md`).
+- The frame rate on a real phone, and in a full lobby, has never been measured.
+- Tokyo got none of the room lighting and surface detail work (no triangles left in its budget).
+- The meeting intro: rebuilt 2026-11-17, no verdict from you yet.

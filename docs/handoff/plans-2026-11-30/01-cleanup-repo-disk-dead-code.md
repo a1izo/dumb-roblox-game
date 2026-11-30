@@ -1,0 +1,72 @@
+# Plan 01: cleanup 1, the repo, the disk and dead code
+
+Read [RULES.md](RULES.md) first. Studio only for the final play test.
+
+## The owner's words
+
+"we need a cleanup session in general theres a lot unused stuff"
+
+## Scope
+
+Everything unused that **no other plan in this folder is working on**. The old effects system (FxKit, Recipes, the
+Pilot flags, the old texture sheets) is plan 16, the aura is plans 02 and 03, the death leftovers are plan 04. Do not
+delete inside a file another plan owns (README.md lists them).
+
+## A. Disk and git (found 2026-11-30)
+
+1. **Nine old worktrees** in `.claude/worktrees` take 8.8 GB: `audit-match-scenes-96eb11`, `audit-stages-3bc3d2`,
+   `campus-react-84a4e7`, `death-loadout`, `diavolo-ryuk-bc9da4`, `motion-report-573df9`, `pilot-ace-101c0e`,
+   `strip-silhouette-e1b676`, `watch-match-scenes-670155`. On 2026-11-30 each was clean and fully merged into `main`.
+   Check again (`git -C <dir> status --porcelain` empty, `git rev-list --count main..<branch>` 0), then
+   `git worktree remove` each and delete its branch.
+2. **24 local branches**, all merged into `main` (`git branch --merged main`): the `claude/*` ones above, `m0` to `m9`,
+   `art-pass`, `debug-tools`, `overhaul-2`, `pass2-fixes`, `pass2-ui`. Delete them locally.
+3. **Two remote branches**, `origin/wip/scene-deaths` and `origin/wip/scene-sets`, merged. Deleting them on GitHub
+   changes the shared repo: ask the owner first.
+4. **About 1 GB of half-written git packs** (`git count-objects -v` shows "garbage: 23", `tmp_pack_*`). Make sure no
+   git process is running (no other session mid-push), then `git gc --prune=now`.
+5. **534 MB of review pictures** in `art/export/previews` (untracked, gitignored). Deleting them cannot be undone. List
+   the folders with size and date, send the list to the owner, delete only what they agree to.
+
+## B. Dead code and leftovers (check each before deleting)
+
+- Old cutscene modules kept "until the owner approves the rebuild", in `art/scripts/cinema/shots/`: `role_l.py` (old
+  RoleAce; approved 2026-11-30), `role_watari_old.py` (old Butler; approved), `role_taskforce.py` (old Operative),
+  `meeting_intro.py` (old meeting intro). Careful: `role_operative.py` names `role_taskforce`, `meeting_arrival.py`
+  names `meeting_intro`, `role_watari_old.py` names `role_l`. Move any helper still used into the new module first,
+  then delete, then check `run_cinema.py -- <Shot> --clear` still gives 0 for RoleAce, RoleButler, RoleOperative,
+  MeetingIntro and the exports are unchanged.
+- `art/scripts/emotes/wins_old.py`: nothing imports it.
+- The wager: its UI was removed 2026-11-16 (`ecbf94f6`) but `Services/WagerService` still starts
+  (`src/server/init.server.luau`, `RoundService`). Remove the service, its remotes and specs. Old profiles must still
+  load: leave saved fields alone, or add a migration (never edit an old migration).
+- Lost souls: `GhostService.luau` has `LOST_SOULS = false` and the code behind it. Remove the code and the flag.
+- Orphaned Blender actions in `art/blend/Animations.blend`: Parade March and Not My Problem (removed 2026-11-16). Shared
+  file: take your turn (RULES.md).
+- Art for things that are gone: the verdict style stills and the other files `verdict-styles-removed` lists as unused;
+  any `art/` file nothing in `art/scripts` or `src` names.
+- Then a real scan for dead Luau, not just names: modules no `require` reaches from the three entry scripts, functions
+  nobody calls, remotes nobody fires, settings nobody reads, Debug panel buttons for removed features. A name search
+  on 2026-11-30 found every module named somewhere, so this needs the require graph. **Send the owner the list of
+  anything not obviously dead before deleting it.**
+- Specs for deleted code go with it.
+- `src/shared/Assets.luau`: never edit. If ids in it look unused, list them for the owner.
+
+## C. Docs
+
+- `docs/handoff`: put a first line on each finished or superseded file ("Finished 2026-11-xx" or "Superseded by
+  ..."). Do not move files: their paths are cited all over the notes.
+- `docs/agent-memory`: notes that describe things that no longer exist (see `deaths-current-state-2026-11-14` for the
+  death notes it lists as stale). Fix or delete each, and its INDEX line. Never delete an owner decision.
+
+## Done when
+
+- The worktrees and merged branches are gone, git garbage is cleaned, and the disk freed is written in the Log.
+- Every deletion is in the Log (file, why it was unused).
+- stylua and selene are clean on changed files, the specs pass in a rojo bundle, and a match plays on one map with no
+  errors in the output.
+
+## Log
+
+| Date | Who | What |
+|---|---|---|

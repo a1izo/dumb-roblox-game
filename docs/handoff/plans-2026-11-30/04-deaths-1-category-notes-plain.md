@@ -1,0 +1,69 @@
+# Plan 04: deaths 1, one category, the owner's notes, the three plain deaths
+
+Read [RULES.md](RULES.md) first. Plans 05 and 06 wait for step 2 of this plan.
+
+## The owner's words
+
+"i dont know if the custom deaths have been remade but they still suck", "move the base deaths and custom deaths in the
+same categories just deaths", and the screenshot (`art/refs/list_2026-11-30/gallery_match_cutscenes.png`) with
+"Death: Heart attack", "Death: Disease", "Death: Accident" among the scenes that "all need revamps".
+
+## What a death is today (`docs/agent-memory/deaths-current-state-2026-11-14.md`, still true)
+
+- **18 deaths.** Three plain ones (`Config.DEATH_CAUSES`: Heart attack, Disease, Accident) and fifteen scene deaths
+  (sold in the shop, Cosmetics kind `reason`).
+- The plain ones: a collapse clip each (`art/scripts/deaths.py`: `collapseHeart`, `collapseDisease`,
+  `collapseAccident`; timing in the generated `src/shared/Anim/DeathTiming.luau`) inside **the table cutscene**
+  (`src/client/Presentation/Presenters/Death.luau`): the book, then the same cuts for all three (a wide, a push, two
+  0.55 s witness cuts, the body from above).
+- The fifteen scene deaths: one Luau module each in `src/client/Presentation/SceneDeaths/`, actor clips in
+  `art/scripts/scene_actors.py`, sets in the Blender venue Scenes. **Every scene death's body falls with
+  `collapseHeart`.** Diavolo equips four (`death-loadout-2026-11`); the Manual lists them, then the plain three.
+- **Have they been remade? Yes.** All fifteen were rebuilt between 2026-11-08 and 2026-11-15 and got the new effects
+  on 2026-11-26. So this is a second remake of work the owner has already turned down once: RULES.md's "say what is
+  wrong before you build" matters most here.
+
+## Steps
+
+1. **One category: Deaths** (a small commit first).
+   - Debug panel, Show tab (`src/client/Debug/DebugPanel.luau`: `GROUPS`, `GROUP_ORDER`, the "Cutscenes (in a match)"
+     row): one group called "Deaths" holding all 18. The plain three play as they do now (on the person picked in
+     People, or on yourself). The "The 15 scene deaths" button becomes "All deaths" and plays all 18.
+   - The shop's and the inventory's "Custom deaths" tab is called "Deaths" (`Cosmetics.SUITS`, `UI/ShopPanel.luau`,
+     `UI/InventoryPanel.luau`); the Manual keeps listing the equipped ones first, then the plain three.
+   - `check_terms.py`, `ui-text-style`.
+2. **The owner's notes on all 18.** Play every death in the place (the gallery; `studio-cutscene-testing`) and take
+   stills at its key moments, or a short video. For each, write: what it is meant to be (its reference:
+   `art/refs/deaths/<style>.md` for the nine from films and games), what reads badly, with times. Read what the owner
+   already asked for on each, so nothing is lost: `docs/handoff/big-list-2026-11-14.md` items 4 to 10,
+   `docs/handoff/list-2026-11-15.md`, `docs/handoff/list-2026-11-16.md` item 2, `cutscene-quality-bar`. Put it on one
+   sheet (a doc or an artifact) and ask the owner to mark each death: **keep / fix these things / redo from nothing**,
+   and which one they hate most. **Gate 1.** Copy their marks into this plan's Log: plans 05 and 06 work from them.
+3. **The fall every death uses.** Rebuild the three collapses from real reference (filmed collapses: a heart attack,
+   a faint from illness, an accident's blow), through the loop and the animation bar. Then give each scene death the
+   fall its scene needs, or tell plans 05 and 06 which death should get its own (`Causes.CLIP` today is one clip for
+   all).
+4. **The table cutscene.** Each plain cause gets its own short scene instead of one set of cuts for all three: a heart
+   attack, a disease and an accident should not look alike. Same length budget as today unless the owner agrees.
+5. Pilot: **Heart attack**, the whole thing (fall, cameras, effects on its strongest beats). **Gate 2.** Then Disease
+   and Accident.
+6. Leftovers in this area: `Presentation/CustomDeaths.luau` (its effect table is empty), `Shared/Cinema/DeathCuts.luau`
+   (`return {}`), `art/scripts/cinema/deathcuts.py` and `art/scripts/review_deaths.py` (they render nothing): delete
+   what the rebuild does not use, with their callers.
+
+## Done when
+
+- The menus show one "Deaths" group or tab.
+- The owner's marks for all 18 are in the Log.
+- The owner said yes to the three plain deaths, seen in the game.
+
+## Files
+
+`art/scripts/deaths.py`, `Presenters/Death.luau`, `Anim/DeathTiming.luau` (generated), `Presentation/DeathFx.luau` and
+`DeathVfx.luau` for the collapses' effects, the gallery part of `DebugPanel.luau`, the tab labels. Shares
+Animations.blend and the Fx file.
+
+## Log
+
+| Date | Who | What |
+|---|---|---|

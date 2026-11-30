@@ -1,0 +1,59 @@
+# Plan 06: deaths 3, the six scenes of our own
+
+Read [RULES.md](RULES.md) and [plan 04](04-deaths-1-category-notes-plain.md) first. **Wait for plan 04's step 2**: the
+owner's marks for each death are in plan 04's Log. Plan 05 does the nine from films and games; the two can run at the
+same time if they take turns on the shared files.
+
+## The owner's words
+
+"i dont know if the custom deaths have been remade but they still suck"
+
+## The six
+
+Made from nothing on 2026-11-11 (the owner's word of 2026-11-10 on the old custom deaths), not copied from a source,
+so **none has a reference file**. That may be why they read weakest: give each a real reference before rebuilding.
+
+| Gallery name | Module (`src/client/Presentation/SceneDeaths/`) |
+|---|---|
+| A broken heart | `Heart.luau` |
+| Frost | `Frost.luau` |
+| Lightning | `Lightning.luau` |
+| Choked on a potato chip | `Chip.luau` |
+| Their time ran out (the clock) | `Clock.luau` |
+| Dark (the hallway) | `Dark.luau` |
+
+Actors: `art/scripts/scene_actors.py`; sets: the Blender venue Scenes; the clock's hands, pendulum and wristwatch are
+Core props (Core 40). Notes: `clock-scene-2026-11-15`, `scene-death-hits-and-blood`.
+
+## What the owner already asked for (do not lose any of it)
+
+`docs/handoff/list-2026-11-15.md`: no body through the parapet in the broken heart (the letter over the parapet into
+the canal), no landing in the desk in the potato chip, the clock remade and "better altogether", more blood where there
+is blood. The dark hallway was never judged in its real room (`big-list-2026-11-14`, "Left").
+
+## Steps
+
+1. Read the owner's marks for these six in plan 04's Log. Keep what is marked keep.
+2. For each one to redo, find a real reference first: a film or anime scene that does the same death well (a frozen
+   death, a lightning strike, a choking, time running out, a heart giving out, something taking a person in the dark).
+   Write `art/refs/deaths/<style>.md` with 8+ beats from it, and send the owner the references (one line each) before
+   building. Then the loop, as plan 05.
+3. Pilot: the one of these six the owner hates most. **Gate: the owner's yes**, then the rest.
+4. Move each death's effects off `Vfx/Recipes` onto the new kit, so plan 16 can delete `Recipes`.
+5. Commit each death on its own, with its sets export if the set changed (Scenes venue: one at a time with plan 05;
+   Core props if the clock's props change).
+
+## Done when
+
+Each of the six is kept as marked or rebuilt and said yes to by the owner from the game; each rebuilt one has a
+reference file; no `Recipes` call is left in these six modules.
+
+## Files
+
+The six modules and their parts of `scene_actors.py`, their sets in the Scenes venue, shared helpers in small edits.
+Shares the Scenes venue, Animations.blend and the Fx file with plan 05.
+
+## Log
+
+| Date | Who | What |
+|---|---|---|

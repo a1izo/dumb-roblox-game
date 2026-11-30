@@ -13,7 +13,7 @@ in the future", 2026-11-12):
    at a time; log each slice at the bottom of the brief.
 2. **Each slice**: change, then stylua + selene (tools in the a64f6e97 scratchpad), scripts/check_terms.py,
    scripts/budget.py for art; the harness (run.ps1 -Min; -Attr "DGForceDevice=phone" plays as a phone) with a probe
-   that measures what was asked (not just "no errors"); specs must pass; commit with the negru identity + Co-Authored-By;
+   that measures what was asked (not just "no errors"); specs must pass; commit with the negru identity + Co-Authored-By (on negru's machine; on a1izo's machine use its own git config, a1izo);
    push to main. Look at pictures myself before calling anything done.
 3. **Into the place, with no screen** (repo docs/agent-memory/imports-by-open-cloud.md): fingerprint the place's scripts
    (hashes to the Studio log) and compare with the repo's history first; scripts by an rbxm model (big syncs) or

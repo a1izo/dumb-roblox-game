@@ -18,7 +18,7 @@
 - [Lighting rework 2026-11](lighting-rework-2026-11.md) — owner's noir lighting decisions: fewer lights, held shadow keys, window-only lightning, room-aligned fittings; HQ first
 - [Lighting sweep 2026-11](lighting-sweep-2026-11.md) — room-by-room light measure (room_light.py), outliers evened (Campus pendants, Tokyo alleys/minami/store), dark spots kept on purpose
 - [Studio with no screen](studio-no-screen.md) — temporary plugin + a second minimised Studio reads and play-tests the real place; imports and Save still need the screen; never accept a Rojo diff holding unpushed work
-- [Owner-rejected changes](owner-rejected-changes.md) — removed at the owner's word (suit fists): never re-add; Deathsinger on EAT IT unresolved, ask
+- [Owner-rejected changes](owner-rejected-changes.md) — removed at the owner's word (suit fists): never re-add; Deathsinger on EAT IT stays (resolved 2026-11-30)
 - [Walls at floor changes](floor-change-walls.md) — owner's rule: a wall (with doorways) wherever the floor finish changes; HQ's Bureau sign wall excepted
 - [Studio MCP](studio-mcp.md) — Studio's built-in MCP server is registered with Claude Code; switch it on with the status bar's "MCP off" button; look and play-test, never edit the live Team Create place
 - [Own furniture 2026-11](own-furniture-2026-11.md) — no prop stands in two case maps (64 own models via maps/ownprops.py); footprint rules, the base fallback, modelling traps
@@ -160,3 +160,4 @@
 - [phase11-keys-bands-phase13-clocks-blinds](phase11-keys-bands-phase13-clocks-blinds.md): 2026-11-29 phase 11 finished (one key per small room, dark corridor, 3.5 bands, kitchen hood strips, FILL_ROOMS rows to tune live) and phase 13's baked items (wall-clock hands + HQ blinds as game-made parts, no vents exist); Maps Agency 45 + Campus 40 to import
 - [crowd-done-test-2026-11-29](crowd-done-test-2026-11-29.md) — Tokyo crowd done-test run in a play test; the "adds nobody 91 vs 19" failure was a too-short toy graph in the spec; method + traps
 - [Phone touch targets](phone-touch-kit-2026-11-29.md) - Tokens.touch 62 on phones via Kit/Layout; buttons under 44 px on screen 139 to 10 (debug only) (2026-11-29)
+- [Owner's answers 2026-11-30](owner-answers-2026-11-30.md) - aura fire out (own effect per emote), cleanup, budget exceptions accepted, Deathsinger stays, floor/sheen/contact yes, Ace and Butler approved but short, what still needs revamps, one Deaths category; the plans are in docs/handoff/plans-2026-11-30 (README = list, RULES = rules)
