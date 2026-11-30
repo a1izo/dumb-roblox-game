@@ -9,7 +9,7 @@ the per-batch numbers and the traps.
 **In one paragraph.** There is a kit (`src/client/Presentation/Vfx/`), a texture and mesh library that comes into the
 place in the Fx props file (ModelsFx, now version 6), a debug booth that plays any one effect alone and an effect report
 that scores it against a bar written as numbers. The new recipes (`Vfx/Fresh/`) sit beside the old ones (`Vfx/Recipes`,
-`Presentation/FxKit`), and one switch per effect (`Vfx/Pilot.luau`, 101 flags: 57 ON, 44 OFF) says which build plays. An
+`Presentation/FxKit`), and one switch per effect (`Vfx/Pilot.luau`, 100 flags: 56 ON, 44 OFF) says which build plays. An
 effect went ON only when its report passed (or got better) and a booth or lobby picture was clearly better than the old;
 everything else stayed OFF and still plays the old way. Nothing was watched in a real match.
 
@@ -115,7 +115,7 @@ texture costs memory on every phone, so textures are reused.
 
 `Pilot.on.<name>`: true plays the new build (Fresh), false plays the old build that is still in the code. The call sites read the
 table, so a before and an after come from the same code with one flag flipped; a script sync (Rojo) picks a change up. There
-are **101 flags: 57 ON, 44 OFF.** ON means: the effect report passed or had fewer reasons AND a booth or lobby picture read
+are **100 flags: 56 ON, 44 OFF** (2026-12-01: Just As Planned has one build, `Vfx/Fresh/Planned`, and no flag). ON means: the effect report passed or had fewer reasons AND a booth or lobby picture read
 clearly better than the old (the plan's rule: a thing that is not better does not ship). ON does not mean seen in a real
 match, on a phone, on Low graphics or under Reduce motion: none of that was looked at. OFF means built and either not
 seen in any picture or not better; the reason is on the row. The OFF reasons come from the comments in `Pilot.luau` and the
@@ -139,7 +139,6 @@ rollout notes (`vfx-rollout-4a-first-batch` to `4f`, `fx-v6-fire-redo`); a few "
 | Flag | State | Why (OFF) or note (ON) |
 | --- | --- | --- |
 | `finalBreakdown` | ON |  |
-| `justAsPlanned` | ON |  |
 | `reapersEyes` | OFF | the second try (20 emitters) was not clearly better than the old build (vfx-rollout-4b-fourth-batch) |
 | `newWorld` | ON |  |
 
@@ -425,13 +424,12 @@ part of the old code is still called with no flag at all. Claims checked by grep
 `Debug/FxBooth` and `Vfx/Tex.luau`'s own lists).
 
 **1. Old builds that become dead code once a flag is ON for good.** Delete the `else` branch (or the old function the flag
-replaces) only after the owner has looked at that effect in the game and agreed to keep the new one. 54 flags are ON; the old
+replaces) only after the owner has looked at that effect in the game and agreed to keep the new one. 53 flags are ON; the old
 branch of each can go. The ones that take a shared piece with them:
 
 | When this stays ON | This old code has no caller left | Also loses a caller |
 | --- | --- | --- |
 | `aura1`, `aura2` and `aura3` | `startOld` and its helper `steady` in `Presentation/Aura.luau` (lines 205 to 593; `Aura.start` at 1038 to 1041 is the only caller) | `VfxFlame` (Aura:271), `VfxSlash` (Aura:346) |
-| `justAsPlanned` | the old branch of Just As Planned in `EmoteFx/Godhood.luau` (`Recipes.impact`, `FxKit.shape("dome")` at 666 to 670) | `FxKit` (1 of 4 callers) |
 | `finalBreakdown` | the old slam in `Godhood.luau` (`Recipes.slam`, `FxKit.rocks`, 816 to 817) | `FxKit`, `Recipes.slam` (1 of 4) |
 | `preDawnBonk` | the old Bonk landing in `EmoteFx/Props.luau` (`FxKit.rocks`, `FxKit.shape`, 115 to 116) | `FxKit` |
 | `theLongClimb` | the old step ring in `EmoteFx/Strolls.luau` (`FxKit.shape("ring")`, 409) | `FxKit` |
@@ -443,8 +441,8 @@ branch of each can go. The ones that take a shared piece with them:
 **2. Old modules.**
 
 - **`Presentation/FxKit.luau` (199 lines): not yet.** Four modules require it: `EmoteFx/Godhood`, `EmoteFx/Props`,
-  `EmoteFx/Strolls` (all four of their uses are the old branches in the table above, so they go with `justAsPlanned`,
-  `finalBreakdown`, `preDawnBonk`, `theLongClimb` ON for good) and `Presentation/WinCinema` (`FxKit.shape` at 894, 931, 936 and
+  `EmoteFx/Strolls` (their uses are the old branches in the table above, so they go with `finalBreakdown`,
+  `preDawnBonk`, `theLongClimb` ON for good) and `Presentation/WinCinema` (`FxKit.shape` at 894, 931, 936 and
   `FxKit.light` at 941, in the stamp act and the king's burst: no flag guards these). `UI/Shop/Card.luau` only mentions it in a
   comment. FxKit can be deleted after WinCinema's two spots move to `Fresh` and those four flags are kept.
 - **`Vfx/Recipes.luau` (798 lines): not yet.** 38 call sites outside the booth and the module. **15 sit in the nine

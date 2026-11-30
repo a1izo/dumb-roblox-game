@@ -1,18 +1,21 @@
--- The four Godhood showpieces (New World, Reaper's Eyes, Just As Planned, Final Breakdown): each a private
--- cutscene of light round the body. Moved unchanged from the old one-file Controllers/EmoteFx.luau (V2.1).
+-- The four Godhood showpieces (New World, Reaper's Eyes, Just As Planned, Final Breakdown), each with a private
+-- cutscene (Presentation/EmoteCinema). Just As Planned's effect is in Presentation/Vfx/Fresh/Planned.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Create = require(Shared:WaitForChild("Create"))
+local EmotePolicy = require(Shared:WaitForChild("EmotePolicy"))
 local Cinema = require(script.Parent.Parent.Parent.Presentation.Cinema)
 local FxKit = require(script.Parent.Parent.Parent.Presentation.FxKit)
 local Vfx = require(script.Parent.Parent.Parent.Presentation.Vfx)
 local Fresh = require(script.Parent.Parent.Parent.Presentation.Vfx.Fresh)
 local Palette = require(script.Parent.Parent.Parent.Presentation.Vfx.Palette)
+local Planned = require(script.Parent.Parent.Parent.Presentation.Vfx.Fresh.Planned)
 local Pilot = require(script.Parent.Parent.Parent.Presentation.Vfx.Pilot)
 local Motion = require(script.Parent.Parent.Parent.UI.Core.Motion)
 local LightingController = require(script.Parent.Parent.Parent.World.LightingController)
+local ClientState = require(script.Parent.Parent.Parent.ClientState)
 
 local Common = require(script.Parent.Shared)
 local nothing = Common.nothing
@@ -486,262 +489,19 @@ FX.reapersEyes = function(character, preview)
 	end
 end
 
--- Just As Planned, timed to the clip (art/scripts/emotes/poses.py): a pool of crimson light spreads across the
--- floor round him and embers drift up off it; the eye catches red at the stare (2.05 s) and at the last look
--- (7.75 s); a red light comes up under the face with the grin (3.55 s); the laugh (4.95 s) bursts a ring of light
--- out across the floor with a spray of embers and a pulse of the light; it all dies down as he comes to rest
--- (8.4 s). Under reduced motion there is no burst and no pulse.
-
--- On the new kit (stage 4b, Pilot.on.justAsPlanned; false = the old build). One sentence: a villain's plan coming together, the room
--- going crimson with a floor of red light and ash (motif: ash and ember smoke). Five moments, by the clip's beats:
---   gather    0 to 4.95 s   the sigil and the pool of light open, ash rising off them, the eye catching red at the stare (2.05 s, Fresh.glint)
---   hit       4.95 s        the laugh: a heavy crimson blow on the floor with a white core (Fresh.impact), the ring out, the flame ring
---   body      4.95 to 6.9 s the sigil and pool flare then hold, the light under the face at its strongest, the flame ring rising
---   break-up  6.9 to 8.4 s  the light eases, the ash and smoke are switched off
---   residue   8.4 s on      the pool and sigil fade out; the impact's ash and thread of smoke drift on
-local EMBERS = ColorSequence.new(Color3.fromRGB(255, 92, 70), Color3.fromRGB(70, 62, 62))
-
+-- Just As Planned: an effect of its own (Vfx/Fresh/Planned, plan 03): a chess board under him, red pieces dropping
+-- onto it, red threads drawing tight into his fist and every piece toppling at the laugh, each on the clip's beats.
+-- At a meeting nothing stands on the floor; in a case it is smaller.
 FX.justAsPlanned = function(character, preview)
-	local root = character:FindFirstChild("HumanoidRootPart")
-	local head = character:FindFirstChild("Head")
-	if preview or not root or not root:IsA("BasePart") or not head or not head:IsA("BasePart") then
+	if preview then
 		return nothing
 	end
-	local own = mine(character)
-	local fresh = Pilot.on.justAsPlanned
-	local ramp = Palette.emote("justAsPlanned") :: Palette.Ramp
-	local calm = Motion.isReduced()
-	local gone = false
-	local made: { Instance } = {}
-	local stops: { () -> () } = {}
-	local function keep<T>(instance: T): T
-		table.insert(made, instance :: any)
-		return instance
-	end
-	local function at(seconds: number, fn: () -> ())
-		task.delay(seconds, function()
-			if not gone and root.Parent then
-				fn()
-			end
-		end)
-	end
-	local function tween(instance: Instance, seconds: number, goal: { [string]: any }, style: Enum.EasingStyle?)
-		TweenService:Create(instance, TweenInfo.new(seconds, style or Enum.EasingStyle.Sine), goal):Play()
-	end
-
-	-- the sigil and a pool of crimson light spreading over the floor, a red light in it
-	local floor = floorUnder(root.Position, character)
-	local base = keep(Vfx.Emit.point(CFrame.new(floor + Vector3.new(0, 0.05, 0)), Vector3.new(8, 0.1, 8)))
-	local setSigil, stopSigil = floorLayer(
-		base,
-		{ tex = "VfxCircle", color = BLOOD_HOT, light = 0.5, bright = 1.2, spin = if calm then 0 else -7 },
-		0.4,
-		0.2
-	)
-	local setPool, stopPool =
-		floorLayer(base, { tex = "VfxGlow", color = CRIMSON, light = 0.6, bright = 0.9 }, 0.4, 0.45)
-	table.insert(stops, stopSigil)
-	table.insert(stops, stopPool)
-	Vfx.Clock.tween(1.3, Vfx.Ease.outQuart, function(u)
-		setSigil(0.4 + 8.6 * u)
-		setPool(0.4 + 10.6 * u)
-	end)
-	local tint = Create(
-		"PointLight",
-		{ Color = CRIMSON, Range = 12, Brightness = 0, Shadows = false, Enabled = not fresh, Parent = base }
-	)
-	tween(tint, 1.3, { Brightness = 1.2 })
-
-	-- embers rising off it the whole time, dark smoke curling off its edge
-	local motes = Vfx.Emit.make(base, {
-		tex = if fresh then "VfxAshFlakes" else "VfxEmber",
-		color = EMBERS,
-		size = if fresh then { { 0, 0.5 }, { 1, 0.3 } } else { { 0, 0.2 }, { 1, 0.04 } },
-		alpha = if fresh then { { 0, 1 }, { 0.15, 0.15 }, { 0.8, 0.3 }, { 1, 1 } } else nil,
-		life = { 1.6, 2.6 },
-		speed = { 0.6, 1.4 },
-		accel = Vector3.new(0, 1.2, 0),
-		rot = { 0, 360 },
-		shape = Enum.ParticleEmitterShape.Box,
-		light = 0.8,
-		bright = 1.3,
+	local inCase = ClientState.isParticipant()
+	return Planned.play(character, {
+		own = mine(character),
+		seated = inCase and EmotePolicy.SEATED_PHASES[ClientState.phase()] == true,
+		inCase = inCase,
 	})
-	local smoke = Vfx.Emit.make(base, {
-		tex = "VfxSmoke",
-		grid = 8,
-		mode = "OneShot",
-		color = Color3.fromRGB(46, 8, 14),
-		light = 0,
-		lit = 0.3,
-		size = { { 0, 1.4 }, { 1, 3.6 } },
-		alpha = { { 0, 0.55 }, { 0.5, 0.55 }, { 1, 1 } },
-		life = { 2, 3 },
-		speed = { 0.4, 1 },
-		shape = Enum.ParticleEmitterShape.Box,
-		rot = { 0, 360 },
-		spin = { -15, 15 },
-	})
-	at(0.5, function()
-		motes.Rate = 16
-		smoke.Rate = 2.5
-	end)
-
-	-- the red glint in the eye, and a flash of red light with it
-	local eye =
-		keep(Create("Attachment", { Name = "EmoteGlint", Position = Vector3.new(0.22, 0.12, -0.62), Parent = head }))
-	eye:SetAttribute("DGEmote", true)
-	local glint = if fresh
-		then nil
-		else Vfx.Emit.make(eye, {
-			tex = "VfxFlare",
-			color = BLOOD_HOT,
-			size = { { 0, 0.2 }, { 0.35, 1.6 }, { 1, 0 } },
-			life = 0.5,
-			rot = { 0, 45 },
-			spin = 120,
-			locked = true,
-			bright = 1.5,
-			z = 1,
-		})
-	local glow =
-		Create("PointLight", { Color = CRIMSON, Range = 7, Brightness = 0, Shadows = false, Parent = eye }) :: PointLight
-	local function catchRed()
-		if glint then
-			glint:Emit(1)
-		else
-			Fresh.glint(eye.WorldPosition, { ramp = ramp, scale = 0.9, lead = 0.04 })
-		end
-		if not calm then
-			glow.Brightness = 5
-			tween(glow, 0.5, { Brightness = 0 })
-		end
-	end
-	at(2.05, catchRed)
-	at(7.75, catchRed)
-
-	-- the red light under the face from the grin on, and his edges lit red
-	local torso = character:FindFirstChild("Torso")
-	local under = keep(Create("Attachment", {
-		Name = "EmoteUnderlight",
-		Position = Vector3.new(0, 0.4, -1.4),
-		Parent = if torso and torso:IsA("BasePart") then torso else root,
-	}))
-	under:SetAttribute("DGEmote", true)
-	local below = Create("SpotLight", {
-		Color = CRIMSON,
-		Face = Enum.NormalId.Top,
-		Angle = 70,
-		Range = 9,
-		Brightness = 0,
-		Shadows = false,
-		Parent = under,
-	}) :: SpotLight
-	at(3.55, function()
-		tween(below, 0.8, { Brightness = 2.2 })
-		table.insert(stops, Vfx.Rim.glow(character, BLOOD_HOT, math.huge, { fill = 0.12, fadeIn = 0.8 }))
-	end)
-
-	-- the laugh: the sigil flares, a crimson blast out across the floor, a ring of fire bursting up round him
-	at(4.95, function()
-		Vfx.Clock.tween(0.45, Vfx.Ease.outBack, function(u)
-			setSigil(9 + 3 * u)
-			setPool(11 + 3 * u)
-		end, function()
-			Vfx.Clock.tween(1.2, Vfx.Ease.inOutSine, function(u)
-				setSigil(12 - 2 * u)
-				setPool(14 - 3 * u)
-			end)
-		end)
-		if calm then
-			return
-		end
-		below.Brightness = 6
-		tween(below, 0.9, { Brightness = 2.6 })
-		if fresh then
-			Fresh.impact(
-				CFrame.new(floor),
-				{ style = "heavy", ramp = ramp, scale = 1.3, ground = true, shake = own, flash = own, lead = 0.02 }
-			)
-		else
-			Vfx.Recipes.impact(
-				CFrame.new(floor),
-				{ color = CRIMSON, scale = 1.3, ground = true, shake = own, flash = own }
-			)
-			FxKit.shape("dome", CFrame.new(floor), { size = 13, seconds = 0.5, color = BLOOD_HOT, transparency = 0.6 })
-		end
-		Vfx.Beams.wave(CFrame.new(floor + Vector3.new(0, 0.1, 0)), 1, 22, 0.75, {
-			tex = "VfxRingBand",
-			color = BLOOD_HOT,
-			width = 2,
-			light = 0.5,
-			bright = 1.1,
-		})
-		local ring = Vfx.Emit.point(CFrame.new(floor + Vector3.new(0, 0.3, 0)), Vector3.new(7, 0.1, 7))
-		local fire = Vfx.Emit.make(ring, {
-			tex = "VfxFlame",
-			grid = 8,
-			fps = 40,
-			startRandom = true,
-			color = { { 0, BLOOD_HOT }, { 0.4, CRIMSON }, { 1, Color3.fromRGB(30, 4, 8) } },
-			size = { { 0, 2.2 }, { 0.4, 3.4 }, { 1, 1 } },
-			alpha = { { 0, 0.7 }, { 0.15, 0.2 }, { 0.65, 0.45 }, { 1, 1 } },
-			life = { 0.5, 0.85 },
-			speed = { 6, 11 },
-			spread = 10,
-			face = "up",
-			shape = Enum.ParticleEmitterShape.Cylinder,
-			shapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
-			light = 0.35,
-			bright = 1.2,
-		})
-		fire:Emit(28)
-		Vfx.Clock.after(1.5, function()
-			ring:Destroy()
-		end)
-		if not fresh then
-			Vfx.Light.flash(head.Position, CRIMSON, 18, 4, 0.6)
-		end
-		if own then
-			Vfx.Screen.impact({ character }, 0.09)
-			LightingController.lean(0.6, BLOOD, 0.25, 0.3)
-		end
-	end)
-	at(6.9, function()
-		tween(below, 0.6, { Brightness = 0.8 })
-	end)
-
-	-- it all dies down as he comes to rest
-	at(8.4, function()
-		motes.Rate = 0
-		smoke.Rate = 0
-		tween(below, 0.6, { Brightness = 0 })
-		tween(tint, 0.8, { Brightness = 0 })
-		Vfx.Clock.tween(0.8, Vfx.Ease.inQuad, function(u)
-			setSigil(10 * (1 - u))
-			setPool(11 * (1 - u))
-		end)
-		if own then
-			LightingController.unlean(1.2)
-		end
-	end)
-
-	return function()
-		gone = true
-		for _, stop in ipairs(stops) do
-			stop()
-		end
-		if own then
-			LightingController.unlean(1)
-		end
-		local list = made
-		Vfx.Clock.after(4.2, function()
-			for _, instance in ipairs(list) do
-				instance:Destroy()
-			end
-		end)
-		under:Destroy()
-		eye:Destroy()
-	end
 end
 
 -- Final Breakdown: a red light from below the face comes up as the laugh is held in; it flares as he is thrown

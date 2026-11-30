@@ -145,7 +145,8 @@ end
 
 -- The aura (Presentation/Aura, the owner's three tutorials of 2026-10-24) burns round a body, so only the emotes
 -- about power wear it, under their own effect (2026-10-26: on nearly every emote, a Griddy or a sugar tower on fire
--- made no sense): Menacing Pose and its poses, Gojo's blindfold, Write in the Air and the four Godhood emotes, each
+-- made no sense): Menacing Pose and its poses, Gojo's blindfold, Write in the Air and the Godhood emotes that have no
+-- effect of their own yet (plan 03: Just As Planned has one, Presentation/Vfx/Fresh/Planned), each
 -- in its own colours (colour, accent). Its level follows the emote's rung (glow, flames, specks and flares; the
 -- ground, wisps and smoke too; the spiral beams, a halo and lightning too); LEVEL lifts a showpiece a rung.
 local AURAS: { [string]: { Color3 } } = {
@@ -158,7 +159,6 @@ local AURAS: { [string]: { Color3 } } = {
 	menacingPose6 = { Color3.fromRGB(214, 180, 96), Color3.fromRGB(255, 236, 190) },
 	blindfoldLift = { Color3.fromRGB(90, 170, 255), Color3.fromRGB(220, 240, 255) },
 	blindfoldLiftUp = { Color3.fromRGB(90, 170, 255), Color3.fromRGB(220, 240, 255) },
-	justAsPlanned = { Color3.fromRGB(210, 30, 40), Color3.fromRGB(255, 200, 200) },
 	finalBreakdown = { Color3.fromRGB(230, 60, 40), Color3.fromRGB(255, 210, 170) },
 	newWorld = { Color3.fromRGB(255, 236, 180), Color3.fromRGB(255, 255, 255) },
 	reapersEyes = { Color3.fromRGB(255, 30, 50), Color3.fromRGB(255, 160, 160) },

@@ -46,11 +46,12 @@ match = true
 
 [vfx]
 rung = 4                       # Godhood (private cutscene); the world effect is rung 3 (EmoteFx.justAsPlanned)
-ideas = ["ink spreading across the floor round him, motes of it rising (0.3-8.4)", "the red glint in the eye (2.05, 7.75)", "a red light under the face from the grin (3.55)", "the laugh bursts a ring of ink across the floor (4.95)", "the ink sinks away at the end (8.4)", "the face shadowed from above in the cutscene"]
+# 2026-12-01 (plan 03, the owner's yes): an effect of its own, no aura (Presentation/Vfx/Fresh/Planned)
+ideas = ["a chess board lights up under him from the feet (0.1-0.9)", "seven red pieces drop onto it one by one (0.45-2.35)", "a small red glint on one eye (2.05, 7.75)", "red threads run from the pieces into his right fist (2.55-3.25) and snap tight as it closes (3.55), a red light under the face", "the laugh breaks the threads and topples every piece, a red ring across the floor (4.95)", "the pieces sink into the board and it goes out (8.45)"]
 
 [camera]
 showpiece = true
-cinematic = "close on the face for the turn, slow push-in on the grin, red glint, vignette"
+cinematic = "2026-12-01: one shot to a beat, from the front only: the board from above, the side he turns to, the fist from his left, under the chin, wide on the topple, the last look from his left, pull back (EmoteMeta)"
 
 [r6]
 notes = "Seated in the anime; standing here. The meaning lives in the head and the face (owner uploads the faces)."

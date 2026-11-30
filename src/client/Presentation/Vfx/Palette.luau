@@ -82,8 +82,8 @@ function Palette.rarity(id: string?): Ramp
 	return ramp
 end
 
--- Each emote's own colours, as the aura gives them (colour, accent): copied from AURAS in Controllers/EmoteFx/init.luau
--- (the emotes' colours are not changed here, so keep the two in step), and The Long Climb's green (Strolls.luau).
+-- Each emote's own colours (colour, accent): the ones still wearing the aura as AURAS in Controllers/EmoteFx/init.luau
+-- gives them (keep the two in step), those with effects of their own, and The Long Climb's green (Strolls.luau).
 local EMOTE_COLOURS: { [string]: { Color3 } } = {
 	writeAir = { Color3.fromRGB(240, 226, 190), Color3.fromRGB(255, 250, 236) },
 	menacingPose = { Color3.fromRGB(150, 92, 205), Color3.fromRGB(232, 206, 255) },

@@ -460,6 +460,7 @@ local FIRST_BEAT: { [string]: number } = {
 	puppetPop = 0,
 	jackpotShuffle = 0,
 	animatronicWelcome = 0,
+	justAsPlanned = 4.95, -- the laugh: every piece topples (Vfx/Fresh/Planned)
 }
 
 -- The emote's own effect, and its aura, on the dummy, as a player sees it (the clip plays on the body too, so the effect

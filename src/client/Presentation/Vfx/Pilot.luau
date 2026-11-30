@@ -24,7 +24,6 @@ Pilot.on = {
 	aura2 = true,
 	-- stage 4b: the four Godhood emotes (Controllers/EmoteFx/Godhood.luau), each its own flag
 	finalBreakdown = true,
-	justAsPlanned = true,
 	reapersEyes = false,
 	newWorld = true,
 	-- stage 4b, second batch (Controllers/EmoteFx: Duos, Strolls, Props), each its own flag, all on after the booth report (FAIL to PASS or fewer reasons); false = the old build
