@@ -15,7 +15,7 @@ active shot, in the real room):
   5 studs = 2.5 studs of frame, filled with an arm (caseClosed, caseClosedCoven; a whole crouched R6 needs ~5 studs);
   a 0.45 s shot with no impact (newWorldBureau); the burning page held across the face (finalPageBureau); the free
   arm dead for 4-8 s (caseClosed 8.0 s, checkmateCoven 5.2 s, finalPage 4.8 s); no key/rim light on the actor.
-- **Where things are**: the star's clip is `art/scripts/emotes/wins.py` (the OLD one is `wins_old.py`, unimported, kept);
+- **Where things are**: the star's clip is `art/scripts/emotes/wins.py` (the OLD one, `wins_old.py`, was deleted 2026-12-01: git history has it);
   the cameras (`shots`), lights (`parts` with `alpha = 1` and a `light`: KeyCold/RimWarm/RimBack/KeyFront/KeyFace/
   FillPress), events and sounds are data in `src/shared/Cinema/WinCuts.luau` (camera work needs no Blender build).
   The per-win reference notes (sentence, the one big action, beats, what was watched) are

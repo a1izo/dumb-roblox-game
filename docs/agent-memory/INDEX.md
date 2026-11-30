@@ -1,5 +1,5 @@
 - [Protect the user's Assets.luau edits](protect-user-assets-edits.md) — never format/checkout/stage src/shared/Assets.luau; it holds the user's music ids
-- [Map remake project](map-remake-project.md) — Tokyo revision 4 in progress: rebuild props to a semi-real standard, fix facing/void/metro; decisions + lessons inside
+- [Map remake project](map-remake-project.md) — finished long ago; kept for the owner's decisions (props semi-real, every light in a fixture, quality over quantity)
 - [Maps not symmetrical](maps-not-symmetrical.md) — layouts must vary: narrow paths, turns, elevation, never mirrored
 - [Windows LF endings](windows-lf-endings.md) — Python writes CRLF by default here; use newline="\n"; stylua only changed files
 - [R6 + cutscene redo](r6-cutscene-redo.md) — started 2026-10-06: R6 lock, all clips redone, new cutscenes; plan path + key decisions
@@ -23,8 +23,8 @@
 - [Studio MCP](studio-mcp.md) — Studio's built-in MCP server is registered with Claude Code; switch it on with the status bar's "MCP off" button; look and play-test, never edit the live Team Create place
 - [Own furniture 2026-11](own-furniture-2026-11.md) — no prop stands in two case maps (64 own models via maps/ownprops.py); footprint rules, the base fallback, modelling traps
 - [Props.blend can be stale](props-blend-can-be-stale.md) — a --export writes the whole catalog from the blend, so it can undo a builder change; rebuild first, read the catalog diff after
-- [Lobby remake 2026-11](lobby-remake-2026-11.md) — the Grey Realm remade 2026-11-03: what was remade and kept, what is left, the budget after
-- [Lobby remake v2](lobby-remake-v2.md) — the lobby remade from nothing 2026-11-04 to the user's videos: layout, glow lighting (sunAim), Lantern Run + Reaper's Sweep, the dive's new way in, what was removed and how
+- [Lobby remake 2026-11](lobby-remake-2026-11.md) — the 2026-11-03 remake, superseded the next day by Lobby remake v2
+- [Lobby remake v2](lobby-remake-v2.md) — the lobby remade from nothing 2026-11-04 to the user's videos: layout, glow lighting (sunAim), the dive's new way in, what was removed and how (since 11-05 the only games are the dive, the Spire Ascent and the name duel)
 - [Realm rock kit](realm-rock-kit.md) — every lobby rock is a kit shape (realmrock.py, props "Realm..."), placed by lobby/rocks.py with footprint colliders; checks treat them as terrain; foot walls stop at the rock's top; billow feet reach far
 - [check_v2 reach](check-v2-reach.md) — "ok" does not mean every place can be walked to; list must-reach anchors in CHECKS["reach"]
 - [Tiled props](tiled-props.md) — props.prop(tiled=True): map surfaces instead of a bake, one surface per mesh (pieces); for big stone and things placed by the hundred
@@ -43,8 +43,8 @@
 - [Cutscene life layer](cutscene-life-layer.md) — 2026-11-07: Anim/Life breathes, shifts weight, glances and lags every cutscene actor at runtime (DGLife); acting.walking swings the arms of every walker
 - [Cutscene footwork](cutscene-footwork.md) — 2026-11-07: cinema/footwork.py plans every actor's feet from its path (footwork.apply in each shot module): no sliding soles, starts/stops/turns stepped; headings turn the short way; rebuild clips + check acting sizes after a path change
 - [Dive probe: hover first](dive-probe-hover.md) — a probe that drops a body into the rift must hover it (CFrame each Heartbeat) or the server refuses the dive into a plain fall; the camera stays under the cloud with what it looks at
-- [Deaths 2026-11](deaths-2026-11.md) — every death redone on deathkit.py (rod_fall, hips placement, real steps), style actings (fallen.py, Presentation/Fallen), shop death scenes (deathcuts.py); traps: root angles lean in the mark frame, sets behind the cameras
-- [Deaths batch 2](deaths-batch2.md) — eight scene re-enactment deaths (requiem, Blackwall, DoG, Iron Man, Sam, Walrider, sans, patriot): what each reference shows, where the pieces are, the patriot grave with a server-picked saluter
+- [Death posing kit](deaths-2026-11.md) — deathkit.py (rod_fall, hips placement, real steps, lead arm); trap: root angles lean in the mark frame
+- [Deaths batch 2](deaths-batch2.md) — eight scene re-enactment deaths (requiem, Blackwall, DoG, Iron Man, Sam, Walrider, sans, patriot): what each reference shows, and the patriot grave with a server-picked saluter
 - [Debug cutscene gallery](debug-cutscene-gallery.md) — Show tab plays every shop cutscene anywhere (lobby too): Play all, the new deaths, Stop, one per scene; WinCinema.stopPreview; harness hooks openTab/gallery/shown
 - [Scene death sets](scene-death-sets.md) — 2026-11-08: Blender venue Scenes (own FBX, client-built per 1000-stud cell), LightingPresets.scenes, fine sun aim, open-from-black, MCP play-test traps
 - [Animation bar](animation-bar.md) — 2026-11-09 the measurable "made by a human" bar (snap+hold impacts, uneven spacing, asymmetry, moving holds, overlap, no steady shakes); ClipPlayer now cubic, small life belongs to Anim/Life
@@ -66,7 +66,7 @@
 - [Photo mode and moving titles](photo-mode-and-moving-titles.md) — moving titles kept (no verdict yet); photo mode REMOVED 2026-11-15, never re-add
 - [Lobby hummocks and ruins](lobby-hummocks-and-ruins.md) — 2026-11-14: real hills in the lobby's open ground (terrain ramps), things lifted onto them, wreckage by dressing.ruins; Maps_Lobby v48
 - [Scene death hits and blood](scene-death-hits-and-blood.md) — 2026-11-14: Splat (drawn blood on the lens), Sam's hitFx and OPEN shift, the unseen first 0.75 s, harness texture folder, marketplace faces
-- [Deaths today](deaths-current-state-2026-11-14.md) - 3 collapses + the table cutscene + 15 scene deaths; the 14 custom deaths, deaths_scenes.py, fallen.py and the 5 styles are gone (older death notes are partly stale)
+- [Deaths today](deaths-current-state-2026-11-14.md) - 3 collapses + the table cutscene + 15 scene deaths; the 14 custom deaths, deaths_scenes.py, fallen.py and the 5 styles are gone
 - [Review scripts write into the repo](review-scripts-write-into-repo.md) - review_anims/win/emote write under art/export/previews; redirect common.PREVIEWS with a wrapper; review_deaths renders nothing now
 - [Win name card timing](win-cutscene-name-card-timing.md) - the "<side> wins" card runs from the cue start, not on the ending pose; 8 win clips measured: five hold under 1.5 s
 - [Motion report](motion-report.md) - 2026-11-14 check_motion.py (plan Tool 1): the animation bar as numbers and a PASS/FAIL per clip; run line, what it reads, calibrated limits (dead limb, torso share, same timing), sign and reversal traps
@@ -138,7 +138,7 @@
 - [vfx-rollout-4b-second-batch](vfx-rollout-4b-second-batch.md): stage 4b second batch (Cuffed Together, Long Climb, Griddy, Mushroom Stroll, Pre-Dawn Bonk, Dice Tower on), Fresh/Small, how to test steps and loops in the booth
 - [vfx-rollout-4b-third-batch](vfx-rollout-4b-third-batch.md): stage 4b third batch (Write in the Air, Blindfold Lift, Ace's Crouch, Chair Perch, Chip and Pen, Strawberry on Top, Sugar Tower, Bunny Ears on; the LIFT off), report numbers, and how to run a worktree's client code in the booth without Rojo (rbxm in Studio's content folder + GetObjects)
 - [vfx-rollout-4b-fourth-batch](vfx-rollout-4b-fourth-batch.md): stage 4b fourth and last emote batch (15 Penned flags ON, 11 OFF; Reaper's Eyes and the LIFT stay off after a second try), Small.scuff/breath/flecks, and the two-dummy pair shot that gives readable booth pictures
-- [Win cutscenes redone](win-cutscenes-redo-2026-11-24.md) - 2026-11-24 the eight wins through the workflow: what the pictures showed although Tool 1 passed (actor out of frame, endings from behind, 2.5-stud lenses), new cameras and key/rim lights in WinCuts, six clips re-acted (wins.py, old kept as wins_old.py), review_win --room --build --every preview recipe, Part10 splice
+- [Win cutscenes redone](win-cutscenes-redo-2026-11-24.md) - 2026-11-24 the eight wins through the workflow: what the pictures showed although Tool 1 passed (actor out of frame, endings from behind, 2.5-stud lenses), new cameras and key/rim lights in WinCuts, six clips re-acted (wins.py, old acting in git history), review_win --room --build --every preview recipe, Part10 splice
 - [Meeting room brightness](meeting-room-brightness-2026-11-24.md) - 2026-11-24 the meeting resolved to ambient 10/255 (preset x Meeting mood x contrast 0.46); raised to 80/255 with contrast 0.2, judged by forcing Lighting in a play test
 - [vfx-rollout-4c](vfx-rollout-4c.md): stage 4c cosmetics on the new kit (4 covers, 6 writing styles, 3 win fx kinds ON; casefile, scale, the 5 forms and 10 win fx kinds OFF unseen), and how to photograph short and soft effects (TimeScale before Emit, never freeze)
 - [vfx-rollout-4d](vfx-rollout-4d.md): stage 4d deaths and gameplay moments on the new kit (the dive crash ON, 12 other flags OFF for want of a picture or a better one; Fresh/Gameplay, EyesDealFx split, VfxFire guard), traps (soft sheets alpha, Governor, loading cover, edge-on dust), spec bundle recipe (103 passed)
@@ -163,3 +163,4 @@
 - [Owner's answers 2026-11-30](owner-answers-2026-11-30.md) - aura fire out (own effect per emote), cleanup, budget exceptions accepted, Deathsinger stays, floor/sheen/contact yes, Ace and Butler approved but short, what still needs revamps, one Deaths category, free packs and AI textures allowed, ink leftovers out, premium shop (VIP, 12 wheel slots), usernames instead of aliases; the plans are in docs/handoff/plans-2026-11-30 (README = list, RULES = rules)
 - [Place sync 2026-11-30](place-sync-2026-11-30.md) - plan 00: place already equalled main, three maps play clean, saved v675; fingerprint with no rojo via an rbxmx in Studio's content folder; leftover InkboundAssets (plan 17)
 - [Campus play-check recipe](campus-play-check-recipe.md) - 2026-11-30: look at a venue in Play via Debug preview (+3000 z), per-venue export from a worktree, Terrazzo is shared so a Campus-only finish needs its own material
+- [Dead code scan](dead-code-scan-2026-12.md) - require graph with the by-name loaders, test hooks that look dead, most of art/export/previews is tracked (2026-12-01)

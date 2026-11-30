@@ -19,7 +19,7 @@ transition; remove the title obelisk. References: youtube x7Lgseqn71I and 8pf3Pn
 - Look: `LightingPresets.lobby` has `sunAim` (north, 8 degrees up): LightingController searches the clock and latitude
   that put Roblox's sun there (aimSun) and shows it 24 degrees wide; glare 1.5, haze 2.1, a light atmosphere colour and
   a dark decay, so everything toward the glow is a silhouette. Look renders: session scratch look2.py (sky pass fog).
-- New games: Lantern Run (`Shared/LobbyGames/Lanterns`, in LobbyGameService like the parkour; tags LLanternStart,
+- New games (both REMOVED the next day, see the 2026-11-05 note below): Lantern Run (`Shared/LobbyGames/Lanterns`, in LobbyGameService like the parkour; tags LLanternStart,
   LLantern; the runner's own client lights the lanterns; profile lanternBest; the first full run grants Realm Walker +
   Apple Toss, the apples' old rewards). Reaper's Sweep (`Shared/LobbyGames/Sweep`, server `LobbySweep`, client
   `SweepController`; the scythe's angle depends on time alone, the client judges its own body, the server catches the

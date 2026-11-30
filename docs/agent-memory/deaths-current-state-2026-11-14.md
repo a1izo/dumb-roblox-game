@@ -1,6 +1,6 @@
 ---
 name: deaths-current-state-2026-11-14
-description: What a death is in the game today (3 collapses + the table cutscene + 15 scene deaths) and which older notes and plan lines describe things that no longer exist (the 14 custom deaths, deaths_scenes.py, the five styles)
+description: What a death is in the game today (3 collapses + the table cutscene + 15 scene deaths) and what is gone (the 14 custom deaths, deaths_scenes.py, the five styles)
 ---
 
 Found 2026-11-14 while taking the Stage 2 inventory ([animation-plan-2026-11](animation-plan-2026-11.md)): the plan and
@@ -28,7 +28,8 @@ is left), the shop death cuts (`Shared/Cinema/DeathCuts.luau` is `return {}`, so
 running it rewrites that file), the `CustomDeaths` effect table (empty).
 
 **Why:** the owner kept changing the death system (2026-11-08 scene deaths 1 for 1, 2026-11-10 styles out, 2026-11-11 six more
-remade as scenes), and the notes [deaths-2026-11](deaths-2026-11.md) and [deaths-batch2](deaths-batch2.md) were written before.
+remade as scenes), and the notes [deaths-2026-11](deaths-2026-11.md) and [deaths-batch2](deaths-batch2.md) were written before
+(both cut down on 2026-12-01 to what still holds).
 
 **How to apply:** before planning death work, read this note and `git log -- art/scripts/deaths.py src/client/Presentation/SceneDeaths`;
 the full inventory with measures and marks is in `docs/handoff/animation-inventory-stages-2-4-2026-11-14.md`.

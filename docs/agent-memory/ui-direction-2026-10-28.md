@@ -47,7 +47,7 @@ What it is, in the code (src/client/UI/Kit):
   quests (a checklist: drawn boxes, 7 streak day boxes), leaderboards (top three big) were rebuilt 2026-10-29;
   party (headshot line-up), settings (sections down the left), how to play, profile, the role poster, vote, results
   and the floating meeting card on 2026-10-31. Still old: shop item cards, Butler, hack/task screens, the Manual,
-  notes, ghost HUD, duel, wager.
+  notes, ghost HUD, duel. (The wager's panel was removed on 2026-11-16.)
 - Full-screen overlays start their top block about 48 px down: Roblox's own buttons sit over the top left.
 
 Traps hit: change events are deferred, so Boil and Paper compare against the value they last wrote (a flag around
