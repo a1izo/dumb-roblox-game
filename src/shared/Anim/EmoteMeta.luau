@@ -1003,13 +1003,13 @@ return {
 				},
 				{
 					at = 4.95,
-					eye = { 2.2, 2.4, -12.5 },
-					look = { 0, -0.5, 0 },
+					eye = { 2, 2.3, -11 },
+					look = { 0, -0.4, 0 },
 					fov = 46,
-					to = { eye = { -2.8, 3.4, -13 } },
+					to = { eye = { -2.6, 3.2, -11.5 } },
 				},
 				{
-					at = 6.8,
+					at = 6.95, -- (once the arms are down: sooner, the nearer one fills the frame)
 					eye = { -3.3, 1.8, -5 },
 					look = { 0, 1.15, 0 },
 					fov = 32,
