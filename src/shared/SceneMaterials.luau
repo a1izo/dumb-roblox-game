@@ -202,6 +202,7 @@ return {
 	TarpBlue = { textured = true, fallback = { material = "Fabric", color = { 45, 79, 144 } } },
 	Tatami = { textured = true, fallback = { material = "SmoothPlastic", color = { 164, 154, 108 } } },
 	Terrazzo = { textured = true, fallback = { material = "SmoothPlastic", color = { 169, 167, 159 } } },
+	TerrazzoPolished = { textured = true, fallback = { material = "SmoothPlastic", color = { 105, 110, 120 } } },
 	TerrazzoDark = { textured = true, fallback = { material = "SmoothPlastic", color = { 86, 88, 93 } } },
 	TileChecker = { textured = true, fallback = { material = "Slate", color = { 125, 124, 124 } } },
 	TileMetroFloor = { textured = true, fallback = { material = "Slate", color = { 116, 118, 123 } } },
