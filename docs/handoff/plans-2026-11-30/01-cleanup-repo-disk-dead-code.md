@@ -70,3 +70,5 @@ delete inside a file another plan owns (README.md lists them).
 
 | Date | Who | What |
 |---|---|---|
+| 2026-11-30 | a01-cleanup | Gate 1 asked: six questions (the review pictures; 377 MB of them are in git, not only local as A5 says; the two wip branches; the old Operative and meeting intro modules; Fate; the removed verdict styles' props). |
+| 2026-12-01 | a01-cleanup | Deleted so far (branch, not pushed). Never imported or required: `role_l.py`, `role_watari_old.py` (both rebuilds approved), `wins_old.py`, `UI/Core/Scope.luau`. Called by nothing: PuzzleKit bits and flipped, Util pick and count, Responsive pick, TitleFonts ids, Paper swap, Builder block, CollisionGroups assign, LobbyPanel readyButton, Life forget, GlyphText atlases, Ransom hide, Pose clear, StoneFigures hold. Named by no code or export: the BoneStool, DiceGame, ShrineDoor and Chip.001 textures. Fired by no client since 2026-10-18: the MapAction remote and Mechanics.init. Lost souls, client half: the objective line, the wisps, the unused jump and duties calls. Docs: 17 handoff files marked finished or superseded; stale agent notes fixed. |
