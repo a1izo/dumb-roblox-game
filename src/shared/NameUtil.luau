@@ -42,6 +42,31 @@ function NameUtil.containsFullName(text: string, first: string, last: string): b
 	return string.find(haystack, forward, 1, true) ~= nil or string.find(haystack, backward, 1, true) ~= nil
 end
 
+-- A long name in two lines, for a small card: a username runs to 20 characters and has no spaces to break at. Up to
+-- TWO_LINES_FROM - 1 characters it stays whole. Otherwise it breaks near its middle, after an underscore, before a
+-- capital that follows a small letter, or before the first digit of a number, and at the middle when it has none of
+-- those near enough.
+NameUtil.TWO_LINES_FROM = 11
+function NameUtil.twoLines(name: string): string
+	local length = #name
+	if length < NameUtil.TWO_LINES_FROM then
+		return name
+	end
+	local middle = length / 2
+	local best: number? = nil
+	for cut = 2, length - 2 do
+		local last, first = string.sub(name, cut, cut), string.sub(name, cut + 1, cut + 1)
+		local seam = (last == "_" and first ~= "_")
+			or (string.match(last, "%l") ~= nil and string.match(first, "%u") ~= nil)
+			or (string.match(last, "%a") ~= nil and string.match(first, "%d") ~= nil)
+		if seam and (best == nil or math.abs(cut - middle) < math.abs(best - middle)) then
+			best = cut
+		end
+	end
+	local cut = if best and math.abs(best - middle) <= 3 then best else math.ceil(middle)
+	return string.sub(name, 1, cut) .. "\n" .. string.sub(name, cut + 1)
+end
+
 -- Does a shown name spell this word with its letters ("xX_Mei_Xx" spells "Mei")?
 local function spells(shown: string, word: string): boolean
 	return string.find(NameUtil.lettersOnly(shown), string.lower(word), 1, true) ~= nil

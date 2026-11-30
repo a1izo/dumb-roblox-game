@@ -7,6 +7,7 @@ local Create = require(script.Parent.Create)
 local WorldFont = require(script.Parent.WorldFont)
 local ManualBook = require(script.Parent.ManualBook)
 local ModelLibrary = require(script.Parent.ModelLibrary)
+local NameUtil = require(script.Parent.NameUtil)
 
 local Models = {}
 
@@ -270,6 +271,24 @@ function Models.specter(): Model
 	return model
 end
 
+-- The name on a memorial card, in the top `height` of its face. A long one goes on two lines (NameUtil.twoLines),
+-- a label each: one label with a line break in it drew only its first line on the card.
+local function memorialName(gui: Instance, publicName: string, height: number)
+	local lines = string.split(string.upper(NameUtil.twoLines(publicName)), "\n")
+	for index, line in ipairs(lines) do
+		Create("TextLabel", {
+			BackgroundTransparency = 1,
+			Position = UDim2.fromScale(0, (index - 1) * height / #lines),
+			Size = UDim2.fromScale(1, height / #lines),
+			Text = line,
+			TextScaled = true,
+			TextColor3 = INK,
+			FontFace = WorldFont.face(Enum.Font.Oswald),
+			Parent = gui,
+		})
+	end
+end
+
 -- A small standing card with a name, for the empty place of a dead player at the table.
 function Models.memorial(publicName: string): Model
 	local imported = custom("Memorial")
@@ -286,19 +305,11 @@ function Models.memorial(publicName: string): Model
 		local gui = Create("SurfaceGui", {
 			Face = Enum.NormalId.Front,
 			SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
-			PixelsPerStud = 60,
+			PixelsPerStud = 120,
 			LightInfluence = 0.6,
 			Parent = label,
 		})
-		Create("TextLabel", {
-			BackgroundTransparency = 1,
-			Size = UDim2.fromScale(1, 0.6),
-			Text = string.upper(publicName),
-			TextScaled = true,
-			TextColor3 = INK,
-			FontFace = WorldFont.face(Enum.Font.Oswald),
-			Parent = gui,
-		})
+		memorialName(gui, publicName, 0.6)
 		return imported
 	end
 	local model = Instance.new("Model")
@@ -329,19 +340,11 @@ function Models.memorial(publicName: string): Model
 	local gui = Create("SurfaceGui", {
 		Face = Enum.NormalId.Front,
 		SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
-		PixelsPerStud = 60,
+		PixelsPerStud = 120,
 		LightInfluence = 0.6,
 		Parent = card,
 	})
-	Create("TextLabel", {
-		BackgroundTransparency = 1,
-		Size = UDim2.fromScale(1, 0.62),
-		Text = string.upper(publicName),
-		TextScaled = true,
-		TextColor3 = INK,
-		FontFace = WorldFont.face(Enum.Font.Oswald),
-		Parent = gui,
-	})
+	memorialName(gui, publicName, 0.62)
 	Create("Frame", {
 		BackgroundColor3 = RED,
 		BorderSizePixel = 0,

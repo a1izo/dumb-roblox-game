@@ -59,6 +59,23 @@ return function(t)
 		end)
 	end)
 
+	describe("NameUtil.twoLines", function()
+		it("leaves a short name whole", function()
+			expect(NameUtil.twoLines("Vale")).to.equal("Vale")
+			expect(NameUtil.twoLines("builderman")).to.equal("builderman")
+		end)
+		it("breaks a long one at a seam near its middle", function()
+			expect(NameUtil.twoLines("xX_NightWatcher_Xx")).to.equal("xX_Night\nWatcher_Xx")
+			expect(NameUtil.twoLines("moonlit_detective01")).to.equal("moonlit_\ndetective01")
+			expect(NameUtil.twoLines("TheQuietOne_77777")).to.equal("TheQuiet\nOne_77777")
+		end)
+		it("breaks at the middle when there is no seam, and loses nothing", function()
+			expect(NameUtil.twoLines("abcdefghijkl")).to.equal("abcdef\nghijkl")
+			local name = "WWWWWWWWWWWWWWWWWWWW"
+			expect((string.gsub(NameUtil.twoLines(name), "\n", ""))).to.equal(name)
+		end)
+	end)
+
 	describe("NameUtil.dealRealNames", function()
 		local FIRSTS = { "Mei", "Ren", "Haruto", "Sora" }
 		local LASTS = { "Sato", "Ito", "Mori", "Kato" }
