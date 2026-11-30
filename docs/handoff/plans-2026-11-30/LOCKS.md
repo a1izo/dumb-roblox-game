@@ -33,3 +33,4 @@ then a play test and a save (never a publish). Anyone may add a line; the keeper
 
 | Asked by | When (UTC) | What (commit on main, files to import, why) | Done (place version, date) |
 |---|---|---|---|
+| negru coordinator (plan 14) | 2026-11-30 | Import Maps Campus v41 (4ebe0b56, asset 139329444683321), sync SceneMaterials, ImportVersions, Scenes/Campus | Done: place v677, 2026-11-30 (Campus match played, 608 specs 0 failed, saved not published) |
