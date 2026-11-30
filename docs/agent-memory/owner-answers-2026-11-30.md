@@ -25,8 +25,16 @@ list, RULES.md the rules, one file per plan).
   11-15; the owner did not know); the match scenes in the debug row (Intro, the three plain deaths, Verdict, Arrest,
   Eyes deal, both Outros) and all eight win cutscenes need revamps.
 - **One category:** "move the base deaths and custom deaths in the same categories just deaths".
-- Asked "wdym" about the effects plan's two open questions (texture sources, the effects that are the bar): explained
-  again on 2026-11-30, no answer yet. Defaults stand: made here; Ink Game emotes and Jujutsu Shenanigans hits.
+- **Effect textures may come from free texture packs and AI-generated pictures** ("yes ofc", later that day), as well
+  as our scripts; note a pack's source and licence. **The bar stays Ink Game's emotes and Jujutsu Shenanigans' hits**
+  ("yes").
+- **Ink splatters:** "theres still remnants of "ink splatters" and stuff so clear that out". No live code draws the old
+  InkSplat/InkDrop pictures; the leftovers are probably in the place (plan 17).
+- **Premium shop wanted:** Reál packs; VIP = 1.5x XP and 1.5x Reál, a special VIP title and emote; More Emotes = 8 more
+  wheel slots (12); the owner asked for more pass ideas (plan 18 lists them). Products.luau already defines packs and
+  five passes, all with id 0 (never created on Roblox).
+- **Aliases out:** "use players roblox username because aliases arent even used anymore". The public name in a case
+  becomes the username; the secret real name (staring, the Manual) stays (plan 19).
 
 **Why:** the deaths and wins passed every check in November and were still turned down. **How to apply:** for any
 revamp, list what is wrong and get the owner's correction before building, show one piece from the game before the rest

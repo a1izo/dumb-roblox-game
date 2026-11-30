@@ -22,6 +22,18 @@ Picture: `art/refs/list_2026-11-30/gallery_match_cutscenes.png` (the debug panel
 8. "move the base deaths and custom deaths in the same categories just deaths. make the list and plan of what needs to
    be done, separate all plans so that i can take some for my agents and my partner can take some for his"
 
+Later the same day:
+
+9. "yes ofc" (to: may agents use free texture packs or AI-generated pictures for effects)
+10. "yes, but also theres still remnants of "ink splatters" and stuff so clear that out" (the "yes" to: keep Ink Game's
+    emotes and Jujutsu Shenanigans' hits as the bar)
+11. "make a new plan for implementing monetazation or the so called premium shop, you should be able to buy currency and
+    a few gamepasses, im thinking vip which is 1.5 exp and 1.5 currency and a special vip title and emote, a more emotes
+    gamepass which adds 8 slots to the emote wheel because it fits perfectly and suggest some more for me i cant think of
+    any others"
+12. "also maybe take out aliases and use players roblox username because aliases arent even used anymore theyre kinda
+    pointless"
+
 ## Decisions taken from these words
 
 - The aura (the body flame with 3 levels) goes. Every emote that wears it gets an effect of its own. No shared body
@@ -35,6 +47,12 @@ Picture: `art/refs/list_2026-11-30/gallery_match_cutscenes.png` (the debug panel
   (Plan 13.)
 - Base deaths (Heart attack, Disease, Accident) and custom deaths are one category, **Deaths**, in the plans and in the
   game's menus. (Plans 04, 05, 06.)
+- Effect textures may come from free texture packs (free for use in a game; note the source and licence) and from
+  AI-generated pictures, as well as our own scripts. The bar stays Ink Game's emotes and Jujutsu Shenanigans' hits.
+- Every leftover ink splatter goes. (Plan 17.)
+- A premium shop: Reál packs, VIP (1.5x XP and Reál, a VIP title and emote), More Emotes (12 wheel slots), more passes
+  for the owner to pick. (Plan 18.)
+- Aliases go: the public name in a case is the Roblox username. The secret real name stays. (Plan 19.)
 
 ## The plans
 
@@ -60,10 +78,13 @@ RULES.md, "Shared files"). Studio = needs the Roblox place open.
 | 14 | [University map](14-maps-university.md) | Find and remake the bugged University props; the darker polished floor | Yes | Now (best after 00) | Campus venue | Open |
 | 15 | [Walls sheen, contact shadows, room light](15-maps-sheen-contact-fill.md) | Painted walls catch the light, dark creases and corners, each room's fill light tuned | Yes | After 14 | Agency, Campus, Tokyo venues | Open |
 | 16 | [Cleanup 2: the old effects code](16-cleanup-old-effects.md) | Delete the old effects system once the plans above no longer use it | Yes | Last | Fx file | Open |
+| 17 | [Ink out](17-ink-out.md) | Find and remove the last ink splatters (likely old leftovers in the place itself) | Yes | Now | The place, Core props (with 11 or 12) | Open |
+| 18 | [Premium shop](18-premium-shop.md) | Reál packs, VIP, More Emotes and the passes you pick, all in the Premium tab | For tests | Now | ShopPanel, Products, Animations.blend (VIP emote) | Open |
+| 19 | [Usernames instead of aliases](19-usernames-not-aliases.md) | Show each player's Roblox username in a case; delete the alias system; real names stay secret | For a test case | Now | ShopPanel, Products | Open |
 
 ### Order in short
 
-- **Start any time:** 00, 01, 02, 03, 04, 07, 08, 09, 10, 11, 12, 13, 14.
+- **Start any time:** 00, 01, 02, 03, 04, 07, 08, 09, 10, 11, 12, 13, 14, 17, 18, 19.
 - **After 04's notes from you:** 05 and 06.
 - **After 14:** 15.
 - **Last, once 02 to 10 are merged:** 16.
@@ -77,21 +98,19 @@ RULES.md, "Shared files"). Studio = needs the Roblox place open.
   take turns on that file (a quick message: "taking Animations.blend", "done").
 - These work in completely separate places and never collide: 02 or 03 (emote effects), 04 to 06 (deaths), 07 (wins),
   08 to 10 (match scenes), 11 (Diavolo), 12 (Operative), 13 (Ace and Butler), 14 and 15 (maps).
+- 18 (premium shop) and 19 (usernames) both edit the shop screen and the product list, and 04 renames a shop tab: fine
+  at the same time, but merge with care.
 - Only one person at a time changes the place itself (imports, script syncs, saving). Plan 00 sets up how.
 
 ## Open questions for the owner
 
-1. **Effects (your "wdym"):** two questions the effects plan left open.
-   - Where effect textures may come from. Today every flame, smoke puff and spark picture is drawn by our own scripts.
-     Should agents also be allowed to use free texture packs (free to use, credit not needed) or AI-generated
-     pictures? Until you answer: made here only.
-   - Which effects you think are great. Name three to five effects from other Roblox games (a move, an emote, a
-     game and what happens) that are the level you want. Agents copy that level. Until you answer: Ink Game's emotes
-     and Jujutsu Shenanigans' hits (what you named on 2026-10-24).
-2. **The Manual's, the Trial's and the braziers' fire** (not the aura): the new flame looked worse in the lobby, so
+1. **The Manual's, the Trial's and the braziers' fire** (not the aura): the new flame looked worse in the lobby, so
    they still use the old one. Default: keep the old flame for good, and plan 16 deletes the unused new one.
-3. **Remote branches** `wip/scene-deaths` and `wip/scene-sets` on GitHub: fully merged. Plan 01 asks before deleting
+2. **Remote branches** `wip/scene-deaths` and `wip/scene-sets` on GitHub: fully merged. Plan 01 asks before deleting
    them.
+3. **Premium shop:** which suggested passes, the prices, the VIP title and emote. Plan 18 asks at its first gate.
+4. Answered 2026-11-30: effect textures may come from free packs and AI pictures; the bar stays Ink Game's emotes and
+   Jujutsu Shenanigans' hits.
 
 ## Not planned (say if you want any of these)
 

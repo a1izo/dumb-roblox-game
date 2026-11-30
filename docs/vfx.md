@@ -53,7 +53,9 @@ it (textures, moments, parameters, booth variants, `Defs.hitOf`, `Defs.idOf`). E
   arc, energy wisp; ash flakes, shards, paper, feather tumble; crack A, B, scorch, sigil). `VfxGlow`, `VfxEmber` and
   `VfxStreak` stay as the support dots (a halo behind, specks, a glint on top); the plan's rule is that the main layer of an
   effect is a shaped texture or mesh, never one of those.
-- They are drawn by script, nothing borrowed: `tex_smoke.py`, `tex_fire.py`, `tex_impact.py`, `tex_slash.py`,
+- Since 2026-11-30 the owner allows textures from free texture packs (free for use in a game; note the source and
+  licence beside the file) and AI-generated pictures too; each still passes `check_textures` and the eye.
+- The ones so far are drawn by script, nothing borrowed: `tex_smoke.py`, `tex_fire.py`, `tex_impact.py`, `tex_slash.py`,
   `tex_matter.py`, `tex_floor.py` with `noise.py`, `draw.py`, `volumes.py`; `meshes.py` builds the 14 shapes (one UV rule:
   u once round, v up; `check_meshes.py`) and the Fx file; `preview.py` draws a sheet tinted over dark or light (they are white
   on clear, so never judge one in an image viewer).

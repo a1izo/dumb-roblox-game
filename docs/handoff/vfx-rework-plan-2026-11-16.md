@@ -73,7 +73,12 @@ Stage 1 (Python and Blender) and Stage 2 (Luau), because the texture names are f
   chosen for it (The Long Climb green, Jackpot Shuffle green, the aura colours in `EmoteFx`'s `AURAS`); crimson as
   a *tier* colour is still Godhood's.
 
-## Open questions for the owner (work goes on with the defaults)
+## Open questions for the owner (both answered 2026-11-30)
+
+**Answers, 2026-11-30:** textures may also come from free texture packs (free for use in a game, source and licence
+noted) and AI-generated pictures ("yes ofc"); the bar stays Ink Game's emotes and Jujutsu Shenanigans' hits ("yes"), and
+every leftover ink splatter goes (`docs/handoff/plans-2026-11-30/17-ink-out.md`). The aura is being replaced by an
+effect of its own per emote (plans 02 and 03 in the same folder). The questions as they were asked:
 
 1. **Where textures come from.** Default: made here, by Blender simulation and by script, nothing borrowed (the
    2026-10-24 commit: "drawn for the game, not borrowed"). Free CC0 packs or generated images only on the owner's yes.

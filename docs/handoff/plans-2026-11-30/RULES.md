@@ -60,8 +60,14 @@ folder works like this:
   one person at a time.
 - Never re-add anything in `owner-rejected-changes`. Never change RoleMuerto. RoleAce and RoleButler are approved:
   only plan 13 touches them, and only to add beats.
-- No emojis anywhere. Effects: no ink, no `Trail` instances, never hide another player, a full-screen flash only for
-  the player it belongs to, nothing that shakes, flashes or spins under Reduce motion.
+- No emojis anywhere. Effects: no ink (no splatters, blots or drips of it), no `Trail` instances, never hide another
+  player, a full-screen flash only for the player it belongs to, nothing that shakes, flashes or spins under Reduce
+  motion.
+- Effect textures may be made by our scripts, taken from free texture packs (free for use in a game; write the source
+  and licence next to the file) or AI-generated (owner, 2026-11-30). Every texture still passes `check_textures` and
+  the eye.
+- Never buy anything with real Robux. Studio's test purchases are free; creating passes or products on Roblox needs the
+  owner's yes.
 - If the new version is not clearly better than the old, keep the old and say so.
 - Say plainly what you did not check and what you did not see in the game.
 - Something learned that will matter next time goes into `docs/agent-memory` (one fact per file, a line in `INDEX.md`).
@@ -84,6 +90,7 @@ is free.
 | Core props file | Ryuk, the Bureau badge, suits (`ModelsCore`) | 11, 12 (only if the badge model changes) | Same as a venue |
 | Fx props file | Effect textures and shapes (`ModelsFx`) | 02, 03, 04 to 07 (only for a new texture), 16 | Prefer the textures already in it; one Fx version bump at a time |
 | `src/client/Controllers/EmoteFx/init.luau` | The aura table (`AURAS`, `LEVEL`) | 02, 03 | Small edits; merge carefully; whoever finishes second deletes the aura |
+| `UI/ShopPanel.luau`, `Shared/Cosmetics.luau`, `Shared/Products.luau` | The shop screen, the item list, the Robux products | 04 (tab name), 18, 19 | Small edits; merge carefully |
 
 ## Reporting
 

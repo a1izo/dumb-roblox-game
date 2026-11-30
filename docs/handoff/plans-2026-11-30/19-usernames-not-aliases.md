@@ -1,0 +1,60 @@
+# Plan 19: Roblox usernames instead of aliases
+
+Read [RULES.md](RULES.md) first.
+
+## The owner's words
+
+"maybe take out aliases and use players roblox username because aliases arent even used anymore theyre kinda
+pointless" (2026-11-30)
+
+## What is there now
+
+Every player in a case has two names:
+
+- **An alias**, public: a codename from `NamePools.ALIASES` (or their own, with the Custom Alias pass:
+  `Services/AliasService.luau`, checked by `Shared/AliasRules.luau`), set by `Services/NameService.luau` as the
+  `Alias` attribute and the Humanoid's display name. It shows on the head tag (`World/NameTags.luau`), in chat, the
+  meeting and vote panels, the HUD, notes, the reveal, the briefing ("YOUR ALIAS" caption, `UI/BriefingScreen.luau`),
+  the role card, the ghost HUD and follow camera, the death and outro scenes, and the Trial's tip ("Others only see your
+  alias").
+- **A secret real name** (a first and last name from the pools): learned by staring, written in Death's Manual, blocked
+  in chat. **This is the game and stays exactly as it is.**
+
+The change: wherever the alias shows, show the player's Roblox username instead, and delete the alias system.
+
+## Steps
+
+1. List every place an alias is set, stored or shown: `grep -rin alias src` (about 40 files on 2026-11-30, client and
+   server, plus `Debug/Bots.luau`, the lobby map, `Data/Migrations.luau`, `DataService`). Write the list in the Log.
+2. Server: the public name is `player.Name` (the username, as the owner said; Roblox's display name is a one-line
+   switch if the owner prefers it, say so in the report). Debug bots get a plain readable name. Rename the concept in
+   the code (no field still called alias holding a username).
+3. Delete: the alias pools, `AliasService`, the Custom Alias pass (`Products.luau`; plan 18 also edits that file),
+   its shop card and lobby UI, `AliasRules` if nothing else checks names with it (keep the reserved words, including the
+   retired name Inkbound, wherever player text is still checked). The profile's saved `alias` field: leave it in old
+   saves or drop it with a new migration; never edit an old migration.
+4. Texts: the briefing and the role card lose the "YOUR ALIAS" line (you know your own username) and keep "your real
+   name"; the Trial's tip says others see your Roblox name and your real name is the secret; `check_terms.py`,
+   `ui-text-style`.
+5. Check nothing leaks the real name now that the shown name changed: chat still blocks real names; a username that
+   happens to equal a pool real name does not give it away (the pools are made-up names; check the chat filter treats
+   the two separately).
+6. Specs updated (Monetization, Terms, any alias spec); play a case with bots and a second player: head tags show
+   usernames, the Manual still needs the real name, staring still reveals it, votes and notes name people by username.
+   Stills to the owner. **Gate: the owner's yes.**
+
+## Done when
+
+No alias in the code or on screen; usernames wherever a public name shows; real names unchanged; specs pass; a case
+plays with no errors; the owner said yes.
+
+## Files
+
+About 40 files (step 1), mainly `NameService`, `AliasService`, `NamePools`, `AliasRules`, `NameTags`, the UI panels
+listed above, `BriefingScreen`, `RoleCard`, `Trial.luau`, `Products.luau`. Shares `Products.luau` and `ShopPanel.luau`
+with plan 18, `ShopPanel.luau` with plan 04.
+
+## Log
+
+| Date | Who | What |
+|---|---|---|

@@ -18,7 +18,10 @@ its 3 levels) everything that uses it should use their own individualized effect
   the `LEVEL` lifts). The new-kit version (flag `aura1`, `aura2`, `aura3` in `Vfx/Pilot.luau`, all ON) draws the
   `VfxAuraFlame` sheet through `Vfx/Fresh/Fire.luau` (kind `"aura"`); the old version is `startOld` in `Aura.luau`.
 - Every emote in `AURAS` shows the same flame in a different colour. That sameness is what the owner hates.
-- Not the aura, do not touch: the emote **Boat Aura** (`boatAura`, its own effect) and the world candles and braziers.
+- Not the aura, do not touch: the emote **Boat Aura** (`boatAura`, its own effect), the soft glow picture
+  **`AuraGlow`** (used by lamps, haze, map life and UI surfaces: `World/LampHaze`, `World/AirFx`, `World/Life/Util`,
+  `UI/Kit/Surfaces`), and the world candles and braziers.
+- Effect textures may now also come from free texture packs and AI-generated pictures (owner, 2026-11-30; RULES.md).
 
 ## The emotes in this plan
 
@@ -68,7 +71,7 @@ the aura notes in `Vfx/Palette.luau`, `Vfx/Probe.luau`, `World/Governor.luau`; t
 (`otherAuras` in `UI/Core/Settings.luau`, `UI/SettingsPanel.luau`, `Services/ProfileService.luau`; old saved profiles
 must still load, and `Data/Migrations.luau`'s old steps stay as they are); the aura lines in `docs/emotes.md` and
 `docs/vfx.md`. The `VfxAuraFlame` picture leaves the Fx file at plan 16's export. Grep `-i aura` afterwards: only Boat
-Aura should be left.
+Aura and the `AuraGlow` picture should be left.
 
 ## Checks
 
