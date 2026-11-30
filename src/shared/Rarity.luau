@@ -86,12 +86,6 @@ function Rarity.titleText(name: string, id: string?, grey: Color3, titleId: stri
 	return words, grey:Lerp(tint, lean)
 end
 
--- The tier a card counts as in Fate's deck and its odds: Godhood among the Condemned (legendary).
-function Rarity.fateGroup(id: string?): string
-	local known = Rarity.ORDER[Rarity.rank(id)]
-	return if known == "godhood" then "legendary" else known
-end
-
 -- Buying something this rare asks to be confirmed first (Condemned and Godhood).
 function Rarity.confirms(id: string?): boolean
 	return Rarity.rank(id) >= 4

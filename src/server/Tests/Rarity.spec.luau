@@ -1,13 +1,12 @@
 -- The shop's five tiers (Shared/Rarity), pinned to the owner's choices of 2026-10-17: Scrawl, Penned (Inked until 2026-10-21), Sealed,
 -- Condemned and Godhood in their colours, crimson for Godhood alone; the four emotes with a private cutscene
--- and nothing else in Godhood, Final Breakdown and Reaper's Eyes at 1500; Godhood counted with the legendary
--- cards in Fate's deck; a confirm before buying Condemned or Godhood.
+-- and nothing else in Godhood, Final Breakdown and Reaper's Eyes at 1500; a confirm before buying Condemned or
+-- Godhood.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Cosmetics = require(Shared:WaitForChild("Cosmetics"))
 local EmoteInfo = require(Shared:WaitForChild("EmoteInfo"))
-local Fate = require(Shared:WaitForChild("Fate"))
 local Rarity = require(Shared:WaitForChild("Rarity"))
 local TitleFonts = require(Shared:WaitForChild("TitleFonts"))
 
@@ -82,35 +81,6 @@ return function(t)
 		it("sells Final Breakdown and Reaper's Eyes for 1500", function()
 			expect((Cosmetics.byId("emote_final_breakdown") :: any).price).to.equal(1500)
 			expect((Cosmetics.byId("emote_reapers_eyes") :: any).price).to.equal(1500)
-		end)
-
-		it("counts Godhood with the legendary cards in Fate's deck", function()
-			expect(Rarity.fateGroup("godhood")).to.equal("legendary")
-			for _, id in ipairs({ "common", "rare", "epic", "legendary" }) do
-				expect(Rarity.fateGroup(id)).to.equal(id)
-			end
-			-- every weekly deck holds its legendary quota, Condemned and Godhood cards together
-			local available = 0
-			for _, item in ipairs(Cosmetics.ITEMS) do
-				if Fate.eligible(item) and Rarity.fateGroup(item.rarity) == "legendary" then
-					available += 1
-				end
-			end
-			local wanted = math.min(Fate.QUOTA.legendary, available)
-			local sawGodhood = false
-			for week = 2900, 2960 do
-				local top = 0
-				for _, id in ipairs(Fate.deck(week)) do
-					local rarity = (Cosmetics.byId(id) :: any).rarity
-					if Rarity.fateGroup(rarity) == "legendary" then
-						top += 1
-					end
-					sawGodhood = sawGodhood or rarity == "godhood"
-				end
-				expect(top >= wanted).to.equal(true)
-			end
-			-- and Godhood cards do come up in it
-			expect(sawGodhood).to.equal(true)
 		end)
 
 		it("asks to confirm before buying Condemned or Godhood, never a lower tier", function()
