@@ -24,12 +24,6 @@ Products.PASSES = {
 		perks = { "VIP cosmetics", "VIP tag" },
 	},
 	{ key = "coins2x", id = 0, name = "Double Reál", perks = { "2x Reál" } },
-	{
-		key = "alias",
-		id = 0,
-		name = "Custom Alias",
-		perks = { "Pick your own alias" },
-	},
 	{ key = "emotes", id = 0, name = "Emote Pack", perks = { "Extra emotes" } },
 	{
 		key = "director",
