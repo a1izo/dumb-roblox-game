@@ -602,6 +602,7 @@ function Planned.play(character: Model, options: Options): () -> ()
 		end
 		table.insert(stops, Rim.glow(character, RED, 2.6, { fill = 0.08, fadeIn = 0.15, fadeOut = 0.8 }))
 		if not options.seated then
+			-- the blow from his feet: a red ring crossing the board, a hot edge ahead of it
 			Beams.wave(base * CFrame.new(0, 0.16, 0), 1, 9 * small, 0.6, {
 				tex = "VfxRingBand",
 				color = PIECE_HOT,
@@ -609,6 +610,16 @@ function Planned.play(character: Model, options: Options): () -> ()
 				light = 0.8,
 				bright = 1.6,
 			})
+			Emit.burst(base.Position + Vector3.new(0, 0.2, 0), {
+				tex = "VfxShock",
+				ramp = ramp,
+				size = { { 0, 3 * small }, { 0.4, 12 * small }, { 1, 15 * small } },
+				alpha = { { 0, 0 }, { 0.45, 0.45 }, { 1, 1 } },
+				life = 0.6,
+				face = "flat",
+				speed = 0.001,
+				bright = 2.2,
+			}, 1)
 		end
 		if options.own then
 			Screen.shake(0.9, 0.4)
@@ -632,8 +643,8 @@ function Planned.play(character: Model, options: Options): () -> ()
 					if gone or not piece.model.Parent then
 						return
 					end
+					-- (one spray of glass each: all seven land together, so nothing more)
 					local tip = piece.foot.Position + piece.outward * (piece.half + piece.tall * 0.75)
-					tick(tip, ramp, small)
 					Emit.burst(tip + Vector3.new(0, 0.3, 0), {
 						tex = "VfxShards",
 						ramp = ramp,
