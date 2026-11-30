@@ -586,7 +586,7 @@ local function deal(profile, item: Cosmetics.Item, grid: Frame, order: number, f
 	end
 end
 
--- Robux (only once something is on sale): coin packs, passes, the custom alias.
+-- Robux (only once something is on sale): coin packs and passes.
 local function robuxCard(
 	grid: Frame,
 	order: number,
@@ -658,32 +658,6 @@ local function buildRobux(profile)
 					end
 			)
 		end
-	end
-	if hasPass(profile, "alias") then
-		order += 1
-		local card = Kit.card({ Size = UDim2.fromScale(1, 1), LayoutOrder = order, Parent = holder })
-		Kit.text({ face = "Head", text = "Custom alias", size = 22, color = C.bone, Parent = card })
-		local _, box = Kit.field({
-			placeholder = "3 to 12 letters",
-			text = profile.alias or "",
-			maxLength = 12,
-			size = "body",
-			Position = UDim2.fromOffset(0, 36),
-			Size = UDim2.new(1, 0, 0, T.touch),
-			Parent = card,
-		})
-		Kit.button({
-			text = "Save alias",
-			icon = "quill",
-			variant = "primary",
-			size = "s",
-			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.fromScale(0, 1),
-			Size = UDim2.new(1, 0, 0, T.touch),
-			Parent = card,
-		}, function()
-			ProfileRequest:FireServer({ action = "alias", alias = box.Text })
-		end)
 	end
 end
 
