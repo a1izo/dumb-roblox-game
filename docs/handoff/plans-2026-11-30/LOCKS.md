@@ -18,7 +18,7 @@ more than 24 hours with no push from its holder may be questioned through the hu
 | Scenes venue export (death sets) | |
 | Sets venue export (win rooms) | |
 | Agency venue export | |
-| Campus venue export | negru coordinator, 2026-11-30, plan 14 (p14-university) |
+| Campus venue export | |
 | Tokyo venue export | |
 | Core props export (Ryuk, badge, suits) | |
 | Fx props export (effect textures) | |
