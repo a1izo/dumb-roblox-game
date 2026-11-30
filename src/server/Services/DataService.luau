@@ -124,7 +124,6 @@ function DataService.payload(player: Player)
 		trial = data.trial,
 		lobbyGames = data.lobbyGames,
 		titles = data.titles,
-		alias = data.alias,
 		passes = PassService.list(player),
 		streak = data.streak,
 		quests = data.quests,

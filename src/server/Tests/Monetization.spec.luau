@@ -1,11 +1,9 @@
--- Purchases are granted exactly once, the shop rotation is stable and fair, aliases follow
--- the rules, private-server settings stay in range, and cosmetic ids never change.
+-- Purchases are granted exactly once, the shop rotation is stable and fair,
+-- private-server settings stay in range, and cosmetic ids never change.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local AliasRules = require(Shared:WaitForChild("AliasRules"))
 local Cosmetics = require(Shared:WaitForChild("Cosmetics"))
-local NamePools = require(Shared:WaitForChild("NamePools"))
 local Products = require(Shared:WaitForChild("Products"))
 local SettingsSchema = require(Shared:WaitForChild("SettingsSchema"))
 local ShopRotation = require(Shared:WaitForChild("ShopRotation"))
@@ -180,38 +178,6 @@ return function(t)
 				expect(seen[id]).to.equal(nil)
 				seen[id] = true
 			end
-		end)
-	end)
-
-	describe("AliasRules", function()
-		it("accepts a plain alias", function()
-			expect((AliasRules.check("Nightjar"))).to.equal(true)
-		end)
-		it("rejects short, long and non-letter aliases", function()
-			expect((AliasRules.check("Ab"))).to.equal(false)
-			expect((AliasRules.check("Abcdefghijklmn"))).to.equal(false)
-			expect((AliasRules.check("Night Jar"))).to.equal(false)
-			expect((AliasRules.check("Jar2"))).to.equal(false)
-		end)
-		it("rejects pool names and full names run together", function()
-			local first = NamePools.FIRST_NAMES[1]
-			local last = NamePools.LAST_NAMES[1]
-			expect((AliasRules.check(first))).to.equal(false)
-			expect((AliasRules.check(last))).to.equal(false)
-			if #(first .. last) <= AliasRules.MAX then
-				expect((AliasRules.check(first .. last))).to.equal(false)
-			end
-		end)
-		it("rejects reserved words", function()
-			expect((AliasRules.check("Admin"))).to.equal(false)
-			expect((AliasRules.check("Inkbound"))).to.equal(false)
-			expect((AliasRules.check("DeathsGambit"))).to.equal(false)
-			expect((AliasRules.check("Ace"))).to.equal(false)
-			expect((AliasRules.check("Diavolo"))).to.equal(false)
-		end)
-		it("keeps clear of player names", function()
-			expect(AliasRules.clearOf("Nightjar", { "builderman", "Night_Jar" })).to.equal(false)
-			expect(AliasRules.clearOf("Nightjar", { "builderman", "Somebody" })).to.equal(true)
 		end)
 	end)
 
