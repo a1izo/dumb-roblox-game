@@ -34,32 +34,44 @@ any others"
 1. Buy currency: the Reál packs.
 2. **VIP**: 1.5x XP and 1.5x Reál, a special VIP title and a VIP emote (plus what VIP already gives).
 3. **More Emotes**: 8 more wheel slots, 12 in all.
-4. More passes: suggestions below, the owner picks.
+4. More passes: the owner picked **Mass Murderer** (8 death slots) and **Gifting** from the suggestions (below).
 
-## Suggestions for the owner (gate 1 decides)
+## The owner's answers on the passes (2026-11-30)
 
-| Pass | What it gives | Notes |
-|---|---|---|
-| Double Reál (built) | 2x Reál from matches | Stacks with VIP? Default: multiply (2 x 1.5 = 3x) |
-| Director (built) | Custom rules in your own private server | Goes with Roblox's private servers (a price set on the game page) |
-| Death Loadout+ | Diavolo equips 8 custom deaths instead of 4 | `DeathLoadout.SLOTS`; fits the same "more slots" idea |
-| Starter Pack | Once only: Reál, one suit item and a title, cheap | A pass so it can only be bought once |
-| Lobby Radio | Play the game's own music tracks in the lobby for people nearby | Only tracks the game owns (the owner's music ids) |
-| Specter Pack | Looks for when you are dead: a ghost colour and a haunt effect of your own | Cosmetic only |
-| Quest Reroll | A product: swap one daily quest | A developer product, bought any number of times |
+| Pass | Answer |
+|---|---|
+| VIP | Yes, as described above |
+| More Emotes | Yes, 8 more wheel slots |
+| **Mass Murderer** | Yes: Diavolo equips **8 custom deaths instead of 4** (`DeathLoadout.SLOTS`; the owner named it) |
+| **Gifting** | Yes: buy VIP, More Emotes or Mass Murderer for a friend in the same server (see "Gifting" below) |
+| Double Reál, Director (both coded) | **No**: "double real and director is just the vip i described". Delete the `coins2x` pass and its 2x in `RewardService`, and the `director` pass |
+| Director's custom rules | **Free for private server owners**: whoever owns a Roblox private server of the game sets the rules in it, no pass (`DirectorService` drops its `PassService.owns(player, "director")` check; the lobby menu's "Private server" entry already shows only there) |
+| Emote Pack (coded) | Not in the owner's list. Default: the pass goes and its pass-only emotes go on sale for Reál; gate 1 confirms |
+| Starter Pack, Lobby Radio, Specter Pack, Quest Reroll, Showman, Calligrapher, Wardrobe, Cause of Death, Familiar, Engraved Manual | No |
+| Custom Alias (coded) | Goes with plan 19 |
 
-Not recommended: anything that changes your chance of a role (pay to be Diavolo more often: unfair, players leave), and
-any paid random reward (Roblox requires the odds shown and some countries forbid them).
+Never: anything that changes your chance of a role, and any paid random reward (Roblox requires the odds shown and
+some countries forbid them).
 
 Price ideas to start from (Robux, the owner sets them): packs 49 / 99 / 199 / 399; VIP 299 to 499; More Emotes 149 to
-249; Double Reál 299; Director 199; Death Loadout+ 149; Starter Pack 99.
+249; Mass Murderer 149 to 249; a gift costs the same as the pass.
+
+## Gifting
+
+Roblox cannot move a game pass to another account, so a gift is a **developer product** per giftable pass (VIP, More
+Emotes, Mass Murderer). The buyer picks a player in the same server who does not own that pass yet; the receipt grants
+it into **the recipient's** saved profile (`passes` gifted list), and `PassService.owns` counts a gifted pass the same
+as a bought one. Traps to design for: the recipient leaving before the receipt is processed (never grant to the wrong
+person, never lose the buyer's Robux: hold the gift as pending and grant it the next time the recipient's data is
+loaded, or refuse the prompt unless the recipient's data is loaded and saved); a repeated receipt (the `ReceiptLedger`
+rules); the recipient buying the pass themselves later (no double perk, nothing breaks); both players told in plain
+words. Gifts are logged as economy events.
 
 ## Steps
 
-1. **Gate 1:** send the owner the list above with prices to fill in, and ask: the VIP title (keep "Patron of the Arts"
-   or a new one, and what it says), the VIP emote's idea (one line and a reference), whether Double Reál and VIP stack,
-   whether VIP's 1.5x also applies to quest and achievement rewards, and what happens to the old Emote Pack (keep it as
-   "extra emotes", or fold its emotes into VIP or the shop).
+1. **Gate 1:** send the owner the passes above with prices to fill in, and ask: the VIP title (keep "Patron of the
+   Arts" or a new one, and what it says), the VIP emote's idea (one line and a reference), whether VIP's 1.5x also
+   applies to quest and achievement rewards, and whether the Emote Pack's emotes go on sale for Reál (the default).
 2. **Create the passes and products on Roblox.** The owner does it on the Creator Dashboard (name, price, icon), or
    says yes to an agent doing it through Open Cloud (the Studio MCP skill `rbx-open-cloud-usage`). Icons: 512 x 512, in
    the game's look. Paste the ids into `Products.luau`.
@@ -73,11 +85,19 @@ Price ideas to start from (Robux, the owner sets them): packs 49 / 99 / 199 / 39
    constant; `WheelMath` lays out 12 (30 degrees each, readable on a phone and with a gamepad stick); keys for slots 5 to
    12 in `Bindings.luau` (or a second ring on a modifier, whichever reads better; show the owner); the profile keeps up to
    12 (check no migration or load step trims it); if a pass is refunded, the extra slots hide but are kept.
-6. The new passes the owner picked, each in its own commit.
-7. A pass bought mid-session works at once (`PassService.Changed`); purchases logged as economy events
+6. **Mass Murderer:** 8 death slots for owners, 4 for everyone else (`Shared/DeathLoadout.luau`, `ShopService`'s
+   `deathSlot`, `UI/Shop/DeathSlots.luau`, the Manual's list in `UI/PrivateScreen.luau`, which lays out up to seven causes
+   in two columns today: 8 custom deaths and the plain three make eleven, so it needs a new layout, phones included).
+   If the pass is refunded the extra slots hide but are kept. Plans 04 to 06 rebuild the deaths, not the slots: no
+   conflict beyond the Manual's screen.
+7. **Gifting** (the section above), then the removals: the `coins2x`, `director` and (if confirmed) `emotes` passes,
+   Director's custom rules made free for private server owners.
+8. A pass bought mid-session works at once (`PassService.Changed`); purchases logged as economy events
    (`Analytics`; the Studio MCP skill `rbx-instrument-analytics`).
-8. **Tests:** `Monetization.spec` and `Emotes.spec` updated (multipliers, slot count by pass, receipts); in Studio, a
-   test purchase of every pack and pass (free in Studio), the Reál arriving once, the wheel at 12, a match end with VIP.
+9. **Tests:** `Monetization.spec`, `Emotes.spec` and `DeathLoadout.spec` updated (multipliers, slot counts by pass,
+   receipts, gifts); in Studio, a test purchase of every pack, pass and gift (free in Studio), the Reál arriving once,
+   the wheel at 12, eight death slots and the Manual's list, a gift landing on the second player, a match end with VIP,
+   custom rules in a private server with no pass.
    **Gate 2: the owner tries the Premium tab and the wheel in the game.**
 
 ## Done when
@@ -88,7 +108,9 @@ what it says in a Studio test; specs pass; no real purchase was made; the owner 
 ## Files
 
 `Products.luau`, `UI/ShopPanel.luau` and `UI/Shop/*`, `Services/RewardService.luau`, `Services/PassService.luau`,
-`EmoteWheel.luau`, `WheelMath.luau`, `UI/Wheel/*`, `Bindings.luau`, `Cosmetics.luau`, the VIP emote's files, specs.
+`EmoteWheel.luau`, `WheelMath.luau`, `UI/Wheel/*`, `Bindings.luau`, `Cosmetics.luau`, the VIP emote's files,
+`DeathLoadout.luau`, `UI/Shop/DeathSlots.luau`, `UI/PrivateScreen.luau`, `ShopService`, `DirectorService`,
+`MonetizationService` and `ReceiptLedger` (gifts), the profile's gifted passes (a new migration), specs.
 Shares `ShopPanel.luau` and `Cosmetics.luau` with plans 04 (tab name) and 19 (alias card), `Products.luau` with 19,
 Animations.blend (the VIP emote).
 

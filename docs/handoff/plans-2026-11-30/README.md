@@ -79,7 +79,7 @@ RULES.md, "Shared files"). Studio = needs the Roblox place open.
 | 15 | [Walls sheen, contact shadows, room light](15-maps-sheen-contact-fill.md) | Painted walls catch the light, dark creases and corners, each room's fill light tuned | Yes | After 14 | Agency, Campus, Tokyo venues | Open |
 | 16 | [Cleanup 2: the old effects code](16-cleanup-old-effects.md) | Delete the old effects system once the plans above no longer use it | Yes | Last | Fx file | Open |
 | 17 | [Ink out](17-ink-out.md) | Find and remove the last ink splatters (likely old leftovers in the place itself) | Yes | Now | The place, Core props (with 11 or 12) | Open |
-| 18 | [Premium shop](18-premium-shop.md) | Reál packs, VIP, More Emotes and the passes you pick, all in the Premium tab | For tests | Now | ShopPanel, Products, Animations.blend (VIP emote) | Open |
+| 18 | [Premium shop](18-premium-shop.md) | Reál packs, VIP, More Emotes, Mass Murderer (8 death slots) and gifting, all in the Premium tab; Double Reál and Director passes removed | For tests | Now | ShopPanel, Products, Animations.blend (VIP emote) | Open |
 | 19 | [Usernames instead of aliases](19-usernames-not-aliases.md) | Show each player's Roblox username in a case; delete the alias system; real names stay secret | For a test case | Now | ShopPanel, Products | Open |
 
 ### Order in short
@@ -108,7 +108,8 @@ RULES.md, "Shared files"). Studio = needs the Roblox place open.
    they still use the old one. Default: keep the old flame for good, and plan 16 deletes the unused new one.
 2. **Remote branches** `wip/scene-deaths` and `wip/scene-sets` on GitHub: fully merged. Plan 01 asks before deleting
    them.
-3. **Premium shop:** which suggested passes, the prices, the VIP title and emote. Plan 18 asks at its first gate.
+3. **Premium shop:** the passes are chosen (VIP, More Emotes, Mass Murderer, gifting; private-server rules free for
+   server owners). Still open, asked at plan 18's first gate: the prices, the VIP title and emote, the old Emote Pack.
 4. Answered 2026-11-30: effect textures may come from free packs and AI pictures; the bar stays Ink Game's emotes and
    Jujutsu Shenanigans' hits.
 

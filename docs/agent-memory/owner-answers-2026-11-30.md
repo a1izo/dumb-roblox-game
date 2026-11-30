@@ -31,7 +31,11 @@ list, RULES.md the rules, one file per plan).
 - **Ink splatters:** "theres still remnants of "ink splatters" and stuff so clear that out". No live code draws the old
   InkSplat/InkDrop pictures; the leftovers are probably in the place (plan 17).
 - **Premium shop wanted:** Reál packs; VIP = 1.5x XP and 1.5x Reál, a special VIP title and emote; More Emotes = 8 more
-  wheel slots (12); the owner asked for more pass ideas (plan 18 lists them). Products.luau already defines packs and
+  wheel slots (12); **Mass Murderer** = Diavolo equips 8 custom deaths instead of 4 (the owner's name for it);
+  **Gifting** (buy those passes for a friend in the server). **No** Double Reál or Director pass ("just the vip i
+  described"); Director's custom rules become free for private server owners. Turned down: Starter Pack, Lobby Radio,
+  Specter Pack, Quest Reroll, Showman (win cutscene slots), Calligrapher (writing style slots), Wardrobe (saved looks),
+  Cause of Death (custom text), Familiar (lobby companion), Engraved Manual. Products.luau already defines packs and
   five passes, all with id 0 (never created on Roblox).
 - **Aliases out:** "use players roblox username because aliases arent even used anymore". The public name in a case
   becomes the username; the secret real name (staring, the Manual) stays (plan 19).
