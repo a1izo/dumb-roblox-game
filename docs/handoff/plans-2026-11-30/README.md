@@ -77,7 +77,7 @@ RULES.md, "Shared files"). Studio = needs the Roblox place open.
 
 | # | Plan | In plain words | Studio | Can start | Shares | State |
 |---|---|---|---|---|---|---|
-| 00 | [Place up to date](00-place-up-to-date.md) | Bring the two newest maps and the newest code into the game, so everyone can judge their work there | Yes, all of it | Now | The place | negru: p00-keeper |
+| 00 | [Place up to date](00-place-up-to-date.md) | Bring the two newest maps and the newest code into the game, so everyone can judge their work there | Yes, all of it | Now | The place | Done 2026-11-30 (place v675) |
 | 01 | [Cleanup 1: repo, disk, dead code](01-cleanup-repo-disk-dead-code.md) | Delete old copies, old branches, dead code and leftovers that nothing uses (about 10 GB of disk) | One play test | Now | Animations.blend (once) | a1izo: waiting on the owner (gate 1) |
 | 02 | [Aura out 1: Menacing, Blindfold, Write in the Air](02-aura-out-poses-props-older.md) | Their own effect for Menacing Pose (all six forms), Blindfold Lift and Write in the Air | For pictures | Now | EmoteFx/init, Fx file | a1izo: a02-aura-poses |
 | 03 | [Aura out 2: the four Godhood emotes](03-aura-out-godhood.md) | Their own effect for New World, Reaper's Eyes, Just As Planned, Final Breakdown; then the aura is deleted | For pictures | Now | EmoteFx/init, Fx file | a1izo: a03-aura-godhood |

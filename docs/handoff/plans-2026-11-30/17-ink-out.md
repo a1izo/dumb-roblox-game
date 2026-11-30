@@ -60,3 +60,4 @@ The place, `art/export` leftovers, `art/scripts/common.py`, `art/scripts/propkit
 
 | Date | Who | What |
 |---|---|---|
+| 2026-11-30 | place keeper (negru) | Step 2 read-only search done: no Decal/Texture/ImageLabel/Particle with ink pictures in the place; leftover is ReplicatedStorage.InkboundAssets (old InkboundModels, 55 meshes, incl. Tex_InkSplat1-3, Tex_InkDrop) and an empty ServerStorage.InkboundAssets; nothing in src uses them. Waiting for the owner's confirmation (gate) before deleting. |
