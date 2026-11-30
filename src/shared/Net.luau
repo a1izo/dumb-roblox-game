@@ -72,8 +72,7 @@ local EVENTS = {
 	"Wager",
 	"ProfileRequest",
 	"PrivateServer",
-	-- a map's own mechanic: requests and the snow tracks
-	"MapAction",
+	-- the snow tracks (the University's mechanic)
 	"Tracks",
 	-- Studio debug panel (ignored by live servers)
 	"Debug",

@@ -75,7 +75,6 @@ return function(t)
 				onPhase = broken,
 				onPhaseEnd = broken,
 				stageMarks = broken,
-				action = broken,
 				debug = broken,
 			})
 			Mechanics.onPhase("Investigation")
