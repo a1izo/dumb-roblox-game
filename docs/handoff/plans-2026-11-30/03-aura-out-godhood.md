@@ -51,3 +51,4 @@ private-cutscene camera of these emotes (`Presentation/EmoteCinema.luau`) if an 
 
 | Date | Who | What |
 |---|---|---|
+| 2026-12-01 | a1izo: a03-aura-godhood | Gate 1 sent. All four recorded in the lobby on 2026-11-30 (place scripts equal to main, 54 of 54 effect files), judged from frame sheets, not as moving video, no sound. As it stands: the shared flame cage over the face on all four, the reds grey-green under the cutscene grade; New World white-out and a one-hand burst; Reaper's Eyes' red eyes hidden by the avatar's hair; Just As Planned's fist hidden by its own camera; Final Breakdown's slam dome over the body. Proposed: a gold sunrise behind (New World), the death god's sight with made-up numbers (Reaper's Eyes), red chess pieces and threads (Just As Planned, the pilot), a black shadow double (Final Breakdown). No code changed. Waiting on the owner. |
