@@ -9,7 +9,6 @@
 --   StoneFigures.play(figure, "write")                    -- the clip, over and over
 --   StoneFigures.play(figure, "collapseHeart", { cycle = 6 })   -- once every 6 s, holding its end between
 --                                                         -- (and easing back to its start before it begins again)
---   StoneFigures.hold(figure)                             -- stop where it is
 --
 -- A body can also be made from someone's avatar (StoneFigures.adopt): its shape stays, everything else
 -- turns to stone. A plain figure (StoneFigures.new) wears the Lobby set's sculpted statue once it is imported
