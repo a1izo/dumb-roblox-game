@@ -1,0 +1,35 @@
+# Who holds what (the board both teams share)
+
+Two teams work on `main` from two computers: a1izo's coordinator session and negru's coordinator session, each with
+its own sub-sessions. This file is how they avoid rebuilding the same thing at the same time, and how they ask the
+place keeper for something. Only a coordinator edits it (sub-sessions ask their coordinator).
+
+**How to take a lock:** `git pull`, check the row is free, write your name, time (UTC) and plan in "Held by", commit
+this file alone ("Lock: <file> for plan NN"), push. If the push is refused, pull and check again: someone else may have
+taken it. **How to release:** clear the row, commit, push, the moment the build is committed and pushed. A lock held
+more than 24 hours with no push from its holder may be questioned through the humans, never just taken.
+
+## Shared files
+
+| Shared file | Held by (who, since when, plan) |
+|---|---|
+| The place (imports, script syncs, saves) | |
+| `art/blend/Animations.blend` (clip builds, `run_anims.py`) | |
+| Scenes venue export (death sets) | |
+| Sets venue export (win rooms) | |
+| Agency venue export | |
+| Campus venue export | |
+| Tokyo venue export | |
+| Core props export (Ryuk, badge, suits) | |
+| Fx props export (effect textures) | |
+
+Smaller shared Luau files (`UI/ShopPanel.luau`, `Shared/Cosmetics.luau`, `Shared/Products.luau`,
+`Controllers/EmoteFx/init.luau`, `Debug/DebugPanel.luau`) need no lock: small edits, merge with care.
+
+## Requests to the place keeper
+
+The place keeper (plan 00's session on negru's side) brings merged work into the place: imports and script syncs,
+then a play test and a save (never a publish). Anyone may add a line; the keeper marks it done with the place version.
+
+| Asked by | When (UTC) | What (commit on main, files to import, why) | Done (place version, date) |
+|---|---|---|---|

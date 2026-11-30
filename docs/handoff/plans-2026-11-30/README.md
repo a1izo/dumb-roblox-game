@@ -53,6 +53,22 @@ Later the same day:
 - A premium shop: Reál packs, VIP (1.5x XP and Reál, a VIP title and emote), More Emotes (12 wheel slots), more passes
   for the owner to pick. (Plan 18.)
 - Aliases go: the public name in a case is the Roblox username. The secret real name stays. (Plan 19.)
+- Every player, pass or not, may remove any of the three plain causes from their Manual ("let the 3 plain ones be
+  removed if a user wants to, that apllies to everyone"); at least one cause always stays. (Plan 18.)
+
+## Who takes what
+
+a1izo asked for two coordinator prompts, negru's team taking 75% of the plans and a1izo's the rest. Each prompt starts a
+coordinator session that splits its share into sub-sessions, carries the owner's verdicts at the gates, checks the work
+before it merges and keeps this table and the Logs true.
+
+| Team | Plans | Prompt |
+|---|---|---|
+| negru (15) | 00, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17 | [PROMPT-partner.md](PROMPT-partner.md) |
+| a1izo (5) | 01, 02, 03, 18, 19 | [PROMPT-a1izo.md](PROMPT-a1izo.md) |
+
+negru's side holds the place keeper (plan 00): the only one who imports into, syncs and saves the place, for both teams.
+The two teams share big files through [LOCKS.md](LOCKS.md) and ask the keeper for syncs there.
 
 ## The plans
 

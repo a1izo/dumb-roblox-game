@@ -77,8 +77,9 @@ folder works like this:
 ## Shared files: one person at a time
 
 These are rebuilt as a whole, so two people rebuilding one at the same time lose each other's work. Before you
-rebuild one, tell the others ("taking Animations.blend"), pull `main`, build, commit, push straight away, then say it
-is free.
+rebuild one, take it on the board in [LOCKS.md](LOCKS.md) (your coordinator does this), pull `main`, build, commit,
+push straight away, then free it there. `LOCKS.md` is also where anyone asks the place keeper to bring merged work into
+the place.
 
 | Shared file | What it is | Plans that rebuild it | How to share it |
 |---|---|---|---|

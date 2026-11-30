@@ -30,7 +30,8 @@ same categories just deaths", and the screenshot (`art/refs/list_2026-11-30/gall
      row): one group called "Deaths" holding all 18. The plain three play as they do now (on the person picked in
      People, or on yourself). The "The 15 scene deaths" button becomes "All deaths" and plays all 18.
    - The shop's and the inventory's "Custom deaths" tab is called "Deaths" (`Cosmetics.SUITS`, `UI/ShopPanel.luau`,
-     `UI/InventoryPanel.luau`); the Manual keeps listing the equipped ones first, then the plain three.
+     `UI/InventoryPanel.luau`); the Manual keeps listing the equipped ones first, then the plain causes the player
+     kept (plan 18 lets every player remove any of the plain three and owns that part of the Manual's screen).
    - `check_terms.py`, `ui-text-style`.
 2. **The owner's notes on all 18.** Play every death in the place (the gallery; `studio-cutscene-testing`) and take
    stills at its key moments, or a short video. For each, write: what it is meant to be (its reference:

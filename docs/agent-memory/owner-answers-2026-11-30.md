@@ -37,6 +37,11 @@ list, RULES.md the rules, one file per plan).
   Specter Pack, Quest Reroll, Showman (win cutscene slots), Calligrapher (writing style slots), Wardrobe (saved looks),
   Cause of Death (custom text), Familiar (lobby companion), Engraved Manual. Products.luau already defines packs and
   five passes, all with id 0 (never created on Roblox).
+- **Plain causes removable by everyone:** "let the 3 plain ones be removed if a user wants to, that apllies to everyone"
+  (any player may take Heart attack, Disease or Accident out of their Manual; at least one cause stays; plan 18).
+- **The split:** two coordinator prompts, negru's team 75% (plans 00 and 04 to 17) and a1izo's 25%
+  (01, 02, 03, 18, 19): `PROMPT-partner.md`, `PROMPT-a1izo.md`; shared big files and place-keeper requests go through
+  `LOCKS.md` in the plans folder.
 - **Aliases out:** "use players roblox username because aliases arent even used anymore". The public name in a case
   becomes the username; the secret real name (staring, the Manual) stays (plan 19).
 

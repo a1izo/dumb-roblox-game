@@ -87,9 +87,16 @@ words. Gifts are logged as economy events.
    12 (check no migration or load step trims it); if a pass is refunded, the extra slots hide but are kept.
 6. **Mass Murderer:** 8 death slots for owners, 4 for everyone else (`Shared/DeathLoadout.luau`, `ShopService`'s
    `deathSlot`, `UI/Shop/DeathSlots.luau`, the Manual's list in `UI/PrivateScreen.luau`, which lays out up to seven causes
-   in two columns today: 8 custom deaths and the plain three make eleven, so it needs a new layout, phones included).
-   If the pass is refunded the extra slots hide but are kept. Plans 04 to 06 rebuild the deaths, not the slots: no
-   conflict beyond the Manual's screen.
+   in two columns today). If the pass is refunded the extra slots hide but are kept. Plans 04 to 06 rebuild the deaths,
+   not the slots: no conflict beyond the Manual's screen.
+   **For everyone, pass or not (owner, 2026-11-30: "let the 3 plain ones be removed if a user wants to, that applies to
+   everyone"):** each player can take any of the three plain causes (Heart attack, Disease, Accident) out of their
+   Manual, beside their death slots in the shop's Your look and the inventory, and put them back. Saved in the profile
+   (a new migration: everyone starts with all three on). The Manual always keeps at least one cause: the last plain cause
+   cannot be removed while no custom death is equipped, and if a refund or an unequip leaves none, Heart attack comes
+   back on its own. The server checks a written cause against the player's own list (a removed plain cause is refused
+   like an unowned one). The Manual's layout must still fit the most a player can have, 8 custom deaths and the plain
+   three (eleven), on phones too.
 7. **Gifting** (the section above), then the removals: the `coins2x`, `director` and (if confirmed) `emotes` passes,
    Director's custom rules made free for private server owners.
 8. A pass bought mid-session works at once (`PassService.Changed`); purchases logged as economy events
