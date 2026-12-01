@@ -199,11 +199,11 @@ Every action also has an on-screen button for touch devices, and gamepads are su
   Deathsinger forms, emotes, titles, win cutscenes (one for each side, played by the winning side's
   lead for everyone at the ending), seats and chairs for the war table, matching sets, a daily hand of
   six plus a deal at a quarter off, Fate's weekly draw (odds shown, coins only), the Season ledger
-  (free line), collection milestones, coin packs, and passes (VIP, Double Coins, Emote Pack,
-  Director). Search, filters, "New" ribbons and a wishlist; a mannequin by the lobby spawn shows the
+  (free line), collection milestones, coin packs, and passes (VIP with 1.5x XP and Reál, More Emotes,
+  Mass Murderer, and gifts of them). Search, filters, "New" ribbons and a wishlist; a mannequin by the lobby spawn shows the
   day's emote. Titles and VIP tags show only in the lobby and on the results screen.
-- **Emotes**: Q (or Emotes in the lobby menu) opens the emote wheel, a revolver's cylinder of eight
-  emotes you choose in the shop's Your look, played with a click, a tap or 1 to 8; More lists all of
+- **Emotes**: Q (or Emotes in the lobby menu) opens the emote wheel, a revolver's cylinder of four
+  emotes (twelve with More Emotes) you choose in the shop's Your look, played with a click, a tap or 1 to 4; More lists all of
   yours. 70 in all (11 everyone's, 59 from the shop in five tiers, Scrawl to Godhood): dances in step,
   poses with a press-to-do moment, prop emotes, strolls that walk by themselves, duos (a real Match Point rally, a
   high five) and group dances. The four Godhood ones play a private cutscene for their owner in the
