@@ -15,5 +15,12 @@ metadata:
   labels (`NameUtil.twoLines`; one label with a line break drew only the first line on the card).
 - Seen 2026-12-01 in the game: the gothic Title face on the death banner makes mixed-case usernames harder to read (an
   x looks like an r, a gap after a capital N). Asked at gate 1; follow the owner's answer.
+- World signs redrawn by `FontMirror` (the war room screen, memorial cards) show only the FIRST line of a text that
+  needs two at the size they pick (measured 2026-12-01: TextFits false, label one line high). It was already so for the
+  alias bell line; usernames cut "is dead." too. Fix by a fixed size per length (`MeetingService.setScreen`) or one
+  label per line (memorial). The garbled overlap in the first gate pictures was my mid-play client reload leaving the
+  old redrawing under the new one, not the game.
+- Name tags at the war table touch their neighbours across the room for 18 and 19 character names but stay readable;
+  alias plates were 56 to 75 px wide, usernames up to about 150. Left alone.
 - On a phone the vote list draws 17 to 19 character names at about two thirds size.
 - The Custom Alias pass, `AliasService` and `AliasRules` are deleted; old saves keep an unused `alias` field.
