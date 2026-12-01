@@ -94,3 +94,4 @@ plan 03.
 
 | Date | Who | What |
 |---|---|---|
+| 2026-12-01 | a1izo, session a02-aura-poses | Gate 1 sent: an idea and a checked reference clip for each of the nine looks (six Menacing poses, Blindfold Lift waiting and LIFT, Write in the Air). Not watched on screen: Studio's window was behind another and drew too slowly. Decision: all nine are rung 2, so full strength (also in a case) and the Low graphics cap only, no rung 3 or 4 versions. Nothing built yet. |

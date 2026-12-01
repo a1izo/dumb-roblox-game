@@ -164,3 +164,5 @@
 - [Place sync 2026-11-30](place-sync-2026-11-30.md) - plan 00: place already equalled main, three maps play clean, saved v675; fingerprint with no rojo via an rbxmx in Studio's content folder; leftover InkboundAssets (plan 17)
 - [Campus play-check recipe](campus-play-check-recipe.md) - 2026-11-30: look at a venue in Play via Debug preview (+3000 z), per-venue export from a worktree, Terrazzo is shared so a Campus-only finish needs its own material
 - [Dead code scan](dead-code-scan-2026-12.md) - require graph with the by-name loaders, test hooks that look dead, most of art/export/previews is tracked (2026-12-01)
+
+- [Aura emotes: rung and triggers](aura-emotes-rung-and-triggers.md) - 2026-12-01 plan 02: the nine aura looks are rung 2 only, a case does not cap rungs, how to start each look and its forms in a Play client
