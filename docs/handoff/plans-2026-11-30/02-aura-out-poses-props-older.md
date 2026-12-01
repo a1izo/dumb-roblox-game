@@ -95,3 +95,4 @@ plan 03.
 | Date | Who | What |
 |---|---|---|
 | 2026-12-01 | a1izo, session a02-aura-poses | Gate 1 sent: an idea and a checked reference clip for each of the nine looks (six Menacing poses, Blindfold Lift waiting and LIFT, Write in the Air). Not watched on screen: Studio's window was behind another and drew too slowly. Decision: all nine are rung 2, so full strength (also in a case) and the Low graphics cap only, no rung 3 or 4 versions. Nothing built yet. |
+| 2026-12-01 | a1izo, session a02-aura-poses | Gate 1 answered by the owner: "Yes to all nine" (to the nine ideas as listed: Menacing Pose 1, poses 2 to 6, Blindfold Lift waiting and the LIFT, Write in the Air; with the notes that no rung 3 or 4 versions are built and that poses 3 and 5 are both Jotaro). Next: the Menacing Pose pilot (gate 2). |
