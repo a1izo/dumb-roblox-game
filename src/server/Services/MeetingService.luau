@@ -177,8 +177,13 @@ function MeetingService.release()
 end
 
 -- What the meeting room's screen says while the meeting runs (why it was called).
+-- (The reason holds a username, up to 20 characters. The screen's redrawn lettering showed only the first line of a
+-- text that needed two, so "is dead." fell off a long name. A fixed size per length keeps the whole line in view,
+-- two lines at the longest: 60 holds 27 characters on one line, 44 holds the longest bell line on two.)
 function MeetingService.setScreen(text: string)
 	if screenLabel then
+		screenLabel.TextScaled = false
+		screenLabel.TextSize = if #text <= 27 then 60 else 44
 		screenLabel.Text = text
 	end
 end
