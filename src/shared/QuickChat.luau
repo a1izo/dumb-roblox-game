@@ -8,7 +8,7 @@ export type Emote = {
 	id: string, -- the clip (Anim/Clips)
 	name: string,
 	item: string?, -- the shop item that unlocks it (Shared/Cosmetics); nil: everyone's
-	pass: string?, -- a pass that unlocks it too (the Emote Pack's four)
+	pass: string?, -- a game pass that unlocks it too (the VIP's)
 	lobbyOnly: boolean?,
 }
 

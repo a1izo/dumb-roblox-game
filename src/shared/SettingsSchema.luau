@@ -1,5 +1,5 @@
 --!strict
--- Private-server settings the owner can change with the Director pass, and their ranges.
+-- Private-server settings its owner can change, and their ranges.
 -- clamp() turns anything a client sends into valid settings.
 
 local SettingsSchema = {}

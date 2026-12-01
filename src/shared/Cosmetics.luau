@@ -478,7 +478,7 @@ Cosmetics.ITEMS = {
 		color = Color3.fromRGB(40, 170, 230),
 	},
 
-	-- Emotes (`emote` is the clip). The Emote Pack pass still unlocks its four (`pass`).
+	-- Emotes (`emote` is the clip). `pass` is a game pass that unlocks one too (the VIP's).
 	{
 		id = "emote_groove",
 		kind = "emote",
@@ -488,7 +488,6 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 250,
 		emote = "dance2",
-		pass = "emotes",
 	},
 	{
 		id = "emote_spin",
@@ -499,7 +498,6 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 250,
 		emote = "dance3",
-		pass = "emotes",
 	},
 	{
 		id = "emote_chip",
@@ -510,7 +508,6 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 250,
 		emote = "chip",
-		pass = "emotes",
 	},
 	{
 		id = "emote_think",
@@ -521,7 +518,6 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 250,
 		emote = "think",
-		pass = "emotes",
 	},
 	{
 		id = "emote_coin",
@@ -1371,7 +1367,9 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 1100,
 	},
-	{ id = "title_vip", kind = "title", name = "Patron of the Arts", rarity = "epic", source = "vip" },
+	-- (the VIP's own, its letters shining like gold: Shared/TitleMotion. The owner, 2026-12-01; it was "Patron of the
+	-- Arts", and the id stays, so whoever wore it still does)
+	{ id = "title_vip", kind = "title", name = "Death's Favorite", rarity = "legendary", source = "vip" },
 	-- Earned: a whole set (Shared/Sets)
 	{ id = "title_set_noir", kind = "title", name = "Film Noir", rarity = "rare", source = "set" },
 	{ id = "title_set_ivory", kind = "title", name = "Ivory Tower", rarity = "epic", source = "set" },

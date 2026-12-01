@@ -1,6 +1,6 @@
--- Private-server rules. The owner of a private server with the Director pass sets phase times
--- and maps here between matches; everyone else in the server sees the rules
--- and is reminded that custom rules pay participation rewards only.
+-- Private-server rules. Whoever owns a private server sets phase times and maps here between
+-- matches (free, no pass); everyone else in the server sees the rules and is reminded that
+-- custom rules pay participation rewards only.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -53,7 +53,7 @@ local function rebuild()
 			elseif state.vip then "Set by the server owner." .. (if state.custom
 				then " Custom rules give reduced rewards."
 				else "")
-			else "Needs a private server and the Director pass.",
+			else "Needs a private server of your own.",
 		font = "bodyItalic",
 		size = "small",
 		color = C.dim,

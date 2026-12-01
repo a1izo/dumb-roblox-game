@@ -1,5 +1,5 @@
 -- Emotes are the server's (the user's call of 2026-10-27: server-sided): it checks the emote (owned from the
--- shop, or the Emote Pack pass) and where it may play (Shared/EmotePolicy: never in a cutscene, lobby-only ones
+-- shop, or from a game pass) and where it may play (Shared/EmotePolicy: never in a cutscene, lobby-only ones
 -- and duos never in a case, the waist up only at the meeting and the vote), then keeps it as each player's emote now
 -- (`current`) and puts it on their body for every screen: the "Emote" attribute, what it is and the server time it
 -- started (below). Every client draws it from that (Controllers/EmoteController: the pose, its props, its sound),
@@ -7,7 +7,7 @@
 -- server can set it. A Deathsinger's is drawn only for other Deathsingers. A refused emote is answered with the
 -- reason, for the wheel.
 -- It also keeps:
---   the emote wheel (Shared/EmoteWheel): the four emotes a player put on it;
+--   the emote wheel (Shared/EmoteWheel): the emotes a player put on it (four, or twelve with More Emotes);
 --   Join in, on the dances and group celebrations only (Shared/EmoteInfo `joinable`, the user's call of
 --     2026-10-27): anyone near joins on the dance's beat, beside the dancer, never inside their body (a group
 --     dance with a `formation` walks each joiner to a free place round the first dancer, up to six);
@@ -89,7 +89,7 @@ end
 function EmoteService.canUse(player: Player, emote: QuickChat.Emote): boolean
 	local item = if emote.item then Cosmetics.byId(emote.item) else nil
 	if item then
-		-- (owns counts the Emote Pack for the four it brings)
+		-- (owns counts the passes: an item of the VIP's, or one a pass unlocks)
 		return CosmeticsService.owns(player, item)
 	elseif emote.pass then
 		return PassService.owns(player, emote.pass)
@@ -489,15 +489,20 @@ local function onEmote(player: Player, payload)
 	startEmote(player, payload)
 end
 
+-- How many slots the player's wheel has now.
+local function slotCount(player: Player): number
+	return EmoteWheel.count(PassService.list(player))
+end
+
 -- Puts an emote just bought on the wheel's first empty slot (nothing when the wheel is full). The caller
 -- pushes and saves the profile.
-function EmoteService.placeBought(data, clip: string): number?
-	local slots, slot = EmoteWheel.place(data.emoteWheel, clip)
+function EmoteService.placeBought(player: Player, data, clip: string): number?
+	local slots, slot = EmoteWheel.place(data.emoteWheel, clip, slotCount(player))
 	data.emoteWheel = slots
 	return slot
 end
 
--- ProfileRequest "emoteWheel": { slot = 1..4, emote = clip id or "" to empty the slot }.
+-- ProfileRequest "emoteWheel": { slot = 1 to the wheel's count, emote = clip id or "" to empty the slot }.
 local function setWheel(player: Player, payload)
 	local data = DataService.get(player)
 	if not data or type(payload.slot) ~= "number" or type(payload.emote) ~= "string" then
@@ -509,7 +514,7 @@ local function setWheel(player: Player, payload)
 			return
 		end
 	end
-	data.emoteWheel = EmoteWheel.set(data.emoteWheel, payload.slot, payload.emote)
+	data.emoteWheel = EmoteWheel.set(data.emoteWheel, payload.slot, payload.emote, slotCount(player))
 	DataService.push(player)
 	DataService.saveSoon(player)
 end

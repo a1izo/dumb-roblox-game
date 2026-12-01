@@ -29,6 +29,7 @@ local Cues = require(script.Parent.Cues)
 local Elimination = require(script.Parent.Elimination)
 local EventLog = require(script.Parent.EventLog)
 local Match = require(script.Parent.Match)
+local PassService = require(script.Parent.PassService)
 local TextFilter = require(script.Parent.TextFilter)
 local RateLimit = require(script.Parent.RateLimit)
 
@@ -304,9 +305,13 @@ local function onWrite(player: Player, payload)
 	if #typed == 0 then
 		return
 	end
-	-- (one of the three plain causes, or one of the custom deaths in the writer's loadout that they own: the choice is
-	-- made per name, and anything else is a heart attack, Shared/DeathLoadout)
-	local cause = DeathLoadout.resolve(CosmeticsService.deathLoadout(player), Config.DEATH_CAUSES, payload.cause)
+	-- (one of the plain causes the writer still has, or one of the custom deaths in their loadout that they own: the
+	-- choice is made per name, and anything else is the first cause they have, Shared/DeathLoadout)
+	local cause = DeathLoadout.resolve(
+		CosmeticsService.deathLoadout(player),
+		CosmeticsService.plainCauses(player),
+		payload.cause
+	)
 	startWriting(ps, typed, cause)
 end
 
@@ -347,15 +352,21 @@ function DeathNoteService.debugReady(ps)
 	Match.pushPrivate(ps)
 end
 
+-- What a player can write, for their Manual's list (onWrite checks again): the custom deaths of their loadout that
+-- they own, and the plain causes they still have.
+local function readCauses(ps)
+	local deaths = {}
+	for _, item in ipairs(CosmeticsService.deathLoadout(ps.player)) do
+		table.insert(deaths, { cause = item.cause, name = item.name })
+	end
+	ps.deaths = deaths
+	ps.plainCauses = CosmeticsService.plainCauses(ps.player)
+end
+
 function DeathNoteService.onMatchStart()
 	pending = {}
-	-- The custom deaths each player can write: their loadout, owned (the Manual lists these; onWrite checks again).
 	for _, ps in ipairs(Match.list) do
-		local deaths = {}
-		for _, item in ipairs(CosmeticsService.deathLoadout(ps.player)) do
-			table.insert(deaths, { cause = item.cause, name = item.name })
-		end
-		ps.deaths = deaths
+		readCauses(ps)
 	end
 end
 
@@ -403,6 +414,14 @@ function DeathNoteService.init()
 		ticker:Disconnect()
 	end
 	ticker = RunService.Heartbeat:Connect(tick)
+	-- (a pass bought in a case works at once: Mass Murderer's slots join the Manual's list)
+	PassService.Changed:Connect(function(player)
+		local ps = Match.active and Match.get(player)
+		if ps then
+			readCauses(ps)
+			Match.pushPrivate(ps)
+		end
+	end)
 	Match.Eliminated:Connect(function(ps)
 		if ps.writing then
 			stopWriting(ps)

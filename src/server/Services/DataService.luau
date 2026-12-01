@@ -19,6 +19,7 @@ local Net = require(Shared:WaitForChild("Net"))
 local Ranks = require(Shared:WaitForChild("Ranks"))
 local Signal = require(Shared:WaitForChild("Signal"))
 
+local GiftLedger = require(script.Parent.Parent:WaitForChild("Data"):WaitForChild("GiftLedger"))
 local Migrations = require(script.Parent.Parent:WaitForChild("Data"):WaitForChild("Migrations"))
 local PassService = require(script.Parent.PassService)
 
@@ -133,6 +134,9 @@ function DataService.payload(player: Player)
 		shopTurned = data.shopTurned,
 		emoteWheel = data.emoteWheel,
 		deathLoadout = data.deathLoadout,
+		removedCauses = data.removedCauses,
+		-- (gifts paid for that no friend has yet, by gift: the shop offers to send them: Services/GiftService)
+		giftsWaiting = GiftLedger.waiting(data),
 		keybinds = data.keybinds,
 		stance = data.stance,
 		ledger = data.ledger,

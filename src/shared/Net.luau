@@ -52,6 +52,7 @@ local EVENTS = {
 	"Ready",
 	"PartyRequest",
 	"ShopRequest",
+	"GiftRequest", -- client -> server: send a pass to a friend in this server (Services/GiftService)
 	-- end of match and spectating
 	"Reveal",
 	"Spectate",

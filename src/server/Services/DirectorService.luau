@@ -1,6 +1,6 @@
--- The private-server Director: the owner of a VIP server who has the Director pass can set
--- phase times and maps between matches. Everyone in the server is told when the
--- rules change, since custom rules only pay participation rewards.
+-- The private-server Director: whoever owns a private (VIP) server of the game can set phase times and maps in it
+-- between matches, free (the owner, 2026-11-30: no pass). Everyone in the server is told when the rules change, since
+-- custom rules only pay participation rewards.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,7 +10,6 @@ local Net = require(Shared:WaitForChild("Net"))
 local SettingsSchema = require(Shared:WaitForChild("SettingsSchema"))
 
 local Match = require(script.Parent.Match)
-local PassService = require(script.Parent.PassService)
 local RateLimit = require(script.Parent.RateLimit)
 local ServerSettings = require(script.Parent.ServerSettings)
 
@@ -19,9 +18,7 @@ local PrivateServerRemote = Net.event("PrivateServer")
 local DirectorService = {}
 
 local function canDirect(player: Player): boolean
-	return ServerSettings.isVipServer
-		and player.UserId == ServerSettings.ownerId
-		and PassService.owns(player, "director")
+	return ServerSettings.isVipServer and player.UserId == ServerSettings.ownerId
 end
 
 local function payload(player: Player)
@@ -69,11 +66,6 @@ end
 
 function DirectorService.init()
 	PrivateServerRemote.OnServerEvent:Connect(onRequest)
-	PassService.Changed:Connect(function(player, key)
-		if key == "director" then
-			PrivateServerRemote:FireClient(player, payload(player))
-		end
-	end)
 	Players.PlayerAdded:Connect(function(player)
 		task.delay(2, function()
 			if player.Parent == Players then

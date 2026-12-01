@@ -2,7 +2,8 @@
 -- Titles whose letters move (docs/shop-roadmap.md, "Animated titles", agreed as a thing to sell): each of these titles
 -- has a motion of its own, played wherever the title is drawn (over the head in the lobby, on its shop card, in Your
 -- look) by the client's World/TitleAnimator. Titles show in the lobby and on the results screen only, like every
--- title. No ink anywhere (the owner's rule): the motions are light, breath, chalk, cold and a pulse.
+-- title. No ink anywhere (the owner's rule): the motions are light, breath, chalk, cold, a pulse and, for the VIP's
+-- own title, gold.
 --
 --   TitleMotion.of("title_a_candle")  --> "flicker"
 --   TitleMotion.TAG                   --> the CollectionService tag a moving title's TextLabel wears
@@ -14,7 +15,7 @@ local TitleMotion = {}
 
 TitleMotion.TAG = "DGTitleMotion"
 
-export type Kind = "flicker" | "chalk" | "heartbeat" | "shiver" | "afterglow"
+export type Kind = "flicker" | "chalk" | "heartbeat" | "shiver" | "afterglow" | "shine"
 
 -- What each motion is, for the shop's card band and the docs.
 TitleMotion.NAMES = {
@@ -23,6 +24,7 @@ TitleMotion.NAMES = {
 	heartbeat = "Beats like a heart",
 	shiver = "Shivers with cold",
 	afterglow = "Glows and fades",
+	shine = "Shines like gold",
 }
 
 local MOTIONS: { [string]: Kind } = {
@@ -31,6 +33,7 @@ local MOTIONS: { [string]: Kind } = {
 	title_a_borrowed = "heartbeat",
 	title_a_coldcase = "shiver",
 	title_a_afterglow = "afterglow",
+	title_vip = "shine",
 }
 
 function TitleMotion.of(titleId: string?): Kind?

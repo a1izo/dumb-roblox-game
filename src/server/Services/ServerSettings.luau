@@ -1,5 +1,5 @@
 -- This server's match settings. Public servers always use the defaults; in a private (VIP)
--- server the owner with the Director pass can change them between matches. Custom settings
+-- server its owner can change them between matches (no pass needed). Custom settings
 -- only pay participation rewards, so they cannot be used to farm.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

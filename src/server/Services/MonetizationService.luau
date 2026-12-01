@@ -1,6 +1,7 @@
--- Developer product purchases (coin packs). A purchase is only reported to Roblox as
--- granted after the coins are safely saved; if anything is not ready, Roblox is told to try
--- again later, and a repeated receipt is never granted twice (ReceiptLedger).
+-- Developer product purchases: coin packs here, gifts handed to GiftService. A purchase is
+-- only reported to Roblox as granted after what it bought is safely saved; if anything is not
+-- ready, Roblox is told to try again later, and a repeated receipt is never granted twice
+-- (ReceiptLedger, GiftLedger).
 
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
@@ -14,6 +15,7 @@ local ReceiptLedger = require(Data:WaitForChild("ReceiptLedger"))
 
 local Analytics = require(script.Parent.Analytics)
 local DataService = require(script.Parent.DataService)
+local GiftService = require(script.Parent.GiftService)
 local Match = require(script.Parent.Match)
 
 local MonetizationService = {}
@@ -25,6 +27,10 @@ function MonetizationService.processReceipt(receipt): Enum.ProductPurchaseDecisi
 	local player = Players:GetPlayerByUserId(receipt.PlayerId)
 	if not player then
 		return NotProcessedYet
+	end
+	local gift = Products.giftById(receipt.ProductId)
+	if gift then
+		return GiftService.processReceipt(receipt, player, gift)
 	end
 	local pack = Products.packById(receipt.ProductId)
 	if not pack then

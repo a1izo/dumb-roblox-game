@@ -6,6 +6,7 @@ local Products = {}
 
 export type CoinPack = { key: string, id: number, coins: number, label: string }
 export type Pass = { key: string, id: number, name: string, perks: { string } }
+export type Gift = { key: string, id: number, pass: string, name: string }
 
 -- Developer products: coin packs (bought any number of times).
 Products.COIN_PACKS = {
@@ -15,23 +16,26 @@ Products.COIN_PACKS = {
 	{ key = "coins_8000", id = 0, coins = 8000, label = "Black budget" },
 } :: { CoinPack }
 
--- Game passes (bought once).
+-- Game passes (bought once). What each does: VIP in Shared/VipBonus and the items whose source is "vip"; More Emotes in
+-- Shared/EmoteWheel; Mass Murderer in Shared/DeathLoadout.
 Products.PASSES = {
 	{
 		key = "vip",
 		id = 0,
 		name = "VIP",
-		perks = { "VIP cosmetics", "VIP tag" },
+		perks = { "1.5x XP and Reál", "Death's Favorite title", "VIP tag and cosmetics" },
 	},
-	{ key = "coins2x", id = 0, name = "Double Reál", perks = { "2x Reál" } },
-	{ key = "emotes", id = 0, name = "Emote Pack", perks = { "Extra emotes" } },
-	{
-		key = "director",
-		id = 0,
-		name = "Director",
-		perks = { "Custom rules in private servers" },
-	},
+	{ key = "more_emotes", id = 0, name = "More Emotes", perks = { "12 emote wheel slots" } },
+	{ key = "mass_murderer", id = 0, name = "Mass Murderer", perks = { "8 death slots" } },
 } :: { Pass }
+
+-- Gifts: a game pass cannot be moved to another account, so each pass that can be given to a friend has a developer
+-- product of its own; its receipt puts the pass in the friend's saved profile (Services/GiftService).
+Products.GIFTS = {
+	{ key = "gift_vip", id = 0, pass = "vip", name = "Gift VIP" },
+	{ key = "gift_more_emotes", id = 0, pass = "more_emotes", name = "Gift More Emotes" },
+	{ key = "gift_mass_murderer", id = 0, pass = "mass_murderer", name = "Gift Mass Murderer" },
+} :: { Gift }
 
 -- Premium members get this much more from coin packs.
 Products.PREMIUM_BONUS = 0.1
@@ -64,6 +68,28 @@ function Products.passById(passId: number): Pass?
 	for _, pass in ipairs(Products.PASSES) do
 		if pass.id == passId then
 			return pass
+		end
+	end
+	return nil
+end
+
+-- The gift that gives a pass, or nil.
+function Products.gift(passKey: string): Gift?
+	for _, gift in ipairs(Products.GIFTS) do
+		if gift.pass == passKey then
+			return gift
+		end
+	end
+	return nil
+end
+
+function Products.giftById(productId: number): Gift?
+	if productId == 0 then
+		return nil
+	end
+	for _, gift in ipairs(Products.GIFTS) do
+		if gift.id == productId then
+			return gift
 		end
 	end
 	return nil

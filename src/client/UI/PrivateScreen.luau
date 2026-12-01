@@ -131,7 +131,13 @@ function coverBand(parent: Instance)
 	fillCover()
 end
 
--- The custom deaths Diavolo can write (his four slots, as the server counted them when the match began: the Manual
+-- The plain causes Diavolo still has in his Manual (all three until the server says otherwise).
+local function plainCauses(): { string }
+	local sent = ClientState.private.plainCauses
+	return if type(sent) == "table" then sent else Config.DEATH_CAUSES
+end
+
+-- The custom deaths Diavolo can write (his death slots, as the server counted them when the match began: the Manual
 -- lists what the server will accept, Shared/DeathLoadout), in slot order.
 function deathsEquipped(): { { cause: string, name: string } }
 	local list = {}
@@ -167,19 +173,28 @@ local function refresh()
 		end
 	end
 	renderLearned(learned, picked, ready)
-	-- (your equipped custom deaths first, in slot order, then the three plain causes: Inventory > Custom deaths)
+	-- (your equipped custom deaths first, in slot order, then the plain causes you kept: Inventory > Custom deaths)
 	local options = {}
 	local allowed = {}
-	for _, death in ipairs(deathsEquipped()) do
-		table.insert(options, { id = death.cause, text = death.cause, sub = "Your custom death" })
+	local deaths = deathsEquipped()
+	local plain = plainCauses()
+	-- (with more than seven, as many as four custom deaths ever made, the lines say only the cause: eight and three
+	-- stand in six rows)
+	local many = #deaths + #plain > 7
+	for _, death in ipairs(deaths) do
+		table.insert(options, {
+			id = death.cause,
+			text = death.cause,
+			sub = if many then nil else "Your custom death",
+		})
 		allowed[death.cause] = true
 	end
-	for _, name in ipairs(Config.DEATH_CAUSES) do
+	for _, name in ipairs(plain) do
 		table.insert(options, { id = name, text = name })
 		allowed[name] = true
 	end
 	if not allowed[cause] then
-		cause = Config.DEATH_CAUSES[1]
+		cause = plain[1] or (options[1] and options[1].id) or Config.DEATH_CAUSES[1]
 	end
 	renderCauses(options, cause, ready)
 end
@@ -261,7 +276,8 @@ local function build()
 		end
 	end)
 	Kit.heading({ text = "Cause of death", LayoutOrder = 5, Parent = list })
-	-- (two columns: a row for every two causes, up to seven with four custom deaths equipped)
+	-- (two columns: a row for every two causes, up to eleven with eight custom deaths and the plain three; the
+	-- window scrolls)
 	local causes = Kit.frame({
 		Name = "Causes",
 		Size = UDim2.new(1, 0, 0, 104),

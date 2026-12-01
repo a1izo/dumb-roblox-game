@@ -272,6 +272,8 @@ local function dress(self: YourLook)
 	local looking = item and item.kind
 	local title = if looking == "title" then item else Cosmetics.byId(equipped.title)
 	if title then
+		-- (named again below, so a moving title's motion starts from the letters as drawn now)
+		self.titleLabel:SetAttribute("TitleId", nil)
 		self.titleLabel.Text, self.titleLabel.TextColor3 =
 			Rarity.titleText(title.name, title.rarity, Tokens.color.dim, title.id)
 		-- (in the title's own face: Shared/TitleFonts)

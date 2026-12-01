@@ -452,7 +452,8 @@ local function still(item: Cosmetics.Item, parent: GuiObject)
 			words:SetAttribute("TitleId", item.id)
 			CollectionService:AddTag(words, TitleMotion.TAG)
 		end
-		if rank >= 4 then
+		-- (not the gold-shining title: its motion keeps the letters' one gradient)
+		if rank >= 4 and TitleMotion.of(item.id) ~= "shine" then
 			-- (the two rarest tiers' letters lit along their length in the tier's colour)
 			Kit.Base.make("UIGradient", {
 				Rotation = 90,
