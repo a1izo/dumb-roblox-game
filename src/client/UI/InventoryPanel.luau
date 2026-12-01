@@ -17,11 +17,12 @@ local Kit = require(script.Parent.Kit)
 local Router = require(script.Parent.Core.Router)
 local Card = require(script.Parent.Shop.Card)
 local DeathSlots = require(script.Parent.Shop.DeathSlots)
+local PlainCauses = require(script.Parent.Shop.PlainCauses)
+local WheelSlots = require(script.Parent.Shop.WheelSlots)
 local YourLook = require(script.Parent.Shop.YourLook)
 local WinCinema = require(script.Parent.Parent.Presentation.WinCinema)
 
 local ShopRequest = Net.event("ShopRequest")
-local ProfileRequest = Net.event("ProfileRequest")
 
 local C = Kit.color
 local T = Kit.Tokens
@@ -33,6 +34,7 @@ local TABS_WIDTH = 176
 local LOOK_WIDTH = 290
 local INFO_HEIGHT = 200
 local GAP = T.space.l
+local MIN_PICTURE = 150 -- the least the picture keeps when the lower part grows
 
 -- The tabs, in order: each a kind (Shared/Cosmetics), its label.
 local TABS = {
@@ -57,6 +59,10 @@ local lookName: any
 local lookLine: TextLabel
 local actionHolder: Frame
 local actionNote: TextLabel
+local plainHolder: Frame
+local info: ScrollingFrame
+local infoList: UIListLayout
+local lookPanel: Frame
 local setTabLabel: { [string]: (string) -> () } = {}
 local chooseTab: ((string) -> ())? = nil
 
@@ -105,7 +111,7 @@ end
 -- What a card's chip says about you and it.
 local function stateOf(profile, item): { text: string, filled: boolean }?
 	if item.kind == "emote" then
-		local at = table.find(EmoteWheel.slots(profile.emoteWheel), item.emote)
+		local at = EmoteWheel.slotOf(profile.emoteWheel, item.emote, EmoteWheel.count(profile.passes))
 		return if at then { text = "Slot " .. at, filled = true } else nil
 	end
 	if item.kind == "reason" then
@@ -124,10 +130,11 @@ local function clearAction()
 			child:Destroy()
 		end
 	end
+	actionHolder.Size = UDim2.new(1, 0, 0, T.touch)
 	actionNote.Text = ""
 end
 
-local function showAction(profile, item: Cosmetics.Item?)
+local function showItem(profile, item: Cosmetics.Item?)
 	clearAction()
 	if not item then
 		lookName:set("Your look")
@@ -140,36 +147,15 @@ local function showAction(profile, item: Cosmetics.Item?)
 		string.format("%s %s", Rarity.name(item.rarity), string.lower(Cosmetics.KIND_SINGULAR[item.kind] or item.kind))
 	lookLine.TextColor3 = Rarity.color(item.rarity):Lerp(C.bone, 0.2)
 	if item.kind == "emote" then
-		-- the wheel's four slots, its own lit: a click puts it there or takes it off
-		local slots = EmoteWheel.slots(profile.emoteWheel)
-		local at = table.find(slots, item.emote)
-		local row = Kit.frame({ Name = "Wheel", Size = UDim2.new(1, 0, 0, T.touch), Parent = actionHolder })
-		Kit.list(row, 4, true)
-		for index = 1, EmoteWheel.SLOTS do
-			local here = index == at
-			Kit.button({
-				text = tostring(index),
-				variant = if here then "primary" else "secondary",
-				size = "s",
-				Size = UDim2.new(1 / EmoteWheel.SLOTS, -4 * (EmoteWheel.SLOTS - 1) / EmoteWheel.SLOTS, 1, 0),
-				LayoutOrder = index,
-				Parent = row,
-			}, function()
-				ProfileRequest:FireServer({
-					action = "emoteWheel",
-					slot = index,
-					emote = if here then "" else item.emote,
-				})
-			end)
-		end
-		actionNote.Text = if at
-			then string.format("In slot %d. Click it again to remove.", at)
-			else "Pick a wheel slot."
+		-- the wheel's slots (four, twelve with More Emotes), its own lit: a click puts it there or takes it off
+		local note, height = WheelSlots.build(actionHolder, profile, item.emote :: string, T.touch)
+		actionHolder.Size = UDim2.new(1, 0, 0, height)
+		actionNote.Text = note
 		return
 	end
 	local scene = WinCinema.cutOf(item)
 	if item.kind == "reason" then
-		-- a custom death: watch it, and put it in one of Diavolo's four slots (a click on its own slot takes it out)
+		-- a custom death: watch it, and put it in one of Diavolo's death slots (a click on its own slot takes it out)
 		local gap = T.space.s
 		if scene then
 			Kit.button({
@@ -185,7 +171,9 @@ local function showAction(profile, item: Cosmetics.Item?)
 				end)
 			end)
 		end
-		actionNote.Text = DeathSlots.build(actionHolder, profile, item, if scene then 0.3 else 0, gap)
+		local note, height = DeathSlots.build(actionHolder, profile, item, if scene then 0.3 else 0, gap, T.touch)
+		actionHolder.Size = UDim2.new(1, 0, 0, height)
+		actionNote.Text = note
 		return
 	end
 	local used = item.kind == "seat" or item.kind == "chair" or item.kind == "win"
@@ -219,6 +207,39 @@ local function showAction(profile, item: Cosmetics.Item?)
 	else
 		actionNote.Text = tostring(item.blurb or "")
 	end
+end
+
+-- The look's lower part takes the height it needs (it scrolls when the window is short, a phone's): the picture above
+-- gives up the rest.
+local function fit()
+	local scale = Kit.Base.scaleOf(lookPanel)
+	local wanted = math.max(INFO_HEIGHT - T.space.s, infoList.AbsoluteContentSize.Y / scale)
+	local room = lookPanel.AbsoluteSize.Y / scale - MIN_PICTURE
+	local height = math.max(INFO_HEIGHT - T.space.s, math.min(wanted, room))
+	info.Size = UDim2.new(1, 0, 0, height)
+	look.viewport.Size = UDim2.new(1, 0, 1, -(height + T.space.s))
+end
+
+-- The plain causes of death, as switches under the custom deaths' own tab (everyone's: no death need be owned).
+local function paintPlain(profile)
+	for _, child in ipairs(plainHolder:GetChildren()) do
+		child:Destroy()
+	end
+	plainHolder.Visible = current == "reason"
+	if current == "reason" then
+		local height = PlainCauses.build(plainHolder, profile, function(item: Cosmetics.Item): boolean
+			return owns(profile, item)
+		end, T.touch)
+		plainHolder.Size = UDim2.new(1, 0, 0, height)
+	else
+		plainHolder.Size = UDim2.new(1, 0, 0, 0)
+	end
+	task.defer(fit)
+end
+
+local function showAction(profile, item: Cosmetics.Item?)
+	showItem(profile, item)
+	paintPlain(profile)
 end
 
 local function pick(id: string?)
@@ -352,7 +373,7 @@ function InventoryPanel.init()
 		end
 	)
 	-- your look, on the right
-	local lookPanel = Kit.frame({
+	lookPanel = Kit.frame({
 		Name = "Look",
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
@@ -360,14 +381,14 @@ function InventoryPanel.init()
 		Parent = win.body,
 	})
 	look = YourLook.new(lookPanel, { background = C.void, Size = UDim2.new(1, 0, 1, -INFO_HEIGHT) })
-	local info = Kit.frame({
+	info = Kit.scroll({
 		Name = "Info",
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
 		Size = UDim2.new(1, 0, 0, INFO_HEIGHT - T.space.s),
 		Parent = lookPanel,
 	})
-	Kit.list(info, T.space.xs)
+	infoList = Kit.list(info, T.space.xs)
 	lookName = Kit.text({
 		face = "Head",
 		text = "Your look",
@@ -388,6 +409,14 @@ function InventoryPanel.init()
 	})
 	actionHolder = Kit.frame({ Name = "Action", Size = UDim2.new(1, 0, 0, T.touch), LayoutOrder = 3, Parent = info })
 	actionNote = Kit.label({ font = "bodyItalic", size = "small", color = C.dim, LayoutOrder = 4, Parent = info })
+	plainHolder = Kit.frame({
+		Name = "Plain",
+		Size = UDim2.new(1, 0, 0, 0),
+		Visible = false,
+		LayoutOrder = 5,
+		Parent = info,
+	})
+	infoList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit)
 
 	Kit.register(win, {
 		allowed = function(view)

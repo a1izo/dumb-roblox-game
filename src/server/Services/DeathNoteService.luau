@@ -307,11 +307,8 @@ local function onWrite(player: Player, payload)
 	end
 	-- (one of the plain causes the writer still has, or one of the custom deaths in their loadout that they own: the
 	-- choice is made per name, and anything else is the first cause they have, Shared/DeathLoadout)
-	local cause = DeathLoadout.resolve(
-		CosmeticsService.deathLoadout(player),
-		CosmeticsService.plainCauses(player),
-		payload.cause
-	)
+	local cause =
+		DeathLoadout.resolve(CosmeticsService.deathLoadout(player), CosmeticsService.plainCauses(player), payload.cause)
 	startWriting(ps, typed, cause)
 end
 

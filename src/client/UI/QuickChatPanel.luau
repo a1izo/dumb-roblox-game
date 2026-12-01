@@ -1,7 +1,7 @@
 -- The emote wheel (Q, anywhere; quick chat's phrases are gone since typed proximity chat came back, 2026-10-31).
 -- The emotes are the wheel (UI/Wheel: the four
--- slots of Shared/EmoteWheel round a ring, pointed at with the mouse, a stick or a finger, played with a click, a
--- tap, A, letting go of Q, or the keys 1 to 4); the rest wait on the inventory's Emotes page until put on it. An
+-- slots of Shared/EmoteWheel (twelve with More Emotes) round a ring, pointed at with the mouse, a stick or a finger, played with a click, a
+-- tap, A, letting go of Q, or the slot's key, 1 to 4 and on); the rest wait on the inventory's Emotes page until put on it. An
 -- emote that cannot be played where you are (one made for the lobby only, in a case) is locked, with the reason.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,16 +28,24 @@ local QuickChatPanel = {}
 -- Layout (design px).
 local WIDTH = 470
 local PAD = T.space.l
-local HEIGHT_EMOTES = PAD * 2 + Wheel.HEIGHT
+-- (the wheel's height depends on how many slots the player has: Wheel.heightFor)
+local function wheelHeight(): number
+	local profile = ClientState.profile
+	return Wheel.heightFor(EmoteWheel.count(profile and profile.passes))
+end
+local function pageHeight(): number
+	return PAD * 2 + wheelHeight()
+end
 -- How far up from the bottom of the screen the wheel stands: clear of the action bar on a computer; low on a touch
 -- screen, where the height is short (a phone's wheel ran off the top of the screen, 2026-11-13).
 local BOTTOM = 150 -- (was 96: the wheel sat low on a desktop screen, the user's word 2026-11-19)
 local BOTTOM_TOUCH = T.space.l
--- The slot a key plays: the wheel's slot keys (1 to 4 unless the player set their own, Shared/Bindings).
+-- The slot a key plays: the wheel's slot keys (1 to 4, 5 to 12 with More Emotes, unless the player set their own,
+-- Shared/Bindings).
 local function slotFor(key: Enum.KeyCode): number?
 	local profile = ClientState.profile
 	local saved = profile and profile.keybinds or nil
-	for index = 1, EmoteWheel.SLOTS do
+	for index = 1, EmoteWheel.count(profile and profile.passes) do
 		if table.find(Bindings.keys("slot" .. index, "keyboard", saved), key.Name) then
 			return index
 		end
@@ -79,9 +87,11 @@ end
 local function arrange()
 	local bottom = if Device.touch() then BOTTOM_TOUCH else BOTTOM
 	panel.Position = UDim2.new(0.5, 0, 1, -bottom)
-	panel.Size = UDim2.new(0.9, 0, 0, HEIGHT_EMOTES)
+	local wheelHigh = wheelHeight()
+	panel.Size = UDim2.new(0.9, 0, 0, pageHeight())
+	wheelHolder.Size = UDim2.fromOffset(WIDTH, wheelHigh)
 	if sizeLimit then
-		sizeLimit.MaxSize = Vector2.new(WIDTH + PAD * 2, HEIGHT_EMOTES)
+		sizeLimit.MaxSize = Vector2.new(WIDTH + PAD * 2, pageHeight())
 	end
 	emotesPage.Size = UDim2.fromScale(1, 1)
 	emotesPage.Visible = true
@@ -94,10 +104,10 @@ local function arrange()
 		local screen = panel.Parent :: GuiBase2d
 		local room = screen.AbsoluteSize.Y / Kit.Base.scaleOf(panel) - bottom - T.space.s - PAD * 2
 		if room > 0 then
-			fit = math.min(fit, room / Wheel.HEIGHT)
+			fit = math.min(fit, room / wheelHigh)
 		end
 		wheelScale.Scale = fit
-		local height = math.ceil(PAD * 2 + Wheel.HEIGHT * fit)
+		local height = math.ceil(PAD * 2 + wheelHigh * fit)
 		panel.Size = UDim2.new(0.9, 0, 0, height)
 		if sizeLimit then
 			sizeLimit.MaxSize = Vector2.new(WIDTH + PAD * 2, height)
@@ -122,14 +132,14 @@ function QuickChatPanel.init()
 		padding = PAD,
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -96),
-		Size = UDim2.new(0.9, 0, 0, HEIGHT_EMOTES),
+		Size = UDim2.new(0.9, 0, 0, pageHeight()),
 		Visible = false,
 		-- (over the pop-ups in the same layer, such as the daily streak card)
 		ZIndex = 5,
 		Parent = Screens.panels,
 	})
 	panel = page
-	sizeLimit = Kit.Base.maxSize(panel, Vector2.new(720, HEIGHT_EMOTES))
+	sizeLimit = Kit.Base.maxSize(panel, Vector2.new(720, pageHeight()))
 
 	-- Emotes: the wheel alone (no caption over it since 2026-11-05, the user's word).
 	emotesPage = Kit.frame({ Name = "Emotes", Parent = content })
@@ -137,7 +147,7 @@ function QuickChatPanel.init()
 		Name = "WheelHolder",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 0),
-		Size = UDim2.fromOffset(WIDTH, Wheel.HEIGHT),
+		Size = UDim2.fromOffset(WIDTH, wheelHeight()),
 		Parent = emotesPage,
 	})
 	wheelScale = Kit.Base.make("UIScale", { Parent = wheelHolder })
@@ -145,6 +155,10 @@ function QuickChatPanel.init()
 
 	ClientState.ProfileChanged:Connect(function()
 		Wheel.refresh()
+		-- (a pass bought or lost changes how many slots there are, and so how tall the wheel stands)
+		if panel.Visible and tab == "emotes" then
+			arrange()
+		end
 	end)
 	-- The page's view (one now: the emotes, on Q).
 	local function view(id: string, page: string, allowed: (any) -> boolean)

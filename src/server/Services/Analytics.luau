@@ -56,15 +56,7 @@ function Analytics.pass(player: Player, sku: string, held: number)
 		return
 	end
 	pcall(function()
-		AnalyticsService:LogEconomyEvent(
-			player,
-			Enum.AnalyticsEconomyFlowType.Source,
-			"Passes",
-			1,
-			held,
-			"IAP",
-			sku
-		)
+		AnalyticsService:LogEconomyEvent(player, Enum.AnalyticsEconomyFlowType.Source, "Passes", 1, held, "IAP", sku)
 	end)
 end
 
