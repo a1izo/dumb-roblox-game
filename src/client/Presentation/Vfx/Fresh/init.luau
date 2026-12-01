@@ -26,7 +26,8 @@
 --   sigil(at: CFrame, { ramp, size, hold, spin, lead })
 --   scatter(at: CFrame, { kind = "paper" | "feathers" | "shards", ramp, scale, count, wind, flash, lead })
 --   mist(at: CFrame | Vector3, { ramp, size, density }) -> { stop, destroy }
---   menace(chest: Vector3, { ramp, floor, size }) -> { stop, destroy }
+--   menace(chest: Vector3, { ramp, floor, size, motes }) -> { stop, destroy }
+--   letters(root: BasePart, { ramp, text, size, own, particles, first, hold }) -> { stop, destroy }  (Fresh/Signs: heavy letters slamming in)
 --   tap(at, { ramp, scale, flat, sparks, gather, light, lead }), stepDust(at: CFrame, { ramp, scale, dir, lead }), spores(at, { ramp, scale, lead })
 --   breath(at: Vector3, { ramp, scale, dir, lead })  (a thin blown mist for a cough or a sigh)
 --   flecks(at: CFrame, { ramp, scale, tex, count, fall, lead })  (a few loose pieces thrown up and falling: shavings, crumbs, chips)
@@ -43,6 +44,7 @@ local Impact = require(script.Impact)
 local Menace = require(script.Menace)
 local Scatter = require(script.Scatter)
 local Shine = require(script.Shine)
+local Signs = require(script.Signs)
 local Slash = require(script.Slash)
 local Small = require(script.Small)
 local Smoke = require(script.Smoke)
@@ -65,6 +67,7 @@ Fresh.smokePuff = Smoke.smokePuff
 Fresh.dustKick = Smoke.dustKick
 Fresh.mist = Smoke.mist
 Fresh.menace = Menace.menace
+Fresh.letters = Signs.letters -- (plan 02: heavy ゴ letters that slam in round a body, Menacing Pose)
 Fresh.dissolve = Scatter.dissolve
 Fresh.scatter = Scatter.scatter
 Fresh.sigil = Floor.sigil
