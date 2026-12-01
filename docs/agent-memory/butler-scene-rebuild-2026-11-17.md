@@ -8,7 +8,7 @@ metadata:
 The owner (2026-11-16): "redo the butler cutscene entirely but still with those lines, the one from the anime". The line is kept
 word for word ("Is something the matter? Hmm? ... What's wrong?", `voiceButler`). The reference is Watari in Death Note,
 episode 6 (the scene where he stands by L's armchair, touches his hat, lays a hand flat on his chest, opens the case of badges);
-notes in `art/refs/cinema/RoleButler.toml`. The old module is `role_watari_old.py` (unimported).
+notes in `art/refs/cinema/RoleButler.toml`. The old module (`role_watari_old.py`) was deleted 2026-12-01, after the owner approved this one.
 
 The scene: he straightens a cup on the tray, takes the tray up by its two ends, carries it on one hand through the pantry door
 into Ace's dark room (the faceless shape in the chair), and asks with the left hand flat on his chest; nothing answers; black.

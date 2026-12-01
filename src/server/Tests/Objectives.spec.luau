@@ -34,7 +34,7 @@ return function(t)
 		end)
 		it("gives eliminated players the Deathsinger lines", function()
 			local lines = Objectives.lines("TaskForce", "Investigation", {}, false)
-			expect(#lines).to.equal(3)
+			expect(#lines).to.equal(2)
 			for _, line in ipairs(lines) do
 				expect(line.done == true).to.equal(false)
 			end

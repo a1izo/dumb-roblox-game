@@ -2,16 +2,11 @@
 --   TokyoDistrict    : the scramble's lights, its cars and the crowd that crosses with them
 --   UniversityCampus : tracks in the snow, seen by everyone
 --   TaskForceHQ      : nothing of its own (the Muerto's blackout darkens every map)
--- A mechanic is a module returning { start, stop, onPhase?, onPhaseEnd?, stageMarks?, action?,
--- debug? }. Every hook runs protected: a bug in a map's mechanic warns, it never ends a match.
-
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
-local Net = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Net"))
+-- A mechanic is a module returning { start, stop, onPhase?, onPhaseEnd?, stageMarks?, debug? }.
+-- Every hook runs protected: a bug in a map's mechanic warns, it never ends a match.
 
 local Services = script.Parent.Parent:WaitForChild("Services")
 local Match = require(Services:WaitForChild("Match"))
-local RateLimit = require(Services:WaitForChild("RateLimit"))
 
 export type Context = {
 	map: any, -- MapService's info for the built map (model, layout, origin, builder, zones...)
@@ -25,7 +20,6 @@ export type Mechanic = {
 	onPhase: ((string) -> ())?,
 	onPhaseEnd: ((string) -> ())?,
 	stageMarks: (({ any }) -> ())?, -- the intro's cast (each with .cf): marks the map keeps clear
-	action: ((any, { [string]: any }) -> ())?, -- a living player's MapAction request
 	debug: ((string, any) -> string?)?,
 }
 
@@ -113,22 +107,6 @@ end
 
 function Mechanics.currentId(): string?
 	return currentId
-end
-
-function Mechanics.init()
-	Net.event("MapAction").OnServerEvent:Connect(function(player, payload)
-		if type(payload) ~= "table" or type(payload.action) ~= "string" then
-			return
-		end
-		if not RateLimit.allow(player, "mapAction", 0.5) then
-			return
-		end
-		local ps = Match.getLiving(player)
-		if not ps or ps.away == true then
-			return
-		end
-		call("action", ps, payload)
-	end)
 end
 
 return Mechanics

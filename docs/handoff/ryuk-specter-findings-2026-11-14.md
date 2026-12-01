@@ -1,3 +1,5 @@
+> **Superseded 2026-11-30 by plan 11 in [plans-2026-11-30](plans-2026-11-30/README.md). How Ryuk is built (sections 2 and 3) still holds.**
+
 # Ryuk (the "Specter" model): what he is, how the two scenes move him, what is possible
 
 Written 2026-11-14 for the owner's decision. It answers their words: "rolediavolo, mm i think its mostly how stale the

@@ -5,6 +5,9 @@ metadata:
   type: project
 ---
 
+**Superseded 2026-11-04 by [[lobby-remake-v2]]** (the lobby was remade from nothing; mini-games and several pieces named
+here are gone). The realm rock kit and the relief ground carried over.
+
 Asked 2026-11-03: "start a new entire lobby redesign/refurbish/remake to a way more high quality one". Kept every decision
 and gameplay piece (layout, rift and dive, throne with Most Wins, the Trial and its stations, tableaux, mini-games, darker
 look, no symmetry rule); every anchor name kept.

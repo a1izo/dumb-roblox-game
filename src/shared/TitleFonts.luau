@@ -77,15 +77,6 @@ function TitleFonts.look(id: string?): Look?
 	return if id then LOOKS[id] else nil
 end
 
-function TitleFonts.ids(): { string }
-	local ids = {}
-	for id in pairs(LOOKS) do
-		table.insert(ids, id)
-	end
-	table.sort(ids)
-	return ids
-end
-
 -- A title's face for a TextLabel (the tag's own bold sans for one with no look).
 function TitleFonts.face(id: string?): Font
 	local look = TitleFonts.look(id)

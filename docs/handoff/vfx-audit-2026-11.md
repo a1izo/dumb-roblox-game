@@ -1,3 +1,5 @@
+> **Finished 2026-11-26: the rework this was the record for is closed (see docs/vfx.md). The report table was never pasted in.**
+
 # VFX audit, 2026-11 (the "before" record for the effects rework)
 
 Kept by the tickets of Stage 0 in `docs/handoff/vfx-rework-plan-2026-11-16.md`. Each ticket adds its section; fetch before
