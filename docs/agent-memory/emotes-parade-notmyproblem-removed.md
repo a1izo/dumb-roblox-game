@@ -12,5 +12,5 @@ art/refs/emotes tomls. Strolls are now three: The Long Climb, Griddy, Mushroom S
 Profiles: migration v11 -> v12 drops owned, wishlist, new-cards, equipped/stance and the wheel slots, no refund.
 
 **Why:** "Removal is final": no replacement, no asking.
-**How to apply:** do not re-add them. The four Blender actions are still inside art/blend/Animations.blend (orphaned,
-nothing exports them any more); the next time someone rebuilds that file they simply do not come back.
+**How to apply:** do not re-add them. The four Blender actions were deleted from art/blend/Animations.blend on 2026-12-01
+(plan 01); Migrations v12 still names the two clip ids, on purpose.
