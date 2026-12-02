@@ -443,7 +443,7 @@ COMMANDS.leave = function(player, args)
 		reply(player, target.Name .. " removed.")
 	elseif ps and ps.alive then
 		Elimination.eliminate(ps, "left", nil, ps.publicName .. " left the investigation.", {})
-		Match.announce(ps.publicName .. " left the case", "They disconnected.", "neutral")
+		Match.announce(ps.publicName .. " left the case", "They disconnected.", "neutral", true)
 	end
 end
 

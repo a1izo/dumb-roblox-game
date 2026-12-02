@@ -884,7 +884,7 @@ function RoundService.init()
 		if ps then
 			EventLog.add(string.format("%s (%s) left the investigation.", ps.publicName, Terms.role(ps.role)), "left")
 			Elimination.eliminate(ps, "left", nil, ps.publicName .. " left the investigation.", {})
-			Match.announce(ps.publicName .. " left the case", "They disconnected.", "neutral")
+			Match.announce(ps.publicName .. " left the case", "They disconnected.", "neutral", true)
 		end
 	end)
 end

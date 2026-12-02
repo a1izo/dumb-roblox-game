@@ -140,7 +140,7 @@ local function kill(target, kira, cause: string, matchId: number, entry)
 			string.format("%s collapsed. Cause of death: %s.", target.publicName, string.lower(cause)),
 			{ byKira = true }
 		)
-		Match.announce(target.publicName .. " is dead", "Cause of death: " .. cause, "danger")
+		Match.announce(target.publicName .. " is dead", "Cause of death: " .. cause, "danger", true)
 		if entry then
 			entry.struck = true
 		end

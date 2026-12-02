@@ -540,9 +540,15 @@ function Match.notify(player: Player, text: string, kind: string?)
 	end
 end
 
--- tone: "neutral", "danger", "team" or "kira"
-function Match.announce(title: string, subtitle: string?, tone: string?)
-	AnnounceRemote:FireAllClients({ title = title, subtitle = subtitle or "", tone = tone or "neutral" })
+-- tone: "neutral", "danger", "team" or "kira". hand: the title holds a player's name, set in the handwriting as the
+-- username is written (the gothic lettering of the other banners is hard to read on one: an x looks like an r).
+function Match.announce(title: string, subtitle: string?, tone: string?, hand: boolean?)
+	AnnounceRemote:FireAllClients({
+		title = title,
+		subtitle = subtitle or "",
+		tone = tone or "neutral",
+		hand = hand == true,
+	})
 end
 
 return Match

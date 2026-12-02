@@ -175,7 +175,8 @@ function VoteService.present(result: Result)
 			Match.announce(
 				removed.publicName .. " was voted out",
 				string.format("%d of %d votes.", result.votesAgainst, result.total),
-				"neutral"
+				"neutral",
+				true
 			)
 			Elimination.eliminate(removed, "voted", nil, removed.publicName .. " was voted out.", {})
 		else

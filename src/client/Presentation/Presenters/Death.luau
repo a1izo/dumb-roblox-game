@@ -141,6 +141,7 @@ return function(cue)
 			local closeCard = Cinema.card({
 				kicker = "Cause of death: " .. tostring(data.cause or ""),
 				title = tostring(data.publicName or ""),
+				hand = true,
 				subtitle = "is dead.",
 				color = C.danger,
 				y = 0.74,
@@ -213,6 +214,7 @@ return function(cue)
 					Cinema.card({
 						kicker = "Cause of death: " .. tostring(data.cause or ""),
 						title = tostring(data.publicName or ""),
+						hand = true,
 						subtitle = "is dead.",
 						color = C.danger,
 						y = 0.74,

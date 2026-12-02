@@ -149,7 +149,7 @@ local function dieOfDeal(ps)
 		}),
 		{}
 	)
-	Match.announce(ps.publicName .. " is dead", Terms.f("Killed by {eyes}. They worked with {hand}."), "danger")
+	Match.announce(ps.publicName .. " is dead", Terms.f("Killed by {eyes}. They worked with {hand}."), "danger", true)
 end
 
 local function deal(ps, force: boolean?)
