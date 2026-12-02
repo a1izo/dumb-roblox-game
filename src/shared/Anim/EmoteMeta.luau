@@ -893,44 +893,44 @@ return {
 			},
 		},
 	},
-	-- Final Breakdown, Light in the warehouse (the owner's Q23): a handheld push in, low and close on the held-in
-	-- laugh; very low and wide as he is thrown back, turning round him; then from straight above as he collapses,
-	-- held there to the end.
+	-- Final Breakdown, Light in the warehouse (cameras redone 2026-12-02, the owner: they were "random"): three shots, each on one
+	-- part of it, all from in front. Close and a little low from his left on the held-in laugh; low and wide on the throw back
+	-- so the long shadow lying to his right and ahead runs across the frame; then straight above as he folds over, where the
+	-- shadow's shape and the cracks in it read best and it snaps back into his feet.
 	finalBreakdown = {
 		cinematic = true,
 		fx = 4,
 		cinema = {
-			grade = { saturation = -0.5, contrast = 0.25, brightness = -0.04, tint = { 236, 238, 214 } },
-			vignette = { color = { 0, 0, 0 }, strength = 0.38 },
+			grade = { saturation = 0.1, contrast = 0.16, brightness = 0.03, tint = { 255, 240, 232 } },
+			vignette = { color = { 0, 0, 0 }, strength = 0.3 },
 			shots = {
 				{
 					at = 0,
-					eye = { 1.6, -0.9, -6.4 },
-					look = { 0.1, 0.6, -0.5 },
-					fov = 40,
-					to = { eye = { 1, -0.8, -4.2 } },
+					eye = { -3.4, 1, -5.8 },
+					look = { 0.1, 0.9, -0.6 },
+					fov = 38,
+					to = { eye = { -2.6, 0.9, -4.8 } },
 					focus = 4,
 				},
 				{
 					at = 2.2,
-					eye = { 0, -2, -5.6 },
-					look = { 0, 1.6, 0 },
+					eye = { -3, 0.4, -6.6 },
+					look = { 1.4, -0.5, -1.4 },
 					fov = 54,
-					to = { eye = { 2.4, -1.9, -5 } },
+					to = { eye = { -3.6, 0.8, -5.6 } },
 				},
 				{
 					at = 3.95,
-					eye = { 0.4, 8.6, -2.2 },
-					look = { 0, -0.2, -0.7 },
-					fov = 46,
-					to = { eye = { 0.3, 9.6, -1.9 } },
+					eye = { 1.4, 10, -1.2 },
+					look = { 2.2, -1, -2.2 },
+					fov = 50,
+					to = { eye = { 1.3, 11, -1 } },
 				},
 			},
 			beats = {
 				{ at = 0, kind = "shake", strength = 0.035, seconds = 2.15 },
-				{ at = 2.25, kind = "flash", color = { 235, 232, 220 }, strength = 0.45, seconds = 0.3 },
+				{ at = 2.25, kind = "flash", color = { 255, 150, 90 }, strength = 0.28, seconds = 0.3 },
 				{ at = 2.25, kind = "shake", strength = 0.14, seconds = 0.5 },
-				{ at = 4.2, kind = "flash", color = { 0, 0, 0 }, strength = 0.35, seconds = 0.4 },
 			},
 		},
 	},

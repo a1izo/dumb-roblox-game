@@ -37,10 +37,12 @@ match = false
 
 [vfx]
 rung = 3
-ideas = ["a red light from below the face", "a ring of dust and black ink pouring up at the throw"]
+# 2026-12-02 (plan 03, the owner's yes): an effect of its own, no aura, no smoke, no dome (Presentation/Vfx/Fresh/Breakdown)
+ideas = ["a red-orange light from below the face (0 to 4.2)", "a long flat shadow of his body on the floor beside him, moving as he moves, from 0.3 s", "thrown back (2.25): the shadow lunges, three cracks with ember light open in it, glass is thrown up, his edges lit", "folded over (4.2): the shadow snaps back into his feet"]
 
 [camera]
 showpiece = false
+cinematic = "2026-12-02: three shots from in front: close from his left on the held-in laugh, very low and wide on the throw back, straight above as he folds over (EmoteMeta)"
 
 [r6]
 notes = "Standing, not on the warehouse floor: the meaning is in the arms and the head. S14 adds its private cutscene."

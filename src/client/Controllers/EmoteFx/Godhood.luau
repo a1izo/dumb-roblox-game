@@ -2,16 +2,15 @@
 -- cutscene (Presentation/EmoteCinema). Just As Planned's effect is in Presentation/Vfx/Fresh/Planned.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Create = require(Shared:WaitForChild("Create"))
 local EmotePolicy = require(Shared:WaitForChild("EmotePolicy"))
 local Cinema = require(script.Parent.Parent.Parent.Presentation.Cinema)
-local FxKit = require(script.Parent.Parent.Parent.Presentation.FxKit)
 local Vfx = require(script.Parent.Parent.Parent.Presentation.Vfx)
 local Fresh = require(script.Parent.Parent.Parent.Presentation.Vfx.Fresh)
 local Palette = require(script.Parent.Parent.Parent.Presentation.Vfx.Palette)
 local Planned = require(script.Parent.Parent.Parent.Presentation.Vfx.Fresh.Planned)
+local Breakdown = require(script.Parent.Parent.Parent.Presentation.Vfx.Fresh.Breakdown)
 local Pilot = require(script.Parent.Parent.Parent.Presentation.Vfx.Pilot)
 local Motion = require(script.Parent.Parent.Parent.UI.Core.Motion)
 local LightingController = require(script.Parent.Parent.Parent.World.LightingController)
@@ -21,9 +20,6 @@ local Common = require(script.Parent.Shared)
 local nothing = Common.nothing
 local floorUnder = Common.floorUnder
 local mine = Common.mine
-local CRIMSON = Common.CRIMSON
-local after = Common.after
-local lowerSole = Common.lowerSole
 
 type Fx = Common.Fx
 
@@ -504,107 +500,19 @@ FX.justAsPlanned = function(character, preview)
 	})
 end
 
--- Final Breakdown: a red light from below the face comes up as the laugh is held in; it flares as he is thrown
--- back (2.25 s) with a ring of dark dust out across the floor and dark smoke pouring up off him while he laughs;
--- everything dies away as he folds over (4.2 s). Under reduced motion there is no flare.
--- On the new kit (stage 4b, Pilot.on.finalBreakdown; false = the old build). One sentence: a mind breaking, the floor taking the blow
--- as he is thrown back (motif: stone and ash, dark smoke). Five moments, by the clip:
---   gather    0 to 2.25 s    the red light under the face comes up, dark smoke begins to pour off him
---   hit       2.25 s         the floor takes it: a crimson slam with a white core, dust ring, cracks, a light on the beat (Fresh.slam)
---   body      2.25 to 4.2 s  the smoke pours harder, his edges lit red, the light easing from its flare
---   break-up  4.2 s          the smoke is switched off and the light fades over a second
---   residue   after          the slam's dust, scorch and ash settle on the floor
+-- Final Breakdown: an effect of its own (Vfx/Fresh/Breakdown, plan 03): his shadow lies long across the floor beside him,
+-- lunges as he is thrown back (the floor breaks in it, glass flies up) and snaps back into his feet as he folds over.
+-- At a meeting nothing lies on the floor; in a case the shadow is shorter.
 FX.finalBreakdown = function(character, preview)
-	local head = character:FindFirstChild("Head")
-	local root = character:FindFirstChild("HumanoidRootPart")
-	if preview or not head or not head:IsA("BasePart") or not root then
+	if preview then
 		return nothing
 	end
-	local own = mine(character)
-	local fresh = Pilot.on.finalBreakdown
-	local ramp = Palette.emote("finalBreakdown") :: Palette.Ramp
-	local calm = Motion.isReduced()
-	local gone = false
-	local stops: { () -> () } = {}
-	local function over()
-		return gone
-	end
-	local under =
-		Create("Attachment", { Name = "EmoteUnderLight", Position = Vector3.new(0, -1.2, -0.9), Parent = head })
-	under:SetAttribute("DGEmote", true)
-	local light = Create("PointLight", {
-		Color = CRIMSON,
-		Range = 9,
-		Brightness = 0,
-		Shadows = false,
-		Parent = under,
-	}) :: PointLight
-	TweenService:Create(light, TweenInfo.new(1.5, Enum.EasingStyle.Sine), { Brightness = 2.2 }):Play()
-	-- dark smoke pouring up off him while he laughs
-	local torso = character:FindFirstChild("Torso")
-	local pour = Vfx.Emit.make(if torso and torso:IsA("BasePart") then torso else under, {
-		tex = "VfxSmoke",
-		grid = 8,
-		mode = "OneShot",
-		color = Color3.fromRGB(26, 22, 24),
-		light = 0,
-		lit = 0.3,
-		size = { { 0, 1.6 }, { 1, 4.4 } },
-		alpha = { { 0, 0.5 }, { 0.5, 0.5 }, { 1, 1 } },
-		life = { 1.4, 2.2 },
-		speed = { 1.5, 3 },
-		spread = 40,
-		accel = Vector3.new(0, 2, 0),
-		rot = { 0, 360 },
-		spin = { -25, 25 },
-		shape = Enum.ParticleEmitterShape.Box,
-		z = -1,
+	local inCase = ClientState.isParticipant()
+	return Breakdown.play(character, {
+		own = mine(character),
+		seated = inCase and EmotePolicy.SEATED_PHASES[ClientState.phase()] == true,
+		inCase = inCase,
 	})
-	pour:SetAttribute("DGEmote", true)
-	after(head, over, 2.25, function()
-		if not calm then
-			light.Brightness = 7
-			TweenService:Create(light, TweenInfo.new(0.7, Enum.EasingStyle.Quad), { Brightness = 3 }):Play()
-		end
-		local sole = lowerSole(character)
-		if sole then
-			-- thrown back: the floor takes the blow (a crimson slam: dust, smoke, cracks, bits of it thrown up)
-			local ground = floorUnder(sole, character)
-			if fresh then
-				Fresh.slam(CFrame.new(ground), { ramp = ramp, scale = 1.4, shake = own, flash = own, lead = 0.02 })
-			else
-				Vfx.Recipes.slam(CFrame.new(ground), { color = CRIMSON, scale = 1.4, shake = own, flash = own })
-				FxKit.rocks(ground, 3.2, 12)
-			end
-		end
-		table.insert(stops, Vfx.Rim.glow(character, BLOOD_HOT, math.huge, { fill = 0.1, fadeIn = 0.3 }))
-		if own and not calm then
-			Vfx.Screen.impact({ character }, 0.08)
-			LightingController.lean(0.5, BLOOD, 0.3, 0.3)
-		end
-		pour.Rate = if calm then 8 else 22
-	end)
-	after(head, over, 4.2, function()
-		pour.Rate = 0
-		TweenService:Create(light, TweenInfo.new(1.0), { Brightness = 0 }):Play()
-		if own then
-			LightingController.unlean(1.2)
-		end
-	end)
-	return function()
-		gone = true
-		for _, stop in ipairs(stops) do
-			stop()
-		end
-		if own then
-			LightingController.unlean(1)
-		end
-		pour.Enabled = false
-		task.delay(2.3, function()
-			under:Destroy()
-			pour:Destroy()
-		end)
-	end
 end
 
 return FX

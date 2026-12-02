@@ -461,6 +461,7 @@ local FIRST_BEAT: { [string]: number } = {
 	jackpotShuffle = 0,
 	animatronicWelcome = 0,
 	justAsPlanned = 4.95, -- the laugh: every piece topples (Vfx/Fresh/Planned)
+	finalBreakdown = 2.25, -- thrown back: the shadow lunges and the floor breaks (Vfx/Fresh/Breakdown)
 }
 
 -- The emote's own effect, and its aura, on the dummy, as a player sees it (the clip plays on the body too, so the effect
