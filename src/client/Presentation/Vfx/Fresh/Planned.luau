@@ -383,6 +383,30 @@ function Planned.play(character: Model, options: Options): () -> ()
 				end
 			end)
 		end
+		-- A pool of additive red light on the floor under the board and the pieces. Lit parts are drained by the lobby's grey
+		-- (the owner, gate 3: "yes to all" to a red floor glow); light added on top of it is not, as the old red circle showed.
+		local pool = Emit.point(base * CFrame.new(0, 0.16, 0), Vector3.new(7.2 * small, 0.1, 7.2 * small))
+		table.insert(made, pool)
+		local poolRamp = { Color3.fromRGB(255, 72, 84), Color3.fromRGB(236, 14, 42), Color3.fromRGB(110, 0, 14) }
+		local poolEmitter: ParticleEmitter? = nil
+		at(0.3, function()
+			local emitter, stopPool = Emit.hold(pool, {
+				tex = "VfxMist",
+				ramp = poolRamp,
+				size = { { 0, 3.6 * small }, { 1, 4.6 * small } },
+				alpha = { { 0, 1 }, { 0.2, 0.45 }, { 0.8, 0.5 }, { 1, 1 } },
+				life = { 2.6, 3.4 },
+				rate = 6,
+				speed = 0.001,
+				face = "flat",
+				shape = Enum.ParticleEmitterShape.Box,
+				light = 1,
+				bright = 1.8,
+			})
+			poolEmitter = emitter
+			table.insert(stops, stopPool)
+			at(LEAVE - 0.3, stopPool)
+		end)
 		local glow = Emit.point(base * CFrame.new(0, 1.2, -0.5))
 		table.insert(made, glow)
 		local light, release = Light.hold(glow, RED, 17 * small, 2.4, 0.2)
@@ -631,6 +655,10 @@ function Planned.play(character: Model, options: Options): () -> ()
 			end)
 		end
 		pulse(6.6, 3.2, 0.9)
+		local flare = poolEmitter
+		if flare and flare.Parent and not calm then
+			flare:Emit(9) -- (the floor flares with the blow)
+		end
 		local spot = under
 		if spot and spot.Parent and not calm then
 			spot.Brightness = 5
