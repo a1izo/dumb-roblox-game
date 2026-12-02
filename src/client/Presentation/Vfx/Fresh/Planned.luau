@@ -40,12 +40,14 @@ export type Options = {
 }
 
 local BOARD_DARK = Color3.fromRGB(9, 5, 8)
-local SQUARE = Color3.fromRGB(176, 10, 38)
-local PIECE = Color3.fromRGB(78, 5, 14)
-local SHELL = Color3.fromRGB(236, 22, 52)
+-- (the owner, gate 2, 2026-12-02: "Yes, brighter reds": the lobby's grey drained the first reds to brick, so the squares, the
+-- pieces' shells and the board's lamp are all pushed up)
+local SQUARE = Color3.fromRGB(236, 12, 42)
+local PIECE = Color3.fromRGB(122, 8, 22)
+local SHELL = Color3.fromRGB(255, 22, 54)
 local PIECE_HOT = Color3.fromRGB(255, 52, 70)
 local THREAD = Color3.fromRGB(255, 46, 64)
-local RED = Color3.fromRGB(214, 22, 44)
+local RED = Color3.fromRGB(240, 28, 52)
 local EYE = { Color3.fromRGB(255, 214, 214), Color3.fromRGB(255, 26, 48), Color3.fromRGB(110, 0, 16) }
 
 local CELL = 1.15 -- one square of the board (studs)
@@ -131,7 +133,7 @@ local function makePiece(kind: string, tall: number): (Model, { BasePart })
 		shell.Transparency = 1
 		-- (the shell settles half clear over a dark body: the edges, where it is thickest, glow and the middle stays deep, so the
 		-- piece has a shape and a rim instead of one flat red)
-		shell:SetAttribute("Rest", 0.45)
+		shell:SetAttribute("Rest", 0.2)
 		shell.Parent = item.Parent
 		table.insert(parts, shell)
 	end
@@ -358,7 +360,7 @@ function Planned.play(character: Model, options: Options): () -> ()
 		for _, square in ipairs(squares) do
 			-- (the squares light ring by ring outward from his feet, each flaring as it comes on)
 			at(0.15 + square.ring * 0.2, function()
-				fade({ square.part }, 0.5, 0.3)
+				fade({ square.part }, 0.2, 0.3)
 				if not calm then
 					colour({ square.part }, PIECE_HOT, SQUARE, 0.5)
 				end
@@ -366,7 +368,7 @@ function Planned.play(character: Model, options: Options): () -> ()
 		end
 		local glow = Emit.point(base * CFrame.new(0, 1.2, -0.5))
 		table.insert(made, glow)
-		local light, release = Light.hold(glow, RED, 15 * small, 1.2, 0.2)
+		local light, release = Light.hold(glow, RED, 17 * small, 2.4, 0.2)
 		lamp = light
 		table.insert(stops, function()
 			release(0.4)
@@ -407,7 +409,7 @@ function Planned.play(character: Model, options: Options): () -> ()
 						tick(place.Position + Vector3.new(0, 0.1, 0), ramp, small)
 						colour(parts, PIECE_HOT, PIECE, 0.45)
 					end
-					pulse(3, 1.2 + 0.1 * k, 0.35)
+					pulse(4.2, 2.4 + 0.15 * k, 0.35)
 				end
 				if calm then
 					fade(parts, 0.04, 0.3)
@@ -535,7 +537,7 @@ function Planned.play(character: Model, options: Options): () -> ()
 		if not calm then
 			Light.flash(hand, RED, 9, 3, 0.5)
 		end
-		pulse(3.4, 2, 0.5)
+		pulse(4.6, 2.8, 0.5)
 		for _, thread in ipairs(threads) do
 			Clock.tween(0.16, Ease.outCubic, function(u)
 				thread.sag = 1.8 * small * (1 - u)
@@ -603,7 +605,7 @@ function Planned.play(character: Model, options: Options): () -> ()
 				thread.holder:Destroy()
 			end)
 		end
-		pulse(5.5, 2.2, 0.9)
+		pulse(6.6, 3.2, 0.9)
 		local spot = under
 		if spot and spot.Parent and not calm then
 			spot.Brightness = 5
@@ -757,7 +759,7 @@ function Planned.play(character: Model, options: Options): () -> ()
 				fade({ plate }, 1, 0.45)
 			end)
 		end
-		pulse(2.2, 0, 0.7)
+		pulse(3.2, 0, 0.7)
 		local spot = under
 		if spot and spot.Parent then
 			Clock.tween(0.6, Ease.outQuad, function(u)
