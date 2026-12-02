@@ -33,9 +33,9 @@ export type Options = {
 }
 
 local SHADOW = Color3.fromRGB(3, 2, 4)
-local EDGE = Color3.fromRGB(255, 96, 36)
+local EDGE = Color3.fromRGB(255, 118, 40)
 local LIGHT = Color3.fromRGB(240, 72, 40)
-local CRACK = { Color3.fromRGB(255, 232, 190), Color3.fromRGB(255, 118, 40), Color3.fromRGB(150, 30, 10) }
+local CRACK = { Color3.fromRGB(255, 178, 96), Color3.fromRGB(255, 104, 32), Color3.fromRGB(150, 30, 10) }
 
 -- The six boxes of an R6 body and how wide a stripe of shadow each one casts.
 local LIMBS = {
@@ -166,7 +166,7 @@ function Breakdown.play(character: Model, options: Options): () -> ()
 		local part = character:FindFirstChild(spec.name)
 		if part and part:IsA("BasePart") then
 			local bar = flat(Vector3.new(spec.width, 0.05, 1), Enum.Material.SmoothPlastic, SHADOW)
-			local edge = flat(Vector3.new(spec.width + 0.3, 0.04, 1), Enum.Material.Neon, EDGE)
+			local edge = flat(Vector3.new(spec.width + 0.5, 0.04, 1), Enum.Material.Neon, EDGE)
 			table.insert(made, bar)
 			table.insert(made, edge)
 			table.insert(limbs, { part = part, width = spec.width, bar = bar, edge = edge })
@@ -197,9 +197,9 @@ function Breakdown.play(character: Model, options: Options): () -> ()
 					limb.bar.CFrame = cf
 					limb.bar.Size = Vector3.new(limb.width, 0.05, length + limb.width * 0.6)
 					limb.edge.CFrame = cf * CFrame.new(0, -0.01, 0)
-					limb.edge.Size = Vector3.new(limb.width + 0.3, 0.04, length + limb.width * 0.6 + 0.3)
+					limb.edge.Size = Vector3.new(limb.width + 0.5, 0.04, length + limb.width * 0.6 + 0.5)
 					limb.bar.Transparency = seen * 0.9 + 0.08
-					limb.edge.Transparency = 0.45 + seen * 0.55
+					limb.edge.Transparency = 0.2 + seen * 0.8
 				else
 					limb.bar.Transparency = 1
 					limb.edge.Transparency = 1

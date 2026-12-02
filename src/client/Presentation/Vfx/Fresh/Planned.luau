@@ -42,7 +42,7 @@ export type Options = {
 local BOARD_DARK = Color3.fromRGB(9, 5, 8)
 -- (the owner, gate 2, 2026-12-02: "Yes, brighter reds": the lobby's grey drained the first reds to brick, so the squares, the
 -- pieces' shells and the board's lamp are all pushed up)
-local SQUARE = Color3.fromRGB(236, 12, 42)
+local SQUARE = Color3.fromRGB(255, 16, 48)
 local PIECE = Color3.fromRGB(122, 8, 22)
 local SHELL = Color3.fromRGB(255, 22, 54)
 local PIECE_HOT = Color3.fromRGB(255, 52, 70)
@@ -139,6 +139,22 @@ local function makePiece(kind: string, tall: number): (Model, { BasePart })
 	end
 	piece.Parent = Emit.folder()
 	return piece, parts
+end
+
+-- A true-red fill and edge on a piece (a Highlight is not drained by the lobby's grey the way a lit part is: the owner, gate 2,
+-- "Yes, brighter reds"; the first brighter version only lifted the part colours and read nearly the same from outside).
+local function glowOn(model: Model): Highlight
+	local h = Instance.new("Highlight")
+	h.Name = "DGVfxPieceGlow"
+	h.FillColor = Color3.fromRGB(255, 14, 44)
+	h.OutlineColor = Color3.fromRGB(255, 84, 92)
+	h.FillTransparency = 1
+	h.OutlineTransparency = 1
+	h.DepthMode = Enum.HighlightDepthMode.Occluded
+	h.Adornee = model
+	h:SetAttribute("DGEmote", true)
+	h.Parent = model
+	return h
 end
 
 local function fade(parts: { BasePart }, to: number, seconds: number)
@@ -311,6 +327,7 @@ function Planned.play(character: Model, options: Options): () -> ()
 		tall: number,
 		down: boolean, -- it has landed
 		lean: number, -- degrees it leans in to him (negative: tipping outward)
+		glow: Highlight?, -- its true-red fill and edge
 	}
 	local pieces: { [number]: Piece } = {}
 
@@ -360,7 +377,7 @@ function Planned.play(character: Model, options: Options): () -> ()
 		for _, square in ipairs(squares) do
 			-- (the squares light ring by ring outward from his feet, each flaring as it comes on)
 			at(0.15 + square.ring * 0.2, function()
-				fade({ square.part }, 0.2, 0.3)
+				fade({ square.part }, 0.1, 0.3)
 				if not calm then
 					colour({ square.part }, PIECE_HOT, SQUARE, 0.5)
 				end
@@ -396,6 +413,14 @@ function Planned.play(character: Model, options: Options): () -> ()
 				}
 				pieces[k] = piece
 				table.insert(made, model)
+				local glow = glowOn(model)
+				piece.glow = glow
+				Clock.tween(0.3, Ease.outQuad, function(u)
+					if glow.Parent then
+						glow.FillTransparency = 1 - 0.45 * u
+						glow.OutlineTransparency = 1 - 0.85 * u
+					end
+				end)
 				for _, part in ipairs(parts) do
 					table.insert(fading, part)
 				end
@@ -740,6 +765,15 @@ function Planned.play(character: Model, options: Options): () -> ()
 	at(LEAVE, function()
 		for _, piece in pairs(pieces) do
 			fade(piece.parts, 1, 0.6)
+			local glow = piece.glow
+			if glow then
+				Clock.tween(0.6, Ease.outQuad, function(u)
+					if glow.Parent then
+						glow.FillTransparency = 0.55 + 0.45 * u
+						glow.OutlineTransparency = 0.15 + 0.85 * u
+					end
+				end)
+			end
 			local foot = piece.foot
 			Clock.tween(0.6, Ease.inQuad, function(u)
 				if not gone and piece.model.Parent then
@@ -781,6 +815,11 @@ function Planned.play(character: Model, options: Options): () -> ()
 		end
 		for _, thread in ipairs(threads) do
 			thread.holder:Destroy()
+		end
+		for _, piece in pairs(pieces) do
+			if piece.glow then
+				piece.glow:Destroy()
+			end
 		end
 		local live: { BasePart } = {}
 		for _, part in ipairs(fading) do
