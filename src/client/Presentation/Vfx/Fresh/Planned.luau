@@ -40,8 +40,8 @@ export type Options = {
 
 local BOARD_DARK = Color3.fromRGB(9, 5, 8)
 local SQUARE = Color3.fromRGB(176, 10, 38)
-local PIECE = Color3.fromRGB(150, 10, 30)
-local SHELL = Color3.fromRGB(205, 16, 44)
+local PIECE = Color3.fromRGB(78, 5, 14)
+local SHELL = Color3.fromRGB(236, 22, 52)
 local PIECE_HOT = Color3.fromRGB(255, 52, 70)
 local THREAD = Color3.fromRGB(255, 46, 64)
 local RED = Color3.fromRGB(214, 22, 44)
@@ -128,7 +128,9 @@ local function makePiece(kind: string, tall: number): (Model, { BasePart })
 		shell.Material = Enum.Material.Neon
 		shell.Color = SHELL
 		shell.Transparency = 1
-		shell:SetAttribute("Rest", 0.7) -- (as clear as it settles: a glow round the body, not a second body)
+		-- (the shell settles half clear over a dark body: the edges, where it is thickest, glow and the middle stays deep, so the
+		-- piece has a shape and a rim instead of one flat red)
+		shell:SetAttribute("Rest", 0.45)
 		shell.Parent = item.Parent
 		table.insert(parts, shell)
 	end
@@ -156,7 +158,8 @@ local function colour(parts: { BasePart }, from: Color3, to: Color3, seconds: nu
 	Clock.tween(seconds, Ease.outQuad, function(u)
 		for _, part in ipairs(parts) do
 			if part.Parent then
-				part.Color = from:Lerp(to, u)
+				-- (a glowing shell comes back to its own colour, not the body's)
+				part.Color = from:Lerp(if part:GetAttribute("Rest") ~= nil then SHELL else to, u)
 			end
 		end
 	end)
@@ -442,8 +445,8 @@ function Planned.play(character: Model, options: Options): () -> ()
 					local beam = Beams.make(a0, a1, {
 						tex = "VfxRingBand",
 						color = THREAD,
-						width = 0.2,
-						bright = 3,
+						width = 0.28,
+						bright = 4,
 						light = 0.7,
 						segments = 14,
 					}, holder)
@@ -537,7 +540,7 @@ function Planned.play(character: Model, options: Options): () -> ()
 				thread.sag = 1.8 * small * (1 - u)
 				if thread.beam.Parent then
 					-- (it thickens as it takes the strain, then thins to a wire)
-					local width = 0.2 + 0.25 * math.sin(u * math.pi)
+					local width = 0.28 + 0.3 * math.sin(u * math.pi)
 					thread.beam.Width0, thread.beam.Width1 = width, width
 				end
 			end)
@@ -593,7 +596,7 @@ function Planned.play(character: Model, options: Options): () -> ()
 				thread.sag = 2.6 * u
 				thread.reach = 1 - 0.5 * u
 				if thread.beam.Parent then
-					thread.beam.Width0, thread.beam.Width1 = 0.2 * (1 - u), 0.2 * (1 - u)
+					thread.beam.Width0, thread.beam.Width1 = 0.28 * (1 - u), 0.28 * (1 - u)
 				end
 			end, function()
 				thread.holder:Destroy()
