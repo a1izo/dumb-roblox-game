@@ -26,7 +26,7 @@ local Signs = {}
 export type Options = {
 	ramp: Palette.Ramp?, -- the pose's own colour (Palette.emote)
 	text: string?, -- the letter (ゴ)
-	size: number?, -- the letter's height in studs (3.2)
+	size: number?, -- the letter's height in studs (3.9)
 	own: boolean?, -- the body is this player's: a small punch of the lens on each landing
 	particles: boolean?, -- the star, ring, sparks and ash at each landing (on; off keeps the letters alone)
 	first: number?, -- seconds from the start to the first landing (0.6)
@@ -82,12 +82,12 @@ function Signs.letters(root: BasePart, options: Options?): Handle
 	local ramp = C.ramp(o)
 	local hot, shade = C.hotter(ramp), C.shadow(ramp)
 	local text = o.text or "ゴ"
-	local size = o.size or 3.2
+	local size = o.size or 3.9
 	local hold = o.hold or 1.9
 	local still = C.still()
 	local particles = o.particles ~= false and not still
 	local fill = shade[1]
-	local outline = ramp[2]:Lerp(Color3.new(1, 1, 1), 0.3)
+	local outline = ramp[2]:Lerp(Color3.new(1, 1, 1), 0.12)
 	local going = true
 	local gone = false
 	local letters: { Letter } = {}
@@ -105,18 +105,18 @@ function Signs.letters(root: BasePart, options: Options?): Handle
 		star = Emit.make(point, {
 			name = "DGSignStar",
 			tex = "VfxImpactC",
-			ramp = hot,
-			size = C.size("VfxImpactC", 3.8, { { 0, 1.6 }, { 0.2, 3.8 }, { 1, 4.2 } }),
-			alpha = { { 0, 0 }, { 0.55, 0.1 }, { 1, 1 } },
+			ramp = ramp,
+			size = C.size("VfxImpactC", 2.4, { { 0, 1 }, { 0.2, 2.4 }, { 1, 2.7 } }),
+			alpha = { { 0, 0.15 }, { 0.5, 0.3 }, { 1, 1 } },
 			life = 0.55,
 			rot = { 0, 360 },
-			bright = 1.5,
+			bright = 1.1,
 		})
 		ring = Emit.make(point, {
 			name = "DGSignRing",
 			tex = "VfxShock",
 			ramp = ramp,
-			size = C.size("VfxShock", 6, { { 0, 1.6 }, { 0.5, 5.4 }, { 1, 6 } }),
+			size = C.size("VfxShock", 4.6, { { 0, 1.4 }, { 0.5, 4.2 }, { 1, 4.6 } }),
 			alpha = { { 0, 0.5 }, { 0.5, 0.7 }, { 1, 1 } },
 			life = 0.55,
 			rot = { 0, 360 },
@@ -223,7 +223,7 @@ function Signs.letters(root: BasePart, options: Options?): Handle
 		face.Parent = gui
 		local labels: { TextLabel } = {}
 		for _, d in ipairs(OUTLINE) do
-			table.insert(labels, label(face, text, outline, d[1] * 0.045, d[2] * 0.045))
+			table.insert(labels, label(face, text, outline, d[1] * 0.06, d[2] * 0.06))
 		end
 		table.insert(labels, label(face, text, fill, 0, 0))
 		local letter: Letter = {
