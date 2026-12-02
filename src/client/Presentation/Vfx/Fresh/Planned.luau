@@ -39,8 +39,9 @@ export type Options = {
 }
 
 local BOARD_DARK = Color3.fromRGB(9, 5, 8)
-local SQUARE = Color3.fromRGB(122, 6, 24)
-local PIECE = Color3.fromRGB(158, 8, 30)
+local SQUARE = Color3.fromRGB(176, 10, 38)
+local PIECE = Color3.fromRGB(150, 10, 30)
+local SHELL = Color3.fromRGB(205, 16, 44)
 local PIECE_HOT = Color3.fromRGB(255, 52, 70)
 local THREAD = Color3.fromRGB(255, 46, 64)
 local RED = Color3.fromRGB(214, 22, 44)
@@ -83,8 +84,8 @@ local function slab(size: Vector3, at: CFrame, color: Color3, material: Enum.Mat
 	return part
 end
 
--- A chess piece `tall` studs high in lit crimson glass (its own paint taken off), its pivot at its foot; a plain post
--- when the Core props are not in the place.
+-- A chess piece `tall` studs high: a body of lit crimson (its own paint taken off, so the board's light shapes it) in a
+-- thin glowing shell, its pivot at its foot; a plain post when the Core props are not in the place.
 local function makePiece(kind: string, tall: number): (Model, { BasePart })
 	local model = ModelLibrary.get(kind)
 	if model then
@@ -104,33 +105,48 @@ local function makePiece(kind: string, tall: number): (Model, { BasePart })
 	local piece = model :: Model
 	piece.Name = "DGVfxPiece"
 	local parts: { BasePart } = {}
+	local solids: { BasePart } = {}
 	for _, item in ipairs(piece:GetDescendants()) do
 		if item:IsA("SurfaceAppearance") then
 			item:Destroy()
 		elseif item:IsA("BasePart") then
-			quiet(item)
-			if item:IsA("MeshPart") then
-				item.TextureID = ""
-			end
-			item.Material = Enum.Material.Neon
-			item.Color = PIECE
-			item.Transparency = 1
-			table.insert(parts, item)
+			table.insert(solids, item)
 		end
+	end
+	for _, item in ipairs(solids) do
+		quiet(item)
+		if item:IsA("MeshPart") then
+			item.TextureID = ""
+		end
+		item.Material = Enum.Material.SmoothPlastic
+		item.Color = PIECE
+		item.Transparency = 1
+		table.insert(parts, item)
+		local shell = item:Clone()
+		shell.Name = "Shell"
+		shell.Size = item.Size * 1.05
+		shell.Material = Enum.Material.Neon
+		shell.Color = SHELL
+		shell.Transparency = 1
+		shell:SetAttribute("Rest", 0.7) -- (as clear as it settles: a glow round the body, not a second body)
+		shell.Parent = item.Parent
+		table.insert(parts, shell)
 	end
 	piece.Parent = Emit.folder()
 	return piece, parts
 end
 
 local function fade(parts: { BasePart }, to: number, seconds: number)
-	local from = {}
+	local from, goal = {}, {}
 	for k, part in ipairs(parts) do
 		from[k] = part.Transparency
+		-- (a part with a rest value never gets clearer than it: the glowing shell)
+		goal[k] = if to >= 1 then to else math.max(to, (part:GetAttribute("Rest") :: number?) or 0)
 	end
 	Clock.tween(seconds, Ease.outQuad, function(u)
 		for k, part in ipairs(parts) do
 			if part.Parent then
-				part.Transparency = from[k] + (to - from[k]) * u
+				part.Transparency = from[k] + (goal[k] - from[k]) * u
 			end
 		end
 	end)
@@ -346,7 +362,7 @@ function Planned.play(character: Model, options: Options): () -> ()
 		end
 		local glow = Emit.point(base * CFrame.new(0, 1.2, -0.5))
 		table.insert(made, glow)
-		local light, release = Light.hold(glow, RED, 11 * small, 0.6, 0.2)
+		local light, release = Light.hold(glow, RED, 15 * small, 1.2, 0.2)
 		lamp = light
 		table.insert(stops, function()
 			release(0.4)
@@ -387,7 +403,7 @@ function Planned.play(character: Model, options: Options): () -> ()
 						tick(place.Position + Vector3.new(0, 0.1, 0), ramp, small)
 						colour(parts, PIECE_HOT, PIECE, 0.45)
 					end
-					pulse(2.2, 0.6 + 0.08 * k, 0.35)
+					pulse(3, 1.2 + 0.1 * k, 0.35)
 				end
 				if calm then
 					fade(parts, 0.04, 0.3)
@@ -426,8 +442,8 @@ function Planned.play(character: Model, options: Options): () -> ()
 					local beam = Beams.make(a0, a1, {
 						tex = "VfxRingBand",
 						color = THREAD,
-						width = 0.14,
-						bright = 2.4,
+						width = 0.2,
+						bright = 3,
 						light = 0.7,
 						segments = 14,
 					}, holder)
@@ -515,13 +531,13 @@ function Planned.play(character: Model, options: Options): () -> ()
 		if not calm then
 			Light.flash(hand, RED, 9, 3, 0.5)
 		end
-		pulse(2.6, 1.1, 0.5)
+		pulse(3.4, 2, 0.5)
 		for _, thread in ipairs(threads) do
 			Clock.tween(0.16, Ease.outCubic, function(u)
 				thread.sag = 1.8 * small * (1 - u)
 				if thread.beam.Parent then
 					-- (it thickens as it takes the strain, then thins to a wire)
-					local width = 0.14 + 0.2 * math.sin(u * math.pi)
+					local width = 0.2 + 0.25 * math.sin(u * math.pi)
 					thread.beam.Width0, thread.beam.Width1 = width, width
 				end
 			end)
@@ -577,13 +593,13 @@ function Planned.play(character: Model, options: Options): () -> ()
 				thread.sag = 2.6 * u
 				thread.reach = 1 - 0.5 * u
 				if thread.beam.Parent then
-					thread.beam.Width0, thread.beam.Width1 = 0.14 * (1 - u), 0.14 * (1 - u)
+					thread.beam.Width0, thread.beam.Width1 = 0.2 * (1 - u), 0.2 * (1 - u)
 				end
 			end, function()
 				thread.holder:Destroy()
 			end)
 		end
-		pulse(4.5, 1.2, 0.9)
+		pulse(5.5, 2.2, 0.9)
 		local spot = under
 		if spot and spot.Parent and not calm then
 			spot.Brightness = 5
@@ -722,7 +738,7 @@ function Planned.play(character: Model, options: Options): () -> ()
 				fade({ plate }, 1, 0.45)
 			end)
 		end
-		pulse(1.2, 0, 0.7)
+		pulse(2.2, 0, 0.7)
 		local spot = under
 		if spot and spot.Parent then
 			Clock.tween(0.6, Ease.outQuad, function(u)

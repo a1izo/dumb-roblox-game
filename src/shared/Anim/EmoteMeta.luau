@@ -968,8 +968,8 @@ return {
 		fx = 4,
 		cinema = {
 			-- (the colour left in: the old grade drained the reds to grey)
-			grade = { saturation = 0.05, contrast = 0.16, brightness = -0.03, tint = { 255, 236, 236 } },
-			vignette = { color = { 0, 0, 0 }, strength = 0.36 },
+			grade = { saturation = 0.1, contrast = 0.14, brightness = 0.04, tint = { 255, 238, 238 } },
+			vignette = { color = { 0, 0, 0 }, strength = 0.26 },
 			shots = {
 				{
 					at = 0,
