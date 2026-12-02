@@ -445,6 +445,7 @@ local FIRST_BEAT: { [string]: number } = {
 	cuffedLead = 0.3,
 	-- (stage 4b third batch: read from the clip's own beats in EmoteFx so the report judges the real moment, not a guess)
 	chipAndPen = 7.05, -- the bite
+	menacingPose = 0.55, -- the release (the first letter lands at 0.6 s)
 	writeAir = 2.3, -- the full stop
 	blindfoldLiftUp = 0.9, -- the blindfold goes up
 	-- (stage 4b fourth batch: the same, read from the effect's own timers)
