@@ -1,3 +1,5 @@
+> **Superseded 2026-11-30 by plan 00 in [plans-2026-11-30](plans-2026-11-30/README.md), which compared the place with main.**
+
 # Is the first graphics plan in the owner's place? (check of 2026-11-16)
 
 Question: are phases 1 to 7 of `docs/handoff/graphics-plan-2026-11-12.md` (shadows, wet street, coloured light from

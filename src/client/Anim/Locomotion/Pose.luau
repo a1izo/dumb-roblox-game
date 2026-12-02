@@ -20,11 +20,6 @@ function Pose.new(): Pose
 	return { joints = {}, offset = Vector3.zero }
 end
 
-function Pose.clear(pose: Pose)
-	table.clear(pose.joints)
-	pose.offset = Vector3.zero
-end
-
 function Pose.copy(from: Pose, into: Pose)
 	table.clear(into.joints)
 	for joint, cf in pairs(from.joints) do

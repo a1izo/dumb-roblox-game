@@ -1,5 +1,5 @@
 -- Small profile changes a player makes from the menus, all through one remote
--- (ProfileRequest): settings now, and later hints seen, the custom alias, streak claims,
+-- (ProfileRequest): settings now, and later hints seen, streak claims,
 -- title choice and training progress. Every action is validated and rate-limited here.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -191,7 +191,7 @@ local ACTIONS: { [string]: { cooldown: number, handler: (Player, any) -> () } } 
 	},
 }
 
--- Other services add their actions here (for example hints or the custom alias).
+-- Other services add their actions here (for example hints or streak claims).
 function ProfileService.register(action: string, cooldown: number, handler: (Player, any) -> ())
 	ACTIONS[action] = { cooldown = cooldown, handler = handler }
 end

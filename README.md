@@ -199,7 +199,7 @@ Every action also has an on-screen button for touch devices, and gamepads are su
   Deathsinger forms, emotes, titles, win cutscenes (one for each side, played by the winning side's
   lead for everyone at the ending), seats and chairs for the war table, matching sets, a daily hand of
   six plus a deal at a quarter off, Fate's weekly draw (odds shown, coins only), the Season ledger
-  (free line), collection milestones, coin packs, and passes (VIP, Double Coins, Custom Alias, Emote Pack,
+  (free line), collection milestones, coin packs, and passes (VIP, Double Coins, Emote Pack,
   Director). Search, filters, "New" ribbons and a wishlist; a mannequin by the lobby spawn shows the
   day's emote. Titles and VIP tags show only in the lobby and on the results screen.
 - **Emotes**: Q (or Emotes in the lobby menu) opens the emote wheel, a revolver's cylinder of eight
@@ -272,7 +272,7 @@ Progression modules (quests, streak rewards, mastery levels). Studio helpers:
   first player's role when testing alone.
 - `STUDIO_TIME_SCALE` speeds the gameplay phases up in Studio; `STUDIO_SKIP_PRESENTATION` skips
   the cutscene phases.
-- `STUDIO_PASSES = { "alias", "director", "vip" }` treats those passes as owned in Studio.
+- `STUDIO_PASSES = { "director", "vip" }` treats those passes as owned in Studio.
 - `STUDIO_DEBUG` turns the F2 debug panel on (next phase, force a win, kill or vote out a player,
   print every role, add coins or XP, jump a day or a week ahead).
 - `CROSS_SERVER_MATCHMAKING` pools queued players across live servers. It never runs in Studio or
@@ -291,7 +291,7 @@ names; tags; DataStore and MemoryStore names. CI fails when a player-facing stri
 ```
 src/shared/     Config, Terms, Assets, Venues, LightingPresets, Models, ModelLibrary and
                 ModelCatalog (the Blender props), SceneMaterials, Cosmetics, CosmeticBuild,
-                ShopRotation, Products, AliasRules, SettingsSchema, Net, Copy/ (role cards, How
+                ShopRotation, Products, SettingsSchema, Net, Copy/ (role cards, How
                 to Play), Anim/ (joints and poses), Progression/ (time, streak, quests,
                 achievements, mastery, ProgressRules), and the game rules shared by both sides
 src/server/     init.server.luau boots every service
@@ -300,7 +300,7 @@ src/server/     init.server.luau boots every service
                 timing), the gameplay services (DeathNoteService the Manual, HackService hacking stations,
                 EyesService the Oculus, SabotageService, ArrestService and the Butler's succession,
                 MeetingService and the bell, TaskBarService, CaseFileService), CharacterService, RagdollService, GhostService, CollisionGroups,
-                DataService, ProfileService, Cosmetics/Shop, Pass/Monetization/Alias/Director,
+                DataService, ProfileService, Cosmetics/Shop, Pass/Monetization/Director,
                 Progress/Achievement/Leaderboard, Analytics, DebugService (Studio only)
   Maps/         Builder, MapContract, SceneBuilder (places the Blender scenes), Scenes/ (generated
                 layouts, anchors, colliders, props, lights and signs per venue), the

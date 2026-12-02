@@ -64,21 +64,6 @@ function Builder:part(
 	return part
 end
 
--- Box centred on local (x, y, z).
-function Builder:block(
-	x: number,
-	y: number,
-	z: number,
-	sx: number,
-	sy: number,
-	sz: number,
-	color: Color3,
-	material: Enum.Material?,
-	extra: { [string]: any }?
-)
-	return self:part(Vector3.new(sx, sy, sz), CFrame.new(x, y, z), color, material, extra)
-end
-
 -- Rotated box standing on the floor at (x, z).
 function Builder:prop(
 	x: number,

@@ -50,3 +50,4 @@ Shares the Campus venue and `art/scripts/maps` with plan 15 (15 starts after thi
 
 | Date | Who | What |
 |---|---|---|
+| 2026-11-30 | p14 | Offline: check_v2 Campus ok, find_ghosts and the prop sheet show no bugged prop (only 8 small stretched Stone faces on a roof edge, see side-session notes plan14-campus-finds.md). Play-test walk of library, science hall, foyer, classroom: nothing bugged seen; exam hall, cafeteria, club, grounds, vehicles, clock tower not yet seen. Owner has not named the props (gate 1 open). Floor built: Campus-only TerrazzoPolished (105/110/120, rough 0.18), Maps Campus 41, budget unchanged. Not yet seen in the game: needs the v41 import and a script sync. |

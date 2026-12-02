@@ -1,3 +1,5 @@
+> **Finished 2026-11-26 as far as it could be (V5.1, the safe form). What is left is plans 02, 03 and 16 in [plans-2026-11-30](plans-2026-11-30/README.md). Part 3 is still the bar, and "Decided by the owner" still stands.**
+
 # VFX rework plan: every effect in the game, from cheap to made for it
 
 Written 2026-11-16 for other agents (cheaper models included) to carry out. The owner's words: "currently anything

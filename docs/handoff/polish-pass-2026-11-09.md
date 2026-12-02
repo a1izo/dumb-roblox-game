@@ -1,3 +1,5 @@
+> **Finished 2026-11-10 (see the progress log).**
+
 # Task: human-made polish pass, then a whole-game bug sweep (2026-11-09)
 
 Written from the user's words via prompt-master. The user's words: "the animations are still ugly, the extra characters
