@@ -318,6 +318,7 @@ function Planned.play(character: Model, options: Options): () -> ()
 	type Square = { part: Part, ring: number }
 	local squares: { Square } = {}
 	local board: Part? = nil
+	local poolEmitter: ParticleEmitter? = nil -- (the floor's red pool, below)
 	type Piece = {
 		model: Model,
 		parts: { BasePart },
@@ -388,7 +389,6 @@ function Planned.play(character: Model, options: Options): () -> ()
 		local pool = Emit.point(base * CFrame.new(0, 0.16, 0), Vector3.new(7.2 * small, 0.1, 7.2 * small))
 		table.insert(made, pool)
 		local poolRamp = { Color3.fromRGB(255, 72, 84), Color3.fromRGB(236, 14, 42), Color3.fromRGB(110, 0, 14) }
-		local poolEmitter: ParticleEmitter? = nil
 		at(0.3, function()
 			local emitter, stopPool = Emit.hold(pool, {
 				tex = "VfxMist",
