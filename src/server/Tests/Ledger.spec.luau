@@ -1,12 +1,9 @@
--- Fate's draw (a weekly deck the same for everyone, worth a draw, odds that add up, never a card owned) and the
--- Season ledger (season dates, tiers, rewards paid once each, a new season starting again; the case's points
+-- The Season ledger (season dates, tiers, rewards paid once each, a new season starting again; the case's points
 -- in ProgressRules.apply, switched off 2026-11-16 when the Ledger left the shop), and the season's emote sold now.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Cosmetics = require(Shared:WaitForChild("Cosmetics"))
-local Fate = require(Shared:WaitForChild("Fate"))
-local Rarity = require(Shared:WaitForChild("Rarity"))
 local Progression = Shared:WaitForChild("Progression")
 local Ledger = require(Progression:WaitForChild("Ledger"))
 local ProgressRules = require(Progression:WaitForChild("ProgressRules"))
@@ -16,70 +13,8 @@ local Migrations = require(script.Parent.Parent:WaitForChild("Data"):WaitForChil
 
 local DAY = 86400
 
-local function nobodyOwns(_: any): boolean
-	return false
-end
-
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect
-
-	describe("Fate's draw", function()
-		it("deals the same deck of twelve sold things to everyone, each worth a draw", function()
-			for week = 2900, 2912 do
-				local deck = Fate.deck(week)
-				expect(#deck).to.equal(Fate.SIZE)
-				expect(table.concat(Fate.deck(week), ",")).to.equal(table.concat(deck, ","))
-				local seen = {}
-				local rarities = {}
-				for _, id in ipairs(deck) do
-					local item = Cosmetics.byId(id) :: any
-					expect(item ~= nil and Fate.eligible(item)).to.equal(true)
-					expect(item.price >= Fate.PRICE).to.equal(true)
-					expect(seen[id]).to.equal(nil)
-					seen[id] = true
-					-- (a Godhood card counts among the legendary ones: Shared/Rarity)
-					rarities[Rarity.fateGroup(item.rarity)] = true
-				end
-				expect(rarities.legendary).to.equal(true)
-			end
-			expect(table.concat(Fate.deck(2900), ",")).never.to.equal(table.concat(Fate.deck(2901), ","))
-		end)
-		it("gives odds that add up, the rarer the less likely, and none for what is owned", function()
-			local deck = Fate.deck(2905)
-			local first = Cosmetics.byId(deck[1]) :: any
-			local function ownsFirst(item: any): boolean
-				return item.id == deck[1]
-			end
-			local odds = Fate.odds(deck, ownsFirst)
-			expect(odds[deck[1]]).to.equal(nil)
-			local total = 0
-			local byRarity: { [string]: number } = {}
-			for id, chance in pairs(odds) do
-				total += chance
-				byRarity[Rarity.fateGroup((Cosmetics.byId(id) :: any).rarity)] = chance
-			end
-			expect(total).to.be.near(1, 1e-9)
-			if byRarity.legendary and byRarity.rare then
-				expect(byRarity.legendary < byRarity.rare).to.equal(true)
-			end
-			expect(first ~= nil).to.equal(true)
-		end)
-		it("never deals a card owned, and nothing once the deck is owned", function()
-			local deck = Fate.deck(2906)
-			local owned = { [deck[2]] = true, [deck[5]] = true }
-			local function owns(item: any): boolean
-				return owned[item.id] == true
-			end
-			for roll = 0, 0.999, 0.037 do
-				local id = Fate.pick(deck, owns, roll) :: string
-				expect(id ~= nil and not owned[id]).to.equal(true)
-			end
-			expect(Fate.pick(deck, nobodyOwns, 0)).to.equal(deck[1])
-			expect(Fate.pick(deck, function(_: any): boolean
-				return true
-			end, 0.5)).to.equal(nil)
-		end)
-	end)
 
 	describe("Season ledger", function()
 		it("runs seasons of six weeks from its first day", function()

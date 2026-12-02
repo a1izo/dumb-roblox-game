@@ -14,12 +14,10 @@ ledge. They are tiled props ([[tiled-props]]) in the Lobby set, instanced ~1100 
   second ridge (`terrain.far`, `lighter=True`). Instances total ~900k triangles before Roblox's own mesh LOD.
 - `lobby/terrain.py` keeps the old call names (`rock`, `spire`, `mesa`, `boulder`, `column`, `needle_field`,
   `floating_rock`) and picks the kit shape nearest the asked proportions (`fit`), so the layout did not move.
-- `lobby/rocks.py` stands a shape: `s.prop` sunk by its `sink`, a core collider (up to its visible top, never past it: things
-  stand on a mesa's top) and walls along `realmrock.footprint` (read off the faces between rings, so it works at any scale).
-  `rocks.FEET` collects the feet for the ground's ash banks (only rocks stood on the plain, y 0).
-- Foot walls rise only to the rock's own top (`min(FOOT_H, top)`), and a rock under 1.5 studs gets none: until
-  2026-11-04 every rock's walls stood 9 studs, so the slabs breaking through the ash and the low boulders were fenced
-  by invisible walls you could not step over.
+- `lobby/rocks.py` stands a shape: `s.prop` sunk by its `sink`. Since 2026-11-07 every rock is solid by its own mesh
+  ([[collision-matches-drawing]]); the core collider and the foot walls it laid before then are gone (the `collide`,
+  `core_h`, `facing` and `walls` arguments do nothing now). `rocks.FEET` still collects each rock's foot outline
+  (`realmrock.footprint`) for the ground's ash banks.
 - A billow's foot reaches much further than it looks (RealmBillowC at 0.9: ~12 studs). Before standing rocks beside a
   way in, measure with `rocks.outline(key, x, z, rot, sc)` and keep the way clear (landmarks.grotto does).
 - The climb's stones are `RealmFloaterA/B`; since 2026-11-04 they circle the Chain Heap's GreatChain and its checkpoints

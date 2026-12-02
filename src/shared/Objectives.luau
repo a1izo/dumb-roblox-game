@@ -21,7 +21,6 @@ function Objectives.lines(role: string?, phase: string, private: { [string]: any
 		return {
 			line(Terms.f("You are a {Specter}. The living can't see you")),
 			line(Terms.f("You can still work case files")),
-			line(Terms.f("Gather lost souls")),
 		}
 	end
 	if phase == "Briefing" then

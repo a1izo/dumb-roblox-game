@@ -28,6 +28,7 @@ export type Options = {
 	floor: number?, -- studs below the chest to the floor (2.8 by default)
 	size: number?, -- the bank's width in studs
 	lean: boolean?, -- under an aura (it has its own bank, specks, glint and light): only the floor bank and the star
+	motes: boolean?, -- false leaves out the motes turning in the bank (three loop emitters instead of four)
 }
 
 export type Handle = {
@@ -108,6 +109,9 @@ function Menace.menace(chest: Vector3, options: Options?): Handle
 	}
 	if o.lean then
 		specs = { specs[3] }
+	elseif o.motes == false then
+		-- (no motes in the bank: Menacing Pose's slamming letters bring their own emitters and the budget is twelve)
+		table.remove(specs, 4)
 	end
 	local made: { ParticleEmitter } = {}
 	local releaseLight: ((number?) -> ())? = nil

@@ -13,8 +13,10 @@ metadata:
 - Usernames run to 20 characters with digits and underscores (aliases were 12 letters). Name rows
   (`Kit.nameLine`) shrink the name to fit and put the small print under it; the memorial card breaks it over two
   labels (`NameUtil.twoLines`; one label with a line break drew only the first line on the card).
-- Seen 2026-12-01 in the game: the gothic Title face on the death banner makes mixed-case usernames harder to read (an
-  x looks like an r, a gap after a capital N). Asked at gate 1; follow the owner's answer.
+- Seen 2026-12-01 in the game: the gothic Title face on the death banner made mixed-case usernames hard to read (an x
+  looks like an r, a gap after a capital N). The owner said yes (2026-12-02, "yes to all") to the handwriting for names
+  on the death and voted-out banners: `Match.announce(..., hand)`, `Cinema.card({ hand = true })`; the announcer
+  shrinks the line to fit the screen. Arrest banners (two names) and the outro name cards still use the gothic face.
 - World signs redrawn by `FontMirror` (the war room screen, memorial cards) show only the FIRST line of a text that
   needs two at the size they pick (measured 2026-12-01: TextFits false, label one line high). It was already so for the
   alias bell line; usernames cut "is dead." too. Fix by a fixed size per length (`MeetingService.setScreen`) or one

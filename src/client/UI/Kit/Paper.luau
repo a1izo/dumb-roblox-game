@@ -43,11 +43,6 @@ local PROPS: { [string]: { string } } = {
 	UIStroke = { "Color" },
 }
 
--- The paper partner of a dark-ramp colour, or nil for any other colour.
-function Paper.swap(color: Color3): Color3?
-	return SWAP[key(color)]
-end
-
 local function kept(item: Instance, root: Instance): boolean
 	local node: Instance? = item
 	while node and node ~= root do

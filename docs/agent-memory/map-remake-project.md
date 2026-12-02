@@ -8,6 +8,9 @@ metadata:
   modified: 2026-09-27T11:31:17.860Z
 ---
 
+**Status 2026-12-01: this remake is long finished** (every map has been rebuilt and imported many times since; "Inkbound"
+is the game's old name and the plan files below are on another machine). Kept for the owner's decisions and lesson.
+
 Rebuilding all maps (Tokyo, Campus, HQ, lobby, meeting room) with the Blender pipeline in
 art/scripts/maps. Plan file: C:\Users\user\.claude\plans\my-current-roblox-game-iridescent-whistle.md
 

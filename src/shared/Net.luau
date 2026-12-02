@@ -60,8 +60,6 @@ local EVENTS = {
 	"Cue",
 	"Emote",
 	"Duo",
-	-- the card Fate's draw dealt (server -> client), for the shop to turn it over
-	"Fate",
 	"Leaderboard",
 	-- the lobby mini-games: requests (client -> server) and what the server tells the player about their run
 	"LobbyGame",
@@ -72,8 +70,7 @@ local EVENTS = {
 	"Wager",
 	"ProfileRequest",
 	"PrivateServer",
-	-- a map's own mechanic: requests and the snow tracks
-	"MapAction",
+	-- the snow tracks (the University's mechanic)
 	"Tracks",
 	-- Studio debug panel (ignored by live servers)
 	"Debug",

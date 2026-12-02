@@ -88,18 +88,6 @@ function Responsive.setUserScale(value: number)
 	apply()
 end
 
--- Picks a value for the current device class, falling back to `desktop`.
-function Responsive.pick<T>(options: { [string]: T }): T
-	local value = options[currentClass]
-	if value == nil and currentClass == "tablet" then
-		value = options.phone
-	end
-	if value == nil then
-		value = options.desktop
-	end
-	return value :: T
-end
-
 function Responsive.init()
 	local function watchCamera()
 		local camera = workspace.CurrentCamera

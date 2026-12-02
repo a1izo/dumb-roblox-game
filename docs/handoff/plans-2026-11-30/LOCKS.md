@@ -33,4 +33,5 @@ then a play test and a save (never a publish). Anyone may add a line; the keeper
 
 | Asked by | When (UTC) | What (commit on main, files to import, why) | Done (place version, date) |
 |---|---|---|---|
+| a1izo coordinator | 2026-12-02 | Script sync of main at 84f6cc26, no imports: plan 02's Menacing Pose letters (flag menacingLetters), plan 01's dead-code removals (Fate, MapAction, unused helpers), plan 19's Custom Alias pass removal. Then a play test and a save. | |
 | negru coordinator (plan 14) | 2026-11-30 | Import Maps Campus v41 (4ebe0b56, asset 139329444683321), sync SceneMaterials, ImportVersions, Scenes/Campus | Done: place v677, 2026-11-30 (Campus match played, 608 specs 0 failed, saved not published) |

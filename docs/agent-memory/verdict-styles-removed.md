@@ -22,5 +22,6 @@ v10 -> v11 drops owned/worn verdict items and their wishlist/new-card marks, no 
   thing and stays.
 - Film Noir (Sets) lost its Interrogation Lamp: its second piece is now the Case File cover (book_case).
 - Art that is now unused but was left alone (the owner decides): Core props Gavel, SoundBlock, RubberStamp, InkPad,
-  CaseFolder, ChessBoard, ChessQueen (their previews and textures under art/export), and art/scripts/props_shop.py builds
-  them. BureauBadge, BankerLamp, Handcuffs, ChessKing, SugarCube and Teacup are used elsewhere and stay.
+  ChessBoard, ChessQueen (their previews and textures under art/export), and art/scripts/props_shop.py builds
+  them. CaseFolder was on this list and is USED now (the meeting intro, `cinema/shots/meeting_arrival.py`): keep it.
+  BureauBadge, BankerLamp, Handcuffs, ChessKing, SugarCube and Teacup are used elsewhere and stay.

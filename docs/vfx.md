@@ -9,7 +9,7 @@ the per-batch numbers and the traps.
 **In one paragraph.** There is a kit (`src/client/Presentation/Vfx/`), a texture and mesh library that comes into the
 place in the Fx props file (ModelsFx, now version 6), a debug booth that plays any one effect alone and an effect report
 that scores it against a bar written as numbers. The new recipes (`Vfx/Fresh/`) sit beside the old ones (`Vfx/Recipes`,
-`Presentation/FxKit`), and one switch per effect (`Vfx/Pilot.luau`, 101 flags: 57 ON, 44 OFF) says which build plays. An
+`Presentation/FxKit`), and one switch per effect (`Vfx/Pilot.luau`, 102 flags: 58 ON, 44 OFF) says which build plays. An
 effect went ON only when its report passed (or got better) and a booth or lobby picture was clearly better than the old;
 everything else stayed OFF and still plays the old way. Nothing was watched in a real match.
 
@@ -115,7 +115,7 @@ texture costs memory on every phone, so textures are reused.
 
 `Pilot.on.<name>`: true plays the new build (Fresh), false plays the old build that is still in the code. The call sites read the
 table, so a before and an after come from the same code with one flag flipped; a script sync (Rojo) picks a change up. There
-are **101 flags: 57 ON, 44 OFF.** ON means: the effect report passed or had fewer reasons AND a booth or lobby picture read
+are **102 flags: 58 ON, 44 OFF.** ON means: the effect report passed or had fewer reasons AND a booth or lobby picture read
 clearly better than the old (the plan's rule: a thing that is not better does not ship). ON does not mean seen in a real
 match, on a phone, on Low graphics or under Reduce motion: none of that was looked at. OFF means built and either not
 seen in any picture or not better; the reason is on the row. The OFF reasons come from the comments in `Pilot.luau` and the
@@ -129,6 +129,7 @@ rollout notes (`vfx-rollout-4a-first-batch` to `4f`, `fx-v6-fire-redo`); a few "
 | --- | --- | --- |
 | `impact` | ON |  |
 | `menacing` | ON |  |
+| `menacingLetters` | ON | plan 02, 2026-12-01: Menacing Pose's own effect (heavy ゴ letters slamming in, `Fresh/Signs`), and no aura under it; false = the old fog bank, small signs and level-2 aura. Not yet seen in the game |
 | `cover` | ON |  |
 | `aura1` | ON |  |
 | `aura3` | ON |  |

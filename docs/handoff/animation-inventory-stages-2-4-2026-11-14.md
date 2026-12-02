@@ -1,3 +1,5 @@
+> **Finished 2026-11-14 (an inventory as of that day; deaths and wins were redone after it). What is left is plans 04 to 07 in [plans-2026-11-30](plans-2026-11-30/README.md).**
+
 # Animation inventory: stages 2, 3 and 4 (2026-11-14)
 
 Written by the audit session for [the animation and cutscene plan](animation-cutscene-plan-2026-11-13.md), so that

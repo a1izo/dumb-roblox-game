@@ -16,6 +16,9 @@ Pilot.on = {
 	impact = true,
 	-- (stage 3 had it off: a soft white blob and 26 emitters; the stage 4b retry on the rebuilt level-2 aura reads clearly better, 13 emitters)
 	menacing = true,
+	-- plan 02 (2026-12-01), Menacing Pose's own effect in place of the aura: heavy ゴ letters slamming in, one at a time, each with a thud.
+	-- true = the new build and no aura; false = the old fog bank, small signs and the level-2 aura (EmoteFx/init OWN_EFFECT)
+	menacingLetters = true,
 	cover = true,
 	-- stage 4a (Presentation/Aura.luau: levels 1, 2 and 3)
 	aura1 = true,
