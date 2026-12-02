@@ -22,6 +22,7 @@ local ModelLibrary = require(Shared:WaitForChild("ModelLibrary"))
 
 local Beams = require(script.Parent.Parent.Beams)
 local Clock = require(script.Parent.Parent.Clock)
+local Common = require(script.Parent.Common)
 local Ease = require(script.Parent.Parent.Ease)
 local Emit = require(script.Parent.Parent.Emit)
 local Light = require(script.Parent.Parent.Light)
@@ -639,6 +640,20 @@ function Planned.play(character: Model, options: Options): () -> ()
 				speed = 0.001,
 				bright = 2.2,
 			}, 1)
+			-- the dark layer, laid over the board rather than added to it (so the blow still reads in a lit room)
+			Emit.burst(base.Position + Vector3.new(0, 0.4, 0), {
+				tex = "VfxMist",
+				ramp = Common.shadow(ramp),
+				size = { { 0, 3 * small }, { 1, 6.5 * small } },
+				alpha = { { 0, 1 }, { 0.25, 0.55 }, { 0.75, 0.62 }, { 1, 1 } },
+				life = { 1.6, 2.2 },
+				speed = { 0.3, 1.1 },
+				spread = { 85, 85 },
+				rot = { 0, 360 },
+				light = 0,
+				lit = 0.2,
+				z = -1,
+			}, 4)
 		end
 		if options.own then
 			Screen.shake(0.9, 0.4)
@@ -667,8 +682,9 @@ function Planned.play(character: Model, options: Options): () -> ()
 					Emit.burst(tip + Vector3.new(0, 0.3, 0), {
 						tex = "VfxShards",
 						ramp = ramp,
-						size = { { 0, 0.55 * small }, { 1, 0.35 * small } },
-						alpha = { { 0, 0 }, { 0.75, 0.1 }, { 1, 1 } },
+						-- (grows in from nothing and shrinks away as it dies: the effect report's "pops in")
+						size = { { 0, 0.15 * small }, { 0.15, 0.55 * small }, { 0.7, 0.4 * small }, { 1, 0 } },
+						alpha = { { 0, 1 }, { 0.12, 0.1 }, { 0.75, 0.25 }, { 1, 1 } },
 						life = { 0.55, 0.9 },
 						speed = { 5, 10 },
 						spread = { 50, 50 },
