@@ -111,6 +111,11 @@ function Breakdown.play(character: Model, options: Options): () -> ()
 		release(1)
 	end)
 
+	-- The gather: embers drawn in to his chest in the third of a second before the throw back.
+	at(1.9, function()
+		Common.gather(root.Position + Vector3.new(0, 0.6, 0), ramp, 2.8, 0.35, 14, 0.45)
+	end)
+
 	-- His edges lit as he is thrown back.
 	at(2.25, function()
 		if not calm then
