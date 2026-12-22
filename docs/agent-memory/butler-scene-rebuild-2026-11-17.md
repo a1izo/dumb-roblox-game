@@ -25,4 +25,9 @@ Facts and traps:
 - Preview stills use the plain mannequin (tan head box, no hair): judge poses and framing from them, not faces.
 - Not seen in the game (no Studio was free). Needs only a script sync (Shots and Acting files, no import; Animations.blend was
   rebuilt and is committed with the clips).
+
+**2026-12-22, the arms (owner: "fix the bulters arms in his intro").** The tray on one raised hand put an R6 arm through his
+own head and the counter. He now carries it by both handles, arms level, and offers it on one knee (16.2 s). The left hand
+swings wide before it comes to the tray and he steps back before turning, or the arm cuts the shelf. `check_motion` marks the
+arms as mirrored: two hands on one tray are. Seen in the game. Role scenes' acting is baked by `run_acting.py` in seconds.
 Related: [[cutscene-walks-and-endings]], [[r6-camera-distance-visible-height]], [[youtube-reference-hunting]].
