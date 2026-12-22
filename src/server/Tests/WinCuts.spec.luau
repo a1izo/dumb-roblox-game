@@ -1,6 +1,6 @@
 -- The paid win cutscenes (Shared/Cinema/WinCuts, shop overhaul 2026-10-21): each one's clip exists and is as long as the
 -- cutscene, its shots and beats run in order inside it, every event is one WinCinema knows and names something on
--- the set, every sound is a slot; and the shop sells three per side, the free one first, each pointing at its own,
+-- the set, every sound is a slot; and the shop sells the free one and two or three paid per side, each pointing at its own,
 -- each paid one told for the other side too (its `cross`).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -172,7 +172,7 @@ return function(t)
 				end
 			end
 		end)
-		it("sells three a side, the free one the ending as it was, each pointing at its own cutscene", function()
+		it("sells the free ending and paid ones on each side, each pointing at its own cutscene", function()
 			local sides = { coven = { free = 0, paid = 0 }, bureau = { free = 0, paid = 0 } }
 			for _, item in ipairs(Cosmetics.ofKind("win")) do
 				local side = sides[item.side]
@@ -193,7 +193,7 @@ return function(t)
 					expect(cross and cross.side ~= item.side).to.equal(true)
 				end
 			end
-			expect(sides.coven.free == 1 and sides.coven.paid == 2).to.equal(true)
+			expect(sides.coven.free == 1 and sides.coven.paid == 3).to.equal(true)
 			expect(sides.bureau.free == 1 and sides.bureau.paid == 2).to.equal(true)
 		end)
 	end)

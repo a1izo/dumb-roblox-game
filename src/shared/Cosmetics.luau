@@ -1217,6 +1217,22 @@ Cosmetics.ITEMS = {
 		added = "2026-10-21",
 	},
 	{
+		id = "win_coven_pin",
+		kind = "win",
+		name = "The Pin",
+		rarity = "legendary",
+		source = "shop",
+		price = 1200,
+		side = "coven",
+		slot = "winCoven",
+		cut = "pin",
+		cross = "pinBureau",
+		clip = "winPin",
+		card = 12.4, -- (the shop card's moment)
+		blurb = "Cornered. One pull, and the garden goes up.",
+		added = "2026-12-22",
+	},
+	{
 		id = "win_bureau_default",
 		kind = "win",
 		name = "The Bureau's Morning",
