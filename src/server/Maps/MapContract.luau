@@ -254,6 +254,15 @@ function MapContract.validateCrowd(layout: any): { string }
 				fail("crowd post " .. index .. " needs x, z and rot")
 			end
 		end
+		-- The places people wait at a kerb: each for a crossing that starts at its node.
+		for index, slot in ipairs(crowd.slots or {}) do
+			local link = (crowd.links or {})[slot.link]
+			if not (isNumber(slot.x) and isNumber(slot.z) and isNumber(slot.rot)) then
+				fail("crowd slot " .. index .. " needs x, z and rot")
+			elseif not link or link.kind ~= "crossing" or (link.a ~= slot.node and link.b ~= slot.node) then
+				fail("crowd slot " .. index .. " waits for no crossing at its node")
+			end
+		end
 	end
 	for index, lane in ipairs((layout.traffic or {}).lanes or {}) do
 		local points = lane.points or {}

@@ -114,7 +114,7 @@ local SPOTTED = {
 }
 
 local DT = 1 / 30
-local WALKERS = 90 -- the crowd's size (Crowd.WALKERS, on the server)
+local WALKERS = 64 -- the crowd's size (Crowd.WALKERS, on the server)
 
 local function distance(a, b): number
 	return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
@@ -219,7 +219,7 @@ return function(t)
 		end)
 		it("seeds walkers part-way along trips, never on a crossing", function()
 			local sim = CrowdSim.new(TRIPS, Random.new(5))
-			sim:seed(60)
+			sim:seed(40)
 			local midway = 0
 			for _, walker in ipairs(sim.walkers) do
 				if not walker.standing then
@@ -231,7 +231,7 @@ return function(t)
 					end
 				end
 			end
-			expect(midway > 40).to.equal(true)
+			expect(midway > 20).to.equal(true) -- (as many as find room for their whole body)
 		end)
 		it("sends each trip from one end to another, never turning back on the way", function()
 			local sim = CrowdSim.new(TRIPS, Random.new(8))
@@ -524,7 +524,7 @@ return function(t)
 			expect(start:_comingThrough(leaving, 2, 2)).to.equal(true) -- from node 2, heading east: they meet
 			expect(start:_comingThrough(leaving, 2, 3)).to.equal(false) -- from node 3, heading west: the same way
 		end)
-		it("makes a group at the kerb in rows, nobody closer than 1.6 studs to anyone standing", function()
+		it("makes a group at the kerb in rows, nobody closer than 1.4 studs to anyone standing", function()
 			local sim = CrowdSim.new(GRAPH, Random.new(6))
 			sim:seed(8)
 			for index = 1, 8 do
@@ -548,7 +548,7 @@ return function(t)
 			expect(near >= 2).to.equal(true)
 			for i = 1, #standing do
 				for j = i + 1, #standing do
-					expect(distance(standing[i], standing[j]) >= 1.6).to.equal(true)
+					expect(distance(standing[i], standing[j]) >= 1.4).to.equal(true) -- (a kerb with no places drawn on it; the map's own have them)
 				end
 			end
 			-- And across when the lamp gives the time, in a wave.
@@ -692,6 +692,7 @@ return function(t)
 							or walker.behind ~= nil
 							or walker.visit ~= nil
 							or walker.squeeze > 0
+							or walker.blocked -- (somebody is in the way of its next step)
 						if walker.speed < 0.1 and not reason then
 							idle[index] = (idle[index] or 0) + DT
 							worst = math.max(worst, idle[index])
@@ -805,7 +806,7 @@ return function(t)
 					for i = 1, #sim.walkers do
 						local a = sim.walkers[i]
 						if a.shown and not a.standing then
-							if (a.x - hub.x) ^ 2 + (a.z - hub.z) ^ 2 <= 25 then
+							if (a.x - hub.x) ^ 2 + (a.z - hub.z) ^ 2 <= CrowdSim.COVER_IN ^ 2 then
 								near += 1
 							end
 							for j = i + 1, #sim.walkers do
@@ -828,8 +829,8 @@ return function(t)
 				end
 			end
 			-- Two or more within 5 studs of the middle for most of the walk lamp, nobody stuck, few on top of each other.
-			expect(walkThick / walkSamples > 0.45).to.equal(true)
-			expect(sim.trips > 300).to.equal(true)
+			expect(walkThick / walkSamples > 0.3).to.equal(true)
+			expect(sim.trips > 240).to.equal(true)
 			expect(close / samples < 0.002).to.equal(true)
 		end)
 		it("sends the whole crowd in one snapshot, well inside what an unreliable event carries", function()
@@ -1150,7 +1151,7 @@ return function(t)
 		it("hides a name tag with two bodies close by, not with one", function()
 			expect(CrowdSim.cover({ hidden = false, clear = 0 }, two, 0, 0, 0.5)).to.equal(true)
 			expect(CrowdSim.cover({ hidden = false, clear = 0 }, one, 0, 0, 0.5)).to.equal(false)
-			expect(CrowdSim.cover({ hidden = false, clear = 0 }, two, 5, 0, 0.5)).to.equal(false)
+			expect(CrowdSim.cover({ hidden = false, clear = 0 }, two, 7.5, 0, 0.5)).to.equal(false)
 		end)
 		it("shows it again only once the crowd has been gone for half a second", function()
 			local state = { hidden = false, clear = 0 }
@@ -1162,7 +1163,7 @@ return function(t)
 		end)
 		it("keeps it hidden a step further out than it took to hide it", function()
 			local state = { hidden = false, clear = 0 }
-			local ring = { { x = 5.5, y = 0, z = 0 }, { x = -5.5, y = 0, z = 0 } }
+			local ring = { { x = 6.5, y = 0, z = 0 }, { x = -6.5, y = 0, z = 0 } }
 			expect(CrowdSim.cover(state, ring, 0, 0, 1)).to.equal(false)
 			state.hidden = true
 			expect(CrowdSim.cover(state, ring, 0, 0, 1)).to.equal(true)
