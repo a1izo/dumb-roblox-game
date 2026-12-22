@@ -894,7 +894,7 @@ ACTS.pull = function(refs, event)
 	local to = CFrame.new(vec(event.grip)) * angles(event.turn)
 	local rodFrom, rodTo =
 		if rodWeld then rodWeld.C0 else CFrame.identity,
-		CFrame.Angles(0, 0, math.rad(-62)) * CFrame.new(0, -0.4, 0) * CFrame.Angles(0, 0, math.pi / 2)
+		CFrame.Angles(0, 0, math.rad(58)) * CFrame.new(0, -0.4, 0) * CFrame.Angles(0, 0, math.pi / 2)
 	over(refs, event.seconds or 0.2, function(u)
 		grip.C0 = from:Lerp(to, u)
 		if rodWeld then
@@ -976,7 +976,7 @@ end
 -- bushes, and its light over everything.
 local HEAT = {
 	{ 0, Color3.fromRGB(255, 250, 226) },
-	{ 0.12, Color3.fromRGB(255, 214, 84) },
+	{ 0.12, Color3.fromRGB(255, 200, 104) },
 	{ 0.3, Color3.fromRGB(255, 126, 18) },
 	{ 0.5, Color3.fromRGB(200, 44, 6) },
 	{ 0.78, Color3.fromRGB(64, 12, 6) },
@@ -1024,7 +1024,7 @@ ACTS.blast = function(refs, event)
 			local mine = math.max(0, t - ball.late)
 			local open = 1 - (1 - math.clamp(mine / 0.5, 0, 1)) ^ 4
 			local age = math.clamp(u * ball.cool * 1.15, 0, 1)
-			local swell = open * (1 - math.clamp((age - 0.3) / 0.58, 0, 1) ^ 1.6)
+			local swell = open * (1 - math.clamp((age - 0.2) / 0.5, 0, 1) ^ 1.4)
 			ball.part.Size = Vector3.one * math.max(0.05, ball.size * swell)
 			ball.part.CFrame =
 				CFrame.new(at.Position + ball.dir * ball.reach * open + Vector3.new(0, 2.6 * s * u * u, 0))

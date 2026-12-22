@@ -727,8 +727,8 @@ return {
 		parts = {
 			{ size = { 150, 1, 150 }, at = { 0, -0.5, 0 }, color = { 30, 40, 26 }, material = "Grass" },
 			{ size = { 3.4, 0.1, 60 }, at = { 0, 0.02, -14 }, color = { 74, 62, 54 }, material = "Ground" },
-			{ size = { 700, 300, 2 }, at = { 0, 60, -150 }, color = { 26, 7, 14 }, glow = true },
-			{ size = { 700, 300, 2 }, at = { 0, 60, 150 }, color = { 20, 5, 8 }, glow = true },
+			{ size = { 700, 300, 2 }, at = { 0, 60, -74 }, color = { 54, 6, 18 }, glow = true },
+			{ size = { 700, 300, 2 }, at = { 0, 60, 60 }, color = { 44, 5, 12 }, glow = true },
 			{
 				name = "Fire1",
 				size = { 1.4, 3.6, 1.4 },
@@ -882,9 +882,9 @@ return {
 			{
 				name = "Garden",
 				size = { 1, 1, 1 },
-				at = { 0, 7.5, 3 },
+				at = { 0, 8.5, -5 },
 				alpha = 1,
-				light = { color = { 255, 74, 118 }, range = 28, brightness = 4 },
+				light = { color = { 255, 74, 118 }, range = 24, brightness = 3 },
 			},
 			{
 				name = "GardenFar",
@@ -926,10 +926,10 @@ return {
 			-- behind them, between the two banks of bushes: three torches come out of the trees
 			{
 				at = 0,
-				eye = { 0.7, 4.7, 8.6 },
-				look = { 0.2, 4.5, -8 },
-				fov = 40,
-				to = { eye = { 0.35, 4.7, 6.6 }, look = { 0.1, 4.6, -8 }, fov = 38 },
+				eye = { 3.6, 4.5, 8.8 },
+				look = { 0.9, 4.0, -8 },
+				fov = 36,
+				to = { eye = { 2.7, 4.6, 7.2 }, look = { 0.9, 4.2, -8 }, fov = 34 },
 			},
 			-- the throat: the fist comes in, hooks the ring
 			{
@@ -943,9 +943,9 @@ return {
 			{
 				at = 4.42,
 				eye = { 0.6, 4.4, -10.2 },
-				look = { 0.8, 4.25, 0 },
-				fov = 27,
-				to = { eye = { 0.1, 4.2, -8.0 }, look = { 0.1, 4.15, 0 }, fov = 21 },
+				look = { 1.0, 4.4, 0 },
+				fov = 22,
+				to = { eye = { 0.1, 4.2, -8.0 }, look = { 0.15, 4.25, 0 }, fov = 16 },
 			},
 			-- from behind the agents: a point of light, then all of it
 			{
@@ -1002,7 +1002,7 @@ return {
 				scale = 0.3,
 				count = 10,
 			},
-			{ at = 4.9, act = "fx", kind = "glint", on = "PinRing", color = { 255, 232, 214 }, scale = 0.4 },
+			{ at = 4.9, act = "fx", kind = "glint", on = "PinRing", color = { 255, 232, 214 }, scale = 0.25 },
 			-- the light goes
 			{ at = 5.3, act = "dim", target = "Garden", to = 0.02, seconds = 0.8 },
 			{ at = 5.3, act = "dim", target = "GardenFar", to = 0.25, seconds = 0.8 },
@@ -1031,7 +1031,7 @@ return {
 			{ at = 8.8, act = "dim", target = "BlazeBack", to = 1, seconds = 1 },
 			{ at = 8.8, act = "dim", target = "BlazeSide", to = 1, seconds = 1 },
 			{ at = 9.6, act = "dim", target = "Face", to = 0.7, seconds = 0.6 },
-			{ at = 12.25, act = "fx", kind = "glint", on = "PinRing", color = { 255, 226, 180 }, scale = 0.35 },
+			{ at = 12.25, act = "fx", kind = "glint", on = "PinRing", color = { 255, 226, 180 }, scale = 0.2 },
 		},
 		sounds = {
 			{ at = 0, slot = "winWind" },
