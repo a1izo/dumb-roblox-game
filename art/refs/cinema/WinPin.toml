@@ -1,0 +1,22 @@
+# The Pin (WinCuts.pin and pinBureau, clip winPin). Reference notes.
+id = "WinPin"
+name = "The Pin: cornered in a garden at night, one pull"
+status = "built 2026-12-22, approved by the owner the same day; data in src/shared/Cinema/WinCuts.luau"
+
+[scene]
+sentence = "Surrounded by torches in a garden at night, the winner bites the ring, pulls it, lets it hang from a finger, a spark, the blast throws everyone back, and they walk out of the fire with the ring held up."
+action = "The pull: the fist at the mouth, a beat of nothing, then the arm out to the side with the ring."
+mood = "Calm in the middle of being hunted; pink blossom and a black sky, then orange fire. The Bureau's version is the same act on a blue night."
+
+[origin]
+what = "Reze pulling her pin (Chainsaw Man, the Reze arc). Asked for by the owner."
+recognisable = "The ring, the calm face, the garden, the blast that follows."
+ours = "The player's own avatar; the hunters are the other side, with torches."
+
+[source]
+url = "https://www.youtube.com/watch?v=4yzmQjo_MtE"
+watched = "2026-12-22: frame sheets; beats and times in docs/agent-memory/victory-references-2026-12-22.md"
+mirror = false
+
+[check]
+by = "2026-12-22: check_motion passes six of seven (no wind-up before the pull, on purpose); both versions seen in the game, the Bureau's through a real win"

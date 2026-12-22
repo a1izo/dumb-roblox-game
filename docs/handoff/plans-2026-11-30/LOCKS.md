@@ -14,11 +14,11 @@ more than 24 hours with no push from its holder may be questioned through the hu
 | Shared file | Held by (who, since when, plan) |
 |---|---|
 | The place (imports, script syncs, saves) | |
-| `art/blend/Animations.blend` (clip builds, `run_anims.py`) | a1izo coordinator, 2026-12-22 04:50 UTC, plan 08 (the arrest) |
+| `art/blend/Animations.blend` (clip builds, `run_anims.py`) | |
 | Scenes venue export (death sets) | |
 | Sets venue export (win rooms) | |
 | Agency venue export | |
-| Campus venue export | a1izo coordinator, 2026-12-22 03:44 UTC, plan 14 (the kitchen) |
+| Campus venue export | |
 | Tokyo venue export | |
 | Core props export (Ryuk, badge, suits) | |
 | Fx props export (effect textures) | |

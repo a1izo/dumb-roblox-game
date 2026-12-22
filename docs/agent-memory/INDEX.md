@@ -184,3 +184,5 @@
 - [Studio recordings lie](studio-recordings-lie.md): the recorder is too dark, bundles are cached by name, warm far sets
 - [Suit painted on the body](suit-painted-on-body.md): the match suit since 2026-12-22, and what repaints or lumps it
 - [Testing without a sync](testing-without-sync.md): swapping a packed branch in during play, and its traps
+- [Lights for the painted suit](lights-for-the-painted-suit.md): lights raised for the old black suit bleach the grey one, lower them
+- [See a real win](test-a-real-win.md): the lead's cutscene plays, so be Ace, equip it, then force the win

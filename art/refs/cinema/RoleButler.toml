@@ -1,4 +1,5 @@
 # The Butler's role scene (shot RoleButler). Reference notes, kept the way art/refs/emotes/*.toml keep theirs.
+# 2026-12-22, approved by the owner: the tray in both hands, offered on one knee, a cup set within reach, a bow, a step back (16.2 s). The timing below is the version before.
 id = "RoleButler"
 name = "The Butler: the tea carried in, and the question"
 status = "rebuilt 2026-11-17 (item 4 of docs/handoff/list-2026-11-16.md, the plan's step 1c); the old module art/scripts/cinema/shots/role_watari_old.py is kept, unimported"

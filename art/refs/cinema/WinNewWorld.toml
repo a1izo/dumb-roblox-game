@@ -1,4 +1,5 @@
 # The Coven's New World win cutscene (WinCuts.newWorld, clip winNewWorld). Reference notes.
+# REBUILT 2026-12-22 and approved by the owner: they kneel, the winner rises off the roof into the sun (after Gojo floating, see docs/agent-memory/victory-references-2026-12-22.md). The beats below are the version before.
 id = "WinNewWorld"
 name = "God of the New World: the roof's edge, the arms out"
 status = "redone 2026-11-24 (cameras and light only: the acting was kept, Tool 1 already passed); the old acting is art/scripts/emotes/wins_old.py; data in src/shared/Cinema/WinCuts.luau"
