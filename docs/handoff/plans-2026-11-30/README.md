@@ -70,6 +70,9 @@ before it merges and keeps this table and the Logs true.
 negru's side holds the place keeper (plan 00): the only one who imports into, syncs and saves the place, for both teams.
 The two teams share big files through [LOCKS.md](LOCKS.md) and ask the keeper for syncs there.
 
+On 2026-12-22 a1izo asked their coordinator to do negru's unfinished plans too (04 to 17): negru's team had done 00, most
+of 14 and the place side of 17, and had not begun the rest.
+
 ## The plans
 
 "Shares" lists the shared files a plan rebuilds: two plans that share one must not rebuild it at the same moment (see
@@ -79,23 +82,23 @@ RULES.md, "Shared files"). Studio = needs the Roblox place open.
 |---|---|---|---|---|---|---|
 | 00 | [Place up to date](00-place-up-to-date.md) | Bring the two newest maps and the newest code into the game, so everyone can judge their work there | Yes, all of it | Now | The place | Done 2026-11-30 (place v675) |
 | 01 | [Cleanup 1: repo, disk, dead code](01-cleanup-repo-disk-dead-code.md) | Delete old copies, old branches, dead code and leftovers that nothing uses (about 10 GB of disk) | One play test | Now | Animations.blend (once) | Done 2026-12-22 |
-| 02 | [Aura out 1: Menacing, Blindfold, Write in the Air](02-aura-out-poses-props-older.md) | Their own effect for Menacing Pose (all six forms), Blindfold Lift and Write in the Air | For pictures | Now | EmoteFx/init, Fx file | a1izo: a02-aura-poses |
-| 03 | [Aura out 2: the four Godhood emotes](03-aura-out-godhood.md) | Their own effect for New World, Reaper's Eyes, Just As Planned, Final Breakdown; then the aura is deleted | For pictures | Now | EmoteFx/init, Fx file | a1izo: a03-aura-godhood |
-| 04 | [Deaths 1: one category, the owner's notes, the three plain deaths](04-deaths-1-category-notes-plain.md) | One "Deaths" group in the menus; watch all 18 deaths and get your marks; remake Heart attack, Disease, Accident | Yes | Now | Animations.blend, Fx file | negru: p04-deaths |
-| 05 | [Deaths 2: the nine from films and games](05-deaths-2-sourced-scenes.md) | Remake requiem, Blackwall, God, Iron Man, Sam, Walrider, sans, patriot, selection as you marked them | Yes | After 04's notes | Scenes venue, Animations.blend, Fx file | Open |
-| 06 | [Deaths 3: the six of our own](06-deaths-3-original-scenes.md) | Remake broken heart, frost, lightning, potato chip, clock, dark as you marked them | Yes | After 04's notes | Scenes venue, Animations.blend, Fx file | Open |
-| 07 | [Win cutscenes](07-win-cutscenes.md) | Revamp all eight win cutscenes, one first for your verdict | Yes | Now | Sets venue, Animations.blend, Fx file | negru: p07-wins |
-| 08 | [Match scenes 1: Verdict and Arrest](08-match-verdict-arrest.md) | Revamp the voted-out scene and the arrest | Yes | Now | Animations.blend if acted | Open |
-| 09 | [Match scenes 2: the two Outros](09-match-outros.md) | Revamp the end of a case for the Bureau and for Diavolo | Yes | Now | Animations.blend if acted | Open |
-| 10 | [Match scenes 3: the case intro](10-match-intros.md) | Find which intro you saw, then revamp the case openings | Yes | Now | Animations.blend | Open |
-| 11 | [Diavolo, Ryuk and the Eyes deal](11-diavolo-ryuk-eyes-deal.md) | Fix Diavolo's clipping, give Ryuk a body that bends, remake the Eyes deal | Yes | Now | Core props, Animations.blend | Open |
-| 12 | [Operative clipping](12-operative-clipping.md) | Stop player accessories and the ID card clipping in the Operative scene (and build the fix every scene can use) | Yes | Now | Animations.blend, Core props (maybe) | Open |
-| 13 | [Ace and Butler, longer](13-ace-butler-longer.md) | Add a few seconds of new beats to both, change nothing you liked | Yes | Now | Animations.blend | Open |
-| 14 | [University map](14-maps-university.md) | Find and remake the bugged University props; the darker polished floor | Yes | Now (best after 00) | Campus venue | negru: p14-university |
-| 15 | [Walls sheen, contact shadows, room light](15-maps-sheen-contact-fill.md) | Painted walls catch the light, dark creases and corners, each room's fill light tuned | Yes | After 14 | Agency, Campus, Tokyo venues | Open |
-| 16 | [Cleanup 2: the old effects code](16-cleanup-old-effects.md) | Delete the old effects system once the plans above no longer use it | Yes | Last | Fx file | Open |
-| 17 | [Ink out](17-ink-out.md) | Find and remove the last ink splatters (likely old leftovers in the place itself) | Yes | Now | The place, Core props (with 11 or 12) | Open |
-| 18 | [Premium shop](18-premium-shop.md) | Reál packs, VIP, More Emotes, Mass Murderer (8 death slots) and gifting, all in the Premium tab; Double Reál and Director passes removed | For tests | Now | ShopPanel, Products, Animations.blend (VIP emote) | a1izo: a18-shop |
+| 02 | [Aura out 1: Menacing, Blindfold, Write in the Air](02-aura-out-poses-props-older.md) | Their own effect for Menacing Pose (all six forms), Blindfold Lift and Write in the Air | For pictures | Now | EmoteFx/init, Fx file | Done 2026-12-22 |
+| 03 | [Aura out 2: the four Godhood emotes](03-aura-out-godhood.md) | Their own effect for New World, Reaper's Eyes, Just As Planned, Final Breakdown; then the aura is deleted | For pictures | Now | EmoteFx/init, Fx file | Done 2026-12-22 |
+| 04 | [Deaths 1: one category, the owner's notes, the three plain deaths](04-deaths-1-category-notes-plain.md) | One "Deaths" group in the menus; watch all 18 deaths and get your marks; remake Heart attack, Disease, Accident | Yes | Now | Animations.blend, Fx file | a1izo (taken over 2026-12-22) |
+| 05 | [Deaths 2: the nine from films and games](05-deaths-2-sourced-scenes.md) | Remake requiem, Blackwall, God, Iron Man, Sam, Walrider, sans, patriot, selection as you marked them | Yes | After 04's notes | Scenes venue, Animations.blend, Fx file | a1izo (taken over 2026-12-22) |
+| 06 | [Deaths 3: the six of our own](06-deaths-3-original-scenes.md) | Remake broken heart, frost, lightning, potato chip, clock, dark as you marked them | Yes | After 04's notes | Scenes venue, Animations.blend, Fx file | a1izo (taken over 2026-12-22) |
+| 07 | [Win cutscenes](07-win-cutscenes.md) | Revamp all eight win cutscenes, one first for your verdict | Yes | Now | Sets venue, Animations.blend, Fx file | a1izo (taken over 2026-12-22) |
+| 08 | [Match scenes 1: Verdict and Arrest](08-match-verdict-arrest.md) | Revamp the voted-out scene and the arrest | Yes | Now | Animations.blend if acted | a1izo (taken over 2026-12-22) |
+| 09 | [Match scenes 2: the two Outros](09-match-outros.md) | Revamp the end of a case for the Bureau and for Diavolo | Yes | Now | Animations.blend if acted | a1izo (taken over 2026-12-22) |
+| 10 | [Match scenes 3: the case intro](10-match-intros.md) | Find which intro you saw, then revamp the case openings | Yes | Now | Animations.blend | a1izo (taken over 2026-12-22) |
+| 11 | [Diavolo, Ryuk and the Eyes deal](11-diavolo-ryuk-eyes-deal.md) | Fix Diavolo's clipping, give Ryuk a body that bends, remake the Eyes deal | Yes | Now | Core props, Animations.blend | a1izo (taken over 2026-12-22) |
+| 12 | [Operative clipping](12-operative-clipping.md) | Stop player accessories and the ID card clipping in the Operative scene (and build the fix every scene can use) | Yes | Now | Animations.blend, Core props (maybe) | a1izo (taken over 2026-12-22) |
+| 13 | [Ace and Butler, longer](13-ace-butler-longer.md) | Add a few seconds of new beats to both, change nothing you liked | Yes | Now | Animations.blend | a1izo (taken over 2026-12-22) |
+| 14 | [University map](14-maps-university.md) | Find and remake the bugged University props; the darker polished floor | Yes | Now (best after 00) | Campus venue | a1izo (taken over 2026-12-22) |
+| 15 | [Walls sheen, contact shadows, room light](15-maps-sheen-contact-fill.md) | Painted walls catch the light, dark creases and corners, each room's fill light tuned | Yes | After 14 | Agency, Campus, Tokyo venues | a1izo (taken over 2026-12-22) |
+| 16 | [Cleanup 2: the old effects code](16-cleanup-old-effects.md) | Delete the old effects system once the plans above no longer use it | Yes | Last | Fx file | a1izo (taken over 2026-12-22) |
+| 17 | [Ink out](17-ink-out.md) | Find and remove the last ink splatters (likely old leftovers in the place itself) | Yes | Now | The place, Core props (with 11 or 12) | a1izo (taken over 2026-12-22) |
+| 18 | [Premium shop](18-premium-shop.md) | Reál packs, VIP, More Emotes, Mass Murderer (8 death slots) and gifting, all in the Premium tab; Double Reál and Director passes removed | For tests | Now | ShopPanel, Products, Animations.blend (VIP emote) | a1izo: on main; items on Roblox wait for the owner |
 | 19 | [Usernames instead of aliases](19-usernames-not-aliases.md) | Show each player's Roblox username in a case; delete the alias system; real names stay secret | For a test case | Now | ShopPanel, Products | Done 2026-12-22 |
 
 ### Order in short
