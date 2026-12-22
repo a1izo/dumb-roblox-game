@@ -34,6 +34,7 @@ local PACK_TEXT = 92 -- a pack's height over its button
 local PASS_PAD = 26 -- a pass's height round its two buttons
 local BUTTONS = 0.44 -- the share of a pass's row its buttons take, on the right
 local GAP = 6
+local GUTTER = 8 -- kept clear on the right for the scroll bar
 
 -- What each id costs, once Roblox has said (false: asked, not known).
 local prices: { [number]: number | false } = {}
@@ -97,7 +98,8 @@ local function cells(grid: Frame, across: number, height: number)
 	local layout = grid:FindFirstChildOfClass("UIGridLayout")
 	if layout then
 		local gap = layout.CellPadding.X.Offset
-		layout.CellSize = UDim2.new(1 / across, -math.ceil(gap * (across - 1) / across) - 1, 0, height)
+		layout.CellSize =
+			UDim2.new(1 / across, -math.ceil(gap * (across - 1) / across) - math.ceil(GUTTER / across), 0, height)
 	end
 end
 

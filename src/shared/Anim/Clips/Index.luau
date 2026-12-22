@@ -166,6 +166,7 @@ return {
 	sugarTowerAdd = { part = 9, length = 3.4, loop = false },
 	sugarTowerTopple = { part = 9, length = 3.4, loop = false },
 	takeTheL = { part = 9, length = 1.6, loop = true },
+	takeTheThrone = { part = 11, length = 8.4, loop = false },
 	theClassic = { part = 9, length = 6, loop = true },
 	theEyebrow = { part = 9, length = 3.4, loop = false },
 	theLongClimb = { part = 9, length = 1.84, loop = true },
