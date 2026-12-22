@@ -65,9 +65,8 @@ local EVENTS = {
 	"LobbyGame",
 	"LobbyGameState",
 	"Ghost",
-	-- a Deathsinger haunting the lobby (server -> every client), and Death's wager (both ways)
+	-- a Deathsinger's haunt (server -> every client)
 	"Haunt",
-	"Wager",
 	"ProfileRequest",
 	"PrivateServer",
 	-- the snow tracks (the University's mechanic)

@@ -110,12 +110,9 @@ local function newState(player: Player)
 			correctVotes = 0,
 			kills = 0,
 			reads = 0,
-			duties = 0,
 			-- Votes cast in meetings (the stat key is older than the meaning).
 			reports = 0,
-			-- A Deathsinger's: Death's wager winnings and wins, lobby haunts.
-			wagerCoins = 0,
-			wagersWon = 0,
+			-- A Deathsinger's haunts.
 			haunts = 0,
 			arrestedKira = false,
 		},
@@ -362,23 +359,6 @@ function Match.canSee(ps, point: Vector3, range: number, target: Instance?): boo
 		return false
 	end
 	return Match.hasLineOfSight(eye, point, target)
-end
-
-function Match.nearestArea(position: Vector3): string
-	local map = Match.map
-	if not map or not map.areas then
-		return "an unknown spot"
-	end
-	local best = "the map"
-	local bestDistance = math.huge
-	for _, area in ipairs(map.areas) do
-		local distance = (area.position - position).Magnitude
-		if distance < bestDistance then
-			best = area.name
-			bestDistance = distance
-		end
-	end
-	return best
 end
 
 -- Winning -------------------------------------------------------------------

@@ -187,8 +187,7 @@ Every action also has an on-screen button for touch devices, and gamepads are su
   snow), lightning, flickering lamps, steam and neon.
 - **Deathsingers**: ghosts fly through walls (but never out of the map: a box follows each map's
   outer walls and ceiling), move between the map and the meeting-room gallery, follow a living
-  player's view, chat only with each other, gather lost souls for a few coins, and see real
-  names only when no party member or Roblox friend of theirs is still alive. The living never
+  player's view, chat only with each other, and see real names only when no party member or Roblox friend of theirs is still alive. The living never
   see or hear them.
 - **Spectating**: while a case runs, players in the lobby can press SPECTATE and fly through
   it the same way. Nobody sees them, not even the Deathsingers; they get public information only,
@@ -198,8 +197,7 @@ Every action also has an on-screen button for touch devices, and gamepads are su
 - **Shop and Robux** ("Death's hand"): hats, notebook covers, writing and death styles,
   Deathsinger forms, emotes, titles, win cutscenes (one for each side, played by the winning side's
   lead for everyone at the ending), seats and chairs for the war table, matching sets, a daily hand of
-  six plus a deal at a quarter off, Fate's weekly draw (odds shown, coins only), the Season ledger
-  (free line), collection milestones, coin packs, and passes (VIP, Double Coins, Emote Pack,
+  six plus a deal at a quarter off, collection milestones, coin packs, and passes (VIP, Double Coins, Emote Pack,
   Director). Search, filters, "New" ribbons and a wishlist; a mannequin by the lobby spawn shows the
   day's emote. Titles and VIP tags show only in the lobby and on the results screen.
 - **Emotes**: Q (or Emotes in the lobby menu) opens the emote wheel, a revolver's cylinder of eight
@@ -318,7 +316,7 @@ src/client/     init.client.luau boots everything
   Audio/        mixer, music and sound effects
   World/        lighting, rain and snow, footprints, flicker, Deathsinger visibility, and what
                 each map's mechanic shows (the Tokyo crowd, its lamps and cars, the blackout)
-  Deathsinger/      flight, lost souls and real-name tags for ghosts
+  Deathsinger/      flight and real-name tags for ghosts
   Controllers/  prompts, chat rules, emotes (EmoteController, EmoteFx, DuoController), the Oculus of
                 the Dead, the Academy
   Input/        actions and bindings
