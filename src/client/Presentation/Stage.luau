@@ -158,7 +158,12 @@ local function copyOf(source: Model): Model?
 		end
 	end
 	for _, item in ipairs(clone:GetDescendants()) do
-		if item:IsA("LuaSourceContainer") or item:IsA("Sound") or item:IsA("ProximityPrompt") then
+		if
+			item:IsA("LuaSourceContainer")
+			or item:IsA("Sound")
+			or item:IsA("ProximityPrompt")
+			or item:IsA("BillboardGui") -- the name tag and the title over it (seen floating in the scenes, 2026-12-22)
+		then
 			item:Destroy()
 		elseif item:IsA("BasePart") then
 			item.CanCollide = false
