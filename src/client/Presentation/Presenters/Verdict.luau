@@ -110,7 +110,7 @@ local function secret(): () -> ()
 		color = C.white,
 		width = 420,
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.78),
+		Position = UDim2.fromScale(0.5, 0.86),
 		ZIndex = 5,
 		Parent = Screens.cinematic,
 	})
