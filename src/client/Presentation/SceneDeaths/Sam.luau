@@ -11,7 +11,6 @@ local Sfx = require(script.Parent.Parent.Parent.Audio.Sfx)
 local ShotPlayer = require(script.Parent.Parent.ShotPlayer)
 local Splat = require(script.Parent.Splat)
 local Vfx = require(script.Parent.Parent.Vfx)
-local Impact = require(script.Parent.Parent.Vfx.Fresh.Impact)
 local Slash = require(script.Parent.Parent.Vfx.Fresh.Slash)
 
 local SHOT = "DeathSam"
@@ -91,7 +90,6 @@ local function afterimage(ctx, bodies: { [string]: Model }, blade: Blade, t0: nu
 		}
 		for index, band in ipairs(bands) do
 			band.beam = Vfx.Beams.make(point(was, band.shift), point(now, band.shift), {
-				tex = "VfxGlow",
 				color = band.color,
 				width = band.width,
 				bright = band.bright,
@@ -99,9 +97,9 @@ local function afterimage(ctx, bodies: { [string]: Model }, blade: Blade, t0: nu
 				alpha = NumberSequence.new(band.alpha),
 				faceCamera = false,
 				segments = 1,
-				repeats = 1000,
 				z = index * 0.05,
 			}, holder)
+			band.beam.Texture = "" -- (a plain strip: every picture fades at its ends, which would cut the arc in pieces)
 		end
 		Vfx.Clock.tween(0.2, nil, function(u)
 			for _, band in ipairs(bands) do
@@ -116,6 +114,15 @@ local function afterimage(ctx, bodies: { [string]: Model }, blade: Blade, t0: nu
 end
 
 local function build(ctx)
+	if ctx:set() == nil then
+		-- (the import that holds the desert is missing: plain ground, never a fight in the air)
+		ctx:part({
+			size = Vector3.new(400, 1, 400),
+			at = Vector3.new(0, -0.5, 0),
+			color = Color3.fromRGB(122, 98, 70),
+			material = Enum.Material.Ground,
+		})
+	end
 	local bodies: { [string]: Model } = {}
 	local over = false
 	table.insert(ctx.cleanups, function()
@@ -185,7 +192,7 @@ local function build(ctx)
 	ctx:at(OPEN + 0.06, function()
 		local at = ctx:world(Vector3.new(0.4, 4.7, 0.9))
 		sparks(at, Vector3.new(0, 0.6, 1), 34, 1.3)
-		Impact.impact(CFrame.new(at), { style = "sharp", scale = 0.7, shake = true, lead = 0 })
+		Vfx.Screen.shake(0.9, 0.3)
 		Sfx.play("realmMetal1", { volume = 1.1, pitch = 1.25 })
 	end)
 	local hits: TextLabel? = nil
@@ -193,7 +200,7 @@ local function build(ctx)
 		ctx:at(t, function()
 			local at = chest("victim")
 			local way = if k == 1 then Vector3.new(0.9, 0.2, 0.5) else Vector3.new(-0.2, 1, 0.5)
-			Splat.spray(at + Vector3.new(0, 0.2, -0.5), way, 1.1)
+			Splat.spray(at + Vector3.new(0, 0.2, -0.5), way, 2)
 			sparks(at + Vector3.new(0, 0.3, -0.5), way, 16)
 			Vfx.Screen.shake(0.5, 0.2)
 			Sfx.play("knifeScrape", { volume = 1, pitch = 1.7 })
@@ -438,12 +445,21 @@ local function build(ctx)
 	end)
 	ctx:at(KNEE, function()
 		Sfx.play("kneel", { volume = 1 })
-		local at = ctx:world(Vector3.new(-0.5, 0.1, 6.4))
-		Impact.impact(CFrame.new(at), { style = "soft", scale = 0.6, ground = false, lead = 0 })
+		Vfx.Emit.burst(ctx:world(Vector3.new(-0.5, 0.2, 6.6)), {
+			tex = "VfxSmoke",
+			grid = 8,
+			startRandom = true,
+			color = Color3.fromRGB(196, 164, 122),
+			size = { { 0, 0.5 }, { 1, 2 } },
+			alpha = { { 0, 0.7 }, { 1, 1 } },
+			life = { 0.7, 1.2 },
+			speed = { 1.5, 3 },
+			spread = 70,
+			dir = Enum.NormalId.Top,
+			lit = 0.9,
+		}, 5)
 	end)
 
-	ctx:say(0.6, "Just getting started.", 1.3)
-	ctx:say(8.2, "Play time's over.", 1.1)
 	ctx:at(NAMED, function()
 		if ctx.closing then
 			table.insert(ctx.cleanups, ctx.closing())

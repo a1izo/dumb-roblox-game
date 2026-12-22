@@ -197,7 +197,7 @@ def make():
         d = 7.6 - 1.5 * u
         shot.cam(OPEN * u, w(-d * math.cos(a), 4.9 + 0.2 * u, d * math.sin(a)), w(0.0, 4.4, 0.05 + 0.1 * u), fov=33, ease="linear", cut=i == 0)
     # B: past the killer's sword arm
-    framing.dolly(shot, OPEN, SLOW, w(-2.7, 5.0, -5.6), w(-3.0, 4.7, -5.2), w(-0.4, 3.7, 1.6), w(-0.5, 3.8, 2.4), fov0=44, fov1=42, shake=1.2, seed=2)
+    framing.dolly(shot, OPEN, SLOW, w(-4.9, 3.6, -4.6), w(-5.1, 3.3, -4.0), w(-0.5, 3.9, 1.4), w(-0.5, 4.0, 2.2), fov0=44, fov1=42, shake=1.2, seed=2)
     # C: low, the two of them left of the brush character
     framing.dolly(shot, SLOW, LOCK, w(-4.6, 1.7, -7.2), w(-4.7, 1.9, -6.5), w(-3.0, 4.3, 0.6), w(-3.0, 4.4, 0.8), fov0=48, fov1=46, shake=0.4, seed=3)
     # D: over the raised arm
@@ -218,8 +218,10 @@ def make():
     framing.dolly(shot, FAR, LENGTH, w(-17, 0.6, -6.0), w(-18.5, 0.7, -6.6), w(0, 5.6, 3.6), w(0, 6.4, 3.6), fov0=36, fov1=36, shake=0.2, seed=11, ease_move=False)
 
     shot.event(0.0, "sfx", slot="mapWindWaste")
-    shot.grade = (0.0, -0.06, 0.04, (255, 246, 232))
-    warm, rim = (255, 214, 160), (255, 190, 120)
+    shot.line(0.75, "Just getting started.", hold=0.4)
+    shot.line(8.2, "Play time's over.", hold=0.5)
+    shot.grade = (0.0, -0.06, 0.02, (255, 250, 242))
+    warm, rim = (255, 232, 204), (255, 214, 164)
     # a key from the low sun's side of the lens for each picture that is about a face; the side-on ones are left to the sky
     shot.light("spot", w(-6.5, 5.6, -4.5), w(0, 4.0, 0.8), color=warm, brightness=1.6, range=22, angle=60, shadows=False, show=(0.0, 1.85))
     shot.light("spot", w(-5.5, 5.5, -2.0), w(0, 3.6, 3.4), color=warm, brightness=1.8, range=22, angle=60, shadows=False, show=(1.82, 5.3))
