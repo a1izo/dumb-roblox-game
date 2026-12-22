@@ -172,6 +172,14 @@ SHAPES = {
         ((0.75, 0.75, -0.75), (0.08, 0.75, 0.08)),  # front legs
         ((-0.75, 0.75, -0.75), (0.08, 0.75, 0.08)),
     ],
+    # Diavolo's Throne (props_seats.py): the plinth and seat, the back slab behind, the two arms
+    "ChairThrone": [
+        ((0.0, 1.3, 0.0), (1.5, 1.3, 1.4)),
+        ((0.0, 0.175, 0.035), (1.85, 0.175, 1.7)),
+        ((0.0, 5.3, 0.84), (1.5, 3.3, 0.3)),
+        ((1.5, 2.76, -0.015), (0.21, 0.475, 1.3)),
+        ((-1.5, 2.76, -0.015), (0.21, 0.475, 1.3)),
+    ],
 }
 # Props worn round a part (a band round the wrist, a blindfold round the head): they enclose the part they
 # are on, so only the other parts count against them.

@@ -1,0 +1,42 @@
+# Take the Throne (clip takeTheThrone, legendary, the VIP's own). Reference notes.
+id = "takeTheThrone"
+item = "emote_take_the_throne"
+name = "Take the Throne"
+family = "prop"
+status = "drafted"
+uses = ["ChairThrone"]
+
+[origin]
+what = "The owner's brief (2026-12-01): a black throne rises from red smoke and you sit looking down on the room. Diavolo's own throne (Death Note's Light on his high chair, Kira enthroned)."
+recognisable = "A tall black throne coming up through red smoke, the body springing onto it, sat with the right arm along the rest, a fist at the cheek and the chin up, looking down."
+
+[source]
+url = ""
+title = "the owner's description; the sitting pose after Light's seated, chin-up shots in Death Note"
+kind = "the owner's brief"
+watched = "not watched frame by frame yet: the beats are keyed from the brief, to be checked against the renders"
+mirror = false
+
+[timing]
+length = 8.4
+fit = "One shot: smoke and the throne rising (0 to 1.8 s), the spring onto it (2.35 to 2.95), held and looking down (3 to 6.5), hops off as it sinks (6.95 to 8.4)."
+
+[face]
+key = ""
+
+[sound]
+cues = ["the owner's"]
+match = false
+
+[vfx]
+rung = 3
+ideas = ["red smoke boiling up round the spot", "a red-white star at the throne's crest as it arrives", "embers lifting off the stone while he sits", "full colour: it is a shop effect, no ink, no Trail"]
+
+[camera]
+showpiece = true
+
+[r6]
+notes = "A hop up to a 2.56-stud seat, then the R6 sit (legs out in front, torso upright); the right arm forward and down along the rest, the left fist propped at the cheek."
+
+[check]
+by = "drafted 2026-12-02: not built or checked yet"

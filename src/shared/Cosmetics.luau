@@ -969,6 +969,20 @@ Cosmetics.ITEMS = {
 		emote = "chairPerch",
 		added = "2026-10-14",
 	},
+	-- The VIP's own emote (plan 18, the owner 2026-12-01): free with the VIP pass, not for sale. `pass` lets the wheel's
+	-- client check count it too (Shared/EmoteWheel.owns).
+	{
+		id = "emote_take_the_throne",
+		kind = "emote",
+		category = "prop",
+		name = "Take the Throne",
+		blurb = "A black throne rises from red smoke. You sit and look down on the room.",
+		rarity = "legendary",
+		source = "vip",
+		emote = "takeTheThrone",
+		pass = "vip",
+		added = "2026-12-01",
+	},
 	{
 		id = "emote_two_finger_grip",
 		kind = "emote",

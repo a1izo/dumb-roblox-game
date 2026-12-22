@@ -106,6 +106,7 @@ local RUNG: { [string]: number } = {
 	blindfoldLift = 2,
 	blindfoldLiftUp = 2,
 	chairPerch = 2,
+	takeTheThrone = 3,
 	sugarTower = 2,
 	sugarTowerAdd = 2,
 	sugarTowerTopple = 2,

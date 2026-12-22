@@ -169,6 +169,23 @@ return {
 			},
 		},
 	},
+	-- the VIP's emote: Diavolo's own throne rises out of the floor (and sinks into it at the end), he springs onto it
+	takeTheThrone = {
+		camera = { move = "hero", at = 3.0 },
+		props = {
+			{
+				model = "ChairThrone",
+				size = 8.545,
+				stand = { shape = "Block", size = { 3.7, 8.545, 3.46 }, color = { 30, 21, 24 } },
+				mount = "floor",
+				at = { { p = { 0, 0, 0 } } },
+				show = 0.3,
+				rise = { depth = 9.2, time = 1.5 },
+				sink = { at = 7.0, time = 1.0 },
+				core = 11,
+			},
+		},
+	},
 	twoFingerGrip = {
 		props = {
 			{
@@ -849,6 +866,7 @@ return {
 	hairTwirl = { lowBody = true },
 	goalCelebration = { lowBody = true },
 	aceCrouch = { lowBody = true, camera = { move = "high", at = 1.6 } },
+	takeTheThrone = { lowBody = true, fx = 3 },
 	takeTheL = { lowBody = true },
 	-- New World (the owner's Q23): out of white, the figure resolving close on the bowed head; from the front-left as
 	-- the arms rise, tilting up after them; the flash as they are thrown wide open (spread out as in the anime, the
