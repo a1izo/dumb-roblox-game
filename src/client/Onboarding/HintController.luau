@@ -110,11 +110,16 @@ local function closes(key: Enum.KeyCode): boolean
 	return false
 end
 
+-- Whether a cutscene is on (Cinema.letterbox): a tip never covers one.
+local function inScene(): boolean
+	return Screens.hud:GetAttribute("Cinematic") == true
+end
+
 local function run()
 	running = true
 	while #queue > 0 do
 		-- Wait for full-screen overlays and for announcements to pass.
-		while Router.isBlocking() or Announcer.isShowing() do
+		while Router.isBlocking() or Announcer.isShowing() or inScene() do
 			task.wait(0.3)
 		end
 		local id = table.remove(queue, 1)
@@ -134,6 +139,16 @@ local function run()
 			local started = os.clock()
 			while not dismissed and Settings.get("hints") and not stale(id) and os.clock() - started < showTime do
 				task.wait(0.1)
+				-- (a cutscene began under it: gone for as long as it plays, its time to read not used up)
+				if inScene() then
+					local from = os.clock()
+					card.Visible = false
+					while inScene() and not stale(id) do
+						task.wait(0.1)
+					end
+					card.Visible = true
+					started += os.clock() - from
+				end
 				-- (moved aside when the vote opens under it, and back when it closes)
 				local now = leftPanel()
 				if now ~= beside then

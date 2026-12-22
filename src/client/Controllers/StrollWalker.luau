@@ -96,7 +96,8 @@ local function stop()
 	end
 	if w.humanoid.Parent then
 		w.humanoid:Move(Vector3.zero, false)
-		if w.humanoid.WalkSpeed == w.speed then
+		-- (near enough, not equal: Roblox keeps a pace such as 3.6 as 3.5999999)
+		if math.abs(w.humanoid.WalkSpeed - w.speed) < 0.01 then
 			w.humanoid.WalkSpeed = w.oldSpeed
 		end
 	end
