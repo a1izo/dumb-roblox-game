@@ -32,9 +32,10 @@ export type Built = { first: GuiButton?, note: string }
 
 local PACK_TEXT = 88 -- a pack's height round its picture and button
 local PACK_PICTURE = 112 -- a pack's picture, over its words
-local GIFT_PICTURE = 26
-local PASS_PAD = 26 -- a pass's height round its two buttons
-local BUTTONS = 0.44 -- the share of a pass's row its buttons take, on the right
+local GIFT_PICTURE = 22
+local PASS_PAD = 44 -- a pass's height round its two buttons (four lines of perks fit beside them)
+local PASS_PICTURE = 82
+local BUTTONS = 0.42 -- the share of a pass's row its buttons take, on the right
 local GAP = 6
 local GUTTER = 8 -- kept clear on the right for the scroll bar
 
@@ -172,14 +173,16 @@ local function foot(
 	return button
 end
 
--- The wrapped box at the left of a Gift button.
+-- The wrapped box before a Gift button's words.
 local function wrapped(button: GuiButton)
-	picture(Products.GIFT_PICTURE, GIFT_PICTURE, {
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 10, 0.5, 0),
-		ZIndex = button.ZIndex + 1,
-		Parent = button,
-	})
+	local label = button:FindFirstChild("Label", true)
+	if label then
+		picture(Products.GIFT_PICTURE, GIFT_PICTURE, {
+			LayoutOrder = 1,
+			ZIndex = button.ZIndex + 1,
+			Parent = label.Parent,
+		})
+	end
 end
 
 local function buildPacks(section: Section, order: number): GuiButton?
@@ -216,13 +219,16 @@ end
 local function buildPasses(section: Section, order: number, profile: any, rebuild: () -> ()): GuiButton?
 	local first: GuiButton? = nil
 	local grid = section("Passes", order, "Bought once, yours for good.")
-	local tall = 2 * T.touch + GAP -- (its picture is as tall as its two buttons)
-	cells(grid, 1, PASS_PAD + tall)
+	cells(grid, 1, PASS_PAD + 2 * T.touch + GAP)
 	for index, pass in ipairs(Products.PASSES) do
 		local mine = owns(profile, pass.key)
 		if shows(pass.id) or mine then
-			local holder = card(grid, index, pass.name, pass.perks, 1 - BUTTONS - 0.03, tall + T.space.m, 0)
-			picture(pass.picture, tall, { Parent = holder })
+			local holder = card(grid, index, pass.name, pass.perks, 1 - BUTTONS - 0.03, PASS_PICTURE + T.space.m, 0)
+			picture(pass.picture, PASS_PICTURE, {
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.fromScale(0, 0.5),
+				Parent = holder,
+			})
 			local gift = Products.gift(pass.key)
 			local waiting = if gift then tonumber((profile.giftsWaiting or {})[gift.key]) or 0 else 0
 			if mine then
