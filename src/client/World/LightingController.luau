@@ -58,6 +58,7 @@ local currentLook: LightingPresets.Look? = nil
 local defaultLatitude = Lighting.GeographicLatitude -- (the place's own, for every look that does not aim the sun)
 local flashing = false
 local debugKey: string? = nil -- "lobby", "meeting" or "map:<mapId>", set from the debug panel
+local heldMood: string? = nil -- a mood a cutscene holds over the phase's (LightingController.hold)
 local debugMood: string? = nil -- a phase id (or "OutroHand" / "OutroAgency"), from the debug panel
 local sceneKey: string? = nil -- a scene death playing on this screen (SceneDeaths): LightingPresets.scenes key
 local winner: string? = nil -- the winning side once the ending starts
@@ -260,6 +261,9 @@ local function moodName(): string
 	-- (a scene death keeps its own look: no phase lays its mood over it)
 	if sceneKey then
 		return "Scene"
+	end
+	if heldMood then
+		return heldMood
 	end
 	-- (the cutscene sets keep their own look: no phase lays its mood over them)
 	if currentVenue == "sets" then
@@ -524,7 +528,7 @@ local function builtMapId(): string?
 	return if type(id) == "string" then id else nil
 end
 
-local function update(force: boolean?)
+local function update(force: boolean?, cut: boolean?)
 	local position = focus()
 	local venue = if sceneKey then "scene" else Venues.at(position)
 	local mapId = if type(ClientState.public.mapId) == "string" then ClientState.public.mapId else nil
@@ -552,6 +556,7 @@ local function update(force: boolean?)
 	end
 	-- (a cut to the sets or back is a cut: the look changes with it, never blended across it)
 	local instant = currentKey == ""
+		or cut
 		or venue == "sets"
 		or currentVenue == "sets"
 		or venue == "scene"
@@ -609,6 +614,16 @@ end
 -- Manual's, Presentation/BookStage) checks it is still its own before clearing, so it never ends a scene death's look.
 function LightingController.currentScene(): string?
 	return sceneKey
+end
+
+-- A cutscene in the room lit by its own lamps holds a mood under them, on this screen, whatever the phase's is (the
+-- verdict's phase is almost black: Presenters/Verdict); nil gives the phase's back. A cut, never a blend.
+function LightingController.hold(name: string?)
+	if heldMood == name then
+		return
+	end
+	heldMood = name
+	update(true, true)
 end
 
 -- Debug panel: forces a lighting preset (nil to follow the camera again).

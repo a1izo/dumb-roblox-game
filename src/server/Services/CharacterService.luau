@@ -463,6 +463,11 @@ local function keepOwnLook(player: Player, character: Model)
 			item.CanTouch = false
 		end
 	end
+	-- (it is nobody: a copy that kept a body's tags was taken for the body itself, so a bot stood in a cutscene in its
+	-- own clothes while its real body showed behind it, 2026-12-22)
+	for _, tag in ipairs(copy:GetTags()) do
+		copy:RemoveTag(tag)
+	end
 	copy.Name = tostring(player.UserId)
 	local old = folder:FindFirstChild(copy.Name)
 	if old then

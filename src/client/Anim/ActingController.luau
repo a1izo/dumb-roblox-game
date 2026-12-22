@@ -175,7 +175,8 @@ end
 local function onVerdict(cue)
 	local climax = tonumber(cue.data.climax) or 0
 	local character = characterOf(tonumber(cue.data.removedUserId))
-	if climax <= 0 or not character then
+	-- (the scene acts it out on doubles: Presenters/Verdict)
+	if climax <= 0 or not character or type(cue.data.shot) == "string" then
 		return
 	end
 	local wait = cue.at + climax - now()

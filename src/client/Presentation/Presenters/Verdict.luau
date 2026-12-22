@@ -14,6 +14,7 @@ local Glitch = require(script.Parent.Parent.Parent.UI.Core.Glitch)
 local Motion = require(script.Parent.Parent.Parent.UI.Core.Motion)
 local Screens = require(script.Parent.Parent.Parent.UI.Screens)
 local Sfx = require(script.Parent.Parent.Parent.Audio.Sfx)
+local LightingController = require(script.Parent.Parent.Parent.World.LightingController)
 local Cinema = require(script.Parent.Parent.Cinema)
 local ShotPlayer = require(script.Parent.Parent.ShotPlayer)
 
@@ -149,6 +150,7 @@ return function(cue)
 	local over = false
 	if staged then
 		task.spawn(function()
+			LightingController.hold("VoteOut")
 			ShotPlayer.play(data.shot, {
 				at = cue.at,
 				cast = if type(data.cast) == "table" then data.cast else {},
@@ -156,6 +158,7 @@ return function(cue)
 					return if key == "result" then secret() else nil
 				end,
 			})
+			LightingController.hold(nil)
 			over = true
 		end)
 	end

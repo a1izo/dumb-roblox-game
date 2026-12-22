@@ -868,6 +868,19 @@ LightingPresets.moods = {
 		fill = 0.04,
 		vignette = 1,
 	}),
+	-- (the room under the lamps of someone voted out: the shot VoteOut, held by Presenters/Verdict)
+	VoteOut = mood({
+		exposure = 0.15,
+		brightness = 0.7,
+		ambient = 0.7,
+		saturation = -0.2,
+		contrast = 0.1,
+		tint = rgb(205, 222, 255),
+		tintAmount = 0.35,
+		key = 0.9,
+		fill = 0.3,
+		vignette = 0.7,
+	}),
 	OutroHand = mood({
 		exposure = -0.8,
 		brightness = 0.2,

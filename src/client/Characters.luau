@@ -20,7 +20,7 @@ function Characters.byUserId(userId: number?): Model?
 	end
 	if userId < 0 then
 		for _, model in ipairs(CollectionService:GetTagged(Characters.BOT_TAG)) do
-			if model:IsA("Model") and model:GetAttribute("BotUserId") == userId and model.Parent then
+			if model:IsA("Model") and model:GetAttribute("BotUserId") == userId and model:IsDescendantOf(workspace) then
 				return model
 			end
 		end
