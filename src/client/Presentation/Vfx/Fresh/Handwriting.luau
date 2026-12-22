@@ -9,7 +9,7 @@
 --   break-up 2.55 to 3.15 s it burns from the first letter to the last: each piece flushes orange and goes, an ember off it
 --   residue  the embers drifting up for a second or more
 --
--- Parts (two per piece of line, up to 130 pieces), one emitter for the embers, Small.tap's few for the full stop, one light on the
+-- Parts (two per piece of line, up to 190 pieces), one emitter for the embers, Small.tap's few for the full stop, one light on the
 -- finger. Reduce motion: no loops of the line bouncing, it appears along the finger's path and fades out whole, no flash. Low
 -- graphics (`particles = false`): the line without its glow, no embers.
 
@@ -33,9 +33,9 @@ export type Options = {
 
 export type Handle = { stop: () -> (), destroy: () -> () }
 
-local MOST = 130 -- pieces of line
+local MOST = 190 -- pieces of line
 local STEP = 0.07 -- studs the point moves before another piece is laid
-local THICK = 0.085
+local THICK = 0.06
 local BURN = 0.6 -- seconds from the first piece burning to the last
 local EMBER = Color3.fromRGB(255, 128, 40)
 
@@ -113,11 +113,11 @@ function Handwriting.write(root: BasePart, arm: BasePart, options: Options?): Ha
 			return at
 		end
 		local frame = root.CFrame
-		local beat = u * math.pi * 2 * 7
-		local tall = 0.2 + 0.17 * math.abs(math.sin(u * 11.3)) + (if math.sin(u * 19.7) > 0.8 then 0.2 else 0)
+		local beat = u * math.pi * 2 * 6
+		local tall = 0.26 + 0.2 * math.abs(math.sin(u * 11.3)) + (if math.sin(u * 19.7) > 0.8 then 0.28 else 0)
 		local swell = math.min(1, u * 8) * math.min(1, (1 - u) * 8)
 		return at
-			+ frame.RightVector * (math.sin(beat) * 0.17 + (u - 0.5) * 1.5) * swell
+			+ frame.RightVector * (math.sin(beat) * 0.2 * swell + (u - 0.5) * 3)
 			+ frame.UpVector * (-math.cos(beat) + 0.3) * tall * swell
 	end
 
@@ -132,10 +132,10 @@ function Handwriting.write(root: BasePart, arm: BasePart, options: Options?): Ha
 			return
 		end
 		travelled += moved
-		local core = segment(previous, at, THICK, ramp[1], 1)
+		local core = segment(previous, at, THICK, ramp[1]:Lerp(ramp[2], 0.5), 1)
 		local glow: Part? = nil
 		if particles then
-			glow = segment(previous, at, THICK * 2.8, ramp[2], 0.3)
+			glow = segment(previous, at, THICK * 2.6, ramp[2], 0.16)
 		end
 		table.insert(pieces, { core = core, glow = glow, at = Clock.now(), gone = false })
 		last = at
@@ -160,7 +160,8 @@ function Handwriting.write(root: BasePart, arm: BasePart, options: Options?): Ha
 		local camera = workspace.CurrentCamera
 		local toward = if camera then (camera.CFrame.Position - at).Unit else root.CFrame.LookVector
 		-- (the pen is lifted, drawn across and jabbed in: the dot stands where the finger is then)
-		local spot = tip.WorldPosition + toward * 0.05
+		-- (at the end of the line, a little on from its last letter)
+		local spot = at + root.CFrame.RightVector * 0.35 - Vector3.new(0, 0.2, 0) + toward * 0.05
 		local dot = C.part({
 			name = "DGWritingStop",
 			shape = Enum.PartType.Ball,
@@ -257,7 +258,7 @@ function Handwriting.write(root: BasePart, arm: BasePart, options: Options?): Ha
 				for _, piece in ipairs(pieces) do
 					piece.core.Transparency = u
 					if piece.glow then
-						piece.glow.Transparency = 0.7 + 0.3 * u
+						piece.glow.Transparency = 0.84 + 0.16 * u
 					end
 				end
 				for _, dot in ipairs(stamps) do

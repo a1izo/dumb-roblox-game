@@ -72,7 +72,7 @@ function Fists.fists(character: Model, root: BasePart, options: Options?): Handl
 					name = "DGFist",
 					size = piece.size,
 					cframe = root.CFrame,
-					colour = if i > 1 and i < 6 then ramp[1] else ramp[2],
+					colour = if i > 1 and i < 6 then ramp[1]:Lerp(ramp[2], 0.6) else ramp[2],
 					transparency = 1,
 				})
 			)
@@ -93,7 +93,7 @@ function Fists.fists(character: Model, root: BasePart, options: Options?): Handl
 			name = "DGFistCrack",
 			tex = "VfxGlint",
 			ramp = hot,
-			size = C.size("VfxGlint", 1.5, { { 0, 0 }, { 0.3, 1.5 }, { 1, 0 } }),
+			size = C.size("VfxGlint", 1.1, { { 0, 0 }, { 0.3, 1.1 }, { 1, 0 } }),
 			alpha = { { 0, 0 }, { 0.5, 0.2 }, { 1, 1 } },
 			life = 0.55,
 			rot = { 0, 90 },

@@ -231,12 +231,12 @@ function Stand.stand(character: Model, root: BasePart, options: Options?): Handl
 			if piece.limb then
 				piece.part.CFrame = piece.limb.CFrame * piece.offset
 			end
-			piece.part.Transparency = 1 - (1 - piece.clear) * 0.55 * fade
+			piece.part.Transparency = 1 - (1 - piece.clear) * 0.62 * fade
 		end
 		for _, decal in ipairs(decals) do
-			decal.Transparency = 1 - 0.55 * fade
+			decal.Transparency = 1 - 0.62 * fade
 		end
-		wash.FillTransparency = 1 - 0.55 * fade
+		wash.FillTransparency = 1 - 0.24 * fade
 		wash.OutlineTransparency = 1 - 0.9 * fade
 		if sparks and fade > 0.8 and not leaving then
 			owed += 6 * dt * Emit.share()

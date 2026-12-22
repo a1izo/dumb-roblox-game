@@ -149,7 +149,22 @@ function Gaze.play(character: Model, options: Options): () -> ()
 	local clear = true -- nothing stands between the viewer and the head
 	local sight = RaycastParams.new()
 	sight.FilterType = Enum.RaycastFilterType.Exclude
-	sight.FilterDescendantsInstances = { character }
+	sight.FilterDescendantsInstances = { character, workspace.CurrentCamera :: Instance }
+	-- Can the viewer see `to`? (what is see-through, a map's unseen walls above all, does not count)
+	local function sees(from: Vector3, to: Vector3): boolean
+		local at = from
+		for _ = 1, 6 do
+			local hit = workspace:Raycast(at, (to - at) * 0.97, sight)
+			if not hit then
+				return true
+			end
+			if hit.Instance.Transparency < 0.8 then
+				return false
+			end
+			at = hit.Position + (to - from).Unit * 0.1
+		end
+		return true
+	end
 	local function apply()
 		local open = lit * toward
 		eyes.Enabled = open > 0.01
@@ -177,7 +192,7 @@ function Gaze.play(character: Model, options: Options): () -> ()
 			local face = head.CFrame.LookVector * 0.6 + head.CFrame.UpVector * 0.05
 			local way = camera.CFrame.Position - (head.Position + face)
 			eyes.StudsOffsetWorldSpace = face
-			clear = workspace:Raycast(camera.CFrame.Position, -way * 0.95, sight) == nil
+			clear = sees(camera.CFrame.Position, head.Position + face)
 			local facing = math.clamp((head.CFrame.LookVector:Dot(way.Unit) - 0.1) / 0.3, 0, 1)
 			toward = if clear then facing else 0
 			apply()

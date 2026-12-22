@@ -9,7 +9,7 @@
 --   break-up it snaps shut, first flat to a slit, then to nothing, with a white glint where it was
 --   residue  a few stars left drifting down
 --
--- Parts: two discs and up to thirty-two stars; emitters for the clouds and the sparks. The window faces the viewer and stands on
+-- One round sign and up to thirty-two stars; emitters for the clouds and the sparks. The window faces the viewer and stands on
 -- the far side of the body, so it never covers you. Reduce motion: it fades in and out, no flare, no punch. Low graphics
 -- (`particles = false`): the window and twelve stars.
 
@@ -90,22 +90,34 @@ function Void.void(root: BasePart, eyes: { BasePart }, options: Options?): Handl
 		local right = flat:Cross(Vector3.yAxis).Unit
 		local up = Vector3.yAxis
 		local front = -flat
-		local facing = CFrame.fromMatrix(centre, front, up, front:Cross(up))
-		local function disc(name: string, colour: Color3, material: Enum.Material, offset: number): Part
-			local p = C.part({
-				name = name,
-				shape = Enum.PartType.Cylinder,
-				size = Vector3.new(0.08, 0.1, 0.1),
-				cframe = facing + front * offset,
-				colour = colour,
-				transparency = 1,
-				material = material,
-			})
-			table.insert(made, p)
-			return p
+		-- (a round sign that faces the viewer: a cylinder of this size shows its flat sides round the rim)
+		local plane = Emit.point(centre)
+		table.insert(made, plane)
+		local sign = Instance.new("BillboardGui")
+		sign.Name = "DGVoid"
+		sign.Adornee = plane
+		sign.LightInfluence = 0
+		sign.MaxDistance = 200
+		sign.Size = UDim2.fromScale(0.1, 0.1)
+		sign:SetAttribute("DGEmote", true)
+		sign.Parent = plane
+		local function round(across: number, colour: Color3, z: number): Frame
+			local disc = Instance.new("Frame")
+			disc.BorderSizePixel = 0
+			disc.BackgroundColor3 = colour
+			disc.BackgroundTransparency = 1
+			disc.AnchorPoint = Vector2.new(0.5, 0.5)
+			disc.Position = UDim2.fromScale(0.5, 0.5)
+			disc.Size = UDim2.fromScale(across, across)
+			disc.ZIndex = z
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(1, 0)
+			corner.Parent = disc
+			disc.Parent = sign
+			return disc
 		end
-		local rim = disc("DGVoidRim", ramp[2], Enum.Material.Neon, -0.08)
-		local deep = disc("DGVoid", Color3.fromRGB(4, 5, 14), Enum.Material.SmoothPlastic, 0)
+		local rim = round(1, ramp[2], 1)
+		local deep = round(0.95, Color3.fromRGB(4, 5, 14), 2)
 		local stars: { Star } = {}
 		for i = 1, if particles then 32 else 12 do
 			local r = math.sqrt(random:NextNumber()) * (ACROSS / 2 - 0.3)
@@ -191,18 +203,15 @@ function Void.void(root: BasePart, eyes: { BasePart }, options: Options?): Handl
 						if glints and not still then
 							glints:Emit(1)
 						end
-						rim.Transparency = 1
-						deep.Transparency = 1
+						rim.BackgroundTransparency = 1
+						deep.BackgroundTransparency = 1
 					end
 				end
 				if not shut then
-					-- (a Cylinder's cross-section is its smaller of Y and Z, so it stays round: the slit is the disc shrinking)
-					local d = math.max(0.1, ACROSS * math.min(wide, tall))
 					local flatten = math.max(0.03, tall)
-					rim.Size = Vector3.new(0.08, d * 1.07, d * 1.07)
-					deep.Size = Vector3.new(0.08, d, d)
-					rim.Transparency = 1 - 0.9 * solid
-					deep.Transparency = 1 - solid
+					sign.Size = UDim2.fromScale(ACROSS * 1.05 * wide, ACROSS * 1.05 * tall)
+					rim.BackgroundTransparency = 1 - solid
+					deep.BackgroundTransparency = 1 - solid
 					for i, star in ipairs(stars) do
 						local turn = if still then 0 else t * 0.22
 						local x = star.x * math.cos(turn) - star.y * math.sin(turn)

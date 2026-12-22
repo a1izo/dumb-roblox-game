@@ -169,6 +169,7 @@ function Sunrise.play(character: Model, options: Options): () -> ()
 	sun.Adornee = hang
 	sun.AlwaysOnTop = false
 	sun.LightInfluence = 0
+	sun.Brightness = 1.25
 	sun.MaxDistance = 300
 	sun.Size = UDim2.fromScale(1, 1)
 	sun:SetAttribute("DGEmote", true)
@@ -188,7 +189,7 @@ function Sunrise.play(character: Model, options: Options): () -> ()
 	round.Parent = disc
 	local warm = Instance.new("UIGradient")
 	warm.Rotation = 90
-	warm.Color = ColorSequence.new(Color3.fromRGB(255, 196, 64), Color3.fromRGB(255, 112, 12))
+	warm.Color = ColorSequence.new(Color3.fromRGB(255, 158, 34), Color3.fromRGB(255, 74, 0))
 	warm.Parent = disc
 	-- (its glow is added light, which the grade cannot drain: a low one at the dawn, a wide one from the rise on)
 	local function shine(from: number, seconds: number, across: number)
@@ -203,8 +204,8 @@ function Sunrise.play(character: Model, options: Options): () -> ()
 				speed = 0.001,
 				locked = true,
 				light = 1,
-				bright = 1.5,
-				z = -3,
+				bright = 2,
+				z = -0.5,
 			})
 			table.insert(stops, stop)
 			at(seconds, stop)
