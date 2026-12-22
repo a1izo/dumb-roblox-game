@@ -255,16 +255,18 @@ def make():
                   shake=0.2, seed=7, ease_move=False)
 
     shot.grade = (0.0, -0.3, 0.0, (244, 247, 255))
+    # (a lamp behind a body lights its front too in the game: this one is weak, and the glow in the fog, Frost.luau, makes
+    # the black shape. Each comes on a moment before its cut: a lamp takes a few frames to be there)
     # one cold light low behind them, and only enough in front to find a face; all of it goes with the night
     night = (0.0, DAWN)
     cold = (150, 190, 255)
-    shot.light("spot", by(s1, -34.0, -5.0, 8.0), by(s1, 0, 0, 2.5), color=cold, brightness=9.0, range=60, angle=60, show=(0.0, 4.2))
-    shot.light("spot", by(s1, 6.5, -5.5, 6.5), by(s1, 0, 0, 3.8), color=cold, brightness=1.6, range=20, angle=50, shadows=False, show=(2.6, 5.3))
-    shot.light("spot", by(s1, -10.0, 4.0, 8.0), by(s1, 5.0, 0, 0), color=cold, brightness=1.6, range=34, angle=70, show=(4.2, 5.3))
-    shot.light("spot", by(s2, -18.0, -3.5, 8.0), by(s2, 0, 0, 3.0), color=cold, brightness=8.0, range=44, angle=70, show=(5.3, DAWN))
-    shot.light("spot", by(s2, 9.0, 6.0, 7.0), by(s2 + 2, 0, 0, 3.6), color=cold, brightness=2.2, range=26, angle=60, shadows=False, show=(5.3, 6.9))
-    shot.light("spot", by(0, 3.0, -5.5, 5.5), by(0, 0, 0.3, 0.0), color=cold, brightness=1.1, range=16, angle=60, show=(6.9, 8.2))
-    shot.light("spot", by(s2, 5.5, 4.6, 6.2), by(s2, 0, 0, 4.2), color=cold, brightness=2.0, range=14, angle=46, shadows=False, show=(8.2, night[1]))
+    shot.light("spot", by(s1, -34.0, -5.0, 8.0), by(s1, 0, 0, 2.5), color=cold, brightness=2.2, range=60, angle=60, show=(0.0, 4.2))
+    shot.light("spot", by(s1, 6.5, -5.5, 6.5), by(s1, 0, 0, 3.8), color=cold, brightness=0.8, range=20, angle=50, shadows=False, show=(2.55, 4.2))
+    shot.light("spot", by(s1, -10.0, 4.0, 8.0), by(s1, 5.0, 0, 0), color=cold, brightness=1.6, range=34, angle=70, show=(4.12, 5.3))
+    shot.light("spot", w(4.4, 8.0, 18.0), by(s2, 0, 0, 3.0), color=cold, brightness=2.4, range=44, angle=70, show=(5.22, DAWN))
+    shot.light("spot", by(s2, 9.0, 6.0, 7.0), by(s2 + 2, 0, 0, 3.6), color=cold, brightness=1.5, range=26, angle=60, shadows=False, show=(5.22, 6.9))
+    shot.light("spot", by(0, 3.0, -5.5, 5.5), by(0, 0, 0.3, 0.0), color=cold, brightness=0.9, range=16, angle=60, show=(6.82, 8.2))
+    shot.light("spot", by(s2, 5.5, 4.6, 6.2), by(s2, 0, 0, 4.2), color=cold, brightness=2.0, range=14, angle=46, shadows=False, show=(8.12, night[1]))
 
     shot.event(0.0, "sfx", slot="gameDiveWind")
     for t in (0.5, 1.35, 2.2, 2.95, 3.6, 4.5, 5.5, 6.05, 6.6, 8.35):

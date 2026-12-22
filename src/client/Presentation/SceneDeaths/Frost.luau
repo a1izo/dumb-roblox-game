@@ -16,7 +16,7 @@ local SHOT = "DeathFrost"
 -- (as in death_frost.py: where the set stands in its import, when the prints are first seen, when morning comes, the
 -- ring's radius, how far apart its prints lie and how far to the side of the way)
 local CELL = Vector3.new(7000, 0, 0)
-local SEEN, DAWN, NAMED = 4.15, 9.4, 11.6
+local BESIDE, SEEN, DAWN, NAMED = 2.6, 4.2, 9.4, 11.6
 local RING, STEP, SIDE = 13, 1.2, 0.42
 
 local COLD = Color3.fromRGB(170, 204, 255)
@@ -113,22 +113,47 @@ local function weather(ctx)
 		lit = 0.7,
 		rate = 14,
 	}, 0, DAWN)
-	-- the light in the fog behind them (the shot's lamps stand in the same two places)
+	-- the light in the fog behind them, where each shot's lamp stands; there and gone with its cut
 	for _, glow in ipairs({
-		{ Vector3.new(14, 7.5, 39), 0, SEEN },
-		{ Vector3.new(4.4, 8, 18), SEEN, DAWN },
+		{ at = Vector3.new(-25.3, 8, 32.7), from = 0, to = BESIDE, size = 20 },
+		{ at = Vector3.new(14, 7.5, 39), from = BESIDE, to = SEEN, size = 26 },
+		{ at = Vector3.new(4.4, 8, 18), from = SEEN, to = DAWN, size = 26 },
 	}) do
-		SceneDeaths.emit(ctx, glow[1], Vector3.new(0.2, 0.2, 0.2), {
+		local emitter = SceneDeaths.emit(ctx, glow.at, Vector3.new(0.2, 0.2, 0.2), {
 			tex = "VfxGlow",
 			color = COLD,
-			size = { { 0, 26 }, { 1, 26 } },
-			alpha = { { 0, 1 }, { 0.2, 0.62 }, { 0.8, 0.62 }, { 1, 1 } },
+			size = glow.size,
+			alpha = 0.66,
 			life = { 1, 1 },
 			speed = { 0, 0 },
 			light = 1,
 			lit = 0,
 			rate = 4,
-		}, glow[2], glow[3])
+		}, glow.from, glow.to)
+		ctx:at(glow.from, function()
+			emitter:Emit(4)
+		end)
+		ctx:at(glow.to, function()
+			emitter:Clear()
+		end)
+	end
+	-- the morning's haze behind the trees (a sky takes a moment to load, and the cut to morning cannot wait for it)
+	for _, side in ipairs({
+		{ Vector3.new(0, 60, 150), Vector3.new(420, 160, 1) },
+		{ Vector3.new(-150, 60, 0), Vector3.new(1, 160, 420) },
+	}) do
+		local haze = ctx:part({
+			size = side[2],
+			at = side[1],
+			color = Color3.fromRGB(176, 186, 200),
+			glow = true,
+			alpha = 1,
+			name = "Haze",
+			cast = false,
+		})
+		ctx:at(DAWN, function()
+			haze.Transparency = 0
+		end)
 	end
 end
 
