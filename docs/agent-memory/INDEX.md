@@ -189,3 +189,4 @@
 - [Scene lamps and jumps](scene-lamps-and-jumps.md) — shadowed scene lamps about 3x dimmer in the game, the war room's balcony, bodies that jump on a cut, holding the room's light in the dark phases
 - [Dark skin goes black](dark-skin-goes-black.md): the grade's contrast crushes brown skin to pure black in dark rooms; check every new shot with Bot5
 - [Always test a death as the dead player too](own-death-scene.md): the scene, the camera and the name on the victim's own screen; how a death scene ends
+- [Sword duels](sword-duels.md): posing two fighters with duel.py, and a blade's arc made of small beams, not one big slash

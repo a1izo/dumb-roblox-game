@@ -61,3 +61,4 @@ The nine modules above and their parts of `scene_actors.py`, the Scenes venue's 
 
 | Date | Who | What |
 |---|---|---|
+| 2026-12-22 | a1izo coordinator | Let's dance!, first piece, on `claude/partner-plans`, waits for the owner's yes. A duel at sunset after the end of the Jetstream Sam fight in Metal Gear Rising: blades locked, two hits, blue slow motion with the sign for a cut, the cut, "Play time's over.", run through, one knee under a pale gold sky with the name beside them (16.4 s). Shot `DeathSam`, notes in `art/refs/cinema/DeathSam.toml`, fighters posed by the new `art/scripts/cinema/duel.py`. Seen in the game from real deaths: a bot with brown skin and the player themself. Specs 636 passed, 0 failed. |

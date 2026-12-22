@@ -215,7 +215,7 @@ def make():
     # J: the two of them against the sky
     framing.dolly(shot, OUT, FAR, w(-9.0, 0.7, 1.0), w(-8.6, 0.6, 1.4), w(0, 3.9, 3.5), w(0, 3.7, 3.7), fov0=44, fov1=44, shake=0.5, seed=10)
     # K: small
-    framing.dolly(shot, FAR, LENGTH, w(-17, 0.6, -6.0), w(-18.5, 0.7, -6.6), w(0, 5.6, -0.9), w(0, 6.2, -1.0), fov0=36, fov1=36, shake=0.2, seed=11, ease_move=False)
+    framing.dolly(shot, FAR, LENGTH, w(-17, 0.6, -6.0), w(-18.5, 0.7, -6.6), w(0, 5.6, -3.1), w(0, 6.2, -3.2), fov0=36, fov1=36, shake=0.2, seed=11, ease_move=False)
 
     shot.event(0.0, "sfx", slot="mapWindWaste")
     shot.line(0.75, "Just getting started.", hold=0.4)
