@@ -10,7 +10,7 @@ A 0.0-3.5   From the screen, looking back at the table: everybody reads the vote
 B 3.5-5.4   What that one sees: the lamp comes on, every face across the table is on us. An arm comes up, straight at the lens,
             and stays. Then another.
 C 5.4-6.7   Their face: right, left, back into the chair.
-D 6.7-7.8   From the ceiling: the table is a clock face and every hand on it points at one chair. The two beside them last.
+D 6.7-7.8   High over the far side: the whole table, and every arm at it on one chair. The two beside them last.
 E 7.8-8.95  Past the neighbour's arm: they stand, both fists on the wood.
 F 8.95      From the middle of the table: the head says no. Nobody moves.
   9.75      The lamp goes out. When it comes back the chair is empty and still turning. The arms have not come down.
@@ -169,18 +169,22 @@ def make():
     framing.dolly(shot, 0.0, LAMP, (4.4, 5.4, -14.0), (3.0, 5.2, -11.6), (1.2, 4.5, 8.0), (2.0, 4.5, 8.0), fov0=34, fov1=31, shake=0.5, seed=1, cut=False)
     framing.dolly(shot, LAMP, 5.4, (6.5, 4.9, 0.3), (-0.5, 4.7, 0.2), (-19.9, 4.5, 0.0), (-19.9, 4.5, 0.0), fov0=30, fov1=28, shake=0.5, seed=2)
     framing.dolly(shot, 5.4, 6.7, (11.6, 4.5, 1.5), (12.3, 4.5, 1.2), (19.8, 4.45, 0.0), (19.8, 4.5, 0.0), fov0=30, fov1=27, shake=0.7, seed=3)
-    framing.dolly(shot, 6.7, 7.8, (13.4, 16.4, 0.1), (14.2, 15.4, 0.1), (16.6, 3.0, 0.0), (17.4, 3.0, 0.0), fov0=74, fov1=70, shake=0.3, seed=4)
+    framing.dolly(shot, 6.7, 7.8, (-15.0, 15.6, 0.1), (-12.0, 14.8, 0.1), (7.5, 1.5, 0.0), (8.5, 1.8, 0.0), fov0=68, fov1=64, shake=0.3, seed=4)
     framing.dolly(shot, 7.8, 8.95, (13.4, 5.5, 13.4), (13.0, 5.4, 12.6), (17.4, 4.3, 0.0), (16.6, 4.2, 0.0), fov0=40, fov1=37, shake=1.0, seed=5)
     framing.dolly(shot, 8.95, LENGTH, (3.4, 5.9, 0.6), (4.3, 5.8, 0.4), (17.2, 4.0, 0.0), (17.8, 4.0, 0.0), fov0=42, fov1=39, shake=0.5, seed=6)
 
     # ---- light: the screen's cold while they read; then one lamp over one chair, and what falls off it on the hands round it
     shot.grade = (0.18, -0.05, 0.0, (238, 240, 252))
-    shot.light("spot", (0.0, 10.5, -26.5), (2.0, 3.6, 3.0), color=(176, 204, 255), brightness=1.5, range=52, angle=80, shadows=False, show=(0.0, LAMP))
+    shot.light("spot", (0.0, 10.5, -26.5), (2.0, 3.6, 3.0), color=(176, 204, 255), brightness=3.2, range=56, angle=84, shadows=False, show=(0.0, LAMP))
     for a, b in ((LAMP, OFF), (ON, LENGTH)):
-        shot.light("spot", (17.0, 14.0, 0.0), (17.6, 2.0, 0.0), color=(255, 232, 196), brightness=2.0, range=26, angle=62, show=(a, b))
-        shot.light("spot", (3.0, 12.0, 0.0), (17.0, 4.0, 0.0), color=(255, 226, 190), brightness=0.8, range=34, angle=100, shadows=False, show=(a, b))
+        shot.light("spot", (17.0, 14.0, 0.0), (17.6, 2.0, 0.0), color=(255, 232, 196), brightness=3.2, range=26, angle=66, show=(a, b))
+        shot.light("spot", (3.0, 12.0, 0.0), (17.0, 4.0, 0.0), color=(255, 226, 190), brightness=1.5, range=36, angle=110, shadows=False, show=(a, b))
         shot.light("spot", (9.0, 9.0, 11.0), (16.2, 4.0, 0.0), color=(255, 226, 190), brightness=0.7, range=26, angle=50, shadows=False, show=(a, b))
         shot.light("spot", (26.0, 9.0, 0.0), (6.0, 3.6, 0.0), color=(150, 184, 255), brightness=0.7, range=46, angle=110, shadows=False, show=(a, b))
+
+    # the ones across, who raise the first arm at us; and the whole table for the one look down at it
+    shot.light("spot", (-7.0, 9.5, 0.0), (-19.6, 3.8, 0.0), color=(255, 226, 190), brightness=1.5, range=24, angle=95, shadows=False, show=(LAMP, 5.4))
+    shot.light("spot", (0.0, 16.0, 0.0), (0.5, 0.0, 0.0), color=(255, 226, 190), brightness=1.7, range=34, angle=125, shadows=False, show=(6.7, 7.8))
 
     # ---- the beats ----
     shot.event(CLIMAX, "sfx", slot="gavel")
