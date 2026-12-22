@@ -342,13 +342,13 @@ def make(kind):
         shot.event(10.3, "sfx", slot="gameWrong")
 
     # ---- light: one hard white from above the table onto the place, a cold edge from behind, the red of the case wall low
-    # (2026-12-22, set by eye in the game: at a third of this the suits were pure black and nobody could see whose arm was whose)
+    # (2026-12-22, set by eye in the game: at a third of this the suits were pure black and nobody could see whose arm was whose;
+    # the painted suit of the same day is grey, not black, so everything came down again by two thirds)
     shot.grade = (0.15, 0.0, 0.0, (240, 240, 250))
-    shot.light("spot", (8.5, 13.5, 1.5), (15.8, 3.4, 0.0), color=(255, 236, 206), brightness=2.6, range=30, angle=66)
-    shot.light("point", (7.5, 6.5, 0.0), color=(255, 226, 196), brightness=0.35, range=24, shadows=False)
-    shot.light("spot", (25.0, 11.0, -7.0), (16.5, 4.0, 0.0), color=(150, 190, 255), brightness=3.4, range=28, angle=80, shadows=False)
-    shot.light("spot", (25.0, 11.0, 7.0), (16.5, 4.0, 0.0), color=(170, 200, 255), brightness=2.0, range=28, angle=80, shadows=False)
-    shot.light("point", (27.0, 5.0, 0.0), color=(255, 64, 48), brightness=1.1, range=16, shadows=False)
+    shot.light("spot", (8.5, 13.5, 1.5), (15.8, 3.4, 0.0), color=(255, 236, 206), brightness=0.85, range=30, angle=66)
+    shot.light("spot", (25.0, 11.0, -7.0), (16.5, 4.0, 0.0), color=(150, 190, 255), brightness=1.3, range=28, angle=80, shadows=False)
+    shot.light("spot", (25.0, 11.0, 7.0), (16.5, 4.0, 0.0), color=(170, 200, 255), brightness=0.8, range=28, angle=80, shadows=False)
+    shot.light("point", (27.0, 5.0, 0.0), color=(255, 64, 48), brightness=0.8, range=16, shadows=False)
 
     # ---- the beats ----
     shot.event(GRAB, "sfx", slot="gameThrow")

@@ -10,11 +10,10 @@ return {
 	skippable = false,
 	grade = { contrast = 0.15, saturation = 0, brightness = 0, tint = { 240, 240, 250 } },
 	lights = {
-		{ kind = "spot", p = { 8.5, 13.5, 1.5 }, aim = { 15.8, 3.4, 0 }, color = { 255, 236, 206 }, brightness = 2.6, range = 30, angle = 66, shadows = true, show = { 0, 10.8 } },
-		{ kind = "point", p = { 7.5, 6.5, 0 }, color = { 255, 226, 196 }, brightness = 0.35, range = 24, angle = 45, shadows = false, show = { 0, 10.8 } },
-		{ kind = "spot", p = { 25, 11, -7 }, aim = { 16.5, 4, 0 }, color = { 150, 190, 255 }, brightness = 3.4, range = 28, angle = 80, shadows = false, show = { 0, 10.8 } },
-		{ kind = "spot", p = { 25, 11, 7 }, aim = { 16.5, 4, 0 }, color = { 170, 200, 255 }, brightness = 2, range = 28, angle = 80, shadows = false, show = { 0, 10.8 } },
-		{ kind = "point", p = { 27, 5, 0 }, color = { 255, 64, 48 }, brightness = 1.1, range = 16, angle = 45, shadows = false, show = { 0, 10.8 } },
+		{ kind = "spot", p = { 8.5, 13.5, 1.5 }, aim = { 15.8, 3.4, 0 }, color = { 255, 236, 206 }, brightness = 0.85, range = 30, angle = 66, shadows = true, show = { 0, 10.8 } },
+		{ kind = "spot", p = { 25, 11, -7 }, aim = { 16.5, 4, 0 }, color = { 150, 190, 255 }, brightness = 1.3, range = 28, angle = 80, shadows = false, show = { 0, 10.8 } },
+		{ kind = "spot", p = { 25, 11, 7 }, aim = { 16.5, 4, 0 }, color = { 170, 200, 255 }, brightness = 0.8, range = 28, angle = 80, shadows = false, show = { 0, 10.8 } },
+		{ kind = "point", p = { 27, 5, 0 }, color = { 255, 64, 48 }, brightness = 0.8, range = 16, angle = 45, shadows = false, show = { 0, 10.8 } },
 	},
 	camera = {
 		t = { 0, 0.133, 0.267, 0.5, 0.8, 1.467, 1.767, 1.9, 2.033, 2.167, 2.299, 2.3, 2.433, 2.633, 2.833, 3.233, 3.367, 3.567, 3.699, 3.7, 3.833, 3.967, 4.1, 4.433, 4.6, 4.733, 4.849, 4.867, 5, 5.133, 5.267, 5.6, 5.733, 5.867, 5.999, 6, 6.2, 6.4, 7, 7.233, 7.433, 7.619, 7.633, 7.767, 7.9, 8.033, 8.167, 8.3, 8.433, 8.8, 9.067, 9.2, 9.333, 9.467, 9.6, 9.7, 9.799, 9.8, 9.867, 9.933, 10, 10.067, 10.133, 10.2, 10.4, 10.467, 10.533, 10.6, 10.667, 10.733, 10.8 },

@@ -6,7 +6,7 @@ each one, the camera, the effects, and how an emote is made and checked. Rebuilt
 
 ## What there is
 
-68 emotes: 11 that everyone has and 57 from the shop.
+69 emotes: 11 that everyone has and 58 from the shop.
 
 | Family | Emotes | Notes |
 | --- | --- | --- |
