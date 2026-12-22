@@ -16,6 +16,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
 local Create = require(Shared:WaitForChild("Create"))
 local ManualBook = require(Shared:WaitForChild("ManualBook"))
 local ModelLibrary = require(Shared:WaitForChild("ModelLibrary"))
@@ -949,11 +950,14 @@ ACTS.pagesHang = function(refs, event)
 	for _ = 1, event.count or 12 do
 		local a = random:NextNumber(0, math.pi * 2)
 		local away = random:NextNumber(3.2, 7.5)
-		local at = centre * CFrame.new(math.cos(a) * away, random:NextNumber(-3.5, 4), math.sin(a) * away * 0.6)
+		-- (to the sides, never before the star's face)
+		local x = math.cos(a) * away
+		x += if x < 0 then -2.6 else 2.6
+		local at = centre * CFrame.new(x, random:NextNumber(-3.5, 4), math.sin(a) * away * 0.6)
 		local sheet = Create("Part", {
 			Name = "Page",
 			Size = Vector3.new(0.8, 0.03, 1.1),
-			Color = Color3.fromRGB(232, 222, 196),
+			Color = Color3.fromRGB(196, 178, 148),
 			Material = Enum.Material.SmoothPlastic,
 			Anchored = true,
 			CanCollide = false,
@@ -1724,8 +1728,7 @@ local function nameMarks(refs: Refs, name: string)
 	end
 end
 
--- Plays a win cutscene on this screen. Returns the function that stops it (and puts everything back).
-function WinCinema.play(name: string, options: Options?): () -> ()
+local function perform(name: string, options: Options?): () -> ()
 	local cut = WinCinema.get(name)
 	local opts = options or {}
 	if not cut then
@@ -1969,6 +1972,67 @@ function WinCinema.play(name: string, options: Options?): () -> ()
 	end
 	if opts.wait ~= false then
 		while not done do
+			task.wait(0.05)
+		end
+	end
+	return stop
+end
+
+-- Plays a win cutscene on this screen: Config.SCENE_LEAD seconds of black first when its set is far from the camera (the
+-- engine builds the light there meanwhile: without it the first seconds were silhouettes, or nothing at all), then the
+-- scene. `at` is when the black starts; the server allows for it (RoundService.outroPlan). Returns the function that stops
+-- it (and puts everything back).
+local FAR = 200
+function WinCinema.play(name: string, options: Options?): () -> ()
+	local cut = WinCinema.get(name)
+	local opts: Options = options or {}
+	local camera = workspace.CurrentCamera
+	local set = if cut then (roomMark(cut) or WinCinema.ORIGIN).Position else nil
+	if not cut or not set or not camera or (camera.CFrame.Position - set).Magnitude < FAR then
+		return perform(name, options)
+	end
+	local zero = (opts.at or workspace:GetServerTimeNow()) + Config.SCENE_LEAD
+	local uncover = Cinema.black()
+	local cool = CameraDirector.warm(set)
+	local stopped, over = false, false
+	local inner: (() -> ())? = nil
+	local function show()
+		cool()
+		uncover()
+	end
+	local late = table.clone(opts) :: any
+	late.at = zero
+	late.wait = false
+	late.onEnd = function()
+		over = true
+		if opts.onEnd then
+			opts.onEnd()
+		end
+	end
+	WinCinema.current = name
+	local waiting = task.spawn(function()
+		Cinema.waitUntil(zero)
+		inner = perform(name, late)
+		-- (let go once the scene has the camera and has drawn its first frame)
+		task.delay(0.05, show)
+	end)
+	local function stop()
+		if stopped then
+			return
+		end
+		stopped = true
+		if inner then
+			inner()
+			show()
+			return
+		end
+		pcall(task.cancel, waiting)
+		show()
+		WinCinema.current = nil
+		late.onEnd()
+	end
+	if opts.wait ~= false then
+		while not over do
 			task.wait(0.05)
 		end
 	end

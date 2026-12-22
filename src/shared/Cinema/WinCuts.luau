@@ -549,7 +549,7 @@ return {
 				size = { 1, 1, 1 },
 				at = { 0, 6, -11 },
 				alpha = 1,
-				light = { color = { 255, 150, 84 }, range = 26, brightness = 2.4 },
+				light = { color = { 255, 150, 84 }, range = 30, brightness = 1.7 },
 			},
 			-- the winner in the air: gold on the shoulders from the sun, and a soft light on the face from the roof's side
 			{
@@ -557,21 +557,21 @@ return {
 				size = { 1, 1, 1 },
 				at = { 1.5, 15, -20.5 },
 				alpha = 1,
-				light = { color = { 255, 190, 104 }, range = 16, brightness = 3 },
+				light = { color = { 255, 190, 104 }, range = 15, brightness = 1.3 },
 			},
 			{
 				name = "AirFace",
 				size = { 1, 1, 1 },
 				at = { -3.5, 10.5, -8.5 },
 				alpha = 1,
-				light = { color = { 255, 206, 190 }, range = 17, brightness = 1.5 },
+				light = { color = { 255, 206, 190 }, range = 17, brightness = 0.8 },
 			},
 			{
 				name = "Fill",
 				size = { 1, 1, 1 },
-				at = { 4, 7, 7 },
+				at = { 3, 9, 15 },
 				alpha = 1,
-				light = { color = { 190, 180, 214 }, range = 22, brightness = 0.8 },
+				light = { color = { 214, 176, 190 }, range = 34, brightness = 1.5 },
 			},
 		},
 		-- the great gold sun, and the cloud over it (WinCinema.makeSun): `at` its middle, `size` the disc's

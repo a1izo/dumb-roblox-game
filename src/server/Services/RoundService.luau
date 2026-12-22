@@ -433,7 +433,8 @@ local function outroPlan(winner: string)
 	local lead = sideLead(winner)
 	local cut = if lead and lead.player and lead.player.Parent then CosmeticsService.winCut(lead.player, side) else nil
 	local cutLength = if cut then WinCuts[cut] and WinCuts[cut].length or 0 else 0
-	local opening = if cutLength > 0 then cutLength else half
+	-- (its set is far off: it comes up out of black, WinCinema.play)
+	local opening = if cutLength > 0 then Config.SCENE_LEAD + cutLength else half
 	-- (Ace's spotlight: the Bureau won with no win cutscene of Ace's, and Ace stands at the table)
 	local ace = if winner == "Team" and cutLength == 0 and base > 0 and lead and lead.alive then ACE_SHOT else 0
 	local private = {}
