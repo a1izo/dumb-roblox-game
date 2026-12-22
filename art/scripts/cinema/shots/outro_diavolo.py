@@ -139,7 +139,7 @@ def leaver():
     m.key(AHEAD + 1.65, "smooth", neck=(9, -4, 0), rShoulder=J((20, 0, 5)), lShoulder=J((-16, 0, 6)))
     m.key(TURN - 0.02, "smooth", neck=(8, 0, 0), rShoulder=J((-10, 0, 5)), lShoulder=J((14, 0, 6)))
     # at the door: their back to us, then the head comes round over the right shoulder
-    m.key(TURN, "step", offset=(0, 0, 0), root=(0, 0, 0), neck=(2, 0, 0), rHip=J((2, 0, 3)), lHip=J((-2, 0, -3)), rShoulder=J((2, 0, 9)), lShoulder=J((2, 0, -9)))
+    m.key(TURN + 0.001, "linear", offset=(0, 0, 0), root=(0, 0, 0), neck=(2, 0, 0), rHip=J((2, 0, 3)), lHip=J((-2, 0, -3)), rShoulder=J((2, 0, 9)), lShoulder=J((2, 0, -9)))
     m.key(TURN + 0.45, "smooth", root=(0, 0, 0), neck=(2, 0, 0))
     m.key(TURN + 1.0, "smooth", root=(0, -12, 0), neck=(-2, -62, 0))
     m.key(NAME + 0.25, "smooth", root=(0, -13, 0), neck=(-3, -66, 0), rShoulder=J((2, 0, 4)), lShoulder=J((2, 0, -4)))
@@ -212,15 +212,13 @@ def make():
     m, t, x = leaver()
     hand = shot.actor("hand", m)
     # where the cuts want them: through B as it is walked, past far off in D, coming on in E
-    shift = {0: 33.0, FEET - 0.02: BACK, FACE: 17.0 - float(np.interp(FLOOR, t, x)), AHEAD - 0.02: 3.0 - float(np.interp(AHEAD, t, x))}
-    now = 0.0
-    for i in range(0, len(t), 2):
-        for at, dx in shift.items():
-            if t[i] >= at:
-                now = dx
-        if t[i] < TURN:
-            hand.mark(round(float(t[i]), 4), (float(x[i]) + now, 0, WAY), EASTWARD, "linear" if i else "smooth")
-    hand.mark(TURN, (DOOR[0], 0, DOOR[1]), EASTWARD, "step").mark(LENGTH, (DOOR[0], 0, DOOR[1]), EASTWARD)
+    at_x = lambda when: float(np.interp(when, t, x))  # noqa: E731
+    parts = [(0.0, FEET, 33.0), (FEET, FACE, BACK), (FACE, AHEAD, 17.0 - at_x(FLOOR)), (AHEAD, TURN, 3.0 - at_x(AHEAD))]
+    for t0, t1, dx in parts:
+        inside = [float(v) for v in t[::2] if t0 + 0.01 < v < t1 - 0.01]
+        for when in [t0, *inside, t1 - 0.001]:
+            hand.mark(round(when, 4), (at_x(when) + dx, 0, WAY), EASTWARD, "linear")
+    hand.mark(TURN, (DOOR[0], 0, DOOR[1]), EASTWARD, "linear").mark(LENGTH, (DOOR[0], 0, DOOR[1]), EASTWARD)
     m.build()
 
     ace = shot.actor("witness", detective())
@@ -282,10 +280,10 @@ def make():
     shot.light("spot", (19.5, 12.5, -22.5), (20.0, 1.0, WAY), color=(255, 214, 170), brightness=3.0, range=22, angle=80, shadows=False, show=(FLOOR, AHEAD))
     shot.light("spot", (21.5, 6.0, 8.6), (23.6, 0.0, 3.4), color=(255, 226, 186), brightness=1.3, range=14, angle=80, shadows=False, show=(FLOOR, AHEAD))
     for lx, off in ((-8.0, 8.1), (0.0, 8.6), (7.0, 9.1), (14.5, 9.8)):
-        shot.light("spot", (lx, 13.0, WAY + 0.4), (lx, 0.0, WAY), color=(255, 214, 170), brightness=7.5, range=22, angle=60, show=(AHEAD, off))
-    shot.light("spot", (22.0, 5.4, -21.0), (12.0, 3.8, WAY), color=(255, 82, 70), brightness=2.6, range=26, angle=60, shadows=False, show=(AHEAD, TURN))
-    shot.light("spot", (24.4, 10.6, -21.6), (26.6, 2.4, -23.4), color=(255, 206, 170), brightness=3.0, range=20, angle=62, shadows=False, show=(TURN, LENGTH - 0.75))
-    shot.light("spot", (25.6, 5.0, -17.6), (26.6, 4.2, -23.4), color=(255, 60, 54), brightness=2.8, range=15, angle=60, shadows=False, show=(TURN, LENGTH - 0.3))
+        shot.light("spot", (lx, 13.0, WAY + 0.4), (lx, 0.0, WAY), color=(255, 214, 170), brightness=4.6, range=22, angle=60, show=(AHEAD, off))
+    shot.light("spot", (22.0, 5.4, -21.0), (12.0, 3.8, WAY), color=(255, 74, 62), brightness=2.0, range=26, angle=60, shadows=False, show=(AHEAD, TURN))
+    shot.light("spot", (24.4, 10.6, -21.6), (26.6, 2.4, -23.4), color=(255, 206, 170), brightness=4.2, range=20, angle=66, shadows=False, show=(TURN, LENGTH - 0.75))
+    shot.light("spot", (25.6, 5.0, -17.6), (26.6, 4.2, -23.4), color=(255, 60, 54), brightness=5.0, range=17, angle=64, shadows=False, show=(TURN, LENGTH - 0.3))
     shot.light("spot", (22.4, 9.0, 5.0), (24.6, 3.6, 0.0), color=(190, 208, 255), brightness=2.0, range=20, angle=70, shadows=False, show=(TURN, NAME))
 
     # ---- the beats ----

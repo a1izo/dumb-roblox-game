@@ -733,10 +733,13 @@ def _flat(rows, digits):
     return "{ " + ", ".join(num(float(x), digits) for row in rows for x in row) + " }"
 
 
-def _path_lines(track, length, indent):
-    """t, p and rotation of a path, thinned."""
+def _path_lines(track, length, indent, cuts=()):
+    """t, p and rotation of a path, thinned. A path keyed 0.001 s before a camera cut and again on it jumps on the cut."""
     count = max(2, int(round(length * RATE)))
     times = [length * i / count for i in range(count + 1)]
+    for c in cuts:
+        if np.linalg.norm((track.value(c) - track.value(max(0.0, c - 0.001)))[:3]) > 0.5:
+            times = sorted({round(v, 5) for v in times if abs(v - c) > 0.004} | {round(c - 0.001, 5), round(c, 5)})
     values = [track.value(t) for t in times]
 
     def err(i, j, k):
@@ -851,7 +854,7 @@ def export(shot):
             lines.append(f"\t\t\teyes = {lua_value(list(a.eyes))},")
         if a.outfit:
             lines.append(f"\t\t\toutfit = {lua_string(a.outfit)},")
-        lines += _path_lines(a.path, shot.length, "\t\t\t")
+        lines += _path_lines(a.path, shot.length, "\t\t\t", shot.cut_times())
         if a.held:
             lines.append("\t\t\tprops = {")
             for prop, arm, off, rot, t0, t1, scale, keys in a.held:
