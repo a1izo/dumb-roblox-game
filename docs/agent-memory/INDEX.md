@@ -166,3 +166,4 @@
 - [Dead code scan](dead-code-scan-2026-12.md) - require graph with the by-name loaders, test hooks that look dead, most of art/export/previews is tracked (2026-12-01)
 - [Premium shop 2026-12](premium-shop-2026-12.md) - plan 18: the owner's answers, where VIP 1.5x, 12 wheel slots, 8 death slots, removable plain causes and gifting live, the traps (a receipt never names the friend, hidden extra slots), what was seen
 - [Specs and client copy in a Play test](studio-play-test-spec-and-client-copy.md) - 2026-12-01 recipe: pure specs in the Server datamodel from a bundle with its own Shared root, a worktree's client in Play, LocalScript probes, mouse coordinates, the running Studio's content folder
+- [Aura emotes: rung and triggers](aura-emotes-rung-and-triggers.md) - 2026-12-01 plan 02: the nine aura looks are rung 2 only, a case does not cap rungs, how to start each look and its forms in a Play client

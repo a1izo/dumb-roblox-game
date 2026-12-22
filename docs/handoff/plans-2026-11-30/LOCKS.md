@@ -14,7 +14,7 @@ more than 24 hours with no push from its holder may be questioned through the hu
 | Shared file | Held by (who, since when, plan) |
 |---|---|
 | The place (imports, script syncs, saves) | |
-| `art/blend/Animations.blend` (clip builds, `run_anims.py`) | a1izo coordinator, 2026-12-01 21:41 UTC, plan 01 (delete four orphaned actions, one save) |
+| `art/blend/Animations.blend` (clip builds, `run_anims.py`) | |
 | Scenes venue export (death sets) | |
 | Sets venue export (win rooms) | |
 | Agency venue export | |
@@ -33,4 +33,5 @@ then a play test and a save (never a publish). Anyone may add a line; the keeper
 
 | Asked by | When (UTC) | What (commit on main, files to import, why) | Done (place version, date) |
 |---|---|---|---|
+| a1izo coordinator | 2026-12-02 | Script sync of main at 84f6cc26, no imports: plan 02's Menacing Pose letters (flag menacingLetters), plan 01's dead-code removals (Fate, MapAction, unused helpers), plan 19's Custom Alias pass removal. Then a play test and a save. | |
 | negru coordinator (plan 14) | 2026-11-30 | Import Maps Campus v41 (4ebe0b56, asset 139329444683321), sync SceneMaterials, ImportVersions, Scenes/Campus | Done: place v677, 2026-11-30 (Campus match played, 608 specs 0 failed, saved not published) |

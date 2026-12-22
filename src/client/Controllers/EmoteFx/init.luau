@@ -17,6 +17,7 @@ local EmoteInfo = require(Shared:WaitForChild("EmoteInfo"))
 local EmotePolicy = require(Shared:WaitForChild("EmotePolicy"))
 local Aura = require(script.Parent.Parent.Presentation.Aura)
 local Vfx = require(script.Parent.Parent.Presentation.Vfx)
+local Pilot = require(script.Parent.Parent.Presentation.Vfx.Pilot)
 local ClientState = require(script.Parent.Parent.ClientState)
 local Motion = require(script.Parent.Parent.UI.Core.Motion)
 local Settings = require(script.Parent.Parent.UI.Core.Settings)
@@ -175,7 +176,17 @@ local LEVEL: { [string]: number } = {
 	writeAir = 2,
 }
 
+-- Emotes that now carry an effect of their own and wear no aura while their Pilot flag is on (plan 02, 2026-12-01; the entries,
+-- AURAS and LEVEL go with the aura once the owner has said yes to each).
+local OWN_EFFECT: { [string]: string } = {
+	menacingPose = "menacingLetters",
+}
+
 local function auraFor(clip: string, rung: number): Aura.Spec?
+	local own = OWN_EFFECT[clip]
+	if own and (Pilot.on :: any)[own] then
+		return nil
+	end
 	local tint = AURAS[clip]
 	local level = math.max(LEVEL[clip] or 0, rung - 1)
 	if not tint or rung < 2 or level < 1 then
