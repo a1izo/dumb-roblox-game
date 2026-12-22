@@ -170,9 +170,6 @@ def save_blend(name):
 
 
 def flag(owner, key, default=None):
-    """A custom property of an object, material or action: `dg_<key>`, or the `inkbound_<key>` older .blend
-    files carry from before the game was renamed (Death's Gambit). New values are always written as dg_."""
+    """A custom property of an object, material or action: `dg_<key>`."""
     value = owner.get("dg_" + key)
-    if value is None:
-        value = owner.get("inkbound_" + key)
     return default if value is None else value

@@ -57,7 +57,7 @@ def glow(name, rgb, strength=4.0):
 
 
 def font():
-    f = bpy.data.fonts.get("DeathsGambitJP") or bpy.data.fonts.get("InkboundJP")
+    f = bpy.data.fonts.get("DeathsGambitJP")
     if f:
         return f
     for path in FONT_PATHS:
