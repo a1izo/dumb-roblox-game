@@ -1,0 +1,38 @@
+# Ace's arrest (shots ArrestGuilty and ArrestInnocent). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "Arrest"
+name = "The arrest at the table"
+status = "first piece, 2026-12-22 (plan 08; the owner: rebuild it first, a different ending for innocent and guilty)"
+
+[scene]
+sentence = "Two of Ace's people come up on a suspect in their own chair, throw them over the table in front of everyone and cuff them; the guilty one stops pretending, the innocent one is let go and Ace's screen goes dark."
+action = "Seized from behind and slammed over the table."
+mood = "Quiet, then very fast, then quiet again. One strike in the scene (the slam); everything after it is slow."
+
+[source]
+url = "https://www.youtube.com/watch?v=jjNsG92nl9c"
+title = "Handcuff/arrest scene (Fool Me Once, episode 8)"
+kind = "a film scene, a recording"
+watched = "2026-12-22: 16 frames over 1-29 s, then 20 over 13.4-27.4 s, in the built-in browser"
+mirror = false
+
+[[beat]]
+src = "15.6-16.3"
+pose = "Back to us, unaware; he comes in from the side of the frame and is on her within half a second, a hand at her arm."
+[[beat]]
+src = "16.3-17.1"
+pose = "Bent over the bonnet in one move, blurred; he stands upright behind her, looking down at his own hands."
+[[beat]]
+src = "17.8-20.0"
+pose = "Close, at the height of the metal: her cheek on it, face to the lens, a hand on her back. It holds two seconds and she hardly moves."
+[[beat]]
+src = "20.8-22.2"
+pose = "Side on: he works at her wrists behind her back, his head down."
+[[beat]]
+src = "23.0-23.7"
+pose = "Hauled up by the arms, the back first and the head last, hair over the face."
+[[beat]]
+src = "24.5-27.4"
+pose = "Held by the upper arm from behind, close; her head hangs, then turns a little; he watches the side of her face."
+
+[r6]
+notes = "A body bends 50 degrees over a table top 3.25 high and no further (rigid torso, legs 2 long): the head and the top of the chest lie on the wood, the head turned on its cheek to the lens."

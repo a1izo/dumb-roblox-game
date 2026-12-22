@@ -537,14 +537,7 @@ function RoundService.debugCue(kind: string, player: Player, target, extra: stri
 			climax = VoteService.CLIMAX,
 		}, to)
 	elseif kind == "arrest" then
-		Cues.fire("arrest", {
-			userId = target.userId,
-			publicName = target.publicName,
-			result = if target.role == "Kira"
-				then "hand"
-				elseif target.role == "Follower" then "cultist"
-				else "innocent",
-		}, to)
+		ArrestService.play(target, if extra == "innocent" then "innocent" else "hand", { player })
 	elseif kind == "eyesDeal" then
 		Cues.fire("eyesDeal", { lifespan = Config.OCULUS_LIFESPAN }, to)
 	elseif kind == "shot" then

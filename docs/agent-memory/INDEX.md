@@ -175,3 +175,7 @@
 - [Far camera jump: black frames](far-camera-jump-black-frames.md): about 68 dark frames after a far cut; hide them behind black
 - [Steel reads as marble](campus-steel-reads-as-marble.md): use PipeSteel for smooth metal near the eye
 - [Recorder and suit in tests](recorder-and-suit-in-tests.md): recordings stop at 30 s; the suit removes body accessories
+- [Owner's marks](owner-marks-2026-12-22.md) - redo or fix for every death, win and scene; references they love
+- [Bite by Night movement](bite-by-night-movement.md) - the run, turns and emotes the owner wants ours to feel like, frame by frame
+- [Victory references](victory-references-2026-12-22.md) - Gojo floating, Reze's pin, the pool: beats and times
+- [The arrest is in the war room](arrest-is-in-the-war-room.md) - only in a meeting, so it is staged at the table

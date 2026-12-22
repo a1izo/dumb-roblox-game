@@ -3,7 +3,6 @@
 --                    name with it out in their hands; it is seen on purpose)
 --   vote cast      : that player raises a hand (who voted is public, not for whom)
 --   death          : the collapse for the public cause of death; everyone else reacts as the body hits the floor
---   arrest         : hands cuffed behind the back; everyone else reacts
 --   verdict        : the player voted out slumps and fades away; everyone else reacts
 --   ending         : winners celebrate (or play their win scene, an emote they chose in the shop), losers
 --                    hang their heads, the Hand laughs or kneels (a win scene never replaces its laugh)
@@ -173,12 +172,6 @@ local function onDeath(cue)
 	reactAround(cue, userId, at + math.max(0.3, timing.hit - 0.3), 3.6)
 end
 
-local function onArrest(cue)
-	local character = characterOf(tonumber(cue.data.userId))
-	PoseController.play(character, "cuffed", { startAt = localTime(cue.at), fadeIn = 0.4, duration = 4 })
-	reactAround(cue, tonumber(cue.data.userId), cue.at + 0.8, 3)
-end
-
 local function onVerdict(cue)
 	local climax = tonumber(cue.data.climax) or 0
 	local character = characterOf(tonumber(cue.data.removedUserId))
@@ -317,7 +310,6 @@ function ActingController.init()
 	ClientState.PublicChanged:Connect(refreshWriting)
 	Net.event("VoteUpdate").OnClientEvent:Connect(onVoteUpdate)
 	CueRouter.register("death", onDeath)
-	CueRouter.register("arrest", onArrest)
 	CueRouter.register("verdict", onVerdict)
 	CueRouter.register("outro", onOutro)
 	CueRouter.register("handoff", onHandoff)

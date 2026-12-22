@@ -20,7 +20,6 @@ local Cues = require(script.Parent.Cues)
 local Elimination = require(script.Parent.Elimination)
 local EventLog = require(script.Parent.EventLog)
 local Match = require(script.Parent.Match)
-local MeetingService = require(script.Parent.MeetingService)
 
 local ArrestRemote = Net.event("Arrest")
 local ButlerPickRemote = Net.event("ButlerPick")
@@ -34,11 +33,42 @@ local function now(): number
 	return workspace:GetServerTimeNow()
 end
 
--- The arrest cutscene (its result is announced publicly anyway).
-local function playArrest(_ace, suspect, result: string)
-	-- (arrested at the table, they get up out of their chair first)
-	MeetingService.standUp(suspect)
-	Cues.fire("arrest", { userId = suspect.userId, publicName = suspect.publicName, result = result }, { hold = 4 })
+-- The arrest scene (art/scripts/cinema/shots/arrest.py: ArrestGuilty and ArrestInnocent), everyone at the war table: the
+-- suspect in the scene's one place, the others round them, the nearest first. Returns how long it runs (0: no scene). `to`: these players only (the debug panel).
+local LEAD = 0.5
+function ArrestService.play(suspect, result: string, to: { Player }?): number
+	local name = if result == "innocent" then "ArrestInnocent" else "ArrestGuilty"
+	local shots = Shared:WaitForChild("Cinema"):FindFirstChild("Shots")
+	local module = if shots then shots:FindFirstChild(name) else nil
+	if not module or not module:IsA("ModuleScript") then
+		return 0
+	end
+	local shot = require(module) :: any
+	local cast: { [string]: number } = { suspect = suspect.userId }
+	local places = math.max(12, #Match.list)
+	local seat = table.find(Match.list, suspect) or 1
+	local others = {}
+	for i, ps in ipairs(Match.list) do
+		if ps.alive and ps ~= suspect then
+			local round = (i - seat) % places
+			table.insert(others, {
+				userId = ps.userId,
+				far = math.min(round, places - round) * 2 + (if round * 2 > places then 1 else 0),
+			})
+		end
+	end
+	table.sort(others, function(a, b)
+		return a.far < b.far
+	end)
+	for k, other in ipairs(others) do
+		cast["everyone:" .. k] = other.userId
+	end
+	Cues.fire(
+		"arrest",
+		{ shot = name, cast = cast, userId = suspect.userId, publicName = suspect.publicName, result = result },
+		{ lead = LEAD, hold = if to then nil else shot.length, to = to }
+	)
+	return LEAD + shot.length
 end
 
 -- Why this player cannot arrest right now (nil: they can).
@@ -51,6 +81,57 @@ function ArrestService.problem(ps): string?
 		return "used"
 	end
 	return nil
+end
+
+-- What the arrest comes to, once its scene is over: the names, and who leaves the match.
+local function settle(ace, suspect, result: string)
+	if result == "innocent" then
+		EventLog.add(
+			Terms.f("{Zero} ({who}) arrested innocent {suspect} and died.", {
+				who = ace.publicName,
+				suspect = suspect.publicName,
+			}),
+			"arrest"
+		)
+		Match.announce(
+			Terms.f("{who} was {zero}", { who = ace.publicName }),
+			Terms.f("{suspect} was innocent. {Zero} paid with their life.", { suspect = suspect.publicName }),
+			"kira"
+		)
+		Elimination.eliminate(
+			ace,
+			"dead",
+			"False arrest",
+			Terms.f("{who} ({zero}) died after arresting an innocent player.", { who = ace.publicName }),
+			{}
+		)
+		return
+	end
+	if result == "hand" then
+		ace.stats.arrestedKira = true
+	end
+	EventLog.add(
+		Terms.f("{Zero} ({who}) arrested {suspect}, who was {role}.", {
+			who = ace.publicName,
+			suspect = suspect.publicName,
+			role = Terms.role(suspect.role, "a"),
+		}),
+		"arrest"
+	)
+	Match.announce(
+		Terms.f("{who} was {zero}: {suspect} arrested", { who = ace.publicName, suspect = suspect.publicName }),
+		if result == "hand"
+			then Terms.f("{suspect} was {HAND}!", { suspect = suspect.publicName })
+			else Terms.f("{suspect} was a {cultist}.", { suspect = suspect.publicName }),
+		"team"
+	)
+	Elimination.eliminate(
+		suspect,
+		"arrested",
+		nil,
+		Terms.f("{suspect} was arrested by {zero}.", { suspect = suspect.publicName }),
+		{}
+	)
 end
 
 -- Ace arrests `suspect` (checked by the caller). Returns false if nothing happened.
@@ -83,54 +164,20 @@ function ArrestService.arrest(ace, suspect, force: boolean?): boolean
 		return true
 	end
 	local result = if suspect.role == "Kira" then "hand" elseif suspect.role == "Follower" then "cultist" else "innocent"
-	playArrest(ace, suspect, result)
-	if result == "innocent" then
-		EventLog.add(
-			Terms.f("{Zero} ({who}) arrested innocent {suspect} and died.", {
-				who = ace.publicName,
-				suspect = suspect.publicName,
-			}),
-			"arrest"
-		)
-		Match.announce(
-			Terms.f("{who} was {zero}", { who = ace.publicName }),
-			Terms.f("{suspect} was innocent. {Zero} paid with their life.", { suspect = suspect.publicName }),
-			"kira"
-		)
-		Elimination.eliminate(
-			ace,
-			"dead",
-			"False arrest",
-			Terms.f("{who} ({zero}) died after arresting an innocent player.", { who = ace.publicName }),
-			{}
-		)
+	-- The scene shows how it went, so nothing is said before it ends; the clock stands still for it.
+	local seconds = ArrestService.play(suspect, result)
+	if seconds <= 0 then
+		settle(ace, suspect, result)
 		return true
 	end
-	if result == "hand" then
-		ace.stats.arrestedKira = true
-	end
-	EventLog.add(
-		Terms.f("{Zero} ({who}) arrested {suspect}, who was {role}.", {
-			who = ace.publicName,
-			suspect = suspect.publicName,
-			role = Terms.role(suspect.role, "a"),
-		}),
-		"arrest"
-	)
-	Match.announce(
-		Terms.f("{who} was {zero}: {suspect} arrested", { who = ace.publicName, suspect = suspect.publicName }),
-		if result == "hand"
-			then Terms.f("{suspect} was {HAND}!", { suspect = suspect.publicName })
-			else Terms.f("{suspect} was a {cultist}.", { suspect = suspect.publicName }),
-		"team"
-	)
-	Elimination.eliminate(
-		suspect,
-		"arrested",
-		nil,
-		Terms.f("{suspect} was arrested by {zero}.", { suspect = suspect.publicName }),
-		{}
-	)
+	Match.phaseEndsAt += seconds
+	Match.pushState()
+	local matchId = Match.id
+	task.delay(seconds, function()
+		if Match.active and Match.id == matchId then
+			settle(ace, suspect, result)
+		end
+	end)
 	return true
 end
 
