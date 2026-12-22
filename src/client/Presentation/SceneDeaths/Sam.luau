@@ -85,8 +85,8 @@ local function afterimage(ctx, bodies: { [string]: Model }, blade: Blade, t0: nu
 		end
 		local width = (tip - guard).Magnitude * 0.76
 		local bands = {
-			{ beam = nil :: Beam?, color = EDGE, width = width, shift = 0, alpha = 0.45, bright = 1.4 },
-			{ beam = nil :: Beam?, color = HOT, width = width * 0.34, shift = width * 0.33, alpha = 0.2, bright = 2.6 },
+			{ beam = nil :: Beam?, color = EDGE, width = width, shift = 0, alpha = 0.55, bright = 1.4 },
+			{ beam = nil :: Beam?, color = HOT, width = width * 0.2, shift = width * 0.4, alpha = 0.15, bright = 2.6 },
 		}
 		for index, band in ipairs(bands) do
 			band.beam = Vfx.Beams.make(point(was, band.shift), point(now, band.shift), {
@@ -113,7 +113,52 @@ local function afterimage(ctx, bodies: { [string]: Model }, blade: Blade, t0: nu
 	end)
 end
 
+-- The last of the light along the whole horizon, behind the ridge: pale gold at the ground, gone into the cloud above it. The
+-- hills and the two of them stand black against it.
+local function horizon(ctx)
+	local FAR, HIGH, COUNT = 340, 210, 12
+	for k = 1, COUNT do
+		local a = k * 2 * math.pi / COUNT
+		local at = Vector3.new(math.sin(a) * FAR, HIGH / 2 - 30, math.cos(a) * FAR)
+		local panel = ctx:part({
+			size = Vector3.new(2 * FAR * math.tan(math.pi / COUNT) + 2, HIGH, 1),
+			at = at,
+			rot = Vector3.new(0, math.deg(a), 0),
+			alpha = 1,
+			name = "Horizon",
+			cast = false,
+		})
+		local gui = Instance.new("SurfaceGui")
+		gui.Face = Enum.NormalId.Front
+		gui.LightInfluence = 0
+		gui.MaxDistance = 0
+		gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+		gui.CanvasSize = Vector2.new(64, 256)
+		local light = Instance.new("Frame")
+		light.BorderSizePixel = 0
+		light.BackgroundColor3 = Color3.new(1, 1, 1)
+		light.Size = UDim2.fromScale(1, 1)
+		light.Parent = gui
+		local fall = Instance.new("UIGradient")
+		fall.Rotation = 90
+		fall.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 134, 112)),
+			ColorSequenceKeypoint.new(0.45, Color3.fromRGB(206, 180, 136)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(246, 222, 172)),
+		})
+		fall.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.3, 0.7),
+			NumberSequenceKeypoint.new(0.62, 0.12),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		fall.Parent = light
+		gui.Parent = panel
+	end
+end
+
 local function build(ctx)
+	horizon(ctx)
 	if ctx:set() == nil then
 		-- (the import that holds the desert is missing: plain ground, never a fight in the air)
 		ctx:part({
@@ -400,7 +445,7 @@ local function build(ctx)
 			{ image = 4, seed = 5 }
 		)
 		-- (what was left of his life, gone)
-		local left = life("0.0%", EDGE)
+		local left = life("0.0%", HOT)
 		ctx:during(IN, IN + 1.1, function()
 			local p = ctx:screen(chest("victim"))
 			left.Position = UDim2.new(p.X, 0, p.Y, 0) + UDim2.fromScale(0.12, -0.04)

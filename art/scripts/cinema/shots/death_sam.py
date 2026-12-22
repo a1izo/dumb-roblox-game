@@ -199,7 +199,7 @@ def make():
     # B: past the killer's sword arm
     framing.dolly(shot, OPEN, SLOW, w(-4.9, 3.6, -4.6), w(-5.1, 3.3, -4.0), w(-0.5, 3.9, 1.4), w(-0.5, 4.0, 2.2), fov0=44, fov1=42, shake=1.2, seed=2)
     # C: low, the two of them left of the brush character
-    framing.dolly(shot, SLOW, LOCK, w(-4.6, 1.7, -7.2), w(-4.7, 1.9, -6.5), w(-3.0, 4.3, 0.6), w(-3.0, 4.4, 0.8), fov0=48, fov1=46, shake=0.4, seed=3)
+    framing.dolly(shot, SLOW, LOCK, w(-6.2, 1.7, -6.2), w(-6.2, 1.9, -5.5), w(-3.0, 4.2, 0.4), w(-3.0, 4.3, 0.6), fov0=48, fov1=46, shake=0.4, seed=3)
     # D: over the raised arm
     framing.dolly(shot, LOCK, CUT, w(-3.9, 4.6, -3.4), w(-3.5, 4.4, -2.3), w(-0.5, 3.9, 3.0), w(-0.3, 3.8, 3.4), fov0=40, fov1=35, shake=0.4, seed=4)
     # E: the cut, from the side
@@ -215,7 +215,7 @@ def make():
     # J: the two of them against the sky
     framing.dolly(shot, OUT, FAR, w(-9.0, 0.7, 1.0), w(-8.6, 0.6, 1.4), w(0, 3.9, 3.5), w(0, 3.7, 3.7), fov0=44, fov1=44, shake=0.5, seed=10)
     # K: small
-    framing.dolly(shot, FAR, LENGTH, w(-17, 0.6, -6.0), w(-18.5, 0.7, -6.6), w(0, 5.6, 3.6), w(0, 6.4, 3.6), fov0=36, fov1=36, shake=0.2, seed=11, ease_move=False)
+    framing.dolly(shot, FAR, LENGTH, w(-17, 0.6, -6.0), w(-18.5, 0.7, -6.6), w(0, 5.6, -2.2), w(0, 6.2, -2.4), fov0=36, fov1=36, shake=0.2, seed=11, ease_move=False)
 
     shot.event(0.0, "sfx", slot="mapWindWaste")
     shot.line(0.75, "Just getting started.", hold=0.4)
