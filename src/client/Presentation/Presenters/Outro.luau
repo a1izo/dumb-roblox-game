@@ -1,4 +1,7 @@
--- The ending. Everyone still standing is gathered round the table, each celebrating or
+-- The ending. A side with its own scene (data.shot: Diavolo's is art/scripts/cinema/shots/outro_diavolo.py) plays the lead's
+-- win cutscene when they wear one, the scene, with who won written over its first seconds and who Diavolo was at its end,
+-- then Death's Manual open on every name written in it. The rest is the older way, for a side without one:
+-- everyone still standing is gathered round the table, each celebrating or
 -- despairing in their own way (ActingController). It opens on the winning side's lead's win cutscene when
 -- they wear one (Presentation/WinCinema, for everyone), else the camera stands in the middle of the table,
 -- under the ceiling, and turns slowly across their faces while the winning side is written in;
@@ -23,6 +26,8 @@ local Sfx = require(script.Parent.Parent.Parent.Audio.Sfx)
 local BookStage = require(script.Parent.Parent.BookStage)
 local CameraDirector = require(script.Parent.Parent.CameraDirector)
 local Cinema = require(script.Parent.Parent.Cinema)
+local LightingController = require(script.Parent.Parent.Parent.World.LightingController)
+local ShotPlayer = require(script.Parent.Parent.ShotPlayer)
 local ShotSolver = require(script.Parent.Parent.ShotSolver)
 local StageLight = require(script.Parent.Parent.StageLight)
 local WinCinema = require(script.Parent.Parent.WinCinema)
@@ -47,6 +52,72 @@ local function sweep(token: number, center: Vector3, seconds: number): () -> ()
 	end
 end
 
+-- Every name written in the Manual this match, those that killed struck through.
+local function namesOf(data: any): { BookStage.Line }
+	local lines: { BookStage.Line } = {}
+	for _, entry in ipairs(if type(data.written) == "table" then data.written else {}) do
+		if type(entry) == "table" and type(entry.name) == "string" then
+			table.insert(lines, { text = entry.name, struck = entry.struck == true })
+		end
+	end
+	return lines
+end
+
+-- Who Diavolo was, over the last look.
+local function handCard(data: any): (() -> ())?
+	if type(data.handPublicName) ~= "string" then
+		return nil
+	end
+	return Cinema.card({
+		kicker = Terms.f("{Hand} was"),
+		title = data.handPublicName,
+		subtitle = if type(data.handRealName) == "string" then "Real name: " .. data.handRealName else nil,
+		color = C.void,
+		textColor = C.red,
+		y = 0.8,
+	})
+end
+
+-- The ending as a scene of its own. `title` puts up who won, and takes it down.
+local function staged(cue, title: () -> () -> ())
+	local data = cue.data
+	local timing = if type(data.timing) == "table" then data.timing else {}
+	local opening = tonumber(timing.opening) or 0
+	local at = cue.at + opening
+	if opening > 0 and type(data.centrepiece) == "string" and WinCinema.get(data.centrepiece) then
+		local stop = WinCinema.play(data.centrepiece, { userId = tonumber(data.lead), at = cue.at, wait = false })
+		Cinema.waitUntil(at - 0.05)
+		stop()
+	end
+	LightingController.hold("RoomScene")
+	task.spawn(function()
+		Cinema.waitUntil(at + 0.35)
+		local hide = title()
+		task.wait(2.35)
+		hide()
+	end)
+	ShotPlayer.play(data.shot, {
+		at = at,
+		cast = if type(data.cast) == "table" then data.cast else {},
+		onCard = function(key)
+			return if key == "name" then handCard(data) else nil
+		end,
+	})
+	LightingController.hold(nil)
+	local lines = namesOf(data)
+	local bookTime = tonumber(timing.book) or 0
+	if #lines > 0 and bookTime > 0 then
+		local token = CameraDirector.take(bookTime + 0.5)
+		Cinema.letterbox(true)
+		local stop =
+			BookStage.play(token, lines, bookTime - 0.4, if type(data.writing) == "string" then data.writing else nil)
+		task.wait(bookTime)
+		stop()
+		Cinema.letterbox(false)
+		CameraDirector.release(token)
+	end
+end
+
 return function(cue)
 	local data = cue.data
 	local handWon = data.winner ~= "Team"
@@ -67,22 +138,6 @@ return function(cue)
 		return
 	end
 
-	local cleanup: { () -> () } = {}
-	local token = CameraDirector.take(left + 0.5)
-	Cinema.letterbox(true)
-	Sfx.play("bell")
-
-	local center = if typeof(data.center) == "Vector3" then data.center else nil
-	local lines: { BookStage.Line } = {}
-	for _, entry in ipairs(if type(data.written) == "table" then data.written else {}) do
-		if type(entry) == "table" and type(entry.name) == "string" then
-			table.insert(lines, { text = entry.name, struck = entry.struck == true })
-		end
-	end
-	local timing = if type(data.timing) == "table" then data.timing else {}
-	local bookTime = if #lines > 0 then tonumber(timing.book) or ManualTiming.OUTRO else 0
-	local aceTime = tonumber(timing.ace) or 0
-	local firstShot = tonumber(timing.opening) or (left - bookTime) * 0.5
 	-- (another winner's own win cutscene comes before their results)
 	if participant and won and type(data.private) == "table" then
 		for _, entry in ipairs(data.private) do
@@ -91,6 +146,34 @@ return function(cue)
 			end
 		end
 	end
+	local winnerName = if handWon then Terms.role("Kira", "Name") else Terms.side("Team", "Name")
+	local function title(): () -> ()
+		return Cinema.card({
+			kicker = if participant then (if won then "Victory" else "Defeat") else Terms.phase("Outro"),
+			title = Terms.f("{name} wins", { name = winnerName }),
+			subtitle = if type(data.reason) == "string" then data.reason else nil,
+			color = if handWon then C.blood else C.steel:Lerp(C.void, 0.4),
+			typewriter = true,
+			y = 0.74,
+		})
+	end
+	if type(data.shot) == "string" and ShotPlayer.exists(data.shot) then
+		Sfx.play("bell")
+		staged(cue, title)
+		return
+	end
+
+	local cleanup: { () -> () } = {}
+	local token = CameraDirector.take(left + 0.5)
+	Cinema.letterbox(true)
+	Sfx.play("bell")
+
+	local center = if typeof(data.center) == "Vector3" then data.center else nil
+	local lines = namesOf(data)
+	local timing = if type(data.timing) == "table" then data.timing else {}
+	local bookTime = if #lines > 0 then tonumber(timing.book) or ManualTiming.OUTRO else 0
+	local aceTime = tonumber(timing.ace) or 0
+	local firstShot = tonumber(timing.opening) or (left - bookTime) * 0.5
 	local centrepiece = if type(data.centrepiece) == "string" then data.centrepiece else nil
 	local stopCut: (() -> ())? = nil
 	if centrepiece and WinCinema.get(centrepiece) then
@@ -100,16 +183,10 @@ return function(cue)
 	elseif center then
 		table.insert(cleanup, sweep(token, center, firstShot))
 	end
-	local winnerName = if handWon then Terms.role("Kira", "Name") else Terms.side("Team", "Name")
-	local hideTitle = Cinema.card({
-		kicker = if participant then (if won then "Victory" else "Defeat") else Terms.phase("Outro"),
-		title = Terms.f("{name} wins", { name = winnerName }),
-		subtitle = if type(data.reason) == "string" then data.reason else nil,
-		color = if handWon then C.blood else C.steel:Lerp(C.void, 0.4),
-		typewriter = true,
-		y = 0.74,
-	})
-	table.insert(cleanup, hideTitle)
+	-- (never over the lead's win cutscene, 2026-12-22: it stood across the middle of every one of them)
+	if not stopCut then
+		table.insert(cleanup, title())
+	end
 	-- A world written by the Hand is washed in red until the end.
 	local untint = if handWon
 		then Cinema.tint({ TintColor = Color3.fromRGB(255, 190, 190), Saturation = -0.3 }, 1.5)
@@ -126,6 +203,10 @@ return function(cue)
 		Cinema.letterbox(true)
 	end
 	cleanup = {}
+	if stopCut then
+		local hide = title()
+		task.delay(2.6, hide)
+	end
 	if untint then
 		table.insert(cleanup, untint)
 	end

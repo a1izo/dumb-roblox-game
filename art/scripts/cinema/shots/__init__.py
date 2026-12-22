@@ -11,4 +11,5 @@ from cinema.shots import role_operative  # noqa: F401  (role_taskforce.py is the
 from cinema.shots import meeting_arrival  # noqa: F401  (meeting_intro.py is the old one, kept until the owner approves the rebuild)
 from cinema.shots import arrest  # noqa: F401
 from cinema.shots import vote_out  # noqa: F401
+from cinema.shots import outro_diavolo  # noqa: F401
 from cinema.shots import death_heart  # noqa: F401

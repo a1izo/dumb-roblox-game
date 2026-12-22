@@ -868,8 +868,8 @@ LightingPresets.moods = {
 		fill = 0.04,
 		vignette = 1,
 	}),
-	-- (the room under the lamps of someone voted out: the shot VoteOut, held by Presenters/Verdict)
-	VoteOut = mood({
+	-- (the war room under a scene's own lamps, whatever the phase's look is: held by Presenters/Verdict and Outro)
+	RoomScene = mood({
 		exposure = 0.15,
 		brightness = 0.7,
 		ambient = 0.7,

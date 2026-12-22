@@ -425,6 +425,44 @@ end
 -- How the ending goes (Presenters/Outro): the opening is the lead's win cutscene for everyone when they wear one (else
 -- the sweep round the table), then the page of names, then Ace's spotlight (the Bureau's default), then Diavolo
 -- under the lights. Every other winner who wears a win cutscene sees theirs on their own screen as the results come.
+-- The scene each side's ending plays (art/scripts/cinema/shots), when there is one; the Bureau's still goes the old way.
+local OUTRO_SCENES: { [string]: string } = { Kira = "OutroDiavolo", Team = "OutroBureau" }
+
+local function outroScene(winner: string): any
+	local shots = Shared:WaitForChild("Cinema"):FindFirstChild("Shots")
+	local module = if shots then shots:FindFirstChild(OUTRO_SCENES[winner] or "") else nil
+	return if module and module:IsA("ModuleScript") then require(module) else nil
+end
+
+-- Who plays whom in it: Diavolo, the detective ("witness": Ace when Ace still stands, else whoever of the Bureau does,
+-- else the Ace who fell), and the rest of those still standing round the table.
+local function outroCast(): { [string]: number }
+	local cast: { [string]: number } = {}
+	local hand = Match.findRole("Kira")
+	if hand then
+		cast.hand = hand.userId
+	end
+	local ace = sideLead("Team")
+	local witness = if ace and ace.alive then ace else nil
+	for _, ps in ipairs(Match.list) do
+		if not witness and ps.alive and ps ~= hand and not Match.isKiraSide(ps) then
+			witness = ps
+		end
+	end
+	witness = witness or ace
+	if witness then
+		cast.witness = witness.userId
+	end
+	local k = 0
+	for _, ps in ipairs(Match.list) do
+		if ps.alive and ps ~= hand and ps ~= witness then
+			k += 1
+			cast["everyone:" .. k] = ps.userId
+		end
+	end
+	return cast
+end
+
 local function outroPlan(winner: string)
 	local base = outroLength()
 	local book = if base > 0 and #Match.written > 0 then ManualTiming.OUTRO else 0
@@ -437,6 +475,8 @@ local function outroPlan(winner: string)
 	local opening = if cutLength > 0 then Config.SCENE_LEAD + cutLength else half
 	-- (Ace's spotlight: the Bureau won with no win cutscene of Ace's, and Ace stands at the table)
 	local ace = if winner == "Team" and cutLength == 0 and base > 0 and lead and lead.alive then ACE_SHOT else 0
+	-- (its own scene: the lead's win cutscene, the scene, the page of names)
+	local scene = if base > 0 then outroScene(winner) else nil
 	local private = {}
 	for _, ps in ipairs(Match.list) do
 		if ps ~= lead and ps.player and (winner == "Team") ~= Match.isKiraSide(ps) then
@@ -450,10 +490,17 @@ local function outroPlan(winner: string)
 		lead = if lead then lead.userId else nil,
 		leadPublicName = if lead then lead.publicName else nil,
 		centrepiece = if cutLength > 0 then cut else nil,
-		timing = { opening = opening, book = book, ace = ace, hand = half },
+		timing = if scene
+			then { opening = if cutLength > 0 then opening else 0, book = book, scene = scene.length }
+			else { opening = opening, book = book, ace = ace, hand = half },
+		shot = if scene then scene.name else nil,
+		cast = if scene then outroCast() else nil,
 		aceUserId = if ace > 0 and lead then lead.userId else nil,
 		private = private,
-		length = if base > 0 then opening + book + ace + half else 0,
+		length = if base <= 0
+			then 0
+			elseif scene then (if cutLength > 0 then opening else 0) + scene.length + book
+			else opening + book + ace + half,
 	}
 end
 
@@ -504,6 +551,8 @@ local function startOutro()
 	data.timing = plan.timing
 	data.aceUserId = plan.aceUserId
 	data.private = plan.private
+	data.shot = plan.shot
+	data.cast = plan.cast
 	Cues.fire("outro", data, { lead = 0.3 })
 end
 
@@ -518,7 +567,12 @@ function RoundService.debugCue(kind: string, player: Player, target, extra: stri
 	if kind == "intro" then
 		Cues.fire("intro", introData(Match.map), to)
 	elseif kind == "outro" then
-		Cues.fire("outro", outroData(if extra == "Kira" then "Kira" else "Team"), to)
+		local side = if extra == "Kira" then "Kira" else "Team"
+		local data, plan = outroData(side), outroPlan(side)
+		data.duration, data.timing = plan.length, plan.timing
+		data.lead, data.leadPublicName, data.aceUserId = plan.lead, plan.leadPublicName, plan.aceUserId
+		data.shot, data.cast = plan.shot, plan.cast
+		Cues.fire("outro", data, to)
 	elseif kind == "death" then
 		Cues.fire(
 			"death",

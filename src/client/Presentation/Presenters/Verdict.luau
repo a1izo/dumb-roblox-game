@@ -150,7 +150,7 @@ return function(cue)
 	local over = false
 	if staged then
 		task.spawn(function()
-			LightingController.hold("VoteOut")
+			LightingController.hold("RoomScene")
 			ShotPlayer.play(data.shot, {
 				at = cue.at,
 				cast = if type(data.cast) == "table" then data.cast else {},
