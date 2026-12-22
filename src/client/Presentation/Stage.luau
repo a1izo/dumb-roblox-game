@@ -20,6 +20,7 @@ local Suit = require(Shared:WaitForChild("Suit"))
 local Life = require(script.Parent.Parent.Anim.Life)
 local PoseController = require(script.Parent.Parent.Anim.PoseController)
 local Characters = require(script.Parent.Parent.Characters)
+local AccessoryGuard = require(script.Parent.AccessoryGuard)
 
 local Stage = {}
 Stage.__index = Stage
@@ -31,7 +32,7 @@ export type Stage = typeof(setmetatable(
 		folder: Folder,
 		hidden: { [Model]: Saved },
 		actors: { Model },
-		worn: { BasePart },
+		guard: AccessoryGuard.Guard,
 		sight: RBXScriptConnection?,
 	},
 	Stage
@@ -47,39 +48,22 @@ end
 
 function Stage.new(): Stage
 	local set = Create("Folder", { Name = "Set", Parent = folder() })
-	return setmetatable({ folder = set, hidden = {}, actors = {}, worn = {}, sight = nil }, Stage)
+	return setmetatable({ folder = set, hidden = {}, actors = {}, guard = AccessoryGuard.new(), sight = nil }, Stage)
 end
 
--- What an actor wears (hair, a mask, a coat) goes see-through on this screen while the camera is inside it, and
--- comes back once it leaves: a close shot of someone in big hair would otherwise show the inside of the hair
--- (the owner's avatar in God of the New World, 2026-10-23).
-local NEAR = 0.35 -- studs round a part that count as inside it
-
-local function inside(part: BasePart, point: Vector3): boolean
-	local at = part.CFrame:PointToObjectSpace(point)
-	local half = part.Size / 2 + Vector3.one * NEAR
-	return math.abs(at.X) <= half.X and math.abs(at.Y) <= half.Y and math.abs(at.Z) <= half.Z
-end
-
+-- What an actor wears that gets in a shot's way is hidden for that shot (Presentation/AccessoryGuard).
 local function keepSight(self: Stage)
 	if self.sight then
 		return
 	end
-	local cleared: { [BasePart]: boolean } = {}
 	self.sight = RunService.RenderStepped:Connect(function()
-		local camera = workspace.CurrentCamera
-		if not camera then
-			return
-		end
-		local eye = camera.CFrame.Position
-		for _, part in ipairs(self.worn) do
-			local hide = part.Parent ~= nil and inside(part, eye)
-			if hide ~= (cleared[part] == true) then
-				cleared[part] = if hide then true else nil
-				part.LocalTransparencyModifier = if hide then 1 else 0
-			end
-		end
+		self.guard:step()
 	end)
+end
+
+-- A prop of the scene's that is not held through hold(): kept in view, and clear of what the actors wear.
+function Stage.watch(self: Stage, prop: Instance)
+	self.guard:watch(prop)
 end
 
 -- Hides a model on this screen and returns what it changed, to put back later.
@@ -317,15 +301,7 @@ function Stage.cast(self: Stage, who: number | Model, mark: CFrame, clip: string
 	actor:SetAttribute(Life.ATTRIBUTE, 1)
 	actor.Parent = self.folder
 	table.insert(self.actors, actor)
-	for _, item in ipairs(actor:GetChildren()) do
-		if item:IsA("Accessory") then
-			for _, part in ipairs(item:GetDescendants()) do
-				if part:IsA("BasePart") then
-					table.insert(self.worn, part)
-				end
-			end
-		end
-	end
+	self.guard:add(actor)
 	keepSight(self)
 	if typeof(who) ~= "Instance" then
 		self:hide(source)
@@ -482,7 +458,7 @@ local ARM_OF = { RightHand = "Right Arm", LeftHand = "Left Arm" }
 local ARM_END = CFrame.new(0, -0.9, 0)
 
 -- Welds a prop into an actor's hand.
-function Stage.hold(_self: Stage, actor: Model, prop: string)
+function Stage.hold(self: Stage, actor: Model, prop: string)
 	local spec = PROPS[prop]
 	if not spec then
 		return
@@ -527,6 +503,7 @@ function Stage.hold(_self: Stage, actor: Model, prop: string)
 		Create("WeldConstraint", { Part0 = hand, Part1 = anchor, Parent = anchor })
 	end
 	built.Parent = actor
+	self.guard:watch(built)
 end
 
 -- Set pieces --------------------------------------------------------------------------------------
@@ -569,7 +546,7 @@ function Stage.clear(self: Stage)
 	end
 	self.hidden = {}
 	self.actors = {}
-	self.worn = {}
+	self.guard = AccessoryGuard.new()
 	if self.sight then
 		self.sight:Disconnect()
 		self.sight = nil

@@ -682,6 +682,7 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 					end
 				end
 			end
+			stage:watch(model)
 			table.insert(props, {
 				model = model,
 				data = data,
@@ -1092,6 +1093,7 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 					item.model = hold(live.model, item.spec)
 					if item.model then
 						item.model.Parent = live.model
+						stage:watch(item.model)
 					end
 				elseif not want and item.model then
 					item.model:Destroy()

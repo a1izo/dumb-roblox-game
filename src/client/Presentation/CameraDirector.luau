@@ -4,6 +4,7 @@
 -- camera back after maxSeconds no matter what, and so does respawning or the match ending.
 
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local ClientState = require(script.Parent.Parent.ClientState)
@@ -23,9 +24,34 @@ local function camera(): Camera
 	return workspace.CurrentCamera
 end
 
+-- The engine draws lamps round Camera.Focus, not round the lens, and a scripted camera leaves the focus where the player
+-- stands: a cutscene on a far-off set (the role scenes', the wins', the deaths' rooms) was drawn black (found 2026-12-22).
+-- So while a cutscene holds the camera its focus rides just in front of the lens.
+local FOCUS_STEP = "DGCutsceneFocus"
+local AHEAD = CFrame.new(0, 0, -6)
+local focusing = false
+
+local function focus(on: boolean)
+	if on == focusing then
+		return
+	end
+	focusing = on
+	if on then
+		RunService:BindToRenderStep(FOCUS_STEP, Enum.RenderPriority.Last.Value + 1, function()
+			local cam = camera()
+			if cam then
+				cam.Focus = cam.CFrame * AHEAD
+			end
+		end)
+	else
+		RunService:UnbindFromRenderStep(FOCUS_STEP)
+	end
+end
+
 local function restore()
 	local state = saved
 	saved = nil
+	focus(false)
 	if tween then
 		tween:Cancel()
 		tween = nil
@@ -58,6 +84,7 @@ function CameraDirector.take(maxSeconds: number): number
 		saved = { cameraType = cam.CameraType, subject = cam.CameraSubject, fov = cam.FieldOfView }
 	end
 	cam.CameraType = Enum.CameraType.Scriptable
+	focus(true)
 	task.delay(maxSeconds, function()
 		if token == myToken and saved then
 			restore()
