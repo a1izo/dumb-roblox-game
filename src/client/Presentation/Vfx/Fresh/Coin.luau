@@ -105,12 +105,12 @@ function Coin.coin(character: Model, root: BasePart, options: Options?): Handle
 		if not still then
 			heart = Emit.make(point, {
 				name = "DGCoinHeart",
-				tex = "VfxImpactC",
+				tex = "VfxGlint",
 				ramp = hot,
-				size = C.size("VfxImpactC", 2.4, { { 0, 1 }, { 0.2, 2.4 }, { 1, 2.6 } }),
+				size = C.size("VfxGlint", 2.6, { { 0, 0 }, { 0.3, 2.6 }, { 1, 0 } }),
 				alpha = { { 0, 0 }, { 0.5, 0.15 }, { 1, 1 } },
 				life = 0.55,
-				rot = { 0, 360 },
+				rot = { -10, 10 },
 				bright = 2.2,
 				z = 2,
 			})

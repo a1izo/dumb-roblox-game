@@ -34,17 +34,17 @@ local VOLLEY = 10 -- fists in a volley
 local EVERY = 0.07 -- seconds between fists
 local PERIOD = 1.7 -- seconds from one volley's start to the next
 local FLIGHT = 0.13 -- seconds out
-local FADE = 0.11 -- seconds fading at full reach
+local FADE = 0.16 -- seconds fading at full reach
 
 -- One fist in its own frame (-Z is the way it punches): the hand, four knuckles across the front, the thumb under them, and the
 -- forearm streaking behind.
 local PIECES: { { size: Vector3, at: CFrame, solid: number } } = {
-	{ size = Vector3.new(0.72, 0.68, 0.6), at = CFrame.new(0, 0, 0), solid = 0.62 },
-	{ size = Vector3.new(0.16, 0.24, 0.18), at = CFrame.new(-0.27, 0.16, -0.37), solid = 0.85 },
-	{ size = Vector3.new(0.16, 0.24, 0.18), at = CFrame.new(-0.09, 0.19, -0.38), solid = 0.85 },
-	{ size = Vector3.new(0.16, 0.24, 0.18), at = CFrame.new(0.09, 0.19, -0.38), solid = 0.85 },
-	{ size = Vector3.new(0.16, 0.24, 0.18), at = CFrame.new(0.27, 0.16, -0.37), solid = 0.85 },
-	{ size = Vector3.new(0.46, 0.44, 1.7), at = CFrame.new(0, -0.02, 1.1), solid = 0.28 },
+	{ size = Vector3.new(0.72, 0.68, 0.6), at = CFrame.new(0, 0, 0), solid = 0.8 },
+	{ size = Vector3.new(0.16, 0.24, 0.18), at = CFrame.new(-0.27, 0.16, -0.37), solid = 0.95 },
+	{ size = Vector3.new(0.16, 0.24, 0.18), at = CFrame.new(-0.09, 0.19, -0.38), solid = 0.95 },
+	{ size = Vector3.new(0.16, 0.24, 0.18), at = CFrame.new(0.09, 0.19, -0.38), solid = 0.95 },
+	{ size = Vector3.new(0.16, 0.24, 0.18), at = CFrame.new(0.27, 0.16, -0.37), solid = 0.95 },
+	{ size = Vector3.new(0.46, 0.44, 1.7), at = CFrame.new(0, -0.02, 1.1), solid = 0.4 },
 }
 
 type Fist = { parts: { Part }, born: number, from: Vector3, dir: Vector3, cracked: boolean, live: boolean }
@@ -91,13 +91,13 @@ function Fists.fists(character: Model, root: BasePart, options: Options?): Handl
 		holder = point
 		crack = Emit.make(point, {
 			name = "DGFistCrack",
-			tex = "VfxImpactC",
+			tex = "VfxGlint",
 			ramp = hot,
-			size = C.size("VfxImpactC", 1.5, { { 0, 0.6 }, { 0.2, 1.5 }, { 1, 1.7 } }),
-			alpha = { { 0, 0.1 }, { 0.5, 0.25 }, { 1, 1 } },
+			size = C.size("VfxGlint", 1.5, { { 0, 0 }, { 0.3, 1.5 }, { 1, 0 } }),
+			alpha = { { 0, 0 }, { 0.5, 0.2 }, { 1, 1 } },
 			life = 0.55,
-			rot = { 0, 360 },
-			bright = 1.3,
+			rot = { 0, 90 },
+			bright = 1.6,
 		})
 		sparks = Emit.make(point, {
 			name = "DGFistSparks",

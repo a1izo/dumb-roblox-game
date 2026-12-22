@@ -21,6 +21,7 @@ local Emit = require(script.Parent.Parent.Emit)
 local Light = require(script.Parent.Parent.Light)
 local Palette = require(script.Parent.Parent.Palette)
 local Rim = require(script.Parent.Parent.Rim)
+local Tex = require(script.Parent.Parent.Tex)
 local Scatter = require(script.Parent.Scatter)
 local Screen = require(script.Parent.Parent.Screen)
 local Shape = require(script.Parent.Parent.Shape)
@@ -34,9 +35,11 @@ export type Options = {
 	inCase: boolean, -- in a case: a smaller sun, nearer
 }
 
-local GOLD = Color3.fromRGB(255, 214, 120)
-local GOLD_HOT = Color3.fromRGB(255, 244, 200)
-local GOLD_DEEP = Color3.fromRGB(255, 160, 40)
+-- (deep: the cutscene's and the lobby's grades turn a pale gold to olive and white)
+local GOLD = Color3.fromRGB(255, 160, 36)
+local GOLD_HOT = Color3.fromRGB(255, 216, 116)
+local GOLD_DEEP = Color3.fromRGB(255, 104, 8)
+local DARK = Color3.fromRGB(26, 12, 4)
 local RAYS = 11
 
 function Sunrise.play(character: Model, options: Options): () -> ()
@@ -75,11 +78,47 @@ function Sunrise.play(character: Model, options: Options): () -> ()
 	local distance = (if options.inCase then 6 else 9) -- studs behind him
 
 	-- His lit edges as the arms are thrown wide (gold), whatever the place.
-	at(3.42, function()
-		if not calm then
-			table.insert(stops, Rim.glow(character, GOLD, 2.6, { fill = 0.06, fadeIn = 0.2, fadeOut = 0.8 }))
+	-- (seated there is no sun to stand against, so only the edges; standing, he goes dark against it with a gold edge)
+	if options.seated then
+		at(3.42, function()
+			if not calm then
+				table.insert(stops, Rim.glow(character, GOLD, 2.6, { fill = 0.06, fadeIn = 0.2, fadeOut = 0.8 }))
+			end
+		end)
+	else
+		local shade = Instance.new("Highlight")
+		shade.Name = "DGVfxShade"
+		shade.FillColor = DARK
+		shade.OutlineColor = GOLD
+		shade.FillTransparency = 1
+		shade.OutlineTransparency = 1
+		shade.DepthMode = Enum.HighlightDepthMode.Occluded
+		shade:SetAttribute("DGEmote", true)
+		shade.Adornee = character
+		shade.Parent = character
+		table.insert(made, shade)
+		local function dark(from: number, to: number, seconds: number)
+			Clock.tween(seconds, Ease.inOutSine, function(u)
+				if shade.Parent then
+					local k = from + (to - from) * u
+					shade.FillTransparency = 1 - 0.72 * k
+					shade.OutlineTransparency = 1 - 0.9 * k
+				end
+			end)
 		end
-	end)
+		at(0.7, function()
+			dark(0, 0.45, 1.4)
+		end)
+		at(2.9, function()
+			dark(0.45, 1, 0.5)
+		end)
+		at(5.6, function()
+			dark(1, 0, 0.8)
+		end)
+		table.insert(stops, function()
+			dark((1 - shade.FillTransparency) / 0.72, 0, 0.3)
+		end)
+	end
 
 	-- Gold ash drifting down round him from the flare on (a held point over his head), all the way to the end.
 	local ash = Emit.point(base * CFrame.new(0, 7, 0), Vector3.new(5, 0.1, 5))
@@ -122,26 +161,51 @@ function Sunrise.play(character: Model, options: Options): () -> ()
 		end
 	end
 
-	-- The sun: a gold disc and a wider soft halo round it, standing up from the floor behind him -----------------
-	local function ball(name: string, color: Color3): Part
-		local part = Instance.new("Part")
-		part.Name = name
-		part.Shape = Enum.PartType.Ball
-		part.Anchored = true
-		part.CanCollide = false
-		part.CanQuery = false
-		part.CanTouch = false
-		part.CastShadow = false
-		part.Material = Enum.Material.Neon
-		part.Color = color
-		part.Transparency = 1
-		part.Size = Vector3.one * 0.5
-		part.Parent = Emit.folder()
-		table.insert(made, part)
-		return part
+	-- The sun: a round disc in two soft glows, a sign that faces whoever looks, hung in the air behind him. (It was two balls:
+	-- the big one was wide enough to swallow him, and both showed their flat facets.) -----------------------------
+	local hang = Emit.point(base * CFrame.new(0, 3, distance))
+	table.insert(made, hang)
+	local sun = Instance.new("BillboardGui")
+	sun.Name = "DGVfxSun"
+	sun.Adornee = hang
+	sun.AlwaysOnTop = false
+	sun.LightInfluence = 0
+	sun.Brightness = 1.6
+	sun.MaxDistance = 300
+	sun.Size = UDim2.fromScale(1, 1)
+	sun:SetAttribute("DGEmote", true)
+	sun.Parent = hang
+	table.insert(made, sun)
+	local function glow(across: number, colour: Color3): ImageLabel
+		local image = Instance.new("ImageLabel")
+		image.BackgroundTransparency = 1
+		image.Image = Tex.id("VfxGlow")
+		image.ImageColor3 = colour
+		image.ImageTransparency = 1
+		image.AnchorPoint = Vector2.new(0.5, 0.5)
+		image.Position = UDim2.fromScale(0.5, 0.5)
+		image.Size = UDim2.fromScale(across, across)
+		image.Parent = sun
+		return image
 	end
-	local disc = ball("DGVfxSun", GOLD_HOT)
-	local halo = ball("DGVfxSunHalo", GOLD)
+	local halo = glow(1, GOLD_DEEP)
+	local bloom = glow(0.62, GOLD)
+	local disc = Instance.new("Frame")
+	disc.BorderSizePixel = 0
+	disc.BackgroundColor3 = Color3.new(1, 1, 1)
+	disc.BackgroundTransparency = 1
+	disc.AnchorPoint = Vector2.new(0.5, 0.5)
+	disc.Position = UDim2.fromScale(0.5, 0.5)
+	disc.Size = UDim2.fromScale(0.3, 0.3)
+	disc.ZIndex = 2
+	disc.Parent = sun
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(1, 0)
+	round.Parent = disc
+	local warm = Instance.new("UIGradient")
+	warm.Rotation = 90
+	warm.Color = ColorSequence.new(GOLD_HOT, GOLD)
+	warm.Parent = disc
 	local rise = 0 -- 0 hidden at the floor, 1 high behind his head
 	local swell = 0 -- 0 small, 1 full size
 	local flare = 0 -- the flash at the throw (1 at the hit, then back to 0)
@@ -202,13 +266,12 @@ function Sunrise.play(character: Model, options: Options): () -> ()
 				return false
 			end
 			local c = centre()
-			local size = (7 + 7 * swell + 5 * flare) * small
-			disc.Position = c
-			disc.Size = Vector3.one * size
-			halo.Position = c
-			halo.Size = Vector3.one * size * 1.9
-			disc.Transparency = 1 - (1 - 0.05) * appear
-			halo.Transparency = 1 - (1 - 0.7 + 0.15 * flare) * appear
+			local size = (5 + 5 * swell + 2 * flare) * small
+			hang.Position = c
+			sun.Size = UDim2.fromScale(size / 0.3, size / 0.3)
+			disc.BackgroundTransparency = 1 - appear
+			bloom.ImageTransparency = 1 - 0.95 * appear
+			halo.ImageTransparency = 1 - (0.7 + 0.2 * flare) * appear
 			if lamp then
 				glowPoint.Position = c
 			end
@@ -244,9 +307,9 @@ function Sunrise.play(character: Model, options: Options): () -> ()
 	end)
 	at(3.42, function()
 		if lamp then
-			lamp.Brightness = 6
+			lamp.Brightness = 4
 			Clock.tween(1.4, Ease.outQuad, function(u)
-				lamp.Brightness = 6 - 3.6 * u
+				lamp.Brightness = 4 - 1.6 * u
 			end)
 		end
 		Clock.tween(0.5, Ease.outQuad, function(u)
@@ -415,10 +478,12 @@ function Sunrise.play(character: Model, options: Options): () -> ()
 			ray.beam.Enabled = false
 		end
 		-- (the sun and halo fade out; what is already in the air lives out its life; then everything goes)
-		local from0, from1 = disc.Transparency, halo.Transparency
+		local was = appear
 		Clock.tween(0.4, Ease.outQuad, function(u)
-			disc.Transparency = from0 + (1 - from0) * u
-			halo.Transparency = from1 + (1 - from1) * u
+			local k = was * (1 - u)
+			disc.BackgroundTransparency = 1 - k
+			bloom.ImageTransparency = 1 - 0.95 * k
+			halo.ImageTransparency = 1 - 0.7 * k
 		end)
 		Clock.after(0.8, function()
 			for _, instance in ipairs(made) do

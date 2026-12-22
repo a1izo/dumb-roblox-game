@@ -10,7 +10,7 @@
 --   break-up when the pose ends they fall together, turning, and fade over half a second
 --   residue  none: they are gone
 --
--- Parts, not particles: 12 knives of three pieces; one emitter for the glints; Small.tap's own few for the release.
+-- Parts, not particles: 12 knives of five pieces; one emitter for the glints; Small.tap's own few for the release.
 -- Reduce motion: they appear together and fade in, no glints, no release flash. Low graphics (`particles = false`): 8 knives, no particles.
 
 local Clock = require(script.Parent.Parent.Clock)
@@ -35,7 +35,7 @@ local EVERY = 0.09
 -- (the fan is wider than tall, two rings, the inner one turned half a step: radius right, radius up, angle offset in steps)
 local RINGS: { { number } } = { { 3.7, 2.7, 0 }, { 2.6, 1.9, 0.5 } }
 
-type Piece = { size: Vector3, at: CFrame, colour: Color3, steel: boolean }
+type Piece = { size: Vector3, at: CFrame, colour: Color3, steel: boolean, shape: Enum.PartType? }
 type Knife = { parts: { Part }, offsets: { CFrame }, frame: CFrame, velocity: Vector3, spin: Vector3 }
 
 function Knives.knives(root: BasePart, options: Options?): Handle
@@ -47,8 +47,16 @@ function Knives.knives(root: BasePart, options: Options?): Handle
 	local count = if o.particles == false then 8 else 12
 	local first = o.first or 0.55
 	local pieces: { Piece } = {
-		{ size = Vector3.new(0.06, 0.42, 1.5), at = CFrame.new(0, 0, -0.35), colour = STEEL, steel = true }, -- the blade
-		{ size = Vector3.new(0.09, 0.07, 1.4), at = CFrame.new(0, 0.2, -0.3), colour = ramp[2], steel = false }, -- a red edge
+		{ size = Vector3.new(0.06, 0.36, 1.05), at = CFrame.new(0, 0, -0.12), colour = STEEL, steel = true }, -- the blade
+		{ -- its point (a wedge: as tall as the blade at the back, nothing at the front)
+			size = Vector3.new(0.06, 0.36, 0.6),
+			at = CFrame.new(0, 0, -0.945),
+			colour = STEEL,
+			steel = true,
+			shape = Enum.PartType.Wedge,
+		},
+		{ size = Vector3.new(0.1, 0.06, 1.0), at = CFrame.new(0, -0.17, -0.12), colour = ramp[2], steel = false }, -- a red edge
+		{ size = Vector3.new(0.16, 0.5, 0.09), at = CFrame.new(0, 0, 0.43), colour = ramp[3], steel = false }, -- the guard
 		{
 			size = Vector3.new(0.12, 0.3, 0.6),
 			at = CFrame.new(0, 0, 0.75),
@@ -114,7 +122,8 @@ function Knives.knives(root: BasePart, options: Options?): Handle
 					cframe = frame * piece.at,
 					colour = piece.colour,
 					transparency = 1,
-					material = if piece.steel then Enum.Material.Metal else Enum.Material.Neon,
+					material = if piece.steel then Enum.Material.SmoothPlastic else Enum.Material.Neon,
+					shape = piece.shape,
 				})
 			)
 			table.insert(offsets, piece.at)

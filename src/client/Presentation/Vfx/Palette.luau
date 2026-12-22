@@ -83,20 +83,21 @@ function Palette.rarity(id: string?): Ramp
 end
 
 -- Each emote's own colours (colour, accent): the ones still wearing the aura as AURAS in Controllers/EmoteFx/init.luau
--- gives them (keep the two in step), those with effects of their own, and The Long Climb's green (Strolls.luau).
+-- gives them, those with effects of their own, and The Long Climb's green (Strolls.luau). Deep on purpose: the lobby's grade
+-- drains colour, and a pale gold or blue comes out white there (2026-12-22, seen).
 local EMOTE_COLOURS: { [string]: { Color3 } } = {
-	writeAir = { Color3.fromRGB(240, 226, 190), Color3.fromRGB(255, 250, 236) },
+	writeAir = { Color3.fromRGB(255, 170, 40), Color3.fromRGB(255, 226, 140) },
 	menacingPose = { Color3.fromRGB(150, 92, 205), Color3.fromRGB(232, 206, 255) },
-	menacingPose2 = { Color3.fromRGB(214, 190, 120), Color3.fromRGB(255, 244, 210) },
-	menacingPose3 = { Color3.fromRGB(110, 120, 220), Color3.fromRGB(210, 216, 255) },
-	menacingPose4 = { Color3.fromRGB(196, 24, 44), Color3.fromRGB(255, 170, 170) },
-	menacingPose5 = { Color3.fromRGB(120, 170, 232), Color3.fromRGB(220, 236, 255) },
-	menacingPose6 = { Color3.fromRGB(214, 180, 96), Color3.fromRGB(255, 236, 190) },
-	blindfoldLift = { Color3.fromRGB(90, 170, 255), Color3.fromRGB(220, 240, 255) },
-	blindfoldLiftUp = { Color3.fromRGB(90, 170, 255), Color3.fromRGB(220, 240, 255) },
+	menacingPose2 = { Color3.fromRGB(255, 150, 20), Color3.fromRGB(255, 206, 92) },
+	menacingPose3 = { Color3.fromRGB(52, 86, 255), Color3.fromRGB(150, 182, 255) },
+	menacingPose4 = { Color3.fromRGB(220, 12, 32), Color3.fromRGB(255, 150, 150) },
+	menacingPose5 = { Color3.fromRGB(30, 122, 255), Color3.fromRGB(150, 208, 255) },
+	menacingPose6 = { Color3.fromRGB(255, 132, 16), Color3.fromRGB(255, 204, 96) },
+	blindfoldLift = { Color3.fromRGB(20, 122, 255), Color3.fromRGB(150, 216, 255) },
+	blindfoldLiftUp = { Color3.fromRGB(20, 122, 255), Color3.fromRGB(150, 216, 255) },
 	justAsPlanned = { Color3.fromRGB(210, 30, 40), Color3.fromRGB(255, 200, 200) },
 	finalBreakdown = { Color3.fromRGB(230, 60, 40), Color3.fromRGB(255, 210, 170) },
-	newWorld = { Color3.fromRGB(255, 236, 180), Color3.fromRGB(255, 255, 255) },
+	newWorld = { Color3.fromRGB(255, 160, 36), Color3.fromRGB(255, 216, 116) },
 	reapersEyes = { Color3.fromRGB(255, 30, 50), Color3.fromRGB(255, 160, 160) },
 	theLongClimb = { Color3.fromRGB(64, 255, 118), Color3.fromRGB(225, 255, 235) },
 }

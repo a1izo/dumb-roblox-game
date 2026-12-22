@@ -885,8 +885,7 @@ return {
 				{ at = 4.7, glide = 0.8, eye = { 0, 0.9, -11.5 }, look = { 0, 2.6, 1 }, fov = 48 },
 			},
 			beats = {
-				{ at = 0, kind = "flash", color = { 255, 240, 205 }, strength = 0.5, seconds = 0.7 },
-				{ at = 3.42, kind = "flash", color = { 255, 240, 200 }, strength = 0.4, seconds = 0.45 },
+				{ at = 3.42, kind = "flash", color = { 255, 180, 70 }, strength = 0.22, seconds = 0.35 },
 				{ at = 3.42, kind = "shake", strength = 0.08, seconds = 0.3 },
 			},
 		},

@@ -31,7 +31,9 @@ local RED = Color3.fromRGB(255, 30, 50)
 local RED_HOT = Color3.fromRGB(255, 214, 214)
 local RED_DEEP = Color3.fromRGB(150, 6, 22)
 local SEEN_AT = 1.75
-local COUNT = 13
+local COUNT = 9
+-- The eyes' sign in studs, before it is brought toward the viewer.
+local EYES = Vector2.new(1.5, 0.62)
 
 function Gaze.play(character: Model, options: Options): () -> ()
 	local head = character:FindFirstChild("Head")
@@ -90,7 +92,8 @@ function Gaze.play(character: Model, options: Options): () -> ()
 	local eyes = Instance.new("BillboardGui")
 	eyes.Name = "DGVfxEyes"
 	eyes.Adornee = head
-	eyes.Size = UDim2.fromOffset(240, 84)
+	eyes.Size = UDim2.fromScale(EYES.X, EYES.Y)
+	eyes.Brightness = 3
 	eyes.AlwaysOnTop = false
 	eyes.LightInfluence = 0
 	eyes.MaxDistance = 90
@@ -107,8 +110,8 @@ function Gaze.play(character: Model, options: Options): () -> ()
 		glow.ImageColor3 = RED
 		glow.ImageTransparency = 1
 		glow.AnchorPoint = Vector2.new(0.5, 0.5)
-		glow.Position = UDim2.fromScale(0.5 + 0.22 * side, 0.5)
-		glow.Size = UDim2.fromScale(0.55, 1.5)
+		glow.Position = UDim2.fromScale(0.5 + 0.16 * side, 0.5)
+		glow.Size = UDim2.fromScale(0.62, 1.5)
 		glow.ZIndex = 1
 		glow.Parent = eyes
 		table.insert(halos, glow)
@@ -117,8 +120,8 @@ function Gaze.play(character: Model, options: Options): () -> ()
 		slit.BackgroundTransparency = 1
 		slit.BorderSizePixel = 0
 		slit.AnchorPoint = Vector2.new(0.5, 0.5)
-		slit.Position = UDim2.fromScale(0.5 + 0.22 * side, 0.5)
-		slit.Size = UDim2.fromScale(0.3, 0.13)
+		slit.Position = UDim2.fromScale(0.5 + 0.16 * side, 0.5)
+		slit.Size = UDim2.fromScale(0.2, 0.2)
 		slit.Rotation = 8 * side
 		slit.ZIndex = 2
 		slit.Parent = eyes
@@ -142,16 +145,18 @@ function Gaze.play(character: Model, options: Options): () -> ()
 	end
 	local lit = 0 -- 0 shut, 1 open
 	local white = 0 -- the white-hot moment of opening
+	local toward = 1 -- 1 the face is toward the viewer, 0 turned away
 	local function apply()
-		eyes.Enabled = lit > 0.01
+		local open = lit * toward
+		eyes.Enabled = open > 0.01
 		for _, g in ipairs(halos) do
-			(g :: ImageLabel).ImageTransparency = 1 - 0.8 * lit
+			(g :: ImageLabel).ImageTransparency = 1 - 0.8 * open
 		end
 		for k, f in ipairs(cores) do
 			if k % 2 == 1 then
-				f.BackgroundTransparency = 1 - lit
+				f.BackgroundTransparency = 1 - open
 			else
-				f.BackgroundTransparency = 1 - math.clamp(white * lit, 0, 1)
+				f.BackgroundTransparency = 1 - math.clamp(white * open, 0, 1)
 			end
 		end
 	end
@@ -162,7 +167,18 @@ function Gaze.play(character: Model, options: Options): () -> ()
 			if gone or not head.Parent then
 				return false
 			end
-			eyes.StudsOffsetWorldSpace = head.CFrame.LookVector * 1 + Vector3.new(0, 0.12, 0)
+			-- (from the face toward whoever looks, past the thickest hair, and shrunk by as much so it stays the size of
+			-- his eyes; gone when the face is turned away)
+			local camera = workspace.CurrentCamera
+			local face = head.CFrame.LookVector * 0.55 + head.CFrame.UpVector * 0.1
+			local way = camera.CFrame.Position - (head.Position + face)
+			local far = way.Magnitude
+			local nearer = math.min(1.4, far * 0.45)
+			eyes.StudsOffsetWorldSpace = face + way.Unit * nearer
+			local k = (far - nearer) / far
+			eyes.Size = UDim2.fromScale(EYES.X * k, EYES.Y * k)
+			toward = math.clamp((head.CFrame.LookVector:Dot(way.Unit) - 0.1) / 0.3, 0, 1)
+			apply()
 			return true
 		end)
 	)
@@ -188,9 +204,11 @@ function Gaze.play(character: Model, options: Options): () -> ()
 		local gui = Instance.new("BillboardGui")
 		gui.Name = "DGVfxNumber"
 		gui.Adornee = head
-		gui.Size = UDim2.fromOffset(120, 44)
+		-- (one big number over the head, the rest small and further out)
+		gui.Size = if k == 1 then UDim2.fromScale(3.4, 1.1) else UDim2.fromScale(1.5, 0.5)
 		gui.AlwaysOnTop = false
 		gui.LightInfluence = 0
+		gui.Brightness = if k == 1 then 3 else 2
 		gui.MaxDistance = 90
 		gui.Enabled = false
 		gui:SetAttribute("DGEmote", true)
@@ -201,7 +219,7 @@ function Gaze.play(character: Model, options: Options): () -> ()
 		label.Size = UDim2.fromScale(1, 1)
 		label.Text = pair() .. pair() .. pair()
 		label.TextScaled = true
-		label.FontFace = Font.fromEnum(Enum.Font.GothamBlack)
+		label.FontFace = Font.fromEnum(Enum.Font.PermanentMarker)
 		label.TextColor3 = RED
 		label.TextStrokeColor3 = RED_DEEP
 		label.TextStrokeTransparency = 0.35
@@ -214,8 +232,8 @@ function Gaze.play(character: Model, options: Options): () -> ()
 			value = rng:NextInteger(100000, 999999),
 			born = SEEN_AT + 0.15 + (k - 1) * 0.085,
 			orbit = (k / COUNT) * math.pi * 2 + rng:NextNumber(-0.3, 0.3),
-			radius = 1.8 + 0.9 * rng:NextNumber(),
-			height = 0.5 + 2.4 * ((k * 5) % COUNT) / COUNT,
+			radius = if k == 1 then 0 else 2.3 + 0.9 * rng:NextNumber(),
+			height = if k == 1 then 1.75 else 0.3 + 2.6 * ((k * 5) % COUNT) / COUNT,
 			speed = (if k % 2 == 0 then 1 else -1) * rng:NextNumber(0.25, 0.5),
 		})
 	end
