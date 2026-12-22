@@ -49,6 +49,7 @@ local function screen(b, a: Anchor): TextLabel
 		Enum.Material.SmoothPlastic
 	)
 	local gui = Create("SurfaceGui", {
+		Name = "MeetingScreen", -- (a scene turns it off by this name: ShotPlayer)
 		Face = Enum.NormalId.Front,
 		SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
 		PixelsPerStud = 30,

@@ -504,6 +504,16 @@ local function runEvent(event: any, base: Vector3, token: number, options: Optio
 			DeathFx.burst(at, Color3.fromRGB(235, 240, 248), 24)
 		elseif name == "burst" and at then
 			DeathFx.burst(at, Color3.fromRGB(event.r or 180, event.g or 20, event.b or 30), event.amount or 30)
+		elseif name == "screen" then
+			-- (the war room's big screen goes off, on this screen, until the shot is over)
+			for _, item in ipairs(workspace:QueryDescendants("SurfaceGui#MeetingScreen")) do
+				if item:IsA("SurfaceGui") and item.Enabled then
+					item.Enabled = false
+					table.insert(closers, function()
+						item.Enabled = true
+					end)
+				end
+			end
 		elseif name == "dip" then
 			task.spawn(Cinema.dip, event.dur or 0.4)
 		elseif name == "blood" and at and not options.reducedViolence then

@@ -272,23 +272,24 @@ def make():
     framing.dolly(shot, NAME, LENGTH, (22.6, 4.3, -18.4), (23.2, 4.35, -19.0), (26.7, 4.35, -23.4), (26.6, 4.4, -23.3), fov0=36, fov1=32, shake=0.4, seed=7)
 
     # ---- light: the board's lamp, the screen's cold behind the walk, four lamps that go out one by one, the door's red ----
-    shot.grade = (0.15, -0.02, 0.0, (240, 238, 248))
-    shot.light("spot", (23.6, 12.5, 6.2), (26.5, 4.4, 2.6), color=(255, 226, 186), brightness=1.8, range=24, angle=62, show=(0.0, TURN))
-    shot.light("spot", (28.6, 6.6, 0.6), (24.6, 4.4, 3.2), color=(255, 232, 204), brightness=1.1, range=14, angle=70, shadows=False, show=(FACE, FLOOR))
-    shot.light("spot", (0.0, 9.0, -28.8), (0.0, 0.6, -20.0), color=(170, 200, 255), brightness=2.6, range=26, angle=130, shadows=False, show=(0.0, AHEAD))
+    shot.grade = (0.2, -0.02, 0.0, (240, 238, 248))
+    shot.light("spot", (23.6, 12.5, 6.2), (26.5, 4.4, 2.6), color=(255, 226, 186), brightness=4.5, range=26, angle=66, show=(0.0, TURN))
+    shot.light("spot", (28.6, 6.6, 0.6), (24.6, 4.4, 3.2), color=(255, 232, 204), brightness=2.2, range=15, angle=70, shadows=False, show=(FACE, FLOOR))
+    shot.light("spot", (0.0, 9.0, -28.8), (0.0, 0.6, -20.0), color=(170, 200, 255), brightness=3.6, range=28, angle=130, shadows=False, show=(0.0, AHEAD))
     shot.light("spot", (6.0, 7.0, -17.0), (3.0, 0.6, WAY), color=(255, 226, 190), brightness=1.2, range=22, angle=95, shadows=False, show=(FEET, FACE))
     shot.light("spot", (-9.0, 5.5, -19.6), (-10.5, 0.6, WAY), color=(255, 232, 206), brightness=1.7, range=18, angle=120, shadows=False, show=(FEET, FACE))
-    shot.light("spot", (20.0, 12.5, -21.5), (21.0, 2.0, WAY), color=(214, 222, 255), brightness=2.0, range=24, angle=90, shadows=False, show=(0.0, FEET))
+    shot.light("spot", (20.0, 12.5, -21.5), (21.0, 2.0, WAY), color=(214, 222, 255), brightness=3.6, range=26, angle=90, shadows=False, show=(0.0, FEET))
     shot.light("spot", (19.5, 12.5, -22.5), (20.0, 1.0, WAY), color=(255, 214, 170), brightness=3.0, range=22, angle=80, shadows=False, show=(FLOOR, AHEAD))
     shot.light("spot", (21.5, 6.0, 8.6), (23.6, 0.0, 3.4), color=(255, 226, 186), brightness=1.3, range=14, angle=80, shadows=False, show=(FLOOR, AHEAD))
     for lx, off in ((-8.0, 8.1), (0.0, 8.6), (7.0, 9.1), (14.5, 9.8)):
-        shot.light("spot", (lx, 13.0, WAY + 0.4), (lx, 0.0, WAY), color=(255, 214, 170), brightness=2.6, range=20, angle=58, show=(AHEAD, off))
-    shot.light("spot", (22.0, 5.4, -21.0), (12.0, 3.8, WAY), color=(255, 70, 62), brightness=1.5, range=26, angle=60, shadows=False, show=(AHEAD, TURN))
-    shot.light("spot", (26.0, 12.5, -20.8), (26.6, 2.0, -23.4), color=(255, 206, 170), brightness=2.0, range=20, angle=48, show=(TURN, LENGTH - 0.75))
-    shot.light("spot", (28.4, 5.4, -19.4), (26.4, 4.3, -23.4), color=(255, 54, 52), brightness=1.9, range=12, angle=75, shadows=False, show=(TURN, LENGTH - 0.3))
-    shot.light("spot", (22.4, 9.0, 5.0), (24.6, 3.6, 0.0), color=(190, 208, 255), brightness=1.1, range=20, angle=70, shadows=False, show=(TURN, NAME))
+        shot.light("spot", (lx, 13.0, WAY + 0.4), (lx, 0.0, WAY), color=(255, 214, 170), brightness=7.5, range=22, angle=60, show=(AHEAD, off))
+    shot.light("spot", (22.0, 5.4, -21.0), (12.0, 3.8, WAY), color=(255, 82, 70), brightness=2.6, range=26, angle=60, shadows=False, show=(AHEAD, TURN))
+    shot.light("spot", (24.4, 10.6, -21.6), (26.6, 2.4, -23.4), color=(255, 206, 170), brightness=3.0, range=20, angle=62, shadows=False, show=(TURN, LENGTH - 0.75))
+    shot.light("spot", (25.6, 5.0, -17.6), (26.6, 4.2, -23.4), color=(255, 60, 54), brightness=2.8, range=15, angle=60, shadows=False, show=(TURN, LENGTH - 0.3))
+    shot.light("spot", (22.4, 9.0, 5.0), (24.6, 3.6, 0.0), color=(190, 208, 255), brightness=2.0, range=20, angle=70, shadows=False, show=(TURN, NAME))
 
     # ---- the beats ----
+    shot.event(0.0, "fx", name="screen")  # (the room's big screen is off: nothing left to call)
     shot.event(LAND, "sfx", slot="gameWrong")
     shot.event(LAND, "fx", name="shake", strength=0.18, dur=0.2)
     for off in (8.1, 8.6, 9.1):
