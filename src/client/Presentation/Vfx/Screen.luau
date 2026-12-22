@@ -100,6 +100,37 @@ function Screen.flash(color: Color3, brightness: number, seconds: number)
 	end)
 end
 
+-- Lets the colour back in while a showpiece plays: a place's grade drains the lobby to near grey (LightingController), and an
+-- effect in full colour with it. `keep` is how much of a colour is left on this screen (1 all of it); where the place already
+-- leaves more, nothing is done. Returns the function that lets it drain again.
+function Screen.colour(keep: number, fadeIn: number?): () -> ()
+	local grade = Lighting:FindFirstChild("DeathsGambitGrade")
+	local left = if grade and grade:IsA("ColorCorrectionEffect") then math.max(0.05, 1 + grade.Saturation) else 1
+	local lift = math.min(keep / left - 1, 2.2)
+	if lift <= 0.02 then
+		return function() end
+	end
+	local cc = Instance.new("ColorCorrectionEffect")
+	cc.Name = "DGVfxColour"
+	cc.Parent = Lighting
+	Clock.tween(fadeIn or 0.5, Ease.inOutSine, function(u)
+		cc.Saturation = lift * u
+	end)
+	local ended = false
+	return function()
+		if ended then
+			return
+		end
+		ended = true
+		local from = cc.Saturation
+		Clock.tween(0.6, Ease.inOutSine, function(u)
+			cc.Saturation = from * (1 - u)
+		end, function()
+			cc:Destroy()
+		end)
+	end
+end
+
 -- A punch of the field of view: `degrees` wider (or narrower, negative) at once and back over `seconds`.
 function Screen.punch(degrees: number, seconds: number)
 	if Motion.isReduced() then

@@ -15,6 +15,7 @@ local EmoteMeta = require(Shared:WaitForChild("Anim"):WaitForChild("EmoteMeta"))
 local Rarity = require(Shared:WaitForChild("Rarity"))
 
 local CameraDirector = require(script.Parent.CameraDirector)
+local Screen = require(script.Parent.Vfx.Screen)
 local ClientState = require(script.Parent.Parent.ClientState)
 local Motion = require(script.Parent.Parent.UI.Core.Motion)
 local Settings = require(script.Parent.Parent.UI.Core.Settings)
@@ -23,6 +24,7 @@ local EmoteCamera = {}
 
 local MAX = 8 -- seconds the camera stays out
 local IN = 0.9 -- seconds to ease round to the first view
+local COLOUR = 0.55 -- how much colour is left on this screen while it plays (Vfx/Screen.colour)
 local BACK = 0.45 -- seconds to glide back
 
 -- A view of the body: `az` degrees round it from its front (0 in front, looking back at it; 180 behind), the eye
@@ -101,6 +103,7 @@ function EmoteCamera.start(character: Model, seconds: number, clip: string?): (a
 	end
 	local hold = math.min(seconds, MAX)
 	local token = CameraDirector.take(hold + BACK + 1)
+	local drain = Screen.colour(COLOUR)
 	local home = camera.CFrame
 	local meta = if clip then (EmoteMeta :: any)[clip] else nil
 	local spec = if meta and type(meta.camera) == "table" then meta.camera else nil
@@ -131,6 +134,7 @@ function EmoteCamera.start(character: Model, seconds: number, clip: string?): (a
 			return
 		end
 		done = true
+		drain()
 		if atOnce then
 			CameraDirector.release(token)
 			return
