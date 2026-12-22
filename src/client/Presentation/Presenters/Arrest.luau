@@ -15,9 +15,9 @@ local function stamp(innocent: boolean): () -> ()
 	local mark = Kit.stamp({
 		text = if innocent then "Innocent" else "Arrested",
 		color = if innocent then C.steel else C.red,
-		width = 300,
+		width = 440,
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.76),
+		Position = UDim2.fromScale(0.5, 0.78),
 		ZIndex = 5,
 		Parent = Screens.cinematic,
 	})

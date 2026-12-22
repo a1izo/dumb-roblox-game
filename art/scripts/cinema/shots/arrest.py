@@ -339,28 +339,28 @@ def make(kind):
         framing.dolly(shot, 9.8, length, (0.0, 6.6, -9.0), (0.0, 6.9, -12.0), (0.0, 10.0, -29.0), (0.0, 10.0, -29.0), fov0=44, fov1=42,
                       shake=0.3, seed=7)
         shot.event(10.3, "fx", name="black")
-        shot.event(10.3, "sfx", slot="mapLampBuzz")
+        shot.event(10.3, "sfx", slot="gameWrong")
 
     # ---- light: one hard white from above the table onto the place, a cold edge from behind, the red of the case wall low
-    shot.grade = (0.2, -0.16, 0.0, (222, 228, 246))
-    shot.light("spot", (8.5, 13.5, 1.5), (15.8, 3.4, 0.0), color=(255, 236, 206), brightness=2.6, range=26, angle=58)
-    shot.light("spot", (7.5, 7.0, 7.5), (13.2, 3.7, 0.3), color=(255, 226, 190), brightness=1.8, range=14, angle=34, shadows=False,
-               show=(3.7, 4.85))
-    shot.light("spot", (24.5, 10.8, -5.0), (16.5, 4.0, 0.0), color=(150, 190, 255), brightness=2.4, range=20, angle=64, shadows=False)
-    shot.light("point", (26.5, 5.5, 3.0), color=(255, 74, 58), brightness=0.7, range=13, shadows=False)
+    # (2026-12-22, set by eye in the game: at a third of this the suits were pure black and nobody could see whose arm was whose)
+    shot.grade = (0.15, 0.0, 0.0, (240, 240, 250))
+    shot.light("spot", (8.5, 13.5, 1.5), (15.8, 3.4, 0.0), color=(255, 236, 206), brightness=2.6, range=30, angle=66)
+    shot.light("point", (7.5, 6.5, 0.0), color=(255, 226, 196), brightness=0.35, range=24, shadows=False)
+    shot.light("spot", (25.0, 11.0, -7.0), (16.5, 4.0, 0.0), color=(150, 190, 255), brightness=3.4, range=28, angle=80, shadows=False)
+    shot.light("spot", (25.0, 11.0, 7.0), (16.5, 4.0, 0.0), color=(170, 200, 255), brightness=2.0, range=28, angle=80, shadows=False)
+    shot.light("point", (27.0, 5.0, 0.0), color=(255, 64, 48), brightness=1.1, range=16, shadows=False)
 
     # ---- the beats ----
-    shot.event(GRAB, "sfx", slot="clothGrab")
+    shot.event(GRAB, "sfx", slot="gameThrow")
     shot.event(GRAB, "fx", name="pulse", punch=0.02, dur=0.4)
-    shot.event(YANK + 0.05, "sfx", slot="chairScrape")
-    shot.event(SLAM, "sfx", slot="bodyFall")
+    shot.event(SLAM, "sfx", slot="gameWrong")
     shot.event(SLAM, "fx", name="shake", strength=0.45, dur=0.35)
     shot.event(CLICK1, "sfx", slot="handcuffs")
     shot.event(CLICK2, "sfx", slot="handcuffs")
     shot.event(CLICK1, "fx", name="pulse", punch=0.02, dur=0.3)
     shot.event(CLICK2, "fx", name="pulse", punch=0.03, dur=0.4)
     if not guilty:
-        shot.event(6.2, "sfx", slot="flashChime")
+        shot.event(6.2, "sfx", slot="gameCheckpoint")
         shot.event(7.55, "sfx", slot="handcuffs")
     shot.event(8.0 if guilty else 7.9, "card", key="result", dur=1.3)
     return shot

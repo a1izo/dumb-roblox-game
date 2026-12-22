@@ -8,12 +8,13 @@ return {
 	length = 9.4,
 	letterbox = true,
 	skippable = false,
-	grade = { contrast = 0.2, saturation = -0.16, brightness = 0, tint = { 222, 228, 246 } },
+	grade = { contrast = 0.15, saturation = 0, brightness = 0, tint = { 240, 240, 250 } },
 	lights = {
-		{ kind = "spot", p = { 8.5, 13.5, 1.5 }, aim = { 15.8, 3.4, 0 }, color = { 255, 236, 206 }, brightness = 2.6, range = 26, angle = 58, shadows = true, show = { 0, 9.4 } },
-		{ kind = "spot", p = { 7.5, 7, 7.5 }, aim = { 13.2, 3.7, 0.3 }, color = { 255, 226, 190 }, brightness = 1.8, range = 14, angle = 34, shadows = false, show = { 3.7, 4.85 } },
-		{ kind = "spot", p = { 24.5, 10.8, -5 }, aim = { 16.5, 4, 0 }, color = { 150, 190, 255 }, brightness = 2.4, range = 20, angle = 64, shadows = false, show = { 0, 9.4 } },
-		{ kind = "point", p = { 26.5, 5.5, 3 }, color = { 255, 74, 58 }, brightness = 0.7, range = 13, angle = 45, shadows = false, show = { 0, 9.4 } },
+		{ kind = "spot", p = { 8.5, 13.5, 1.5 }, aim = { 15.8, 3.4, 0 }, color = { 255, 236, 206 }, brightness = 2.6, range = 30, angle = 66, shadows = true, show = { 0, 9.4 } },
+		{ kind = "point", p = { 7.5, 6.5, 0 }, color = { 255, 226, 196 }, brightness = 0.35, range = 24, angle = 45, shadows = false, show = { 0, 9.4 } },
+		{ kind = "spot", p = { 25, 11, -7 }, aim = { 16.5, 4, 0 }, color = { 150, 190, 255 }, brightness = 3.4, range = 28, angle = 80, shadows = false, show = { 0, 9.4 } },
+		{ kind = "spot", p = { 25, 11, 7 }, aim = { 16.5, 4, 0 }, color = { 170, 200, 255 }, brightness = 2, range = 28, angle = 80, shadows = false, show = { 0, 9.4 } },
+		{ kind = "point", p = { 27, 5, 0 }, color = { 255, 64, 48 }, brightness = 1.1, range = 16, angle = 45, shadows = false, show = { 0, 9.4 } },
 	},
 	camera = {
 		t = { 0, 0.133, 0.267, 0.5, 0.8, 1.467, 1.767, 1.9, 2.033, 2.167, 2.299, 2.3, 2.433, 2.633, 2.833, 3.233, 3.367, 3.567, 3.699, 3.7, 3.833, 3.967, 4.1, 4.433, 4.6, 4.733, 4.849, 4.867, 5, 5.133, 5.267, 5.6, 5.733, 5.867, 5.999, 6, 6.2, 6.4, 6.6, 6.8, 7.333, 8.267, 8.667, 8.867, 9.067, 9.267, 9.4 },
@@ -124,10 +125,9 @@ return {
 	props = {
 	},
 	events = {
-		{ t = 1.72, kind = "sfx", slot = "clothGrab" },
+		{ t = 1.72, kind = "sfx", slot = "gameThrow" },
 		{ t = 1.72, kind = "fx", name = "pulse", punch = 0.02, dur = 0.4 },
-		{ t = 2.39, kind = "sfx", slot = "chairScrape" },
-		{ t = 3.02, kind = "sfx", slot = "bodyFall" },
+		{ t = 3.02, kind = "sfx", slot = "gameWrong" },
 		{ t = 3.02, kind = "fx", name = "shake", strength = 0.45, dur = 0.35 },
 		{ t = 5.02, kind = "sfx", slot = "handcuffs" },
 		{ t = 5.02, kind = "fx", name = "pulse", punch = 0.02, dur = 0.3 },
