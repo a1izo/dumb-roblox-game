@@ -498,6 +498,10 @@ function CharacterService.dressNoir(character: Model, tie: Color3?)
 		if item:IsA("BodyColors") then
 			skin = item.HeadColor3
 			Suit.bare(character, skin)
+			-- (the engine paints the body from them a step later, whatever became of them: once more after it)
+			task.delay(0, function()
+				Suit.bare(character, skin)
+			end)
 		end
 		item:Destroy()
 	end

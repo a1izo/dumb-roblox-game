@@ -117,7 +117,7 @@ return function(t)
 			local late = Instance.new("BodyColors")
 			late.HeadColor3 = Color3.fromRGB(240, 200, 170)
 			late.Parent = model
-			task.wait()
+			task.wait(0.1)
 			expect((model:FindFirstChild("Left Arm") :: BasePart).Color:ToHex()).to.equal(late.HeadColor3:ToHex())
 			model:Destroy()
 		end)
