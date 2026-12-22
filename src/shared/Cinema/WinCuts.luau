@@ -564,18 +564,18 @@ return {
 				size = { 1, 1, 1 },
 				at = { -3.5, 10.5, -8.5 },
 				alpha = 1,
-				light = { color = { 255, 206, 190 }, range = 17, brightness = 0.8 },
+				light = { color = { 255, 206, 190 }, range = 17, brightness = 0.5 },
 			},
 			{
 				name = "Fill",
 				size = { 1, 1, 1 },
 				at = { 3, 9, 15 },
 				alpha = 1,
-				light = { color = { 214, 176, 190 }, range = 34, brightness = 1.5 },
+				light = { color = { 214, 176, 190 }, range = 34, brightness = 2.4 },
 			},
 		},
 		-- the great gold sun, and the cloud over it (WinCinema.makeSun): `at` its middle, `size` the disc's
-		sun = { at = { 0, 184, -640 }, size = 150, color = { 255, 206, 116 }, cloud = { 150, 30, 30 }, banks = 9 },
+		sun = { at = { 0, 184, -640 }, size = 150, color = { 246, 178, 88 }, cloud = { 150, 30, 30 }, banks = 9 },
 		-- the city: rows of buildings from 40 to 240 studs out, their tops from 40 below the roof to 10 above it
 		city = { near = 44, far = 250, width = 300, ground = -80, low = 40, high = 88, seed = 7 },
 		shots = {
@@ -636,7 +636,7 @@ return {
 				color = { 190, 120, 90 },
 				rate = 20,
 			},
-			{ at = 3.1, act = "pages", around = { 0, 4, -4.5 }, count = 34, seconds = 5.2 },
+			{ at = 3.1, act = "pages", around = { 0, 5.6, -2 }, count = 22, seconds = 5.2 },
 			-- rings of gold on the wet deck, as on water, from under the soles as they leave it
 			{
 				at = 4.5,

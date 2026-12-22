@@ -503,7 +503,7 @@ local function makeSun(spec: any, origin: CFrame, folder: Instance, refs: Refs)
 		})
 	end
 	disc("SunRing", size * 1.05, -2, gold)
-	disc("SunDisc", size, 0, gold:Lerp(Color3.new(1, 1, 1), 0.45))
+	disc("SunDisc", size, 0, gold:Lerp(Color3.new(1, 1, 1), 0.12))
 	local banks = {}
 	local n = spec.banks or 8
 	for k = 1, n do
@@ -855,7 +855,7 @@ ACTS.pages = function(refs, event)
 		local sheet = Create("Part", {
 			Name = "Page",
 			Size = Vector3.new(1.0, 0.03, 1.35),
-			Color = Color3.fromRGB(232, 222, 196),
+			Color = Color3.fromRGB(206, 190, 160),
 			Material = Enum.Material.SmoothPlastic,
 			Anchored = true,
 			CanCollide = false,
