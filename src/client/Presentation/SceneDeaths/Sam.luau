@@ -11,7 +11,6 @@ local Sfx = require(script.Parent.Parent.Parent.Audio.Sfx)
 local ShotPlayer = require(script.Parent.Parent.ShotPlayer)
 local Splat = require(script.Parent.Splat)
 local Vfx = require(script.Parent.Parent.Vfx)
-local Slash = require(script.Parent.Parent.Vfx.Fresh.Slash)
 
 local SHOT = "DeathSam"
 -- (as in death_sam.py: where the set stands in its import, and the moments)
@@ -53,43 +52,34 @@ end
 -- The after-image of a blade: a strip of light laid between where the blade was and where it is, every frame from t0 to t1,
 -- white at the edge and red behind it, each piece gone in a fifth of a second.
 local function afterimage(ctx, bodies: { [string]: Model }, blade: Blade, t0: number, t1: number)
-	local before: CFrame? = nil
-	ctx:during(t0, t1, function()
-		local body = bodies[blade.slot]
-		local arm = body and body:FindFirstChild("Right Arm")
-		if not arm or not arm:IsA("BasePart") then
-			return
-		end
-		local tip, guard = arm.CFrame * blade.tip, arm.CFrame * blade.guard
-		local along = (tip - guard).Unit
-		local mid = guard:Lerp(tip, 0.62)
-		local now = CFrame.new(mid) * CFrame.fromMatrix(Vector3.zero, arm.CFrame.RightVector, along)
-		local was = before
-		before = now
-		if not was then
-			return
-		end
+	local length = (blade.tip - blade.guard).Magnitude
+	local width = length * 0.76
+	-- (the blade in a fist at `arm`: its middle a little toward the tip, x out of the flat of it, y along it)
+	local function lie(arm: CFrame): CFrame
+		local tip, guard = arm * blade.tip, arm * blade.guard
+		return CFrame.new(guard:Lerp(tip, 0.62)) * CFrame.fromMatrix(Vector3.zero, arm.RightVector, (tip - guard).Unit)
+	end
+	-- One strip from where the blade was to where it is.
+	local function strip(was: CFrame, now: CFrame)
 		local move = now.Position - was.Position
-		if move.Magnitude < 0.12 or move.Magnitude > 6 then
+		if move.Magnitude < 0.05 then
 			return
 		end
-		local holder = Vfx.Emit.point(CFrame.new(mid), Vector3.new(0.05, 0.05, 0.05))
+		local holder = Vfx.Emit.point(CFrame.new(now.Position), Vector3.new(0.05, 0.05, 0.05))
 		local function point(frame: CFrame, shift: number): Attachment
 			-- (a beam leaves along its attachment's x and is as wide as its y: the way the blade moves, and the blade)
 			local up = frame.UpVector
-			local x = (move - up * move:Dot(up)).Unit
 			local a = Instance.new("Attachment")
 			a.Parent = holder
-			a.WorldCFrame = CFrame.fromMatrix(frame.Position + up * shift, x, up)
+			a.WorldCFrame = CFrame.fromMatrix(frame.Position + up * shift, (move - up * move:Dot(up)).Unit, up)
 			return a
 		end
-		local width = (tip - guard).Magnitude * 0.76
-		local bands = {
-			{ beam = nil :: Beam?, color = EDGE, width = width, shift = 0, alpha = 0.55, bright = 1.4 },
-			{ beam = nil :: Beam?, color = HOT, width = width * 0.2, shift = width * 0.4, alpha = 0.15, bright = 2.6 },
-		}
-		for index, band in ipairs(bands) do
-			band.beam = Vfx.Beams.make(point(was, band.shift), point(now, band.shift), {
+		local bands = {}
+		for index, band in ipairs({
+			{ color = EDGE, width = width, shift = 0, alpha = 0.55, bright = 1.4 },
+			{ color = HOT, width = width * 0.2, shift = width * 0.4, alpha = 0.15, bright = 2.6 },
+		}) do
+			local beam = Vfx.Beams.make(point(was, band.shift), point(now, band.shift), {
 				color = band.color,
 				width = band.width,
 				bright = band.bright,
@@ -99,17 +89,38 @@ local function afterimage(ctx, bodies: { [string]: Model }, blade: Blade, t0: nu
 				segments = 1,
 				z = index * 0.05,
 			}, holder)
-			band.beam.Texture = "" -- (a plain strip: every picture fades at its ends, which would cut the arc in pieces)
+			beam.Texture = "" -- (a plain strip: every picture fades at its ends, which would cut the arc in pieces)
+			table.insert(bands, { beam = beam, alpha = band.alpha })
 		end
 		Vfx.Clock.tween(0.2, nil, function(u)
 			for _, band in ipairs(bands) do
-				if band.beam then
-					band.beam.Transparency = NumberSequence.new(band.alpha + (1 - band.alpha) * u)
-				end
+				band.beam.Transparency = NumberSequence.new(band.alpha + (1 - band.alpha) * u)
 			end
 		end, function()
 			holder:Destroy()
 		end)
+	end
+	local before: CFrame? = nil
+	ctx:during(t0, t1, function()
+		local body = bodies[blade.slot]
+		local arm = body and body:FindFirstChild("Right Arm")
+		if not arm or not arm:IsA("BasePart") then
+			return
+		end
+		local was, now = before, arm.CFrame
+		before = now
+		if not was or (was.Position - now.Position).Magnitude > 6 then
+			return
+		end
+		-- (on a slow machine the arm turns far between two frames: small steps, so the arc stays round)
+		local _, turned = was:ToObjectSpace(now):ToAxisAngle()
+		local steps = math.clamp(math.ceil(math.abs(turned) / 0.16), 1, 10)
+		local last = lie(was)
+		for k = 1, steps do
+			local next = lie(was:Lerp(now, k / steps))
+			strip(last, next)
+			last = next
+		end
 	end)
 end
 
@@ -121,7 +132,7 @@ local function horizon(ctx)
 		local a = k * 2 * math.pi / COUNT
 		local at = Vector3.new(math.sin(a) * FAR, HIGH / 2 - 30, math.cos(a) * FAR)
 		local panel = ctx:part({
-			size = Vector3.new(2 * FAR * math.tan(math.pi / COUNT) + 2, HIGH, 1),
+			size = Vector3.new(2 * (FAR - 0.5) * math.tan(math.pi / COUNT), HIGH, 1),
 			at = at,
 			rot = Vector3.new(0, math.deg(a), 0),
 			alpha = 1,
@@ -131,6 +142,7 @@ local function horizon(ctx)
 		local gui = Instance.new("SurfaceGui")
 		gui.Face = Enum.NormalId.Front
 		gui.LightInfluence = 0
+		gui.Brightness = 1.9
 		gui.MaxDistance = 0
 		gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 		gui.CanvasSize = Vector2.new(64, 256)
@@ -382,13 +394,14 @@ local function build(ctx)
 	afterimage(ctx, bodies, LONG, CUT - 0.14, CUT + 0.14)
 	ctx:at(CUT, function()
 		local at = chest("victim") + Vector3.new(0, 0.3, -0.6)
-		Slash.slash(CFrame.lookAt(at, at + Vector3.new(-1, 0, -0.15)), {
-			ramp = { HOT, SPARK, EDGE },
-			scale = 0.85,
-			angle = 96,
-			shake = true,
-			lead = 0,
+		-- (one line of light, top to bottom: where the blade went)
+		local _, fade = Vfx.Beams.line(at + Vector3.new(0, 4.5, 0.4), at + Vector3.new(0, -3.4, -0.3), {
+			color = HOT,
+			width = 0.34,
+			bright = 4,
+			z = 1,
 		})
+		fade(0.35)
 		sparks(at, Vector3.new(-0.3, 1, 0.3), 60, 1.5)
 		Splat.spray(at, Vector3.new(-0.2, 1, 0.6), 2)
 		Splat.spray(at, Vector3.new(-0.7, 0.2, 0.8), 1.4)
