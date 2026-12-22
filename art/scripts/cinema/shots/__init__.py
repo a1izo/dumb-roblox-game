@@ -14,3 +14,4 @@ from cinema.shots import vote_out  # noqa: F401
 from cinema.shots import outro_diavolo  # noqa: F401
 from cinema.shots import death_heart  # noqa: F401
 from cinema.shots import eyes_deal  # noqa: F401
+from cinema.shots import death_frost  # noqa: F401

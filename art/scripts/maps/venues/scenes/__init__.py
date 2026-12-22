@@ -128,6 +128,16 @@ CHECKS = {"symmetry": None}
 
 
 def build(s):
+    only = os.environ.get("DG_SET") if os.environ.get("DG_PREVIEW") else None
+    if only:  # (a cutscene's preview needs its own set alone: a minute less each time; never an export)
+        for module in (patriot, blackwall, walrider, sam, ironman, selection):
+            if module.__name__.endswith("." + only):
+                module.build(s)
+        if hasattr(remade, only):
+            getattr(remade, only)(s)
+        s.set_bounds(*P.BOUNDS)
+        s.checks = CHECKS
+        return
     patriot.build(s)
     blackwall.build(s)
     walrider.build(s)

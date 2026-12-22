@@ -35,6 +35,7 @@ local Cinema = require(script.Parent.Cinema)
 local DeathFx = require(script.Parent.DeathFx)
 local Materialize = require(script.Parent.Materialize)
 local SpecterPose = require(script.Parent.SpecterPose)
+local ShotBody = require(script.Parent.ShotBody)
 local Stage = require(script.Parent.Stage)
 local Vfx = require(script.Parent.Vfx)
 local Motion = require(script.Parent.Parent.UI.Core.Motion)
@@ -54,6 +55,7 @@ export type Options = {
 	-- How long this showing lasts, from the server (Shared/Cinema/CutLength): a voiced shot whose clip is longer than
 	-- its line's time plays slower, everything in it by the same share (its line's words too), the voice at its own pace.
 	length: number?,
+	base: Vector3?, -- where its set stands, when that is not a venue of the map's (a scene death's own: SceneDeaths)
 }
 
 -- What a showing has going: what closes when it ends, the sounds it started, its stretch, the heartbeats
@@ -610,7 +612,7 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 	end
 	local opts: Options = options or {}
 	local cast = opts.cast or {}
-	local base = origin(shot.venue)
+	local base = opts.base or origin(shot.venue)
 	local serverStart = opts.at or workspace:GetServerTimeNow()
 	local startClock = os.clock() + (serverStart - workspace:GetServerTimeNow())
 	local length = shot.length
@@ -1321,6 +1323,13 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 				local live = bySlot[event.slot or ""]
 				if live then
 					burningEye(live.model, event.side == "left")
+				end
+			elseif event.kind == "breath" or event.kind == "frozen" then
+				local live = bySlot[event.slot or ""]
+				if live and event.kind == "breath" then
+					ShotBody.breath(live.model, event.last == true)
+				elseif live then
+					ShotBody.frozen(live.model)
 				end
 			elseif event.kind == "materialize" then
 				-- a prop drawn into being out of smoke (Presentation/Materialize), not popped in or raised from the floor
