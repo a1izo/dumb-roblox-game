@@ -13,8 +13,8 @@ return {
 		{ kind = "spot", p = { 245, 8.5, -4.6 }, aim = { 246, 4.6, 0.9 }, color = { 150, 200, 255 }, brightness = 2, range = 14, angle = 55, shadows = true, show = { 5.957, 16.3 } },
 		{ kind = "point", p = { 250.5, 5.2, 0.4 }, color = { 255, 196, 130 }, brightness = 1.5, range = 9, angle = 45, shadows = false, show = { 5.757, 16.3 } },
 		{ kind = "spot", p = { 240, 8.2, 3.8 }, aim = { 238, 3.6, -1.6 }, color = { 140, 180, 255 }, brightness = 2, range = 14, angle = 60, shadows = true, show = { 5.757, 16.3 } },
-		{ kind = "spot", p = { 249.3, 6.6, 1.15 }, aim = { 244.7, 2.6, -2.05 }, color = { 255, 196, 130 }, brightness = 5, range = 15, angle = 60, shadows = false, show = { 12.49, 16.3 } },
-		{ kind = "spot", p = { 239.3, 5.6, -0.85 }, aim = { 244.7, 2.6, -2.05 }, color = { 150, 195, 255 }, brightness = 2.6, range = 14, angle = 60, shadows = false, show = { 12.49, 16.3 } },
+		{ kind = "spot", p = { 248.3, 8.2, -0.65 }, aim = { 245.6, 0, -2.95 }, color = { 255, 190, 120 }, brightness = 9, range = 16, angle = 85, shadows = false, show = { 12.49, 16.3 } },
+		{ kind = "spot", p = { 241.1, 6.4, 1.55 }, aim = { 244.7, 2.6, -2.05 }, color = { 150, 195, 255 }, brightness = 6, range = 14, angle = 70, shadows = false, show = { 12.49, 16.3 } },
 	},
 	sound = { voice = "voiceButler", voiceAt = 5.96, bed = "bedButler" },
 	camera = {

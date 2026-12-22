@@ -387,9 +387,9 @@ shot.light("spot", (ACE[0] + 2.0, 8.2, ACE[2] + 5.4), (ACE[0], 3.6, ACE[2]), col
 
 # (the end: his black suit against the dark, drawn by the pantry's warm light from behind and the screens' cold one in front)
 AT_TABLE = (SPOT[0], 2.6, SPOT[1])
-shot.light("spot", (SPOT[0] + 4.6, 6.6, SPOT[1] + 3.2), AT_TABLE, color=(255, 196, 130), brightness=5.0, range=15, angle=60, shadows=False,
-           show=(CUT_F - 0.1, LENGTH))
-shot.light("spot", (SPOT[0] - 5.4, 5.6, SPOT[1] + 1.2), AT_TABLE, color=(150, 195, 255), brightness=2.6, range=14, angle=60, shadows=False,
+shot.light("spot", (SPOT[0] + 3.6, 8.2, SPOT[1] + 1.4), (SPOT[0] + 0.9, 0.0, SPOT[1] - 0.9), color=(255, 190, 120), brightness=9.0, range=16,
+           angle=85, shadows=False, show=(CUT_F - 0.1, LENGTH))
+shot.light("spot", (SPOT[0] - 3.6, 6.4, SPOT[1] + 3.6), AT_TABLE, color=(150, 195, 255), brightness=6.0, range=14, angle=70, shadows=False,
            show=(CUT_F - 0.1, LENGTH))
 
 # Sound and effects on the beats: a soft focus that goes where the eye should (the fist on the cup, the tray, his face, the
