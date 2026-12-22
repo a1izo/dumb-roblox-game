@@ -14,7 +14,7 @@ more than 24 hours with no push from its holder may be questioned through the hu
 | Shared file | Held by (who, since when, plan) |
 |---|---|
 | The place (imports, script syncs, saves) | |
-| `art/blend/Animations.blend` (clip builds, `run_anims.py`) | |
+| `art/blend/Animations.blend` (clip builds, `run_anims.py`) | a1izo coordinator, 2026-12-22 01:42 UTC, plan 18 |
 | Scenes venue export (death sets) | |
 | Sets venue export (win rooms) | |
 | Agency venue export | |
