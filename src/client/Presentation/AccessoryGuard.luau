@@ -2,7 +2,8 @@
 -- an accessory goes see-through on this screen when, in a shot close enough to matter,
 --   - the camera is inside it,
 --   - it stands between the lens and another actor's face, or a prop somebody holds or the scene shows, or
---   - it runs through a prop, another actor or the set (hair is let off this one: a phone at the ear touches it).
+--   - it runs through a prop, another actor or the set.
+-- Hair only ever goes for the camera inside it or an insert (a prop filling the frame): nobody is shot bald from behind.
 -- It stays away until the next cut and is back in the shot after. Wide shots never strip a look, and nothing here
 -- touches a player's own covered face: that is their look. (The Operative's badge behind a hat's brim, 2026-12-22.)
 --
@@ -17,7 +18,9 @@ AccessoryGuard.__index = AccessoryGuard
 local NEAR = 0.35 -- studs round a part that count as the camera being inside it
 local CLOSE = 13 -- studs of world the frame is tall at the accessory: more is a wide shot, left alone
 local SMALL = 3.5 -- studs: a watched prop bigger than this is scenery, not something to be looked at
-local READS = 0.09 -- the share of the frame's height a face or prop must fill to be worth clearing the view for
+local FACE = 0.12 -- the share of the frame's height another actor's face must fill to be worth clearing the view for
+local INSERT = 0.22 -- and a prop: the shot is about it
+local WIDER = 2 -- on the cut the view is cleared this much wider round it, so nothing goes in the middle of the shot
 local FADE = 0.12 -- seconds an accessory takes to go, mid-shot (at once on a cut)
 local LOOK = 0.1 -- seconds between the slower checks (what runs through what)
 local TIGHT = 0.8 -- an accessory's box is bigger than its shape: this much of it counts
@@ -152,7 +155,7 @@ local function targets(self: Guard, camera: Camera): { Target }
 	local list: { Target } = {}
 	for _, actor in ipairs(self.actors) do
 		local head = actor:FindFirstChild("Head")
-		if head and head:IsA("BasePart") and 1.2 / frameAt(camera, head.Position) > READS then
+		if head and head:IsA("BasePart") and 1.2 / frameAt(camera, head.Position) > FACE then
 			-- (a face is only there to be seen from its front)
 			local toLens = (camera.CFrame.Position - head.Position).Unit
 			if head.CFrame.LookVector:Dot(toLens) > 0.1 then
@@ -164,7 +167,7 @@ local function targets(self: Guard, camera: Camera): { Target }
 		if prop:IsDescendantOf(workspace) then
 			local frame, size = boxOf(prop)
 			local tall = math.max(size.X, size.Y, size.Z)
-			if frame and tall <= SMALL and tall / frameAt(camera, frame.Position) > READS then
+			if frame and tall <= SMALL and tall / frameAt(camera, frame.Position) > INSERT then
 				table.insert(list, { frame = frame, size = size, owner = nil })
 			end
 		end
@@ -191,9 +194,9 @@ local function behindBody(self: Guard, eye: Vector3, point: Vector3, except: Mod
 end
 
 -- Nine points of a target, as the lens sees it: its middle, and out to each side and corner.
-local function points(camera: Camera, target: Target): { Vector3 }
+local function points(camera: Camera, target: Target, wide: number): { Vector3 }
 	local middle, size = target.frame.Position, target.size
-	local out = math.max(size.X, size.Y, size.Z) * 0.32
+	local out = math.max(size.X, size.Y, size.Z) * 0.32 * wide
 	local right, up = camera.CFrame.RightVector * out, camera.CFrame.UpVector * out
 	local list = {}
 	for x = -1, 1 do
@@ -279,7 +282,7 @@ function AccessoryGuard.step(self: Guard)
 		self.looked = now
 		for _, target in ipairs(targets(self, camera)) do
 			local clear = {}
-			for _, point in ipairs(points(camera, target)) do
+			for _, point in ipairs(points(camera, target, if cut and not target.owner then WIDER else 1)) do
 				if not behindBody(self, eye, point, target.owner) then
 					table.insert(clear, point)
 				end
@@ -312,7 +315,7 @@ function AccessoryGuard.step(self: Guard)
 			end
 			if not worn.hidden and look then
 				for _, target in ipairs(seen) do
-					if target.owner ~= worn.owner then
+					if target.owner ~= worn.owner and not (worn.hair and target.owner) then
 						local hit = 0
 						for _, point in ipairs(target.points) do
 							if covers(worn, eye, point) then
