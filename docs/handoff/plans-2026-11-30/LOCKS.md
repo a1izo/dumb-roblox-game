@@ -18,7 +18,7 @@ more than 24 hours with no push from its holder may be questioned through the hu
 | Scenes venue export (death sets) | |
 | Sets venue export (win rooms) | |
 | Agency venue export | |
-| Campus venue export | |
+| Campus venue export | a1izo coordinator, 2026-12-22 03:44 UTC, plan 14 (the kitchen) |
 | Tokyo venue export | |
 | Core props export (Ryuk, badge, suits) | |
 | Fx props export (effect textures) | |
