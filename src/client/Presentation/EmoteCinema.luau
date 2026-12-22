@@ -29,7 +29,7 @@ local Settings = require(script.Parent.Parent.UI.Core.Settings)
 
 local EmoteCinema = {}
 
-local COLOUR = 0.62 -- how much colour is left on the screen while it plays (Vfx/Screen.colour)
+local COLOUR = 0.48 -- how much colour is left on the screen while it plays (Vfx/Screen.colour)
 local BACK = 0.6 -- seconds to glide back to the player's own camera at the end
 local HOLD = 1 -- seconds the emote may run past its clip (EmoteController's hold, and some to spare)
 local LATE = 2 -- the watchdog: this long after that, everything is put back no matter what

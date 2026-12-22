@@ -170,14 +170,13 @@ function Gaze.play(character: Model, options: Options): () -> ()
 				return false
 			end
 			local camera = workspace.CurrentCamera
-			local face = head.CFrame.LookVector * 0.6 + head.CFrame.UpVector * 0.05
+			local face = head.CFrame.LookVector * 0.6 + head.CFrame.UpVector * 0.16
 			local way = camera.CFrame.Position - (head.Position + face)
-			eyes.StudsOffsetWorldSpace = face
 			-- (in front of any fringe: up to a stud toward the viewer, and smaller by as much, so it looks as big as on the face)
 			local far = way.Magnitude
 			local out = math.min(OUT, far * 0.4)
 			local size = math.max(0.1, (far - out) / math.max(far, 0.1))
-			eyes.StudsOffset = Vector3.new(0, 0, out)
+			eyes.StudsOffsetWorldSpace = face + way.Unit * out
 			eyes.Size = UDim2.fromScale(EYES.X * size, EYES.Y * size)
 			toward = math.clamp((head.CFrame.LookVector:Dot(way.Unit) - 0.1) / 0.3, 0, 1)
 			apply()
@@ -207,7 +206,7 @@ function Gaze.play(character: Model, options: Options): () -> ()
 		gui.Name = "DGVfxNumber"
 		gui.Adornee = head
 		-- (one big number over the head, the rest small and further out)
-		gui.Size = if k == 1 then UDim2.fromScale(3.4, 1.1) else UDim2.fromScale(1.5, 0.5)
+		gui.Size = if k == 1 then UDim2.fromScale(3.4, 1.1) else UDim2.fromScale(1.3, 0.42)
 		gui.LightInfluence = 0
 		gui.MaxDistance = 90
 		gui.Enabled = false
@@ -231,10 +230,10 @@ function Gaze.play(character: Model, options: Options): () -> ()
 			label = label,
 			value = rng:NextInteger(100000, 999999),
 			born = SEEN_AT + 0.15 + (k - 1) * 0.085,
-			orbit = (k / COUNT) * math.pi * 2 + rng:NextNumber(-0.3, 0.3),
-			radius = if k == 1 then 0 else 2.3 + 0.9 * rng:NextNumber(),
-			height = if k == 1 then 1.9 else 1.15 + 1.9 * ((k * 5) % COUNT) / COUNT, -- (over the head: none crosses a face)
-			speed = (if k % 2 == 0 then 1 else -1) * rng:NextNumber(0.25, 0.5),
+			orbit = (k / COUNT) * math.pi * 2 + rng:NextNumber(-0.15, 0.15),
+			radius = if k == 1 then 0 else 2.6 + 1.2 * rng:NextNumber(),
+			height = if k == 1 then 2 else 0.9 + 2.7 * ((k * 5) % COUNT) / COUNT, -- (over the head: none crosses a face)
+			speed = 0.3,
 		})
 	end
 

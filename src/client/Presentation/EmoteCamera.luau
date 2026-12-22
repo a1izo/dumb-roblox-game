@@ -24,7 +24,7 @@ local EmoteCamera = {}
 
 local MAX = 8 -- seconds the camera stays out
 local IN = 0.9 -- seconds to ease round to the first view
-local COLOUR = 0.55 -- how much colour is left on this screen while it plays (Vfx/Screen.colour)
+local COLOUR = 0.48 -- how much colour is left on this screen while it plays (Vfx/Screen.colour)
 local BACK = 0.45 -- seconds to glide back
 
 -- A view of the body: `az` degrees round it from its front (0 in front, looking back at it; 180 behind), the eye
