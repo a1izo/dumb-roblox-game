@@ -48,7 +48,7 @@ LEFT_COUNTER = 3.3  # he sets off from the counter
 
 # The way: out along the counter, across the pantry and through the doorway, then a curve to the stop (never a pivot
 # on the spot after it): the pantry's gap and Ace's door are 4 wide, he is 2.
-IN_WAY = [COUNTER, (PX - 0.9, -2.0), (PX - 2.9, -0.8), (PX - 5.0, 0.0), (PX - 7.4, 0.0), (PX - 9.8, 0.0), STOP]
+IN_WAY = [COUNTER, (PX - 0.5, -1.6), (PX - 2.7, -0.7), (PX - 5.0, 0.0), (PX - 7.4, 0.0), (PX - 9.8, 0.0), STOP]
 DOOR_X = PX - 7.0  # the pantry's gap is the line the question starts at
 
 
@@ -170,14 +170,15 @@ def held(what, body, y, z, offset=(0.0, 0.0, 0.0)):
     return {key: put(what, side, body, offset, (side * GRIP_X, y, z), direction=(0.0, -down, z)) for key, side in SIDES}
 
 
-LIFTED = held("lifted", dict(root=(-3, 0, 0)), 4.4, -1.5)  # (clear of the marble till he is past it)
+LIFTED = held("lifted", dict(root=(-3, 0, 0)), 4.4, -1.4)  # (clear of the marble till he is past it)
 CARRY = held("carry", UPRIGHT, 3.62, -1.3)
 BREATH = held("breath", dict(root=(2, 0, 0)), 3.7, -1.22)
 BOW = held("bow", dict(root=(-11, 0, 0)), 3.5, -1.55)
 
 # At the counter: the left arm hanging straight down by the counter, the right hand on the cup at the tray's end.
 REST_L = J((9, 0, 2), (0.0, 0.0, 0.0))
-ROUND_L = put("round", -1, dict(root=(-4, 0, 0)), (0, 0, 0), (-2.9, 4.0, -0.1), direction=(-0.95, -0.3, -0.05))  # out and up round the marble's edge
+WIDE_L = J((-6, 0, -34), (0.0, 0.0, 0.0))  # (out to the side first, clear of the marble's edge)
+ROUND_L = put("round", -1, dict(root=(-4, 0, 0)), (0, 0, 0), (-3.0, 4.35, -0.1), direction=(-0.95, -0.3, -0.05))  # out and up round the marble's edge
 HOVER_R = put("hover", 1, BENT, (0, 0, 0), (0.95, TOP + 1.15, TRAY_LOCAL[2] + 0.1), direction=(-0.25, -0.1, -1.0))
 TOUCH_R = put("touch", 1, BENT, (0, 0, 0), (0.95, TOP + 0.9, TRAY_LOCAL[2] + 0.1), direction=(-0.25, -0.2, -1.0))
 NUDGE_R = put("nudge", 1, BENT, (0, 0, 0), (0.78, TOP + 0.9, TRAY_LOCAL[2] + 0.0), direction=(-0.35, -0.2, -1.0))
@@ -197,7 +198,8 @@ b.key(0.7, root=(-11, 0, 0), neck=(-22, 6, 0), rShoulder=HOVER_R, lShoulder=REST
 b.key(1.05, root=(-11, 0, 0), neck=(-23, 6, 0), rShoulder=TOUCH_R, lShoulder=REST_L)  # the hand comes down on the cup
 b.key(1.35, root=(-11, 0, 0), neck=(-23, 4, 0), rShoulder=NUDGE_R, lShoulder=REST_L)  # ... and turns it a little
 b.key(1.45, root=(-10, 0, 0), neck=(-22, 4, 0), rShoulder=NUDGE_R, lShoulder=REST_L)
-b.key(1.75, root=(-5, 0, 0), neck=(-18, 2, 0), rShoulder=HOVER_R, lShoulder=ROUND_L)
+b.key(1.55, root=(-7, 0, 0), neck=(-20, 3, 0), rShoulder=HOVER_R, lShoulder=WIDE_L)
+b.key(1.8, root=(-4, 0, 0), neck=(-18, 2, 0), rShoulder=HOVER_R, lShoulder=ROUND_L)
 # a hand to each end of the tray, a look to the door while they lie there, then down to it again
 b.key(2.05, root=(-9, 0, 0), neck=(-12, 8, 0), **OVER)
 b.key(2.3, root=(-11, 0, 0), neck=(-6, 30, 0), **GRAB)
