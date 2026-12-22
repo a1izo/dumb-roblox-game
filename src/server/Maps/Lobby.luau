@@ -45,11 +45,11 @@ local STELE_BACK = 2.6
 local STELE_SLATE = -0.6 -- (the writing stands 0.02 in front of it: the plaque is 0.04 thick)
 local HAND_HEIGHT = 22 -- how high over the figures' ground the hand's fingertips are
 
--- The practice dummies' aliases and real names (names from the real name pools).
+-- The practice dummies' shown names and real names (names from the real name pools).
 local DUMMIES = {
-	{ alias = "Dummy A", name = "Kenji Mori" },
-	{ alias = "Dummy B", name = "Mei Sato" },
-	{ alias = "Dummy C", name = "Hina Ogawa" },
+	{ publicName = "Dummy A", name = "Kenji Mori" },
+	{ publicName = "Dummy B", name = "Mei Sato" },
+	{ publicName = "Dummy C", name = "Hina Ogawa" },
 }
 
 -- drill id and the name on its plaque: one case-file altar per station type, then the Grimoire, the
@@ -158,7 +158,7 @@ local function dummy(b, info, a: Anchor)
 		Enum.Material.Slate,
 		{ Shape = Enum.PartType.Cylinder, Name = "PracticeStone" }
 	)
-	local model = Create("Model", { Name = "Dummy_" .. info.alias, Parent = b.parent })
+	local model = Create("Model", { Name = "Dummy_" .. info.publicName, Parent = b.parent })
 	local grey = Color3.fromRGB(150, 146, 140)
 	local base = b:cf(a.x, STONE_TOP, a.z, a.rot)
 	local function piece(size: Vector3, offset: CFrame, shape: Enum.PartType?)
@@ -178,7 +178,7 @@ local function dummy(b, info, a: Anchor)
 	piece(Vector3.new(1.4, 1.4, 1.4), CFrame.new(0, 5.8, 0), Enum.PartType.Ball)
 	torso.Name = "Torso"
 	model.PrimaryPart = torso
-	torso:SetAttribute("Alias", info.alias)
+	torso:SetAttribute("PublicName", info.publicName)
 	torso:SetAttribute("PracticeName", info.name)
 	-- Where the feet stand (the puppet hangs a hand's width above it), from the torso.
 	torso:SetAttribute("Feet", CFrame.new(0, -3.8, 0))
@@ -191,7 +191,7 @@ local function dummy(b, info, a: Anchor)
 		Enum.Material.SmoothPlastic,
 		{ Parent = model, Name = "Tag", CanCollide = false, CanQuery = false }
 	)
-	signText(tag, string.upper(info.alias), INK, Enum.Font.SpecialElite, 120)
+	signText(tag, string.upper(info.publicName), INK, Enum.Font.SpecialElite, 120)
 end
 
 -- The mark for the hand over the three figures (World/Puppets hangs it there): the middle of its

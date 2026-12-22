@@ -89,7 +89,7 @@ local function kill(target, kira, cause: string, matchId: number, entry)
 	-- the writer's own screen (who wrote is secret while the case runs).
 	local data = {
 		userId = target.userId,
-		alias = target.alias,
+		publicName = target.publicName,
 		cause = cause,
 		realName = target.realName,
 		written = true,
@@ -137,10 +137,10 @@ local function kill(target, kira, cause: string, matchId: number, entry)
 			target,
 			"dead",
 			cause,
-			string.format("%s collapsed. Cause of death: %s.", target.alias, string.lower(cause)),
+			string.format("%s collapsed. Cause of death: %s.", target.publicName, string.lower(cause)),
 			{ byKira = true }
 		)
-		Match.announce(target.alias .. " is dead", "Cause of death: " .. cause, "danger")
+		Match.announce(target.publicName .. " is dead", "Cause of death: " .. cause, "danger", true)
 		if entry then
 			entry.struck = true
 		end
@@ -211,8 +211,8 @@ local function finishWriting(ps, typed: string, cause: string)
 	if target then
 		EventLog.add(
 			Terms.f(
-				'{Hand} ({alias}) wrote "{name}" in {grimoire}. {target} was doomed.',
-				{ alias = ps.alias, name = shown, target = target.alias }
+				'{Hand} ({who}) wrote "{name}" in {grimoire}. {target} was doomed.',
+				{ who = ps.publicName, name = shown, target = target.publicName }
 			),
 			"kill"
 		)
@@ -227,8 +227,8 @@ local function finishWriting(ps, typed: string, cause: string)
 	else
 		EventLog.add(
 			Terms.f(
-				'{Hand} ({alias}) wrote "{name}" in {grimoire}, but the name matched no one.',
-				{ alias = ps.alias, name = shown }
+				'{Hand} ({who}) wrote "{name}" in {grimoire}, but the name matched no one.',
+				{ who = ps.publicName, name = shown }
 			),
 			"miss"
 		)

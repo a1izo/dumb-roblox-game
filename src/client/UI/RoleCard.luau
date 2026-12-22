@@ -1,9 +1,9 @@
--- The role card: your role, how you win, your alias and your real name, your allies and
+-- The role card: your role, how you win, your real name, your allies and
 -- (for whoever holds Ace's title) the arrest. It shows only while you hold C, the left bumper, or press and
 -- hold your role badge, so a glance at your screen never gives your name away.
 --
 -- The Trial (Onboarding/TrialController) shows a practice card in the lobby: RoleCard.setPractice({ role,
--- alias, realName }) makes the same controls open that card until setPractice(nil). Changed fires (shown)
+-- realName }) makes the same controls open that card until setPractice(nil). Changed fires (shown)
 -- whenever the card opens or closes.
 
 local Players = game:GetService("Players")
@@ -40,7 +40,6 @@ local sealHolder: Frame
 local roleText: any
 local winLabel: TextLabel
 local bullets: Frame
-local aliasText: any
 local nameText: any
 local alliesLabel: TextLabel
 local hintLabel: TextLabel
@@ -51,7 +50,10 @@ local function alliesText(private): string
 	local parts = {}
 	for _, ally in ipairs(private.allies or {}) do
 		local info = Roles.get(ally.role)
-		table.insert(parts, string.format("%s: %s%s", info.display, ally.alias, if ally.alive then "" else " (dead)"))
+		table.insert(
+			parts,
+			string.format("%s: %s%s", info.display, ally.publicName, if ally.alive then "" else " (dead)")
+		)
 	end
 	return if #parts > 0 then table.concat(parts, "   ") else "You don't know anyone's role."
 end
@@ -108,7 +110,6 @@ local function fill()
 			Parent = row,
 		})
 	end
-	aliasText:set(tostring(private.alias or ""))
 	nameText:set(tostring(private.realName or "?"))
 	alliesLabel.Text = alliesText(private)
 	hintLabel.Visible = private.isAce == true
@@ -144,11 +145,9 @@ function RoleCard.hide()
 	end
 end
 
--- The Trial's practice card ({ role, alias, realName }), or nil to end it. In a case the real card wins.
+-- The Trial's practice card ({ role, realName }), or nil to end it. In a case the real card wins.
 function RoleCard.setPractice(identity: { [string]: any }?)
-	practice = if identity
-		then { role = identity.role, alias = identity.alias, realName = identity.realName, allies = {} }
-		else nil
+	practice = if identity then { role = identity.role, realName = identity.realName, allies = {} } else nil
 	if not usable() then
 		RoleCard.hide()
 	end
@@ -199,31 +198,22 @@ function RoleCard.init()
 	Kit.list(bullets, T.space.xs)
 	Kit.rule({ color = C.bone, transparency = 0.7, LayoutOrder = 4, Parent = content })
 	Kit.label({
-		Text = "YOUR ALIAS",
+		Text = "YOUR REAL NAME",
 		font = "label",
 		size = "micro",
 		color = C.dim,
 		LayoutOrder = 5,
 		Parent = content,
 	})
-	aliasText = Kit.text({ face = "Head", text = "", size = 36, color = C.bone, LayoutOrder = 6, Parent = content })
-	Kit.label({
-		Text = "YOUR REAL NAME",
-		font = "label",
-		size = "micro",
-		color = C.dim,
-		LayoutOrder = 7,
-		Parent = content,
-	})
-	nameText = Kit.text({ face = "Head", text = "", size = 44, color = C.danger, LayoutOrder = 8, Parent = content })
-	alliesLabel = Kit.label({ size = "small", color = C.dim, LayoutOrder = 9, Parent = content })
-	hintLabel = Kit.label({ font = "document", size = "small", color = C.bone, LayoutOrder = 10, Parent = content })
+	nameText = Kit.text({ face = "Head", text = "", size = 44, color = C.danger, LayoutOrder = 6, Parent = content })
+	alliesLabel = Kit.label({ size = "small", color = C.dim, LayoutOrder = 7, Parent = content })
+	hintLabel = Kit.label({ font = "document", size = "small", color = C.bone, LayoutOrder = 8, Parent = content })
 	Kit.label({
 		Text = "Release to hide.",
 		font = "bodyItalic",
 		size = "micro",
 		color = C.dim,
-		LayoutOrder = 11,
+		LayoutOrder = 9,
 		Parent = content,
 	})
 

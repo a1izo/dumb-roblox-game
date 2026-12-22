@@ -158,7 +158,7 @@ return function(cue)
 			aceCleanup,
 			Cinema.card({
 				kicker = Terms.f("{Zero}"),
-				title = if type(data.leadAlias) == "string" then data.leadAlias else "",
+				title = if type(data.leadPublicName) == "string" then data.leadPublicName else "",
 				color = C.void,
 				textColor = C.white,
 				y = 0.74,
@@ -191,12 +191,12 @@ return function(cue)
 		local rest = math.max(0.5, endAt - workspace:GetServerTimeNow())
 		CameraDirector.move(token, ShotSolver.frame(hand, { distance = 5, height = 0.8, angle = 8 }), rest * 0.9, 40)
 	end
-	if type(data.handAlias) == "string" then
+	if type(data.handPublicName) == "string" then
 		table.insert(
 			cleanup,
 			Cinema.card({
 				kicker = Terms.f("{Hand} was"),
-				title = data.handAlias,
+				title = data.handPublicName,
 				subtitle = if type(data.handRealName) == "string" then "Real name: " .. data.handRealName else nil,
 				color = C.void,
 				textColor = C.red,

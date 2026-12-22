@@ -11,7 +11,7 @@ local RAW: { { title: string, body: { string } } } = {
 		body = {
 			"One player is {hand}. They kill by writing real names in {grimoire}.",
 			"{Cultists} help {hand} in secret. Everyone else is {agency}, led by a secret {zero}.",
-			"Everyone has a public alias and a secret real name.",
+			"Others see your Roblox name. Your real name is secret.",
 		},
 	},
 	{

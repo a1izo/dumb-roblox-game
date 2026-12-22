@@ -70,32 +70,4 @@ NamePools.LAST_NAMES = {
 	"Kondo",
 }
 
--- Public display aliases handed out at the start of every match.
-NamePools.ALIASES = {
-	"Raven",
-	"Falcon",
-	"Fox",
-	"Wolf",
-	"Otter",
-	"Crane",
-	"Viper",
-	"Moth",
-	"Hawk",
-	"Lynx",
-	"Heron",
-	"Badger",
-	"Panda",
-	"Koi",
-	"Tanuki",
-	"Sparrow",
-	"Owl",
-	"Mantis",
-	"Beetle",
-	"Hornet",
-	"Jackal",
-	"Marten",
-	"Stag",
-	"Wren",
-}
-
 return NamePools

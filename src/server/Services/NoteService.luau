@@ -244,14 +244,14 @@ local function offer(ps, toUserId)
 		state = "offered",
 		offerId = record.id,
 		fromUserId = ps.userId,
-		fromAlias = ps.alias,
+		fromPublicName = ps.publicName,
 		expiresAt = record.expiresAt,
 	})
 	NoteOfferRemote:FireClient(ps.player, {
 		state = "pending",
 		offerId = record.id,
 		toUserId = receiver.userId,
-		toAlias = receiver.alias,
+		toPublicName = receiver.publicName,
 		expiresAt = record.expiresAt,
 	})
 	task.delay(Config.PASS_TIMEOUT + 0.25, function()
@@ -296,7 +296,7 @@ local function accept(ps, offerId)
 	note.state = "held"
 	note.holder = ps
 	setCarry(ps, { kind = "note", noteId = note.id })
-	EventLog.add(string.format("%s passed a note to %s.", giver.alias, ps.alias), "note")
+	EventLog.add(string.format("%s passed a note to %s.", giver.publicName, ps.publicName), "note")
 	Cues.fire("handoff", { from = giver.userId, to = ps.userId }, { lead = 0.05 })
 	Match.notify(giver.player, "Note passed.", "info")
 	Match.notify(ps.player, "Took the note. Read it with N.", "info")
@@ -487,7 +487,7 @@ local function burn(ps, noteId)
 			return
 		end
 		destroyNote(note)
-		EventLog.add(Terms.f("{Hand} ({alias}) burned a paper note.", { alias = ps.alias }), "burn")
+		EventLog.add(Terms.f("{Hand} ({who}) burned a paper note.", { who = ps.publicName }), "burn")
 		Match.notify(ps.player, "The note is ash.", "secret")
 	end)
 end

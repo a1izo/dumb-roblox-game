@@ -389,7 +389,7 @@ end
 function CharacterService.onEliminated(ps, kind: string)
 	local player = ps.player
 	if kind == "dead" then
-		RagdollService.collapse(player, ps.alias, CharacterService.load, ps.cause)
+		RagdollService.collapse(player, ps.publicName, CharacterService.load, ps.cause)
 	elseif kind == "voted" or kind == "arrested" then
 		local character = player.Character
 		if kind == "arrested" then
@@ -673,7 +673,7 @@ local function onCharacterAdded(player: Player, character: Model)
 
 	local ps = Match.getLiving(player)
 	if ps then
-		humanoid.DisplayName = ps.alias
+		humanoid.DisplayName = ps.publicName
 	elseif away then
 		humanoid.DisplayName = ""
 	else

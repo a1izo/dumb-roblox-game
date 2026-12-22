@@ -83,7 +83,7 @@ local function update()
 	end
 end
 
--- Meeting messages show the speaker's alias instead of their account name.
+-- Meeting messages show the speaker's username, as the case does (Roblox's own prefix shows the display name).
 local function onIncomingMessage(message: TextChatMessage)
 	local source = message.TextSource
 	local textChannel = message.TextChannel
@@ -94,14 +94,14 @@ local function onIncomingMessage(message: TextChatMessage)
 	if textChannel.Name ~= MEETING_CHANNEL and not specters then
 		return nil
 	end
-	local alias = ClientState.aliasOf(source.UserId)
-	if not alias then
+	local name = ClientState.publicNameOf(source.UserId)
+	if not name then
 		return nil
 	end
 	local properties = Instance.new("TextChatMessageProperties")
 	properties.PrefixText = if specters
-		then string.format('<font color="#A3AAB5">[%s] %s:</font>', Terms.NAMES.Specter, alias)
-		else string.format('<font color="#F4F5F7">%s:</font>', alias)
+		then string.format('<font color="#A3AAB5">[%s] %s:</font>', Terms.NAMES.Specter, name)
+		else string.format('<font color="#F4F5F7">%s:</font>', name)
 	return properties
 end
 

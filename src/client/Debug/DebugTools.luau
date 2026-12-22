@@ -293,7 +293,7 @@ function DebugTools.updateTags(people: { any }, roleNames: { [string]: string })
 			label.TextColor3 = ROLE_COLOURS[entry.role] or Color3.new(1, 1, 1)
 			label.Text = string.format(
 				"%s · %s%s\n%s",
-				entry.alias or entry.name,
+				entry.name,
 				roleNames[entry.role] or entry.role,
 				if entry.alive == false then " (" .. tostring(entry.status) .. ")" else "",
 				entry.realName or ""

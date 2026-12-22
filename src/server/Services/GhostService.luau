@@ -344,13 +344,13 @@ local function setupCharacter(player: Player, character: Model)
 		}
 		ghosts[player] = ghost
 	end
-	ghostBody(character, "Specter", ps.alias)
+	ghostBody(character, "Specter", ps.publicName)
 	CharacterService.applyOutfit(player)
 	ghost.venue = venueForPhase(Match.phase)
 	character:PivotTo(spotIn(ghost.venue))
 	fillWisps(ghost)
 	ghost.eligible = not hasAllyAlive(ps)
-	GhostRemote:FireClient(player, { action = "rise", alias = ps.alias })
+	GhostRemote:FireClient(player, { action = "rise", publicName = ps.publicName })
 	sendNames(player, ghost)
 	sendDuties(player, ghost)
 end

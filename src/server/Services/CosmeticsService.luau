@@ -1,7 +1,7 @@
 -- Puts equipped cosmetics on players: the hat on the character, the notebook
 -- cover and Deathsinger form (its outline colour and what it wears) as player attributes (read
 -- wherever they show), and the title tag over the head in the lobby (never inside a match, where it
--- would give away who is behind an alias). Styles (writing, death) are never attributes:
+-- a case shows names and nothing more). Styles (writing, death) are never attributes:
 -- the services that play them read them here and send them in their cues (Shared/Cosmetics).
 -- A complete matching set earns its title (Shared/Sets), and owning so many emotes pays coins and a title
 -- once (Progression/Collection).

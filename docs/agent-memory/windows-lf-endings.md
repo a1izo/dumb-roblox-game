@@ -21,3 +21,6 @@ Also: writing a repo file from Python sometimes fails once with OSError Errno 22
 lock on Windows); retry the write after a second or two rather than treating it as a real error.
 
 Also (2026-10-28): passing file paths to stylua ignores `.styluaignore`, so it reformats the GENERATED one-line scene files (src/server/Maps/Scenes/, Cinema/Shots, Anim/Clips) into thousands of lines. Filter those paths out of the list before running stylua.
+
+Also (2026-12-01): the Bash tool turned a doubled backslash inside a quoted heredoc into a single one, so a patch
+script wrote real line breaks into Luau strings. Write patch scripts with the Write tool.

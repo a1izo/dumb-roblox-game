@@ -169,3 +169,5 @@
 - [Dead code scan](dead-code-scan-2026-12.md) - require graph with the by-name loaders, test hooks that look dead, most of art/export/previews is tracked (2026-12-01)
 
 - [Aura emotes: rung and triggers](aura-emotes-rung-and-triggers.md) - 2026-12-01 plan 02: the nine aura looks are rung 2 only, a case does not cap rungs, how to start each look and its forms in a Play client
+- [Play test a branch with no sync](play-test-branch-no-sync.md) - 2026-12-01: swap the branch's server and client into a play test of the real place (rbxm in the content folder), nothing written; spec, HUD, bot-tag and phone-layout traps
+- [Usernames in cases](usernames-in-cases.md) - plan 19: NameUtil.publicName, aliases gone, real names never spelled by a username, how 20-character names are fitted, names on banners in the handwriting

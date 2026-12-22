@@ -61,7 +61,7 @@ local function blackout(ps): boolean
 	blackoutOn = true
 	map.model:SetAttribute("BlackoutUntil", now() + Config.BLACKOUT_TIME)
 	hideNames(true)
-	EventLog.add(Terms.f("{alias} ({cultist}) blacked out the map.", { alias = ps.alias }), "sabotage")
+	EventLog.add(Terms.f("{who} ({cultist}) blacked out the map.", { who = ps.publicName }), "sabotage")
 	task.delay(Config.BLACKOUT_TIME, function()
 		if blackoutToken == mine and Match.id == matchId then
 			endBlackout()

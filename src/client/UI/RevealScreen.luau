@@ -1,7 +1,7 @@
 -- The reveal, when the case closes, on a small paper sheet: what matters and nothing else (the owner, 2026-11-01:
 -- "too much info and no relevant info"). Your result in the big title font ("you won." or "you lost.", red when
--- Diavolo's side won), one line on how the case ended, the culprits unmasked (Diavolo and any Muertos: alias, Roblox
--- name, real name), and one line of what you earned. No roster of every role, no replay of the case.
+-- Diavolo's side won), one line on how the case ended, the culprits unmasked (Diavolo and any Muertos: username and
+-- real name), and one line of what you earned. No roster of every role, no replay of the case.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -33,7 +33,7 @@ local culprits: Frame
 local youLabel: TextLabel
 local token = 0
 
--- One culprit: the role in red, the alias large, the Roblox name and the real name under it.
+-- One culprit: the role in red, the username large, the real name under it.
 local function culpritRow(entry, index: number)
 	local row = Kit.frame({
 		Name = "Culprit",
@@ -52,7 +52,7 @@ local function culpritRow(entry, index: number)
 		Parent = row,
 	})
 	Kit.label({
-		Text = string.format("%s  (%s)", tostring(entry.alias), tostring(entry.displayName)),
+		Text = tostring(entry.publicName),
 		font = "title",
 		size = "heading",
 		color = C.white,

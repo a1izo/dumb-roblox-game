@@ -537,7 +537,7 @@ function HackScreen.init()
 			if current then
 				current.state = "done"
 			end
-			setStatus(string.format("%s is %s.", tostring(payload.alias), tostring(payload.name)), C.good)
+			setStatus(string.format("%s is %s.", tostring(payload.publicName), tostring(payload.name)), C.good)
 			task.delay(1.6, close)
 		elseif payload.state == "empty" then
 			if current then

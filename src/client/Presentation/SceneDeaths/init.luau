@@ -29,6 +29,7 @@ local Costumes = require(script.Costumes) :: any
 local Cast = require(script.Cast)
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local ModelLibrary = require(Shared:WaitForChild("ModelLibrary"))
+local NameUtil = require(Shared:WaitForChild("NameUtil"))
 local EmoteProps = require(Shared:WaitForChild("Anim"):WaitForChild("EmoteProps"))
 
 local SceneDeaths = {}
@@ -541,7 +542,7 @@ function SceneDeaths.play(name: string, options: Options?): () -> ()
 	local victimName = "Unknown"
 	if opts.victim then
 		local who = Players:GetPlayerByUserId(opts.victim)
-		victimName = if who then who.DisplayName else victimName
+		victimName = if who then NameUtil.publicName(who) else victimName
 	end
 	local ctx = setmetatable({
 		name = name,
