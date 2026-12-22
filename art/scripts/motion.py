@@ -183,7 +183,7 @@ class Motion:
         warm = 3 * self.length if self.loop else 0.0
         state = {}
         out = {j: [] for j in self.springs if j in self.channels}
-        t = -warm
+        t = min(0.0, times[0] if times else 0.0) - warm  # (a beat put in before 0: cinema.shot.Retime)
         targets = {j: self.channels[j].value(t) for j in self.springs if j in self.channels}
         for j, v in targets.items():
             state[j] = [v.copy(), np.zeros_like(v)]
