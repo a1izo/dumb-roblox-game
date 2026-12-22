@@ -175,3 +175,6 @@
 - [Far camera jump: black frames](far-camera-jump-black-frames.md): about 68 dark frames after a far cut; hide them behind black
 - [Steel reads as marble](campus-steel-reads-as-marble.md): use PipeSteel for smooth metal near the eye
 - [Recorder and suit in tests](recorder-and-suit-in-tests.md): recordings stop at 30 s; the suit removes body accessories
+- [Sound picks](sound-picks.md): library sounds for empty slots are in SoundPicks.luau, an id in Assets.luau always wins
+- [Shop pictures](shop-pictures.md): the Premium tab's pictures, how to render, upload and check them
+- [Studio recordings lie](studio-recordings-lie.md): the recorder is too dark, bundles are cached by name, warm far sets
