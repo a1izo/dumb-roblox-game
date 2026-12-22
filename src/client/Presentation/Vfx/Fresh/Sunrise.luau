@@ -21,7 +21,6 @@ local Emit = require(script.Parent.Parent.Emit)
 local Light = require(script.Parent.Parent.Light)
 local Palette = require(script.Parent.Parent.Palette)
 local Rim = require(script.Parent.Parent.Rim)
-local Tex = require(script.Parent.Parent.Tex)
 local Scatter = require(script.Parent.Scatter)
 local Screen = require(script.Parent.Parent.Screen)
 local Shape = require(script.Parent.Parent.Shape)
@@ -170,33 +169,18 @@ function Sunrise.play(character: Model, options: Options): () -> ()
 	sun.Adornee = hang
 	sun.AlwaysOnTop = false
 	sun.LightInfluence = 0
-	sun.Brightness = 1.6
 	sun.MaxDistance = 300
 	sun.Size = UDim2.fromScale(1, 1)
 	sun:SetAttribute("DGEmote", true)
 	sun.Parent = hang
 	table.insert(made, sun)
-	local function glow(across: number, colour: Color3): ImageLabel
-		local image = Instance.new("ImageLabel")
-		image.BackgroundTransparency = 1
-		image.Image = Tex.id("VfxGlow")
-		image.ImageColor3 = colour
-		image.ImageTransparency = 1
-		image.AnchorPoint = Vector2.new(0.5, 0.5)
-		image.Position = UDim2.fromScale(0.5, 0.5)
-		image.Size = UDim2.fromScale(across, across)
-		image.Parent = sun
-		return image
-	end
-	local halo = glow(1, GOLD_DEEP)
-	local bloom = glow(0.62, GOLD)
 	local disc = Instance.new("Frame")
 	disc.BorderSizePixel = 0
 	disc.BackgroundColor3 = Color3.new(1, 1, 1)
 	disc.BackgroundTransparency = 1
 	disc.AnchorPoint = Vector2.new(0.5, 0.5)
 	disc.Position = UDim2.fromScale(0.5, 0.5)
-	disc.Size = UDim2.fromScale(0.3, 0.3)
+	disc.Size = UDim2.fromScale(1, 1)
 	disc.ZIndex = 2
 	disc.Parent = sun
 	local round = Instance.new("UICorner")
@@ -204,8 +188,30 @@ function Sunrise.play(character: Model, options: Options): () -> ()
 	round.Parent = disc
 	local warm = Instance.new("UIGradient")
 	warm.Rotation = 90
-	warm.Color = ColorSequence.new(GOLD_HOT, GOLD)
+	warm.Color = ColorSequence.new(Color3.fromRGB(255, 196, 64), Color3.fromRGB(255, 112, 12))
 	warm.Parent = disc
+	-- (its glow is added light, which the grade cannot drain: a low one at the dawn, a wide one from the rise on)
+	local function shine(from: number, seconds: number, across: number)
+		at(from, function()
+			local _, stop = Emit.hold(hang, {
+				tex = "VfxGlow",
+				ramp = { GOLD, GOLD_DEEP, GOLD_DEEP },
+				size = { { 0, across * 0.92 }, { 0.5, across }, { 1, across * 0.92 } },
+				alpha = { { 0, 1 }, { 0.3, 0.35 }, { 0.7, 0.35 }, { 1, 1 } },
+				life = 1.2,
+				rate = 3,
+				speed = 0.001,
+				locked = true,
+				light = 1,
+				bright = 1.5,
+				z = -3,
+			})
+			table.insert(stops, stop)
+			at(seconds, stop)
+		end)
+	end
+	shine(0.3, 2.2, 15 * small)
+	shine(2.4, 3, 34 * small)
 	local rise = 0 -- 0 hidden at the floor, 1 high behind his head
 	local swell = 0 -- 0 small, 1 full size
 	local flare = 0 -- the flash at the throw (1 at the hit, then back to 0)
@@ -268,10 +274,8 @@ function Sunrise.play(character: Model, options: Options): () -> ()
 			local c = centre()
 			local size = (5 + 5 * swell + 2 * flare) * small
 			hang.Position = c
-			sun.Size = UDim2.fromScale(size / 0.3, size / 0.3)
+			sun.Size = UDim2.fromScale(size, size)
 			disc.BackgroundTransparency = 1 - appear
-			bloom.ImageTransparency = 1 - 0.95 * appear
-			halo.ImageTransparency = 1 - (0.7 + 0.2 * flare) * appear
 			if lamp then
 				glowPoint.Position = c
 			end
@@ -482,8 +486,6 @@ function Sunrise.play(character: Model, options: Options): () -> ()
 		Clock.tween(0.4, Ease.outQuad, function(u)
 			local k = was * (1 - u)
 			disc.BackgroundTransparency = 1 - k
-			bloom.ImageTransparency = 1 - 0.95 * k
-			halo.ImageTransparency = 1 - 0.7 * k
 		end)
 		Clock.after(0.8, function()
 			for _, instance in ipairs(made) do

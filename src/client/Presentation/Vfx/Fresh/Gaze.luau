@@ -1,7 +1,7 @@
 --!strict
 -- Reaper's Eyes' own effect (plan 03, 2026-12; it takes the place of the shared aura, the red veil and the red mist): the death
--- god's sight. When the hand comes away two red eyes burn open IN FRONT of any hair or mask (a screen-facing sign a stud
--- ahead of the face, not a part inside it), a red ring rolls out from them, and glowing red numbers appear round his head and
+-- god's sight. When the hand comes away two red eyes burn open over any hair or mask (a sign drawn on top of it,
+-- not a part inside it), a red ring rolls out from them, and glowing red numbers appear round his head and
 -- count down while they drift (digits only: made up, never a real name or a real life span).
 --
 -- By the clip's seconds (art/scripts/emotes/poses.py):
@@ -27,12 +27,13 @@ export type Options = {
 	own: boolean, -- this player's own body (no screen effect is made here; kept for the family's shape)
 }
 
-local RED = Color3.fromRGB(255, 30, 50)
+-- (pure: a sign's brightness multiplies its colour until red clips to pink)
+local RED = Color3.fromRGB(255, 12, 24)
 local RED_HOT = Color3.fromRGB(255, 214, 214)
 local RED_DEEP = Color3.fromRGB(150, 6, 22)
 local SEEN_AT = 1.75
 local COUNT = 9
--- The eyes' sign in studs, before it is brought toward the viewer.
+-- The eyes' sign in studs.
 local EYES = Vector2.new(1.5, 0.62)
 
 function Gaze.play(character: Model, options: Options): () -> ()
@@ -87,14 +88,13 @@ function Gaze.play(character: Model, options: Options): () -> ()
 		at(4.2, stop)
 	end
 
-	-- The eyes: a sign that faces the camera, held a stud ahead of the face so no hair covers it, only while the face is
+	-- The eyes: a sign that faces the camera, drawn over the hair, only while the face is
 	-- toward whoever looks (from behind the head hides it).
 	local eyes = Instance.new("BillboardGui")
 	eyes.Name = "DGVfxEyes"
 	eyes.Adornee = head
 	eyes.Size = UDim2.fromScale(EYES.X, EYES.Y)
-	eyes.Brightness = 3
-	eyes.AlwaysOnTop = false
+	eyes.AlwaysOnTop = true
 	eyes.LightInfluence = 0
 	eyes.MaxDistance = 90
 	eyes:SetAttribute("DGEmote", true)
@@ -145,7 +145,11 @@ function Gaze.play(character: Model, options: Options): () -> ()
 	end
 	local lit = 0 -- 0 shut, 1 open
 	local white = 0 -- the white-hot moment of opening
-	local toward = 1 -- 1 the face is toward the viewer, 0 turned away
+	local toward = 1 -- 1 the face is toward the viewer, 0 turned away or hidden
+	local clear = true -- nothing stands between the viewer and the head
+	local sight = RaycastParams.new()
+	sight.FilterType = Enum.RaycastFilterType.Exclude
+	sight.FilterDescendantsInstances = { character }
 	local function apply()
 		local open = lit * toward
 		eyes.Enabled = open > 0.01
@@ -167,17 +171,15 @@ function Gaze.play(character: Model, options: Options): () -> ()
 			if gone or not head.Parent then
 				return false
 			end
-			-- (from the face toward whoever looks, past the thickest hair, and shrunk by as much so it stays the size of
-			-- his eyes; gone when the face is turned away)
+			-- (drawn over his hair, so it is shown only while the face is toward the viewer and nothing but his own body
+			-- stands between them)
 			local camera = workspace.CurrentCamera
-			local face = head.CFrame.LookVector * 0.55 + head.CFrame.UpVector * 0.1
+			local face = head.CFrame.LookVector * 0.6 + head.CFrame.UpVector * 0.05
 			local way = camera.CFrame.Position - (head.Position + face)
-			local far = way.Magnitude
-			local nearer = math.min(1.4, far * 0.45)
-			eyes.StudsOffsetWorldSpace = face + way.Unit * nearer
-			local k = (far - nearer) / far
-			eyes.Size = UDim2.fromScale(EYES.X * k, EYES.Y * k)
-			toward = math.clamp((head.CFrame.LookVector:Dot(way.Unit) - 0.1) / 0.3, 0, 1)
+			eyes.StudsOffsetWorldSpace = face
+			clear = workspace:Raycast(camera.CFrame.Position, -way * 0.95, sight) == nil
+			local facing = math.clamp((head.CFrame.LookVector:Dot(way.Unit) - 0.1) / 0.3, 0, 1)
+			toward = if clear then facing else 0
 			apply()
 			return true
 		end)
@@ -206,9 +208,8 @@ function Gaze.play(character: Model, options: Options): () -> ()
 		gui.Adornee = head
 		-- (one big number over the head, the rest small and further out)
 		gui.Size = if k == 1 then UDim2.fromScale(3.4, 1.1) else UDim2.fromScale(1.5, 0.5)
-		gui.AlwaysOnTop = false
+		gui.AlwaysOnTop = true
 		gui.LightInfluence = 0
-		gui.Brightness = if k == 1 then 3 else 2
 		gui.MaxDistance = 90
 		gui.Enabled = false
 		gui:SetAttribute("DGEmote", true)
@@ -233,7 +234,7 @@ function Gaze.play(character: Model, options: Options): () -> ()
 			born = SEEN_AT + 0.15 + (k - 1) * 0.085,
 			orbit = (k / COUNT) * math.pi * 2 + rng:NextNumber(-0.3, 0.3),
 			radius = if k == 1 then 0 else 2.3 + 0.9 * rng:NextNumber(),
-			height = if k == 1 then 1.75 else 0.3 + 2.6 * ((k * 5) % COUNT) / COUNT,
+			height = if k == 1 then 1.9 else 1.15 + 1.9 * ((k * 5) % COUNT) / COUNT, -- (over the head: none crosses a face)
 			speed = (if k % 2 == 0 then 1 else -1) * rng:NextNumber(0.25, 0.5),
 		})
 	end
@@ -255,7 +256,7 @@ function Gaze.play(character: Model, options: Options): () -> ()
 				if age < 0 then
 					n.gui.Enabled = false
 				else
-					n.gui.Enabled = true
+					n.gui.Enabled = clear
 					local angle = n.orbit + (if calm then 0 else n.speed * age)
 					n.gui.StudsOffsetWorldSpace = Vector3.new(
 						math.cos(angle) * n.radius,

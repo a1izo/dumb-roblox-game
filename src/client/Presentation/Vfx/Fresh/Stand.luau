@@ -118,6 +118,9 @@ local function double(character: Model, k: number): (Model?, { [string]: BasePar
 		local part = piece.part
 		part.Anchored = true
 		part.CanCollide = false
+		-- (a body's own Humanoid can turn its limbs' touching back on, and the copy then shoves you aside: this group touches no
+		-- player's body whatever it says)
+		part.CollisionGroup = "Specters"
 		part.CanQuery = false
 		part.CanTouch = false
 		part.CastShadow = false
