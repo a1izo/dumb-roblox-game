@@ -1,6 +1,6 @@
 --!strict
 -- The wheel's slots under an emote you own (Shared/EmoteWheel), in the inventory's and the shop's Your look: numbered
--- buttons, the slot holding this emote lit, four in a row, or twelve in two rows of six with More Emotes. A click puts
+-- buttons, the slot holding this emote lit, four in a row, or eight in two rows of four with More Emotes. A click puts
 -- the emote in that slot (the one that was there waits on the Emotes page), a click on the lit one takes it off.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,7 +15,7 @@ local ProfileRequest = Net.event("ProfileRequest")
 
 local WheelSlots = {}
 
-local PER_ROW = 6
+local PER_ROW = 4
 local GAP = 4
 
 -- Builds the buttons into `parent`, as wide as it, `rowHeight` a row. `pressed` is called with the slot's own state

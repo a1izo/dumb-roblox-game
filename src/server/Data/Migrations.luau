@@ -125,7 +125,7 @@ function Migrations.defaults(startingCoins: number)
 		weekly = { week = -1, wins = 0, xp = 0 },
 		-- The shop's Today's hand: the cards turned so far, on which day (Shared/ShopRotation.turn).
 		shopTurned = { day = -1, cards = {} },
-		-- The emote wheel's clip ids, "" for an empty slot (four, up to twelve with More Emotes); empty = never
+		-- The emote wheel's clip ids, "" for an empty slot (four, up to eight with More Emotes); empty = never
 		-- changed (Shared/EmoteWheel).
 		emoteWheel = {},
 		-- Diavolo's death loadout: custom death ids, "" for an empty slot (four, up to eight with Mass Murderer);

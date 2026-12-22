@@ -7,7 +7,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Assets = require(Shared:WaitForChild("Assets"))
 local Create = require(Shared:WaitForChild("Create"))
 local ManualBook = require(Shared:WaitForChild("ManualBook"))
 local Models = require(Shared:WaitForChild("Models"))
@@ -426,11 +425,6 @@ function CharacterService.removeDefaultAnimate(character: Model)
 	end)
 end
 
-local SUIT = Suit.JACKET
-local TROUSERS = Suit.TROUSERS
-local SUIT_PARTS = { "Torso", "Left Arm", "Right Arm" }
-local TROUSER_PARTS = { "Left Leg", "Right Leg" }
-
 -- Each player's own look (their R6 avatar as the lobby shows it, before any suit), kept where every screen sees
 -- it: the map intros cast players in it (ShotPlayer, a shot with own = true). Refreshed whenever they stand in the
 -- lobby, gone when they leave.
@@ -495,31 +489,15 @@ function CharacterService.dressNoir(character: Model, tie: Color3?)
 	character:SetAttribute(Suit.DRESSED, true)
 	local head = character:FindFirstChild("Head")
 	local skin = if head and head:IsA("BasePart") then head.Color else Color3.fromRGB(200, 170, 140)
-	local function paint(names: { string }, color: Color3)
-		for _, name in ipairs(names) do
-			local part = character:FindFirstChild(name)
-			if part and part:IsA("BasePart") then
-				part.Color = color
-				part.Material = Enum.Material.Fabric
-			end
-		end
-	end
 	-- What of the avatar comes off under the suit (Shared/Suit). Body colours that land late have repainted the body
-	-- already: the suit's colours go back on, and the hands take the skin they bring.
+	-- already: it goes back to one skin, the one they bring.
 	local function strip(item: Instance)
 		if not Suit.offBody(item) then
 			return
 		end
 		if item:IsA("BodyColors") then
 			skin = item.HeadColor3
-			paint(SUIT_PARTS, SUIT)
-			paint(TROUSER_PARTS, TROUSERS)
-			for _, side in ipairs({ "LHandLeft", "LHandRight" }) do
-				local hand = character:FindFirstChild(side)
-				if hand then
-					Suit.reskin(hand, skin)
-				end
-			end
+			Suit.bare(character, skin)
 		end
 		item:Destroy()
 	end
@@ -535,38 +513,8 @@ function CharacterService.dressNoir(character: Model, tie: Color3?)
 			end
 		end)
 	end)
-	paint(SUIT_PARTS, SUIT)
-	paint(TROUSER_PARTS, TROUSERS)
-	-- Real cloth over the painted parts when the Core import carries it (Shared/Suit): a shell fitted to each
-	-- part, a hair larger. Before the import the painted parts stand as they are.
-	for _, name in ipairs({ "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg" }) do
-		local holder = "LSuit" .. (string.gsub(name, " ", ""))
-		CharacterService.attachBuiltTo(character, holder, { name }, function(_anchor: CFrame, part: BasePart)
-			return Suit.cloth(part)
-		end)
-	end
-	-- R6 arms are one part: each sleeve ends in the shirt's white cuff and a slim hand in the player's skin (Shared/Suit).
-	for _, side in ipairs({ "Left", "Right" }) do
-		CharacterService.attachBuiltTo(
-			character,
-			"LHand" .. side,
-			{ side .. " Arm" },
-			function(_anchor: CFrame, arm: BasePart)
-				return Suit.hand(arm, skin)
-			end
-		)
-	end -- (the suit's own shirt and pants, when they have ids, stay on)
-	if Assets.outfit.shirt ~= "" then
-		local shirt = Create("Shirt", { ShirtTemplate = Assets.contentId(Assets.outfit.shirt) })
-		shirt:SetAttribute(Suit.OWN, true)
-		shirt.Parent = character
-	end
-	if Assets.outfit.pants ~= "" then
-		local pants = Create("Pants", { PantsTemplate = Assets.contentId(Assets.outfit.pants) })
-		pants:SetAttribute(Suit.OWN, true)
-		pants.Parent = character
-	end
-	-- the shirt front and the tie, in the look's own colour (Shared/Suit)
+	-- the suit painted on the body, the hands its own skin, and the tie in the look's own colour (Shared/Suit)
+	Suit.wear(character, skin)
 	CharacterService.attachBuiltTo(character, "LNoirTie", TORSO, function(_anchor: CFrame, torso: BasePart)
 		return Suit.tie(torso, tie)
 	end)

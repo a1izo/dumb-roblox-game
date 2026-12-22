@@ -7,7 +7,7 @@
 -- server can set it. A Deathsinger's is drawn only for other Deathsingers. A refused emote is answered with the
 -- reason, for the wheel.
 -- It also keeps:
---   the emote wheel (Shared/EmoteWheel): the emotes a player put on it (four, or twelve with More Emotes);
+--   the emote wheel (Shared/EmoteWheel): the emotes a player put on it (four, or eight with More Emotes);
 --   Join in, on the dances and group celebrations only (Shared/EmoteInfo `joinable`, the user's call of
 --     2026-10-27): anyone near joins on the dance's beat, beside the dancer, never inside their body (a group
 --     dance with a `formation` walks each joiner to a free place round the first dancer, up to six);

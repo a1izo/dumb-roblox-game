@@ -1,5 +1,5 @@
 -- Emotes: every shop emote reaches the wheel and quick chat once, sits in a section of the shop, has a
--- sound slot and only known faces; the wheel keeps four slots (twelve: Premium.spec), moves an emote rather than copying it, and
+-- sound slot and only known faces; the wheel keeps four slots (eight: Premium.spec), moves an emote rather than copying it, and
 -- fills its empty slots with what is bought; every cinematic emote has a cutscene that fits its clip, and every
 -- showpiece camera a known move on a beat inside its clip.
 

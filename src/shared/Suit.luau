@@ -1,11 +1,15 @@
 --!strict
 -- The match suit, shared by the server (CharacterService dresses every body in a case) and this client's cutscenes
 -- (Presentation/Stage: its copies of those bodies, and its faceless stand-in): what of an avatar comes off under the
--- suit, and the suit itself, fitted to a body part: the cloth, the shirt's cuffs and the hands, the tie.
+-- suit, and the suit itself: a shirt and trousers painted on the body, and the tie that stands on its front.
+--
+-- Painted since 2026-12-22 (the owner: "fix the suit that the players wear in game"): the cloth shells that stood on the
+-- body were one black block in the game's night light and wider than the body, and an avatar's own body shape stuck out
+-- under the hands. The paint (art/scripts/suit_clothing.py) has its light and shade in it, so it reads in the dark.
 
+local Assets = require(script.Parent.Assets)
 local Create = require(script.Parent.Create)
 local ModelLibrary = require(script.Parent.ModelLibrary)
-local Models = require(script.Parent.Models)
 
 local Suit = {}
 
@@ -14,13 +18,12 @@ Suit.DRESSED = "LNoirOutfit"
 -- Set on the suit's own Shirt and Pants, which stay on.
 Suit.OWN = "LSuitOwn"
 
--- The colours painted on the body under the cloth (and all a body shows before the Core import): a deep charcoal,
--- the trousers a shade darker, so the suit reads as a suit and not as a black box in a dark room (2026-10-27).
-Suit.JACKET = Color3.fromRGB(46, 46, 52)
-Suit.TROUSERS = Color3.fromRGB(38, 38, 43)
+-- The suit's paint: jacket, shirt and cuffs with the hands left bare, and trousers and shoes.
+Suit.CLOTHES = { shirt = "rbxassetid://105614642545797", pants = "rbxassetid://101112760044667" }
 Suit.SHIRT = Color3.fromRGB(234, 232, 226)
 Suit.TIE = Color3.fromRGB(190, 22, 36)
 local CLIP = Color3.fromRGB(196, 198, 204)
+local BODY = { "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg" }
 
 local CLOTHING_ACCESSORIES = {
 	[Enum.AccessoryType.Shirt] = true,
@@ -59,35 +62,22 @@ local function onHead(accessory: Accessory): boolean
 end
 
 -- Does this child of a body come off under the suit? The avatar's clothing (classic and layered), its body
--- colours and everything it wears below the head, so no outfit can give anyone away; the suit's own pieces stay.
+-- colours, its body's own shape (everyone in the suit has the same build) and everything it wears below the head, so no outfit can give anyone away; the suit's own pieces stay.
 function Suit.offBody(item: Instance): boolean
 	if item:GetAttribute(Suit.OWN) then
 		return false
 	end
-	if item:IsA("Shirt") or item:IsA("Pants") or item:IsA("ShirtGraphic") or item:IsA("BodyColors") then
+	if
+		item:IsA("Shirt")
+		or item:IsA("Pants")
+		or item:IsA("ShirtGraphic")
+		or item:IsA("BodyColors")
+		or item:IsA("CharacterMesh")
+	then
 		return true
 	end
 	return item:IsA("Accessory") and (CLOTHING_ACCESSORIES[item.AccessoryType] == true or not onHead(item))
 end
-
--- How much larger each shell is than the part it covers (both sides together). Far enough off the body that no edge
--- of it comes within 0.02 studs of the cloth's rounded edges (whose bevel cuts into the margin); never the same for two
--- shells that touch, or their faces would lie in one plane and flicker where they meet (the jacket over a sleeve or a
--- trouser leg, one trouser leg against the other).
-Suit.PAD = {
-	Torso = 0.084,
-	["Left Arm"] = 0.06,
-	["Right Arm"] = 0.066,
-	["Left Leg"] = 0.06,
-	["Right Leg"] = 0.066,
-}
-local PAD_OTHER = 0.06
--- Each shell's base box, the body part it is cut for (its lapels, pockets and seams stand off this box): the game
--- sizes the box to the part, so the details keep their depth instead of shrinking the cloth into the body.
-local SHELL_BASE = { SuitTorso = Vector3.new(2, 2, 1), SuitLimb = Vector3.new(1, 2, 1) }
-local TROUSER_TINT = Color3.new(0.82, 0.82, 0.84)
--- How far the shirt front stands off the jacket's base box (props_gameplay.SHIRT_OUT): the tie lies on it.
-local SHIRT_OUT = 0.012
 
 local function absolute(v: Vector3): Vector3
 	return Vector3.new(math.abs(v.X), math.abs(v.Y), math.abs(v.Z))
@@ -114,41 +104,30 @@ local function fitted(model: Model, cframe: CFrame, stretch: Vector3): { MeshPar
 	return parts
 end
 
--- How much of an R6 arm's end is the hand: the sleeve stops this far short of it, a classic Roblox hand in the
--- player's skin (the owner, 2026-10-28: the fingered hands that hung below the arm went).
-Suit.HAND = 0.35
-
--- The suit's cloth for one R6 part (the jacket for the Torso, a sleeve for an arm, a trouser leg for a leg), sized
--- and placed on it, not parented and not welded; none before the Core import carries it (Models.suit). A sleeve
--- stops Suit.HAND short of the arm's end, where the hand shows.
-function Suit.cloth(part: BasePart): { BasePart }
-	local key = if part.Name == "Torso" then "SuitTorso" else "SuitLimb"
-	local tint = if string.find(part.Name, "Leg") then TROUSER_TINT else nil
-	local shell = Models.suit(key)
-	if not shell then
-		return {}
-	end
-	local size, at = part.Size, part.CFrame
-	if string.find(part.Name, "Arm") then
-		size = Vector3.new(size.X, size.Y - Suit.HAND, size.Z)
-		at = at * CFrame.new(0, Suit.HAND / 2, 0)
-	end
-	-- (the base box grows by the pad; what stands off it keeps its depth)
-	local base = SHELL_BASE[key]
-	local stretch = size / base + Vector3.one * (Suit.PAD[part.Name] or PAD_OTHER) / base
-	local parts = fitted(shell, at, stretch)
-	for _, item in ipairs(parts) do
-		local look = item:FindFirstChildWhichIsA("SurfaceAppearance")
-		if look and tint then
-			look.Color = tint
+-- The body's own colour, which shows on the hands: the skin.
+function Suit.bare(character: Instance, skin: Color3)
+	for _, name in ipairs(BODY) do
+		local part = character:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			part.Color = skin
+			part.Material = Enum.Material.SmoothPlastic
 		end
 	end
-	return parts :: any
 end
 
--- Does the body wear the imported jacket (with the shirt front and collar on it), or only the painted torso?
-function Suit.tailored(): boolean
-	return ModelLibrary.has("SuitTorso") and ModelLibrary.has("SuitTie")
+-- Puts the painted suit on a body with a Humanoid (which is what draws it), over `skin`.
+function Suit.wear(character: Instance, skin: Color3)
+	Suit.bare(character, skin)
+	-- (ids set in Assets.outfit win over the suit's own)
+	local own = Assets.outfit
+	local shirtId = if own.shirt ~= "" then Assets.contentId(own.shirt) else Suit.CLOTHES.shirt
+	local pantsId = if own.pants ~= "" then Assets.contentId(own.pants) else Suit.CLOTHES.pants
+	local shirt = Create("Shirt", { ShirtTemplate = shirtId })
+	shirt:SetAttribute(Suit.OWN, true)
+	shirt.Parent = character
+	local pants = Create("Pants", { PantsTemplate = pantsId })
+	pants:SetAttribute(Suit.OWN, true)
+	pants.Parent = character
 end
 
 -- Colours a part, through its surface's tint when it has one (an imported mesh's texture is made pale to take it).
@@ -171,51 +150,17 @@ local function piece(size: Vector3, colour: Color3, cframe: CFrame, material: En
 	})
 end
 
--- The shirt's cuff and the hand at the end of one sleeve (`arm` is "Left Arm" or "Right Arm"): the arm's last
--- Suit.HAND in the player's skin, a classic R6 hand (a skin shell a hair over the arm, so the suit-painted part
--- under it never shows), and the cuff, a white band just below the sleeve's end. Nothing hangs below the arm, so
--- what a hand holds sits at the arm's end.
-function Suit.hand(arm: BasePart, skin: Color3): { BasePart }
-	local width, depth = arm.Size.X, arm.Size.Z
-	local finish = arm.CFrame * CFrame.new(0, -arm.Size.Y / 2, 0) -- the arm's end
-	local pad = 0.03 -- (under the sleeve's own pad, over the arm's faces)
-	local hand = piece(
-		Vector3.new(width + pad, Suit.HAND, depth + pad),
-		skin,
-		finish * CFrame.new(0, Suit.HAND / 2 - pad / 4, 0)
-	)
-	hand.Name = "Hand"
-	local cuff = piece(
-		Vector3.new(width + pad * 2.4, 0.09, depth + pad * 2.4),
-		Suit.SHIRT,
-		finish * CFrame.new(0, Suit.HAND - 0.045, 0)
-	)
-	cuff.Name = "Cuff"
-	return { cuff, hand }
-end
-
--- Repaints the hands under "holder" (a body's LHandLeft / LHandRight) in a skin that arrived late; the cuffs stay white.
-function Suit.reskin(holder: Instance, skin: Color3)
-	for _, item in ipairs(holder:GetChildren()) do
-		if item:IsA("BasePart") and item.Name == "Hand" then
-			Suit.paint(item, skin)
-		end
-	end
-end
-
--- The shirt and tie on the front of a torso, in `colour` (the Tokyo crowd's looks bring their own): the tailored
--- Windsor tie with its dimple and silver clip, lying on the jacket's shirt front (the Core import's SuitTie); before
--- the import, a shirt front, a collar and a tie built of parts on the painted torso.
+-- The tie on the front of a torso, in `colour` (the Tokyo crowd's looks bring their own): the tailored Windsor tie with its
+-- dimple and silver clip, lying on the painted shirt front (the Core import's SuitTie); before the import, one of parts.
 function Suit.tie(torso: BasePart, colour: Color3?): { BasePart }
 	local tint = colour or Suit.TIE
 	local top = torso.Size.Y / 2
-	local model = if Suit.tailored() then ModelLibrary.get("SuitTie") else nil
+	local front = -torso.Size.Z / 2
+	local model = ModelLibrary.get("SuitTie")
 	if model then
-		local pad = Suit.PAD.Torso / 2
-		local shirt = -torso.Size.Z / 2 - pad - SHIRT_OUT * (1 + Suit.PAD.Torso)
 		local size = ModelLibrary.size("SuitTie") or Vector3.new(0.3, 1.1, 0.12)
 		-- the knot just under the collar, the tie's back on the shirt
-		local at = torso.CFrame * CFrame.new(0, top + pad - 0.06 - size.Y / 2, shirt - 0.004 - size.Z / 2)
+		local at = torso.CFrame * CFrame.new(0, top - 0.02 - size.Y / 2, front - 0.006 - size.Z / 2)
 		local parts = fitted(model, at, Vector3.one)
 		for _, item in ipairs(parts) do
 			-- (the silver clip is a piece of its own, never dyed)
@@ -225,26 +170,23 @@ function Suit.tie(torso: BasePart, colour: Color3?): { BasePart }
 		end
 		return parts :: any
 	end
-	local front = -torso.Size.Z / 2
 	return {
-		piece(Vector3.new(0.55, 0.75, 0.05), Suit.SHIRT, torso.CFrame * CFrame.new(0, top - 0.4, front - 0.01)),
-		piece(Vector3.new(0.6, 0.12, 0.08), Suit.SHIRT, torso.CFrame * CFrame.new(0, top - 0.05, front - 0.02)),
 		piece(
 			Vector3.new(0.22, 0.16, 0.08),
 			tint:Lerp(Color3.new(0, 0, 0), 0.15),
-			torso.CFrame * CFrame.new(0, top - 0.2, front - 0.06),
+			torso.CFrame * CFrame.new(0, top - 0.1, front - 0.04),
 			Enum.Material.Fabric
 		),
 		piece(
 			Vector3.new(0.2, 0.95, 0.05),
 			tint,
-			torso.CFrame * CFrame.new(0, top - 0.75, front - 0.06),
+			torso.CFrame * CFrame.new(0, top - 0.62, front - 0.03),
 			Enum.Material.Fabric
 		),
 		piece(
 			Vector3.new(0.3, 0.035, 0.03),
 			CLIP,
-			torso.CFrame * CFrame.new(0, top - 0.78, front - 0.1),
+			torso.CFrame * CFrame.new(0, top - 0.68, front - 0.07),
 			Enum.Material.Metal
 		),
 	}

@@ -1,6 +1,6 @@
 --!strict
--- The emote wheel: four slots (up, right, down, left; the user's call of 2026-10-27, it had eight), twelve with the
--- More Emotes pass (2026-11-30), a player fills with emotes they own (in the shop's Your look and the inventory's
+-- The emote wheel: four slots (up, right, down, left; the user's call of 2026-10-27, it had eight), eight with the
+-- More Emotes pass (the user's call of 2026-12-22, it had twelve), a player fills with emotes they own (in the shop's Your look and the inventory's
 -- Emotes page), played from the quick-chat page with a click, a tap, the stick or the slot's key. Every other emote
 -- waits on the Emotes page until it is put on the wheel. Saved in the profile as `emoteWheel`, a clip id a slot with
 -- "" for an empty one; a profile that never changed it has an empty table and gets DEFAULT. Bought emotes land in the
@@ -15,7 +15,7 @@ local EmoteWheel = {}
 
 EmoteWheel.PASS = "more_emotes"
 EmoteWheel.SLOTS = 4 -- everyone's
-EmoteWheel.MORE = 12 -- with the pass
+EmoteWheel.MORE = 8 -- with the pass: as many as the revolver has chambers
 
 -- Everyone's emotes, leaving a slot for the first one bought.
 EmoteWheel.DEFAULT = { "wave", "point", "shrug", "" }

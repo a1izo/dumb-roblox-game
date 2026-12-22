@@ -326,7 +326,7 @@ def vip():
 
 
 def more_emotes():
-    """The emote wheel as a revolver's cylinder: twelve chambers, the eight new ones lit red."""
+    """The emote wheel as a revolver's cylinder: eight chambers, the four new ones lit red."""
     steel = material("Gun", (0.10, 0.105, 0.12), 0.26, 1.0, bump=0.05, scale=30)
     dark = material("Bore", (0.004, 0.004, 0.005), 0.6)
     lit = material("RoundRed", (0.9, 0.02, 0.02), 0.3, glow=1.6)
@@ -336,12 +336,12 @@ def more_emotes():
     bpy.context.collection.objects.link(root)
     body = tube(2.0, 1.5, (0, 0, 0), steel, bevel=0.09, sides=128)
     cutter = []
-    for k in range(12):
-        a = math.radians(k * 30)
-        x, y = math.sin(a) * 1.52, math.cos(a) * 1.52
-        cutter.append(tube(0.29, 0.8, (x, y, 0.75), dark, bevel=0))
-        a2 = math.radians(k * 30 + 15)
-        cutter.append(tube(0.16, 3.0, (math.sin(a2) * 2.06, math.cos(a2) * 2.06, -0.35), steel, bevel=0))
+    for k in range(8):
+        a = math.radians(k * 45)
+        x, y = math.sin(a) * 1.42, math.cos(a) * 1.42
+        cutter.append(tube(0.4, 0.8, (x, y, 0.75), dark, bevel=0))
+        a2 = math.radians(k * 45 + 22.5)
+        cutter.append(tube(0.26, 3.0, (math.sin(a2) * 2.12, math.cos(a2) * 2.12, -0.35), steel, bevel=0))
     cutter.append(tube(0.62, 0.3, (0, 0, 0.75), steel, bevel=0))
     for c in cutter:
         mod = body.modifiers.new("Cut", "BOOLEAN")
@@ -356,11 +356,11 @@ def more_emotes():
     body.modifiers.move(first, len(body.modifiers) - 1)
     body.modifiers.move(body.modifiers.find("Normals"), len(body.modifiers) - 1)
     body.modifiers["Bevel"].width = 0.035
-    for k in range(12):
-        a = math.radians(k * 30)
-        x, y = math.sin(a) * 1.52, math.cos(a) * 1.52
-        tube(0.275, 0.35, (x, y, 0.42), brass, parent=root)
-        tube(0.17, 0.08, (x, y, 0.62), plain if k % 3 == 0 else lit, bevel=0.03, parent=root)
+    for k in range(8):
+        a = math.radians(k * 45)
+        x, y = math.sin(a) * 1.42, math.cos(a) * 1.42
+        tube(0.385, 0.35, (x, y, 0.42), brass, parent=root)
+        tube(0.25, 0.08, (x, y, 0.62), plain if k % 2 == 0 else lit, bevel=0.03, parent=root)
     tube(0.34, 0.5, (0, 0, 0.7), steel, bevel=0.06, parent=root)
     ring(0.36, 0.05, (0, 0, 0.9), brass, parent=root)
     root.location = (0, 0, 1.6)

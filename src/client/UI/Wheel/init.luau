@@ -1,13 +1,12 @@
--- The emote wheel, in the quick-chat page (UI/QuickChatPanel): the four emotes put on it (Shared/EmoteWheel; twelve
--- with the More Emotes pass, in a ring of smaller chambers on a drawn cylinder, their names in the line under the
--- wheel) in the chambers of a revolver's cylinder that rolls into place as it opens, each with the emote's mannequin caught in its move
+-- The emote wheel, in the quick-chat page (UI/QuickChatPanel): the four emotes put on it (Shared/EmoteWheel; eight
+-- with the More Emotes pass, one in every chamber of the same revolver, their names in the line under the wheel) in the chambers of a revolver's cylinder that rolls into place as it opens, each with the emote's mannequin caught in its move
 -- (Shop/PoseFigure), its key, and its tier's colour on the rim (Shared/Rarity). The one pointed at (the mouse's
 -- angle from the middle, the right stick, a finger dragged from the middle; Shared/WheelMath) lifts, a needle
 -- points to it, you are shown doing it in the middle (a copy of you, live), and the line under the wheel says
 -- what it is: its name, its tier, and whether it walks, has a press-to-do moment, is for two, a group, a
 -- cutscene or the lobby only, or why it cannot be played here (Shared/EmotePolicy). A click, a tap, A, or letting
--- go of Q after holding it plays it; the slots' keys (1 to 4, and 5 to 9, 0, - and = for the rest) play a slot at once. Four slots (up, right, down, left; the
--- user's call of 2026-10-27): the revolver's other chambers stay empty, and every other emote waits on the
+-- go of Q after holding it plays it; the slots' keys (1 to 4, and 5 to 8 for the rest) play a slot at once. Four slots (up, right, down, left; the
+-- user's call of 2026-10-27): the revolver's other four chambers stay empty without the pass, and every other emote waits on the
 -- inventory's Emotes page until it is put on the wheel.
 --
 -- Under low graphics the plates show names instead of mannequins and nothing plays in the middle; under reduced
@@ -49,8 +48,8 @@ local T = Kit.Tokens
 
 local Wheel = {}
 
--- Layout (design px), by how many slots the wheel has: four round the revolver, twelve in a ring of smaller chambers
--- (30 degrees each, a name under none of them: the line under the wheel says it).
+-- Layout (design px), by how many slots the wheel has: four in every other chamber of the revolver, eight
+-- in every one (no room for a name under them: the line under the wheel says it).
 type Layout = {
 	count: number,
 	size: number, -- the ring's square
@@ -60,7 +59,7 @@ type Layout = {
 }
 local LAYOUTS: { [number]: Layout } = {
 	[EmoteWheel.SLOTS] = { count = EmoteWheel.SLOTS, size = 340, radius = 124, plate = 66, names = true },
-	[EmoteWheel.MORE] = { count = EmoteWheel.MORE, size = 410, radius = 152, plate = 60, names = false },
+	[EmoteWheel.MORE] = { count = EmoteWheel.MORE, size = 340, radius = 124, plate = 66, names = false },
 }
 local layout: Layout = LAYOUTS[EmoteWheel.SLOTS]
 local CENTRE = 116 -- the middle's round view
@@ -328,7 +327,7 @@ end
 
 local function caption(emote: QuickChat.Emote?, reason: string?)
 	-- (an emote's name is under its own chamber already: the line under the wheel only says what it is, so the
-	-- name never shows twice, the user's call of 2026-11-03; with twelve there is no room under the chambers, so the
+	-- name never shows twice, the user's call of 2026-11-03; with eight there is no room under the chambers, so the
 	-- name is here)
 	nameLabel.Visible = emote == nil or not layout.names
 	lineLabel.Position = UDim2.fromOffset(0, if emote and layout.names then 4 else 24)
@@ -593,7 +592,7 @@ local function plateFor(index: number, emote: QuickChat.Emote?, owned: boolean):
 			})
 		end
 	end
-	-- (the key that plays it: 1 to 4, and the rest of the number row for the twelve, as the player has set them)
+	-- (the key that plays it: 1 to 4, and 5 to 8 for the rest, as the player has set them)
 	local profile = ClientState.profile
 	local keyText = Bindings.text("slot" .. index, "keyboard", profile and profile.keybinds)
 	Kit.Controls.keycap({
@@ -626,7 +625,7 @@ local function plateFor(index: number, emote: QuickChat.Emote?, owned: boolean):
 		name.TextStrokeColor3 = C.void
 		name.TextStrokeTransparency = 0.4
 	elseif emote and owned and not figure then
-		-- (twelve: no room under a plate, so with no mannequin drawn, low graphics, its name stands in the chamber)
+		-- (eight: no room under a plate, so with no mannequin drawn, low graphics, its name stands in the chamber)
 		local inside = Kit.label({
 			Name = "Name",
 			Text = emote.name,
@@ -704,7 +703,7 @@ end
 -- of its front face, put at the world's origin) as the wheel opens.
 local REVOLVER_VIEW = 600 -- px square (the barrel reaches 225 px right of the middle, the grip's butt 250 down)
 local REVOLVER_FOV = 8
-local SPIN_CHAMBERS = 3
+local SPIN_TURN = 270 -- degrees: three of the four slots, six of the eight
 local SPIN_SECONDS = 0.62
 
 local function buildRevolver()
@@ -760,12 +759,12 @@ end
 -- and settles back (an out-back ease); none under reduced motion.
 spinOpen = function()
 	spinToken += 1
-	if not revolver or layout.count ~= EmoteWheel.SLOTS or Motion.isReduced() then
+	if not revolver or Motion.isReduced() then
 		turnCylinder(0)
 		return
 	end
 	local token = spinToken
-	local from = -SPIN_CHAMBERS * 360 / layout.count
+	local from = -SPIN_TURN
 	local began = os.clock()
 	turnCylinder(from)
 	task.spawn(function()
@@ -806,9 +805,9 @@ function Wheel.shown(on: boolean)
 			Motion.tween(ringScale, { Scale = 1 }, T.motion.slow, table.unpack(T.ease.ink))
 			ink.Rotation = -360 / layout.count -- the cylinder rolls one chamber into place
 			Motion.tween(ink, { Rotation = 0 }, T.motion.scene, table.unpack(T.ease.ink))
-			-- (the Blender revolver's spins three chambers round and clicks into place; the emotes come into their
+			-- (the Blender revolver's spins most of a turn and clicks into place; the emotes come into their
 			-- chambers once it has, so they never ride past on the turning steel: the user's call of 2026-11-03)
-			local lag = if revolver and layout.count == EmoteWheel.SLOTS then SPIN_SECONDS - 0.06 else 0
+			local lag = if revolver then SPIN_SECONDS - 0.06 else 0
 			spinOpen()
 			local opened = shownAt
 			local wait = lag + 0.02 * #plates + 0.14
@@ -1067,10 +1066,10 @@ buildBody = function()
 	end
 end
 
--- The Blender revolver has the four slots' chambers (eight, four of them in use): only a four-slot wheel shows it; a
--- twelve-slot one shows the drawn cylinder.
+-- The Blender revolver has eight chambers: a four-slot wheel uses every other one, an eight-slot one all of them. The
+-- flat drawing shows only until the model is in.
 fitRevolver = function()
-	local shown = revolver ~= nil and layout.count == EmoteWheel.SLOTS
+	local shown = revolver ~= nil
 	if revolver then
 		revolver.view.Visible = shown
 	end
