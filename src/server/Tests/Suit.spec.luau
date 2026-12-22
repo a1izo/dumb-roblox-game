@@ -118,7 +118,7 @@ return function(t)
 			late.HeadColor3 = Color3.fromRGB(240, 200, 170)
 			late.Parent = model
 			task.wait()
-			expect((model:FindFirstChild("Left Arm") :: BasePart).Color == late.HeadColor3).to.equal(true)
+			expect((model:FindFirstChild("Left Arm") :: BasePart).Color:ToHex()).to.equal(late.HeadColor3:ToHex())
 			model:Destroy()
 		end)
 
