@@ -429,6 +429,21 @@ function EmoteController.dress(character: Model, clip: string, alive: Alive, man
 					end
 				end)
 			end
+			-- coming up out of the floor, slowing as it arrives (the effect makes the smoke it rises from)
+			local rise = spec.rise
+			if rise then
+				local home = prop:GetPivot()
+				prop:PivotTo(home - Vector3.new(0, rise.depth, 0))
+				over(rise.time, function(t: number)
+					if not gone then
+						prop:PivotTo(home - Vector3.new(0, rise.depth * (1 - t) * (1 - t), 0))
+					end
+				end, function()
+					if not gone then
+						prop:PivotTo(home)
+					end
+				end)
+			end
 			-- sinking down through the floor, and gone
 			local sink = spec.sink
 			if sink then

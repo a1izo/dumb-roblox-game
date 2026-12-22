@@ -19,6 +19,7 @@
 --   stack.carry  each copy rides in a hand first: { mount, at, lead = seconds before its time }, then is set down
 --   stack.topple seconds into the clip the stacked copies tumble down onto the floor
 --   drop    falls into place from above when it shows: { height = studs, time = seconds } (a thud as it lands)
+--   rise    comes up out of the floor when it shows, slowing as it arrives: { depth = studs below its place, time = seconds }
 --   sink    sinks down through the floor and goes: { at = seconds, time = seconds }
 
 local EmoteMeta = require(script.Parent.EmoteMeta) :: any
@@ -31,6 +32,7 @@ export type Carry = { mount: string, at: CFrame, lead: number }
 export type Stack = { step: CFrame, times: { number }, carry: Carry?, topple: number? }
 export type Stand = { shape: string, size: Vector3, color: Color3 }
 export type Drop = { height: number, time: number }
+export type Rise = { depth: number, time: number }
 export type Sink = { at: number, time: number }
 export type Prop = {
 	model: string,
@@ -47,6 +49,7 @@ export type Prop = {
 	fallback: string?,
 	open: number?,
 	drop: Drop?,
+	rise: Rise?,
 	sink: Sink?,
 }
 
@@ -115,6 +118,7 @@ local function prop(raw: any): Prop
 		fallback = raw.fallback,
 		open = raw.open,
 		drop = raw.drop,
+		rise = raw.rise,
 		sink = raw.sink,
 	}
 end
