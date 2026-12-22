@@ -707,28 +707,15 @@ builders.World = function()
 	)
 end
 
--- The cutscene gallery: every cutscene the shop's Preview plays (Presentation/WinCinema: the win cutscenes, the custom
+-- The cutscene gallery: every cutscene the shop's Preview plays (Presentation/WinCinema: the win cutscenes, the scene
 -- deaths, the grave after "A true patriot"), on this screen alone and anywhere, the lobby too; one,
--- the new deaths, or all of them one after another. The panel hides while they play (F2 brings it back to stop them).
-local NEW_SCENES = {
-	"scene:requiem",
-	"scene:blackwall",
-	"scene:god",
-	"scene:ironMan",
-	"scene:sam",
-	"scene:walrider",
-	"scene:sans",
-	"scene:patriot",
-	"scene:selection",
-	"scene:heart",
-	"scene:frost",
-	"scene:lightning",
-	"scene:chip",
-	"scene:clock",
-	"scene:dark",
-}
-local GROUPS = { reason = "Custom deaths", win = "Win cutscenes" }
-local GROUP_ORDER = { "Custom deaths", "Win cutscenes", "Others" }
+-- the deaths, or all of them one after another. The panel hides while they play (F2 brings it back to stop them).
+-- All eighteen deaths are one group (the owner, 2026-11-30): the three plain causes, which play in a match on the person
+-- picked in People, and the fifteen scene deaths.
+local CAUSE = "cause:"
+local CAUSE_SECONDS = 8 -- (the longest of the three, with a breath after it)
+local GROUPS = { reason = "Deaths", win = "Win cutscenes" }
+local GROUP_ORDER = { "Deaths", "Win cutscenes", "Others" }
 local galleryToken = 0
 
 type Scene = { name: string, label: string, group: string }
@@ -736,6 +723,9 @@ type Scene = { name: string, label: string, group: string }
 local function galleryList(): { Scene }
 	local list: { Scene } = {}
 	local seen: { [string]: boolean } = {}
+	for _, cause in ipairs(Config.DEATH_CAUSES) do
+		table.insert(list, { name = CAUSE .. cause, label = cause, group = "Deaths" })
+	end
 	for _, item in ipairs(Cosmetics.ITEMS) do
 		local name = WinCinema.cutOf(item)
 		if name and not seen[name] then
@@ -794,6 +784,19 @@ local function playGallery(names: { string }, labels: { [string]: string })
 			galleryDone()
 			return
 		end
+		if string.sub(name, 1, #CAUSE) == CAUSE then
+			-- (a plain death is the match's own cutscene, on the person picked in People)
+			local cause = string.sub(name, #CAUSE + 1)
+			if not (snap and snap.match.active) then
+				Toasts.show(cause .. " plays in a match only: start one with bots.", "bad")
+				task.delay(0.6, nextScene)
+				return
+			end
+			send("cue", { kind = "death", userId = selected, extra = cause })
+			Toasts.show(string.format("Cutscene %d of %d: %s", index, #names, cause))
+			task.delay(CAUSE_SECONDS, nextScene)
+			return
+		end
 		local started = WinCinema.preview(name, function()
 			task.delay(0.6, nextScene)
 		end)
@@ -826,18 +829,18 @@ builders.Show = function()
 			table.insert(all, scene.name)
 		end
 	end
-	local news: { string } = {}
-	for _, name in ipairs(NEW_SCENES) do
-		if labels[name] then
-			table.insert(news, name)
+	local deaths: { string } = {}
+	for _, scene in ipairs(scenes) do
+		if scene.group == "Deaths" then
+			table.insert(deaths, scene.name)
 		end
 	end
 	local r = row()
 	button(r, "Play all " .. #all, function()
 		playGallery(all, labels)
 	end, COLORS.on)
-	button(r, "The " .. #news .. " scene deaths", function()
-		playGallery(news, labels)
+	button(r, "All deaths (" .. #deaths .. ")", function()
+		playGallery(deaths, labels)
 	end, COLORS.on)
 	button(r, "Stop", function()
 		stopGallery()
@@ -872,11 +875,6 @@ builders.Show = function()
 	button(r, "Intro", function()
 		send("cue", { kind = "intro" })
 	end)
-	for _, cause in ipairs(Config.DEATH_CAUSES) do
-		button(r, "Death: " .. cause, function()
-			send("cue", { kind = "death", userId = selected, extra = cause })
-		end)
-	end
 	button(r, "Verdict", function()
 		send("cue", { kind = "verdict", userId = selected })
 	end)
@@ -892,7 +890,7 @@ builders.Show = function()
 	button(r, Terms.f("Outro: {Hand}"), function()
 		send("cue", { kind = "outro", extra = "Kira" })
 	end)
-	note("Death, verdict and arrest use the person picked in People (" .. selectedName() .. ").")
+	note("Verdict, arrest and the three plain deaths use the person picked in People (" .. selectedName() .. ").")
 	heading("Blender cutscenes (you play the lead, bots the rest)")
 	local shots = ReplicatedStorage:WaitForChild("Shared"):FindFirstChild("Cinema")
 	shots = if shots then shots:FindFirstChild("Shots") else nil
@@ -1547,7 +1545,6 @@ DebugPanel.gallery = {
 	list = galleryList,
 	play = playGallery,
 	stop = stopGallery,
-	new = NEW_SCENES,
 }
 
 -- The effects booth, for the test harness: the same functions its buttons call (list, play, stop, at, step, release).

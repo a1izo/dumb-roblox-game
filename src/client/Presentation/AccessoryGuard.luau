@@ -4,7 +4,8 @@
 --   - it stands between the lens and another actor's face, or a prop somebody holds or the scene shows, or
 --   - it runs through a prop, another actor or the set.
 -- Hair only ever goes for the camera inside it or an insert (a prop filling the frame): nobody is shot bald from behind.
--- It stays away until the next cut and is back in the shot after. Wide shots never strip a look, and nothing here
+-- It stays away until the next cut and is back in the shot after (a mask, once off, stays off: a face that gains and loses
+-- one from cut to cut is a mistake to the eye). Wide shots never strip a look, and nothing here
 -- touches a player's own covered face: that is their look. (The Operative's badge behind a hat's brim, 2026-12-22.)
 --
 --   local guard = AccessoryGuard.new()
@@ -19,14 +20,23 @@ local NEAR = 0.35 -- studs round a part that count as the camera being inside it
 local CLOSE = 13 -- studs of world the frame is tall at the accessory: more is a wide shot, left alone
 local SMALL = 3.5 -- studs: a watched prop bigger than this is scenery, not something to be looked at
 local FACE = 0.12 -- the share of the frame's height another actor's face must fill to be worth clearing the view for
-local INSERT = 0.22 -- and a prop: the shot is about it
+local INSERT = 0.35 -- and a prop, near the middle of the frame (MIDDLE of its width and height): the shot is about it
+local MIDDLE = 0.3
 local WIDER = 2 -- on the cut the view is cleared this much wider round it, so nothing goes in the middle of the shot
 local FADE = 0.12 -- seconds an accessory takes to go, mid-shot (at once on a cut)
 local LOOK = 0.1 -- seconds between the slower checks (what runs through what)
 local TIGHT = 0.8 -- an accessory's box is bigger than its shape: this much of it counts
 local CUT_MOVE, CUT_TURN = 1.5, math.cos(math.rad(9)) -- a camera that jumps this far between two frames has cut
 
-type Worn = { parts: { BasePart }, owner: Model, hair: boolean, hidden: boolean, shown: number, applied: number }
+type Worn = {
+	parts: { BasePart },
+	owner: Model,
+	hair: boolean,
+	face: boolean,
+	hidden: boolean,
+	shown: number,
+	applied: number,
+}
 export type Guard = typeof(setmetatable(
 	{} :: {
 		worn: { Worn },
@@ -62,6 +72,8 @@ function AccessoryGuard.add(self: Guard, actor: Model)
 					owner = actor,
 					hair = item.AccessoryType == Enum.AccessoryType.Hair
 						or parts[1]:FindFirstChild("HairAttachment") ~= nil,
+					face = item.AccessoryType == Enum.AccessoryType.Face
+						or parts[1]:FindFirstChild("FaceFrontAttachment") ~= nil,
 					hidden = false,
 					shown = 1,
 					applied = 1,
@@ -151,6 +163,11 @@ local function frameAt(camera: Camera, point: Vector3): number
 	return 2 * view.Z * math.tan(math.rad(camera.FieldOfView) / 2)
 end
 
+local function central(camera: Camera, point: Vector3): boolean
+	local at, view = camera:WorldToViewportPoint(point), camera.ViewportSize
+	return math.abs(at.X / view.X - 0.5) < MIDDLE and math.abs(at.Y / view.Y - 0.5) < MIDDLE
+end
+
 local function targets(self: Guard, camera: Camera): { Target }
 	local list: { Target } = {}
 	for _, actor in ipairs(self.actors) do
@@ -167,7 +184,12 @@ local function targets(self: Guard, camera: Camera): { Target }
 		if prop:IsDescendantOf(workspace) then
 			local frame, size = boxOf(prop)
 			local tall = math.max(size.X, size.Y, size.Z)
-			if frame and tall <= SMALL and tall / frameAt(camera, frame.Position) > INSERT then
+			if
+				frame
+				and tall <= SMALL
+				and tall / frameAt(camera, frame.Position) > INSERT
+				and central(camera, frame.Position)
+			then
 				table.insert(list, { frame = frame, size = size, owner = nil })
 			end
 		end
@@ -271,7 +293,7 @@ function AccessoryGuard.step(self: Guard)
 		or last.LookVector:Dot(here.LookVector) < CUT_TURN
 	if cut then
 		for _, worn in ipairs(self.worn) do
-			worn.hidden = false
+			worn.hidden = worn.hidden and worn.face
 		end
 	end
 

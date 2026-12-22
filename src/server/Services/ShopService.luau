@@ -137,7 +137,7 @@ local function setCause(player: Player, payload)
 	local removed = DeathLoadout.setPlain(data.removedCauses, payload.cause, payload.on, custom)
 	if not removed then
 		if table.find(Config.DEATH_CAUSES, payload.cause) then
-			Match.notify(player, "Your Manual needs one cause. Equip a custom death first.", "bad")
+			Match.notify(player, "Your Manual needs one cause. Equip a death first.", "bad")
 		end
 		return
 	end

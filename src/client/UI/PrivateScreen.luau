@@ -185,7 +185,7 @@ local function refresh()
 		table.insert(options, {
 			id = death.cause,
 			text = death.cause,
-			sub = if many then nil else "Your custom death",
+			sub = if many then nil else "Your own death",
 		})
 		allowed[death.cause] = true
 	end

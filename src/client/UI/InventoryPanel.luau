@@ -42,7 +42,7 @@ local TABS = {
 	{ id = "title", label = "Titles" },
 	{ id = "grimoire", label = "Manual covers" },
 	{ id = "writing", label = "Writing styles" },
-	{ id = "reason", label = "Custom deaths" },
+	{ id = "reason", label = "Deaths" },
 	{ id = "specter", label = "Deathsinger forms" },
 	{ id = "chair", label = "Chairs" },
 	{ id = "seat", label = "Seats" },
@@ -220,7 +220,7 @@ local function fit()
 	look.viewport.Size = UDim2.new(1, 0, 1, -(height + T.space.s))
 end
 
--- The plain causes of death, as switches under the custom deaths' own tab (everyone's: no death need be owned).
+-- The plain causes of death, as switches under the Deaths tab (everyone's: no death need be owned).
 local function paintPlain(profile)
 	for _, child in ipairs(plainHolder:GetChildren()) do
 		child:Destroy()
