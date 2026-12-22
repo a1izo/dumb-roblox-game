@@ -19,3 +19,7 @@ Found 2026-11-30/12-01 while carrying out plan 02 (docs/handoff/plans-2026-11-30
 - An `execute_luau` call that waits more than about 4 s fails with "Target is not reachable"; poll in short calls.
 - Studio ids change when Studio is reopened: always call `list_roblox_studios` first. A Studio behind another window
   draws about 14 fps and the Governor thins effects, so no honest pictures until it is in front.
+- 2026-12-22: each of the nine now has its own effect (`Presentation/Vfx/Fresh/`: Signs, Bloom, Stand, Knives, Fists, Coin,
+  Infinity, Void, Handwriting), switched by `OWN_EFFECT` in `EmoteFx/init` and a Pilot flag each; with the flag on there is no
+  aura and the effect still shows, cut down, on Low graphics. A runtime error inside one only prints "VFX step failed" and the
+  effect stops: read the console when testing.
