@@ -191,7 +191,8 @@ function Knives.knives(root: BasePart, options: Options?): Handle
 			cancelRelease()
 			local random = Random.new(11)
 			for _, knife in ipairs(knives) do
-				knife.velocity = Vector3.new(random:NextNumber(-2, 2), random:NextNumber(0.5, 3), random:NextNumber(-2, 2))
+				knife.velocity =
+					Vector3.new(random:NextNumber(-2, 2), random:NextNumber(0.5, 3), random:NextNumber(-2, 2))
 				knife.spin = Vector3.new(random:NextNumber(-5, 5), random:NextNumber(-5, 5), random:NextNumber(-5, 5))
 			end
 			local began2 = Clock.now()
@@ -202,7 +203,8 @@ function Knives.knives(root: BasePart, options: Options?): Handle
 					for _, knife in ipairs(knives) do
 						knife.velocity += Vector3.new(0, -42 * dt, 0)
 						local turn = CFrame.Angles(knife.spin.X * dt, knife.spin.Y * dt, knife.spin.Z * dt)
-						knife.frame = CFrame.new(knife.frame.Position + knife.velocity * dt) * (knife.frame.Rotation * turn)
+						knife.frame = CFrame.new(knife.frame.Position + knife.velocity * dt)
+							* (knife.frame.Rotation * turn)
 						for i, part in ipairs(knife.parts) do
 							if part.Parent then
 								part.CFrame = knife.frame * knife.offsets[i]
