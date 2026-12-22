@@ -1,6 +1,6 @@
 -- The shop, "Death's hand": a table of tarot cards dealt by Death (Shop/Card). The suits run along the
--- top (Cosmetics.SUITS: Today's hand, Diavolo, Custom deaths, Emotes, Win cutscenes, Seats, Titles, Robux
--- once a product is on sale, and Premium: empty for now, for things bought with Robux); a suit with nothing in it yet is not shown. Today's hand is the day's six
+-- top (Cosmetics.SUITS: Today's hand, Diavolo, Custom deaths, Emotes, Win cutscenes, Seats, Titles, and Premium, everything
+-- bought with Robux: Shop/Premium); a suit with nothing in it yet is not shown. Today's hand is the day's six
 -- and the day's deal (a card of the shop's own stock, a quarter off: Shared/ShopRotation), dealt face
 -- down (the same for everyone): each is turned over with a click, and stays turned that day (ShopService
 -- "turn"). The other suits lay their cards out by kind (Emotes by its sections: dances, poses, with
@@ -16,21 +16,18 @@
 -- Picking a card lifts it and shows it on you in Your look (Shop/YourLook), on the right; under it, what
 -- you can do: hold "Buy · 300" for half a second (a bought thing is worn at once; a bought emote goes on
 -- the emote wheel's first empty slot), "N more Reál" when you are short, or wear / take off what you
--- own. An emote you own shows the wheel's four slots instead: pick one to put it there (Shared/EmoteWheel);
+-- own. An emote you own shows the wheel's slots instead (four, twelve with More Emotes): pick one to put it there (Shop/WheelSlots);
 -- under them, whether it is your stance (stand still a while and you settle into it; only some can be) and
 -- your win scene (what you play in "The end" when you win, instead of a cheer).
 -- On a phone the cards fill the window and Your look rises as a sheet from the bottom when a card is
 -- picked. Open in the lobby only.
 
-local MarketplaceService = game:GetService("MarketplaceService")
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Cosmetics = require(Shared:WaitForChild("Cosmetics"))
 local EmoteWheel = require(Shared:WaitForChild("EmoteWheel"))
 local Net = require(Shared:WaitForChild("Net"))
-local Products = require(Shared:WaitForChild("Products"))
 local Rarity = require(Shared:WaitForChild("Rarity"))
 local ShopBrowse = require(Shared:WaitForChild("ShopBrowse"))
 local ShopRotation = require(Shared:WaitForChild("ShopRotation"))
@@ -40,17 +37,17 @@ local Collection = require(Shared:WaitForChild("Progression"):WaitForChild("Coll
 local ClientState = require(script.Parent.Parent.ClientState)
 local Sfx = require(script.Parent.Parent.Audio.Sfx)
 local Kit = require(script.Parent.Kit)
-local Keys = require(script.Parent.Parent.Input.Keys)
 local Motion = require(script.Parent.Core.Motion)
 local Router = require(script.Parent.Core.Router)
 local Card = require(script.Parent.Shop.Card)
 local DeathSlots = require(script.Parent.Shop.DeathSlots)
+local PlainCauses = require(script.Parent.Shop.PlainCauses)
+local Premium = require(script.Parent.Shop.Premium)
+local WheelSlots = require(script.Parent.Shop.WheelSlots)
 local WinCinema = require(script.Parent.Parent.Presentation.WinCinema)
 local YourLook = require(script.Parent.Shop.YourLook)
 
 local ShopRequest = Net.event("ShopRequest")
-local ProfileRequest = Net.event("ProfileRequest")
-local LocalPlayer = Players.LocalPlayer
 
 local C = Kit.color
 local T = Kit.Tokens
@@ -117,7 +114,7 @@ local function owns(profile, item): boolean
 	if item.source == "vip" then
 		return table.find(profile.passes or {}, "vip") ~= nil
 	end
-	-- (the Emote Pack's four emotes come with the pass)
+	-- (an item that comes with a pass)
 	if item.pass and table.find(profile.passes or {}, item.pass) then
 		return true
 	end
@@ -130,40 +127,22 @@ local function owns(profile, item): boolean
 	return table.find(profile.owned, item.id) ~= nil
 end
 
-local function hasPass(profile, key: string): boolean
-	return table.find(profile.passes or {}, key) ~= nil
-end
-
 local function formatTime(seconds: number): string
 	local hours = math.floor(seconds / 3600)
 	local minutes = math.floor((seconds % 3600) / 60)
 	return string.format("%dh %02dm", hours, minutes)
 end
 
-local function onSale(): boolean
-	for _, pack in ipairs(Products.COIN_PACKS) do
-		if pack.id ~= 0 then
-			return true
-		end
-	end
-	for _, pass in ipairs(Products.PASSES) do
-		if pass.id ~= 0 then
-			return true
-		end
-	end
-	return false
-end
-
 -- The suits worth showing: Today's hand always; a suit of kinds once it has something in it; Sets once
--- there are sets; Robux once something is on sale.
+-- there are sets; Premium once there is something in it.
 local function suits(): { Cosmetics.Suit }
 	local list = {}
 	for _, suit in ipairs(Cosmetics.SUITS) do
 		local show
-		if suit.id == "today" or suit.id == "premium" then
+		if suit.id == "today" then
 			show = true
-		elseif suit.id == "robux" then
-			show = onSale()
+		elseif suit.id == "premium" then
+			show = Premium.hasAny()
 		elseif suit.kinds then
 			show = false
 			for _, kind in ipairs(suit.kinds) do
@@ -210,6 +189,7 @@ end
 
 -- The new cards dealt in the suit being left: their ribbons go.
 local function leaveSuit()
+	Premium.reset()
 	if #newHere > 0 then
 		ShopRequest:FireServer({ action = "seen", itemIds = newHere })
 		newHere = {}
@@ -221,12 +201,12 @@ end
 -- on, outlined "Owned" when it is not.
 local function chipFor(profile, item: Cosmetics.Item): (string, string, { text: string, filled: boolean }?)
 	if owns(profile, item) and item.kind == "emote" then
-		local slot = EmoteWheel.slotOf(profile.emoteWheel, item.emote)
+		local slot = EmoteWheel.slotOf(profile.emoteWheel, item.emote, EmoteWheel.count(profile.passes))
 		return "Yours",
 			"check",
 			if slot then { text = "Slot " .. slot, filled = true } else { text = "Owned", filled = false }
 	elseif owns(profile, item) and item.kind == "reason" then
-		-- (a custom death: the slot of Diavolo's four it is in)
+		-- (a custom death: which of Diavolo's death slots it is in)
 		return "Yours", "check", DeathSlots.chip(profile, item) or { text = "Owned", filled = false }
 	elseif owns(profile, item) then
 		-- (seats and win cutscenes are used, not worn; the free one is in use while nothing else of its kind is)
@@ -295,32 +275,17 @@ local function clearAction()
 		end
 	end
 	stanceHolder.Visible = false
+	actionHolder.Size = UDim2.new(1, 0, 0, T.touch)
+	stanceHolder.Size = UDim2.new(1, 0, 0, T.touch)
 end
 
--- An emote you own: the wheel's four slots, numbered, its own lit; a click puts it there (or takes it off
--- the slot it is in).
+-- An emote you own: the wheel's slots, numbered, its own lit (Shop/WheelSlots).
 local function wheelSlots(profile, item: Cosmetics.Item)
-	local slots = EmoteWheel.slots(profile.emoteWheel)
-	local at = table.find(slots, item.emote)
-	local row = Kit.frame({ Name = "Wheel", Size = UDim2.fromScale(1, 1), Parent = actionHolder })
-	Kit.list(row, 4, true)
-	for index = 1, EmoteWheel.SLOTS do
-		local here = index == at
-		Kit.button({
-			text = tostring(index),
-			variant = if here then "primary" else "secondary",
-			size = "s",
-			Size = UDim2.new(1 / EmoteWheel.SLOTS, -4 * (EmoteWheel.SLOTS - 1) / EmoteWheel.SLOTS, 1, 0),
-			LayoutOrder = index,
-			Parent = row,
-		}, function()
-			flaring = if here then nil else item.id
-			ProfileRequest:FireServer({ action = "emoteWheel", slot = index, emote = if here then "" else item.emote })
-		end)
-	end
-	actionNote.Text = if at
-		then string.format("In slot %d. Click it again to remove.", at)
-		else Keys.resolve("Pick a wheel slot ({key.wheel}).")
+	local note, height = WheelSlots.build(actionHolder, profile, item.emote :: string, T.touch, function(here: boolean)
+		flaring = if here then nil else item.id
+	end)
+	actionHolder.Size = UDim2.new(1, 0, 0, height)
+	actionNote.Text = note
 	-- Its other use, as a switch: your stance.
 	local switches = {}
 	if item.stance then
@@ -364,7 +329,7 @@ local function showAction(profile, item: Cosmetics.Item?)
 	local scene = WinCinema.cutOf(item)
 	local hasPreview = scene ~= nil
 	local gap = T.space.s
-	-- (a custom death you own: its Preview gives up room to the four slot buttons)
+	-- (a custom death you own: its Preview gives up room to the slot buttons)
 	local share = if item.kind == "reason" and owns(profile, item) then 0.34 else 0.5
 	local size = if hasPreview then UDim2.new(share, -gap / 2, 0, T.touch) else UDim2.new(1, 0, 0, T.touch)
 	local at = if hasPreview then UDim2.new(share, gap / 2, 0, 0) else UDim2.new()
@@ -410,7 +375,20 @@ local function showAction(profile, item: Cosmetics.Item?)
 	if owns(profile, item) and item.kind == "emote" then
 		wheelSlots(profile, item)
 	elseif owns(profile, item) and item.kind == "reason" then
-		actionNote.Text = DeathSlots.build(actionHolder, profile, item, if hasPreview then share else 0, gap)
+		local note, height =
+			DeathSlots.build(actionHolder, profile, item, if hasPreview then share else 0, gap, T.touch)
+		actionHolder.Size = UDim2.new(1, 0, 0, height)
+		actionNote.Text = note
+		-- (under them, which of the plain causes the Manual keeps: everyone's choice)
+		stanceHolder.Visible = true
+		stanceHolder.Size = UDim2.new(
+			1,
+			0,
+			0,
+			PlainCauses.build(stanceHolder, profile, function(other: Cosmetics.Item): boolean
+				return owns(profile, other)
+			end, T.touch)
+		)
 	elseif owns(profile, item) then
 		-- (seats and win cutscenes are used, not worn)
 		local used = item.kind == "seat" or item.kind == "chair" or item.kind == "win"
@@ -583,81 +561,6 @@ local function deal(profile, item: Cosmetics.Item, grid: Frame, order: number, f
 	firstButton = firstButton or card.hit
 	if item.id == pickedId then
 		card:setPicked(true)
-	end
-end
-
--- Robux (only once something is on sale): coin packs and passes.
-local function robuxCard(
-	grid: Frame,
-	order: number,
-	title: string,
-	lines: { string },
-	buttonText: string?,
-	onBuy: (() -> ())?
-)
-	local card = Kit.card({ Size = UDim2.fromScale(1, 1), LayoutOrder = order, Parent = grid })
-	Kit.text({ face = "Head", text = title, size = 22, color = C.bone, Parent = card })
-	Kit.label({
-		Text = table.concat(lines, "\n"),
-		color = C.dim,
-		Position = UDim2.fromOffset(0, 34),
-		Parent = card,
-	})
-	if buttonText then
-		local button = Kit.button({
-			text = buttonText,
-			icon = if onBuy then "coin" else "check",
-			variant = if onBuy then "primary" else "secondary",
-			size = "s",
-			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.fromScale(0, 1),
-			Size = UDim2.new(1, 0, 0, T.touch),
-			Parent = card,
-		}, onBuy)
-		Kit.setEnabled(button, onBuy ~= nil)
-		firstButton = firstButton or button
-	end
-end
-
-local function buildRobux(profile)
-	local holder = section(nil, 1)
-	local layout = holder:FindFirstChildOfClass("UIGridLayout")
-	if layout then
-		layout.CellSize = UDim2.fromOffset(220, 196)
-	end
-	local order = 0
-	for _, pack in ipairs(Products.COIN_PACKS) do
-		if pack.id ~= 0 then
-			order += 1
-			robuxCard(
-				holder,
-				order,
-				pack.label,
-				{ string.format("%d Reál", pack.coins), "Premium: +10%" },
-				"Buy",
-				function()
-					MarketplaceService:PromptProductPurchase(LocalPlayer, pack.id)
-				end
-			)
-		end
-	end
-	for _, pass in ipairs(Products.PASSES) do
-		local owned = hasPass(profile, pass.key)
-		if pass.id ~= 0 or owned then
-			order += 1
-			robuxCard(
-				holder,
-				order,
-				pass.name,
-				pass.perks,
-				if owned then "Owned" else "Buy pass",
-				if owned
-					then nil
-					else function()
-						MarketplaceService:PromptGamePassPurchase(LocalPlayer, pass.id)
-					end
-			)
-		end
 	end
 end
 
@@ -859,17 +762,10 @@ function ShopPanel.rebuild()
 			end
 		end
 		noteLabel.Text = "New cards in " .. formatTime(ShopRotation.secondsLeft(now))
-	elseif currentSuit == "robux" then
-		buildRobux(profile)
 	elseif currentSuit == "premium" then
-		-- (2026-11-16, the user: a premium shop for things bought with Robux, empty for now)
-		Kit.label({
-			Text = "Nothing here yet.",
-			font = "bodyItalic",
-			color = C.dim,
-			Parent = tableScroll,
-		})
-		noteLabel.Text = "Premium things, bought with Robux, will be sold here."
+		local built = Premium.build(section, profile, ShopPanel.rebuild)
+		firstButton = built.first
+		noteLabel.Text = built.note
 	else
 		local suit = Cosmetics.suit(currentSuit)
 		local order = 0
@@ -1360,7 +1256,7 @@ function ShopPanel.init()
 			if worn then
 				local profile = ClientState.profile
 				local on = if worn.kind == "emote"
-					then EmoteWheel.slotOf(profile.emoteWheel, worn.emote :: string) ~= nil
+					then EmoteWheel.slotOf(profile.emoteWheel, worn.emote :: string, EmoteWheel.count(profile.passes)) ~= nil
 					else profile.equipped[Cosmetics.slotOf(worn)] == worn.id
 				if on then
 					flaring = nil

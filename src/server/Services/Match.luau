@@ -90,9 +90,11 @@ local function newState(player: Player)
 		-- Diavolo: when the Manual can be written in again (server time), and a writing in progress.
 		writeReadyAt = 0,
 		writing = nil,
-		-- Diavolo: the custom deaths in his loadout he may write, { cause, name } in slot order, taken when the match
-		-- starts (DeathNoteService.onMatchStart; the shop is closed in a case, so it stays what the Manual shows).
+		-- Diavolo: the custom deaths in his loadout he may write, { cause, name } in slot order, and the plain causes
+		-- he still has. Taken when the match starts (DeathNoteService.onMatchStart; the shop is closed in a case, so
+		-- it stays what the Manual shows) and again if a pass is gained in it.
 		deaths = {},
+		plainCauses = nil,
 		-- Muerto: the Oculus deal ({ lifeLeft = seconds of free roam }) and the sabotage cooldown.
 		eyes = nil,
 		sabotageReadyAt = 0,
@@ -110,12 +112,9 @@ local function newState(player: Player)
 			correctVotes = 0,
 			kills = 0,
 			reads = 0,
-			duties = 0,
 			-- Votes cast in meetings (the stat key is older than the meaning).
 			reports = 0,
-			-- A Deathsinger's: Death's wager winnings and wins, lobby haunts.
-			wagerCoins = 0,
-			wagersWon = 0,
+			-- A Deathsinger's haunts.
 			haunts = 0,
 			arrestedKira = false,
 		},
@@ -364,23 +363,6 @@ function Match.canSee(ps, point: Vector3, range: number, target: Instance?): boo
 	return Match.hasLineOfSight(eye, point, target)
 end
 
-function Match.nearestArea(position: Vector3): string
-	local map = Match.map
-	if not map or not map.areas then
-		return "an unknown spot"
-	end
-	local best = "the map"
-	local bestDistance = math.huge
-	for _, area in ipairs(map.areas) do
-		local distance = (area.position - position).Magnitude
-		if distance < bestDistance then
-			best = area.name
-			bestDistance = distance
-		end
-	end
-	return best
-end
-
 -- Winning -------------------------------------------------------------------
 
 function Match.declareWinner(side: string, reason: string)
@@ -494,6 +476,7 @@ function Match.privateState(ps)
 		payload.writeReadyAt = ps.writeReadyAt
 		payload.writing = ps.writing ~= nil
 		payload.deaths = ps.deaths
+		payload.plainCauses = ps.plainCauses
 	elseif ps.role == "Follower" then
 		payload.canDeal = ps.eyes == nil
 		payload.sabotageReadyAt = ps.sabotageReadyAt

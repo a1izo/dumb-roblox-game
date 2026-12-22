@@ -9,6 +9,8 @@
 --   heartbeat  a double pulse (lub-dub) every beat and a half, the edge warming with it
 --   shiver     still, then a cold tremble for half a second, every few seconds
 --   afterglow  a slow breath of light: the edge glowing in the tier's colour and fading
+--   shine      gold letters, a pale band of light crossing them slowly, then a rest (the gold stays under reduced
+--              motion, the band does not)
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -26,6 +28,13 @@ local WARM = Color3.fromRGB(255, 206, 150)
 local COLD = Color3.fromRGB(186, 214, 236)
 local WHITE = Color3.new(1, 1, 1)
 local SCALE_NAME = "TitleBeat"
+local SHINE_NAME = "TitleShine"
+-- (the shine: the gold of the letters, the light that crosses them, and its time)
+local GOLD = Color3.fromRGB(224, 172, 72)
+local GOLD_LIGHT = Color3.fromRGB(255, 246, 214)
+local SHINE_EVERY = 4.8 -- s from one crossing to the next
+local SHINE_CROSS = 2 -- s the band takes to cross
+local SHINE_FROM = -0.8 -- the gradient's offset with the band off the left end (it comes back to -from on the right)
 
 type Rest = {
 	color: Color3,
@@ -67,10 +76,35 @@ local function settle(e: Entry, keepColour: boolean?)
 	label.TextStrokeColor3 = e.rest.strokeColor
 	label.Position = e.rest.position
 	label.MaxVisibleGraphemes = -1
-	local scale = label:FindFirstChild(SCALE_NAME)
-	if scale then
-		scale:Destroy()
+	for _, name in ipairs({ SCALE_NAME, SHINE_NAME }) do
+		local made = label:FindFirstChild(name)
+		if made then
+			made:Destroy()
+		end
 	end
+end
+
+-- Gilds a label: white letters under a gold gradient (which colours every letter, the rich text's own colours too),
+-- the band of light parked off the left end. Returns the gradient.
+local function gild(label: TextLabel): UIGradient
+	label.TextColor3 = WHITE
+	local found = label:FindFirstChild(SHINE_NAME)
+	if found then
+		return found :: UIGradient
+	end
+	local gradient = Instance.new("UIGradient")
+	gradient.Name = SHINE_NAME
+	gradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, GOLD),
+		ColorSequenceKeypoint.new(0.38, GOLD),
+		ColorSequenceKeypoint.new(0.5, GOLD_LIGHT),
+		ColorSequenceKeypoint.new(0.62, GOLD),
+		ColorSequenceKeypoint.new(1, GOLD),
+	})
+	gradient.Rotation = 14
+	gradient.Offset = Vector2.new(SHINE_FROM, 0)
+	gradient.Parent = label
+	return gradient
 end
 
 local function register(label: TextLabel)
@@ -87,6 +121,10 @@ local function register(label: TextLabel)
 		rest = rest(label),
 		phase = math.random() * 10,
 	}
+	-- (gold from the first, moving or not)
+	if kind == "shine" then
+		gild(label)
+	end
 end
 
 local function drop(label: TextLabel, keepColour: boolean?)
@@ -177,6 +215,10 @@ local function step(e: Entry, t: number)
 		label.TextStrokeColor3 = r.strokeColor:Lerp(e.tint, 0.25 + 0.6 * g)
 		label.TextStrokeTransparency = r.stroke * (1 - 0.5 * g)
 		label.TextColor3 = r.color:Lerp(WHITE, 0.22 * g)
+	elseif e.kind == "shine" then
+		local p = math.clamp((t % SHINE_EVERY) / SHINE_CROSS, 0, 1)
+		local eased = p * p * (3 - 2 * p)
+		gild(label).Offset = Vector2.new(SHINE_FROM * (1 - 2 * eased), 0)
 	end
 end
 
@@ -192,6 +234,9 @@ function TitleAnimator.init()
 				stilled = true
 				for _, e in pairs(entries) do
 					settle(e)
+					if e.kind == "shine" then
+						gild(e.label)
+					end
 				end
 			end
 			return

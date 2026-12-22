@@ -120,10 +120,6 @@ Config.REWARDS = {
 	ARREST_XP = 60,
 	EYES_READ_COINS = 5,
 	EYES_READ_XP = 5,
-	-- Lost souls gathered as a Specter (at most 8 per match, so always less than surviving
-	-- plus winning).
-	SPECTER_DUTY_COINS = 3,
-	SPECTER_DUTY_XP = 5,
 }
 
 -- One-time reward for finishing every drill in the Academy (the lobby training wing).
@@ -135,7 +131,7 @@ Config.MAP_ROTATION = { "TaskForceHQ", "UniversityCampus", "TokyoDistrict" }
 
 -- Studio testing helpers. These are ignored in live servers.
 Config.STUDIO_MIN_PLAYERS = 1
--- Game passes treated as owned while testing in Studio, e.g. { "director", "vip" }.
+-- Game passes treated as owned while testing in Studio, e.g. { "vip", "more_emotes" } (Shared/Products).
 Config.STUDIO_PASSES = {} :: { string }
 -- Force the first player's role in Studio, by internal id: "Kira" (the Hand), "Follower"
 -- (Cultist), "L" (Zero), "Watari" (the Butler) or "TaskForce" (Agent).

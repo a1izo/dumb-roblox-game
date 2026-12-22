@@ -10,6 +10,7 @@ local Progression = Shared:WaitForChild("Progression")
 local ProgressRules = require(Progression:WaitForChild("ProgressRules"))
 local Streak = require(Progression:WaitForChild("Streak"))
 local TimeUtil = require(Progression:WaitForChild("TimeUtil"))
+local VipBonus = require(Shared:WaitForChild("VipBonus"))
 
 local AchievementService = require(script.Parent.AchievementService)
 local Analytics = require(script.Parent.Analytics)
@@ -53,17 +54,21 @@ function ProgressService.onMatchEnd(rewards: { [any]: any })
 				kills = ps.stats.kills,
 				reads = ps.stats.reads,
 				arrests = if ps.stats.arrestedKira then 1 else 0,
-				duties = ps.stats.duties or 0,
 				reports = ps.stats.reports or 0,
 				rigs = 0,
-				wagersWon = ps.stats.wagersWon or 0,
 				haunts = ps.stats.haunts or 0,
 				ghost = not ps.alive,
+				vip = reward.vip == true,
 				xpBefore = data.xp - reward.xp,
 			}
 			local result = ProgressRules.apply(data, summary, now)
 			for _, line in ipairs(result.lines) do
-				table.insert(reward.lines, line)
+				-- (one VIP line for the whole case: the match pay's and the quests')
+				if line.label == VipBonus.LABEL then
+					VipBonus.addLine(reward.lines, line.coins, line.xp)
+				else
+					table.insert(reward.lines, line)
+				end
 			end
 			reward.coins += result.coins
 			reward.xp += result.xp

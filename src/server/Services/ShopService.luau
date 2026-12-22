@@ -1,14 +1,16 @@
 -- The cosmetic shop: buy with coins earned in matches, then equip in the lobby. Items from
 -- the daily rotation can only be bought while they are featured; VIP and earned items
 -- cannot be bought at all. An emote is not worn: a bought one goes on the emote wheel's first
--- empty slot (EmoteService), and so is a custom death: it goes in the first empty slot of Diavolo's four
--- (Shared/DeathLoadout), and the slot buttons move it. It also keeps what the shop needs to remember for browsing
--- (Shared/ShopBrowse): the new cards already looked at. The wishlist and Fate's draw were taken out of
--- the shop on 2026-11-16 (the user's word); old wishlists are only emptied of bought cards.
+-- empty slot (EmoteService), and so is a custom death: it goes in the first empty death slot
+-- (Shared/DeathLoadout: four, eight with Mass Murderer), and the slot buttons move it. The plain causes of death are
+-- taken out of the Manual and put back here too. It also keeps what the shop needs to remember for browsing
+-- (Shared/ShopBrowse): the new cards already looked at. The wishlist was taken out of the shop on 2026-11-16 (the
+-- user's word); old wishlists are only emptied of bought cards.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
 local Cosmetics = require(Shared:WaitForChild("Cosmetics"))
 local DeathLoadout = require(Shared:WaitForChild("DeathLoadout"))
 local Net = require(Shared:WaitForChild("Net"))
@@ -20,6 +22,7 @@ local CosmeticsService = require(script.Parent.CosmeticsService)
 local DataService = require(script.Parent.DataService)
 local EmoteService = require(script.Parent.EmoteService)
 local Match = require(script.Parent.Match)
+local PassService = require(script.Parent.PassService)
 local RateLimit = require(script.Parent.RateLimit)
 
 local ShopRequest = Net.event("ShopRequest")
@@ -105,6 +108,44 @@ function ShopService.announceWishes(player: Player)
 	)
 end
 
+-- How many death slots the player has now.
+local function deathSlots(player: Player): number
+	return DeathLoadout.count(PassService.list(player))
+end
+
+-- After the loadout or the plain causes change: a Manual with nothing left in it gets Heart attack back.
+local function keepOneCause(player: Player, data)
+	local removed, back = DeathLoadout.repair(data.removedCauses, #CosmeticsService.deathLoadout(player))
+	data.removedCauses = removed
+	if back then
+		Match.notify(player, "Heart attack is back in your Manual.", "info")
+	end
+end
+
+-- ShopRequest "cause": { cause, on }, a plain cause into the player's Manual or out of it (everyone's choice, no
+-- pass: Shared/DeathLoadout).
+local function setCause(player: Player, payload)
+	local data = DataService.get(player)
+	if not data or type(payload.on) ~= "boolean" then
+		return
+	end
+	if Match.get(player) then
+		Match.notify(player, "Change your Manual in the lobby.", "bad")
+		return
+	end
+	local custom = #CosmeticsService.deathLoadout(player)
+	local removed = DeathLoadout.setPlain(data.removedCauses, payload.cause, payload.on, custom)
+	if not removed then
+		if table.find(Config.DEATH_CAUSES, payload.cause) then
+			Match.notify(player, "Your Manual needs one cause. Equip a custom death first.", "bad")
+		end
+		return
+	end
+	data.removedCauses = removed
+	DataService.push(player)
+	DataService.saveSoon(player)
+end
+
 local function onRequest(player: Player, payload)
 	if type(payload) ~= "table" then
 		return
@@ -115,8 +156,8 @@ local function onRequest(player: Player, payload)
 	if payload.action == "seen" then
 		markSeen(player, payload.itemIds)
 		return
-	elseif payload.action == "fate" then
-		-- (Fate was taken out of the shop 2026-11-16, the user's word: no draws)
+	elseif payload.action == "cause" then
+		setCause(player, payload)
 		return
 	end
 	if type(payload.itemId) ~= "string" then
@@ -164,7 +205,7 @@ local function onRequest(player: Player, payload)
 		data.owned[item.id] = true
 		data.wishlist[item.id] = nil
 		if item.kind == "emote" then
-			local slot = EmoteService.placeBought(data, item.emote)
+			local slot = EmoteService.placeBought(player, data, item.emote)
 			Match.notify(
 				player,
 				if slot
@@ -173,7 +214,7 @@ local function onRequest(player: Player, payload)
 				"good"
 			)
 		elseif item.kind == "reason" then
-			local loadout, slot = DeathLoadout.place(data.deathLoadout, item.id)
+			local loadout, slot = DeathLoadout.place(data.deathLoadout, item.id, deathSlots(player))
 			data.deathLoadout = loadout
 			Match.notify(
 				player,
@@ -193,31 +234,33 @@ local function onRequest(player: Player, payload)
 			return
 		end
 		if item.kind == "reason" then
-			-- (a death takes the first empty slot of the four; the slot buttons put one in another)
-			local loadout, slot = DeathLoadout.place(data.deathLoadout, item.id)
+			-- (a death takes the first empty slot; the slot buttons put one in another)
+			local loadout, slot = DeathLoadout.place(data.deathLoadout, item.id, deathSlots(player))
 			data.deathLoadout = loadout
 			if not slot then
-				Match.notify(player, "All four death slots are full. Pick a slot.", "bad")
+				Match.notify(player, "All your death slots are full. Pick a slot.", "bad")
 				return
 			end
 		else
 			data.equipped[Cosmetics.slotOf(item)] = item.id
 		end
 	elseif action == "deathSlot" then
-		-- A custom death into one of Diavolo's four slots (payload.slot, 1 to 4), or out of its slot (payload.clear).
+		-- A custom death into one of the player's death slots (payload.slot, from 1), or out of its slot (payload.clear).
 		if item.kind ~= "reason" or not CosmeticsService.owns(player, item) then
 			return
 		end
 		if payload.clear == true then
-			data.deathLoadout = DeathLoadout.remove(data.deathLoadout, item.id)
+			data.deathLoadout = DeathLoadout.remove(data.deathLoadout, item.id, deathSlots(player))
 		elseif type(payload.slot) == "number" then
-			data.deathLoadout = DeathLoadout.set(data.deathLoadout, payload.slot, item.id)
+			data.deathLoadout = DeathLoadout.set(data.deathLoadout, payload.slot, item.id, deathSlots(player))
 		else
 			return
 		end
+		keepOneCause(player, data)
 	elseif action == "unequip" then
 		if item.kind == "reason" then
-			data.deathLoadout = DeathLoadout.remove(data.deathLoadout, item.id)
+			data.deathLoadout = DeathLoadout.remove(data.deathLoadout, item.id, deathSlots(player))
+			keepOneCause(player, data)
 		else
 			local slot = Cosmetics.slotOf(item)
 			if data.equipped[slot] == item.id then

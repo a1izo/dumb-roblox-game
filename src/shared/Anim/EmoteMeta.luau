@@ -169,6 +169,25 @@ return {
 			},
 		},
 	},
+	-- the VIP's emote: Diavolo's own throne rises out of the floor (and sinks into it at the end), he springs onto it
+	takeTheThrone = {
+		lowBody = true,
+		fx = 3,
+		camera = { move = "hero", at = 3.0 },
+		props = {
+			{
+				model = "ChairThrone",
+				size = 8.545,
+				stand = { shape = "Block", size = { 3.7, 8.545, 3.46 }, color = { 30, 21, 24 } },
+				mount = "floor",
+				at = { { p = { 0, 0, 0 } } },
+				show = 0.3,
+				rise = { depth = 9.2, time = 1.5 },
+				sink = { at = 7.0, time = 1.0 },
+				core = 11,
+			},
+		},
+	},
 	twoFingerGrip = {
 		props = {
 			{

@@ -1229,4 +1229,157 @@ local function fortyFresh(character: Model, preview: boolean): () -> ()
 end
 FX.fortySeconds = flag("fortySeconds", fortyFresh, FX.fortySeconds)
 
+-- Take the Throne (the VIP's emote, plan 18, 2026-12-01; a new effect, no old build): "a black throne rises from red smoke
+-- and you sit looking down on the room". Full colour, crimson, the shop's own look (no ink, no Trail). One sentence: red
+-- smoke boils up round the spot, the throne rises out of it (EmoteController raises the prop, 0.3 to 1.8 s), a red-white
+-- star flares at its crest as it arrives, he lands on the seat in a ring of red sparks, and embers lift off the stone while he
+-- sits; as he hops off the smoke comes back and the throne goes down into it. The five moments, by the clip:
+--   gather    0.0 to 0.3 s   the first red smoke on the floor
+--   hit       1.8 s           the star at the crest (Fresh.glint) as the throne arrives; 2.95 s the landing (Fresh.impact, soft)
+--   body      0.3 to 3.0 s    the smoke bank (Fresh.mist) with its dark layer; 3.0 s on, embers lifting off the throne
+--   break-up  6.9 to 8.4 s    the smoke again, the throne sinking into it
+--   residue   the embers hang in the air until the end
+local THRONE = Palette.pair(Color3.fromRGB(230, 10, 26), Color3.fromRGB(255, 120, 100))
+-- (pure reds: the lobby's grade drains anything paler to grey)
+local THRONE_SMOKE = { Color3.fromRGB(255, 48, 40), Color3.fromRGB(200, 8, 20), Color3.fromRGB(60, 0, 6) }
+FX.takeTheThrone = function(character, preview, phase)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if preview or not root or not root:IsA("BasePart") then
+		return nothing
+	end
+	local gone = false
+	local began = phase or 0
+	local made: { () -> () } = {}
+	local function at(seconds: number, fn: () -> ())
+		task.delay(math.max(0, seconds - began), function()
+			if not gone and root.Parent then
+				fn()
+			end
+		end)
+	end
+	local floorAt = floorUnder(root.Position, character) + Vector3.new(0, 0.15, 0)
+	local calm = Motion.isReduced()
+	local quiet = Vfx.quiet()
+
+	-- the smoke boiling out of the floor round the spot, `rate` puffs a second
+	local base = Vfx.Emit.point(floorAt + Vector3.new(0, 0.4, 0.2), Vector3.new(6, 0.5, 5))
+	table.insert(made, function()
+		base:Destroy()
+	end)
+	local function bank(from: number, to: number, rate: number)
+		at(from, function()
+			local share = if quiet then 0.35 elseif calm then 0.6 else 1
+			local smoke = Fresh.Small.loop(base, {
+				{
+					tex = "VfxSmokePuff",
+					ramp = THRONE_SMOKE,
+					size = { { 0, 1.2 }, { 0.3, 3.4 }, { 1, 5 } },
+					alpha = { { 0, 1 }, { 0.12, 0.2 }, { 0.6, 0.45 }, { 1, 1 } },
+					life = { 2.1, 2.5 },
+					speed = { 0.6, 1.8 },
+					spread = 25,
+					accel = Vector3.new(0, 0.9, 0),
+					drag = 0.8,
+					rot = { 0, 360 },
+					shape = Enum.ParticleEmitterShape.Box,
+					light = 0.3,
+					lit = 0,
+					bright = 1.5,
+					rate = rate * share,
+				},
+				{
+					-- (a darker roll under it, laid over)
+					tex = "VfxSmokePuff",
+					ramp = Fresh.Small.shadow(THRONE_SMOKE),
+					size = { { 0, 1.5 }, { 1, 4.4 } },
+					alpha = { { 0, 1 }, { 0.2, 0.4 }, { 0.7, 0.65 }, { 1, 1 } },
+					life = { 2.1, 2.4 },
+					speed = { 0.3, 0.9 },
+					drag = 0.8,
+					rot = { 0, 360 },
+					shape = Enum.ParticleEmitterShape.Box,
+					light = 0,
+					lit = 0,
+					z = -1,
+					rate = rate * 0.4 * share,
+				},
+			})
+			table.insert(made, smoke.destroy)
+			at(to, smoke.stop)
+		end)
+	end
+	bank(0.05, 2.4, 14)
+	bank(2.4, 6.6, 3)
+	bank(6.6, 7.1, 9)
+
+	-- red light on the stone: one behind the back, so its edge is cut out of the dark, one low in front, up the plinth
+	for _, lamp in ipairs({
+		{ at = Vector3.new(0, 6, 2.6), range = 13, bright = 5 },
+		{ at = Vector3.new(0, 0.8, -3.6), range = 8, bright = 1.8 },
+	}) do
+		at(0.2, function()
+			local holder = Vfx.Emit.point(floorAt + root.CFrame:VectorToWorldSpace(lamp.at))
+			local _, release = Vfx.Light.hold(holder, THRONE[2], lamp.range, lamp.bright, 1.2)
+			table.insert(made, function()
+				holder:Destroy()
+			end)
+			at(7.2, function()
+				release(1)
+			end)
+		end)
+	end
+
+	-- the throne arrives at its full height (the throne's crest is 8.5 studs up)
+	at(1.75, function()
+		local crest = floorAt + root.CFrame:VectorToWorldSpace(Vector3.new(0, 8.3, 0.84))
+		table.insert(made, Fresh.glint(crest, { ramp = THRONE, scale = 1.8 }))
+	end)
+	-- he lands on the seat
+	at(2.95, function()
+		local seat = floorAt + Vector3.new(0, 2.6, 0)
+		table.insert(
+			made,
+			Fresh.Small.tap(seat, { ramp = THRONE, scale = 1.6, sparks = 12, lite = true, light = false })
+		)
+	end)
+	-- embers lifting off the stone while he sits
+	if not quiet then
+		at(3.0, function()
+			local air = Vfx.Emit.point(floorAt + Vector3.new(0, 3.5, 0.2), Vector3.new(3.2, 4, 3))
+			local embers = Fresh.Small.loop(air, {
+				{
+					tex = "VfxAshFlakes",
+					ramp = THRONE,
+					size = { { 0, 0.22 }, { 1, 0.08 } },
+					alpha = { { 0, 1 }, { 0.2, 0.2 }, { 0.8, 0.35 }, { 1, 1 } },
+					life = { 2.5, 4 },
+					speed = { 0.4, 1.1 },
+					spread = 30,
+					accel = Vector3.new(0, 0.9, 0),
+					rot = { 0, 360 },
+					spin = { -40, 40 },
+					shape = Enum.ParticleEmitterShape.Box,
+					light = 0.7,
+					lit = 0.3,
+					bright = 1.6,
+					rate = if calm then 3 else 9,
+				},
+			})
+			table.insert(made, function()
+				embers.destroy()
+				air:Destroy()
+			end)
+			at(6.9, function()
+				embers.stop()
+			end)
+		end)
+	end
+	return function()
+		gone = true
+		for _, undo in ipairs(made) do
+			undo()
+		end
+	end
+end
+
 return FX

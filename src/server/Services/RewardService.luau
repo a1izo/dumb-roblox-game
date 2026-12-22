@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Terms = require(Shared:WaitForChild("Terms"))
+local VipBonus = require(Shared:WaitForChild("VipBonus"))
 
 local PartyService = require(script.Parent.PartyService)
 
@@ -77,19 +78,19 @@ function RewardService.payout(winner: string?)
 		if ps.stats.arrestedKira then
 			add(Terms.f("Arrested {hand}"), R.ARREST_COINS, R.ARREST_XP)
 		end
-		local duties = ps.stats.duties or 0
-		add(Terms.f("{Specter} duties x{n}", { n = duties }), duties * R.SPECTER_DUTY_COINS, duties * R.SPECTER_DUTY_XP)
-		local wagers = ps.stats.wagersWon or 0
-		add(string.format("Death's wager x%d", wagers), ps.stats.wagerCoins or 0, 0)
 		if inParty[ps.userId] and xp > 0 and not custom then
 			local bonus = math.floor(xp * 0.1 + 0.5)
 			add("Party bonus", 0, bonus)
 		end
-		if PassService.owns(ps.player, "coins2x") and coins > 0 then
-			table.insert(lines, { label = "Double Reál", coins = coins, xp = 0 })
-			coins *= 2
+		-- (on everything above, a custom server's participation pay too; the quests add theirs to the same line)
+		local vip = PassService.owns(ps.player, "vip")
+		if vip then
+			local moreCoins, moreXp = VipBonus.extra(coins, xp)
+			VipBonus.addLine(lines, moreCoins, moreXp)
+			coins += moreCoins
+			xp += moreXp
 		end
-		results[ps] = { coins = coins, xp = xp, won = won, lines = lines }
+		results[ps] = { coins = coins, xp = xp, won = won, vip = vip, lines = lines }
 		DataService.grant(ps.player, coins, xp, won, ps.stats.tasks)
 		local data = DataService.get(ps.player)
 		if data then

@@ -48,6 +48,18 @@ function Analytics.coins(player: Player, amount: number, balance: number, kind: 
 	end)
 end
 
+-- Something bought with Robux that is not Reál: a game pass bought, a gift sent or a gift received (`sku`: the pass,
+-- "gift_<pass>" or "gifted_<pass>"), logged as an economy event in a currency of its own, `held` the passes the player
+-- has now.
+function Analytics.pass(player: Player, sku: string, held: number)
+	if not ENABLED then
+		return
+	end
+	pcall(function()
+		AnalyticsService:LogEconomyEvent(player, Enum.AnalyticsEconomyFlowType.Source, "Passes", 1, held, "IAP", sku)
+	end)
+end
+
 function Analytics.init()
 	local Players = game:GetService("Players")
 	Players.PlayerAdded:Connect(function(player)

@@ -10,6 +10,7 @@ local Mastery = require(script.Parent.Mastery)
 local Quests = require(script.Parent.Quests)
 local TimeUtil = require(script.Parent.TimeUtil)
 local Ranks = require(script.Parent.Parent.Ranks)
+local VipBonus = require(script.Parent.Parent.VipBonus)
 
 local ProgressRules = {}
 
@@ -27,13 +28,12 @@ export type Summary = {
 	kills: number,
 	reads: number,
 	arrests: number,
-	duties: number,
 	reports: number,
 	rigs: number,
 	-- (kept in the summary for the stats: no quest reads them any more)
-	wagersWon: number?,
 	haunts: number?,
 	ghost: boolean?,
+	vip: boolean?, -- VIP pays more for the quests this case finishes (Shared/VipBonus)
 	xpBefore: number, -- profile xp before this match's rewards
 }
 
@@ -180,7 +180,6 @@ function ProgressRules.apply(data: any, summary: Summary, now: number): Result
 	stats.reads += summary.reads
 	stats.correctVotes += summary.correctVotes
 	stats.notesFound += summary.notesFound
-	stats.duties += summary.duties
 	-- (the Ferryman achievements read this since the lost souls went: it was never added up before 2026-11-16)
 	stats.haunts = (stats.haunts or 0) + (summary.haunts or 0)
 	stats.reports += summary.reports
@@ -215,6 +214,7 @@ function ProgressRules.apply(data: any, summary: Summary, now: number): Result
 	-- Quests.
 	ProgressRules.ensureQuests(data, now)
 	local lists = { data.quests.daily.items, data.quests.weekly.items }
+	local questCoins, questXp = 0, 0
 	for _, list in ipairs(lists) do
 		for _, item in ipairs(list) do
 			local quest = Quests.byId(item.id)
@@ -224,9 +224,18 @@ function ProgressRules.apply(data: any, summary: Summary, now: number): Result
 					item.done = true
 					table.insert(result.quests, quest.id)
 					add("Quest: " .. quest.text, quest.coins, quest.xp)
+					questCoins += quest.coins
+					questXp += quest.xp
 				end
 			end
 		end
+	end
+	-- (the quests alone: the achievements below are one-off and pay what they say)
+	if summary.vip then
+		local moreCoins, moreXp = VipBonus.extra(questCoins, questXp)
+		VipBonus.addLine(result.lines, moreCoins, moreXp)
+		result.coins += moreCoins
+		result.xp += moreXp
 	end
 
 	-- Role mastery.

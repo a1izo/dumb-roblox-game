@@ -54,7 +54,6 @@ local DataService = require(script.Parent.DataService)
 local ClipLengths = require(script.Parent.ClipLengths)
 local TaskBarService = require(script.Parent.TaskBarService)
 local VoteService = require(script.Parent.VoteService)
-local WagerService = require(script.Parent.WagerService)
 
 local BriefingRemote = Net.event("Briefing")
 local RevealRemote = Net.event("Reveal")
@@ -629,8 +628,6 @@ local function reveal()
 	local winnerName = if winner == "Team" then Terms.side("Team", "Name") else Terms.role("Kira", "Name")
 	EventLog.add(winnerName .. " wins. " .. reason, "end")
 
-	-- Diavolo guesses are settled first, so their coins are paid with the rest.
-	WagerService.settleCase()
 	local rewards = RewardService.payout(winner)
 	ProgressService.onMatchEnd(rewards)
 	for ps, reward in pairs(rewards) do
@@ -744,7 +741,6 @@ local function runMatch(players: { Player })
 	MeetingService.onMatchStart(map)
 	ChatService.onMatchStart()
 	GhostService.onMatchStart()
-	WagerService.onMatchStart()
 	Mechanics.start(map)
 
 	local starts = MapService.dealSpawns(map, #Match.list, Match.rng)
@@ -818,7 +814,6 @@ local function runMatch(players: { Player })
 					MeetingService.standUp(result.removed)
 				end
 				VoteService.present(result)
-				WagerService.settleVote(if result.removed then result.removed.userId else nil)
 			end, function()
 				ChatService.setMeetingOpen(false)
 			end, { length = if result.removed then nil else 4, uncuttable = true })
@@ -847,7 +842,6 @@ local function cleanup()
 
 	MeetingService.onMatchEnd()
 	GhostService.onMatchEnd()
-	WagerService.onMatchEnd()
 	Mechanics.stop()
 
 	local participants = Match.list

@@ -52,6 +52,7 @@ local EVENTS = {
 	"Ready",
 	"PartyRequest",
 	"ShopRequest",
+	"GiftRequest", -- client -> server: send a pass to a friend in this server (Services/GiftService)
 	-- end of match and spectating
 	"Reveal",
 	"Spectate",
@@ -65,9 +66,8 @@ local EVENTS = {
 	"LobbyGame",
 	"LobbyGameState",
 	"Ghost",
-	-- a Deathsinger haunting the lobby (server -> every client), and Death's wager (both ways)
+	-- a Deathsinger's haunt (server -> every client)
 	"Haunt",
-	"Wager",
 	"ProfileRequest",
 	"PrivateServer",
 	-- the snow tracks (the University's mechanic)

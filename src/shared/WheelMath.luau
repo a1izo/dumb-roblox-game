@@ -2,7 +2,8 @@
 -- The emote wheel's arithmetic (UI/Wheel draws it): which of its slots a pointer, a stick or a finger points at,
 -- and where each slot sits round the middle. Pure, so the specs pin it.
 -- Directions are in screen axes (x to the right, y down); angles are degrees clockwise from straight up, so
--- slot 1 is at the top and the rest follow clockwise, like the keys 1 to 4.
+-- slot 1 is at the top and the rest follow clockwise, like the slots' keys. Four slots, or twelve with More Emotes
+-- (Shared/EmoteWheel `count`): pass the player's own count; without one it is everyone's four.
 
 local WheelMath = {}
 

@@ -9,7 +9,7 @@
 
 local Migrations = {}
 
-Migrations.CURRENT = 12
+Migrations.CURRENT = 13
 
 -- Internal role ids; they never change even though the displayed names do.
 local ROLE_IDS = { "Kira", "Follower", "L", "Watari", "TaskForce" }
@@ -125,10 +125,19 @@ function Migrations.defaults(startingCoins: number)
 		weekly = { week = -1, wins = 0, xp = 0 },
 		-- The shop's Today's hand: the cards turned so far, on which day (Shared/ShopRotation.turn).
 		shopTurned = { day = -1, cards = {} },
-		-- The emote wheel's four clip ids, "" for an empty slot; empty = never changed (Shared/EmoteWheel).
+		-- The emote wheel's clip ids, "" for an empty slot (four, up to twelve with More Emotes); empty = never
+		-- changed (Shared/EmoteWheel).
 		emoteWheel = {},
-		-- Diavolo's death loadout: four custom death ids, "" for an empty slot; empty = none (Shared/DeathLoadout).
+		-- Diavolo's death loadout: custom death ids, "" for an empty slot (four, up to eight with Mass Murderer);
+		-- empty = none (Shared/DeathLoadout).
 		deathLoadout = {},
+		-- The plain causes of death the player has taken out of their Manual: [cause] = true (Shared/DeathLoadout).
+		removedCauses = {},
+		-- Gifts (Data/GiftLedger, Services/GiftService): the passes friends have given this player; whom the player
+		-- chose for each gift they are buying; and gifts they paid for that no friend has yet.
+		giftedPasses = {}, -- [passKey] = { from = userId, fromName, at, receipt = purchaseId }
+		giftPending = {}, -- [giftKey] = { to = userId, toName, at }
+		giftCredits = {}, -- [giftKey] = { [purchaseId] = unix time }
 		-- The player's own control bindings, by platform then action (Shared/Bindings); empty = the defaults.
 		keybinds = {},
 		-- The stance (an owned emote item that can be one), "" for none (Shared/Cosmetics `stance`).
@@ -390,6 +399,10 @@ local STEPS: { [number]: (any) -> () } = {
 			end
 		end
 	end,
+	-- v12 -> v13 (the premium shop, 2026-12-01): twelve wheel slots, eight death slots, removable plain causes and
+	-- gifts. Nothing to convert (the new fields come from defaults(), everyone starts with all three plain causes); the
+	-- version goes up so a server from before it never writes a longer wheel or loadout back short.
+	[12] = function(_data) end,
 }
 
 function Migrations.version(data: any): number

@@ -1,9 +1,8 @@
 -- Specters: players who died, were voted out or were arrested stay in the match as ghosts.
 -- Ghosts fly, but walls, floors and ceilings stop them like anyone (they pass only through bodies), and
 -- invisible bounds follow the map's outer walls and ceiling (Venues.specterBounds); follow the match between the map and
--- the meeting room's gallery, chat only with each other, and can gather lost souls for a
--- few coins. The living never see, hear or touch them (the client hides them, and they sit
--- in their own collision group with CanQuery and CanTouch off).
+-- the meeting room's gallery, and chat only with each other. The living never see, hear or touch them (the client
+-- hides them, and they sit in their own collision group with CanQuery and CanTouch off).
 --
 -- Real names: a ghost sees the real names of the living only while none of their party
 -- members or Roblox friends is still alive (otherwise a dead Cultist could read names to
@@ -12,12 +11,11 @@
 -- Away: a Specter can go back to the lobby until the case closes ("away"). They stay in the case (its
 -- rewards and its results are theirs), but in the lobby they are hidden from everyone: no body, no name, they
 -- walk through people (the Away collision group), talk in the Specters' channel only, and their mini-game
--- bests reach the public boards only after the case. Lost souls drift in the lobby for them too (the same cap
--- as in the case). They can go back in as a Specter ("rejoin") at any time.
+-- bests reach the public boards only after the case. They can go back in as a Specter ("rejoin") at any time.
 --
 -- Spectators: players in the lobby can watch a running match. They fly in it like a ghost
 -- (the same bounds and venue moves) but are nobody's ghost: hidden from everyone, Specters
--- included, with no real names, lost souls or rewards, reading the meeting without sending,
+-- included, with no real names or rewards, reading the meeting without sending,
 -- and their voice off. They leave when they want, and the case closing sends them back.
 
 local Players = game:GetService("Players")
@@ -44,13 +42,6 @@ local WatchRemote = Net.event("Watch")
 
 local GhostService = {}
 
-GhostService.DUTY_RANGE = 8
-GhostService.DUTY_COOLDOWN = 4
-GhostService.DUTY_MAX = 8
-local ACTIVE_WISPS = 3
--- (2026-11-16, the user: the lost souls are removed: none are made, on the map or in the lobby)
-local LOST_SOULS = false
-
 -- How far past its walls the watchdog lets a ghost stray before bringing it back.
 local STRAY = Vector3.new(2, 4, 2)
 
@@ -61,15 +52,13 @@ local LOBBY_ZOOM = 128
 type Ghost = {
 	ps: any,
 	venue: string,
-	wisps: { [number]: Vector3 },
-	nextWisp: number,
-	lastCollect: number,
 	eligible: boolean,
+	lastHaunt: number?,
 }
 
 local ghosts: { [Player]: Ghost } = {}
--- Specters waiting in the lobby: their lost souls there (ids -> positions).
-type Away = { ps: any, wisps: { [number]: Vector3 }, nextWisp: number, lastCollect: number, lastHaunt: number }
+-- Specters waiting in the lobby.
+type Away = { ps: any, lastHaunt: number }
 local awayPlayers: { [Player]: Away } = {}
 -- Spectators from the lobby: player -> the venue they are in.
 local watchers: { [Player]: { venue: string } } = {}
@@ -198,101 +187,6 @@ local function refreshNames()
 	end
 end
 
--- Lost souls ------------------------------------------------------------------------------
-
--- True when a lost soul at `position` would sit inside the world (ghosts cannot pass walls).
-local function insideWorld(position: Vector3): boolean
-	local params = OverlapParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	local ignore: { Instance } = {}
-	for _, player in ipairs(Players:GetPlayers()) do
-		if player.Character then
-			table.insert(ignore, player.Character)
-		end
-	end
-	params.FilterDescendantsInstances = ignore
-	for _, part in ipairs(workspace:GetPartBoundsInRadius(position, 1.5, params)) do
-		if part.CanCollide and part.Transparency < 1 then
-			return true
-		end
-	end
-	return false
-end
-
-local function newWispPosition(): Vector3?
-	local map = Match.map
-	if not map or #map.areas == 0 then
-		return nil
-	end
-	for _ = 1, 8 do
-		local area = map.areas[Match.rng:NextInteger(1, #map.areas)]
-		local offset =
-			Vector3.new(Match.rng:NextNumber(-14, 14), Match.rng:NextNumber(3, 9), Match.rng:NextNumber(-14, 14))
-		local position = area.position + offset
-		if not insideWorld(position) then
-			return position
-		end
-	end
-	return nil
-end
-
-local function sendDuties(player: Player, ghost: Ghost)
-	local list = {}
-	for id, position in pairs(ghost.wisps) do
-		table.insert(list, { id = id, position = position })
-	end
-	GhostRemote:FireClient(player, {
-		action = "duties",
-		done = ghost.ps.stats.duties or 0,
-		max = GhostService.DUTY_MAX,
-		wisps = list,
-	})
-end
-
-local function fillWisps(ghost: Ghost)
-	if not LOST_SOULS then
-		return
-	end
-	local done = ghost.ps.stats.duties or 0
-	local count = 0
-	for _ in pairs(ghost.wisps) do
-		count += 1
-	end
-	while count < ACTIVE_WISPS and done + count < GhostService.DUTY_MAX do
-		local position = newWispPosition()
-		if not position then
-			return
-		end
-		ghost.nextWisp += 1
-		ghost.wisps[ghost.nextWisp] = position
-		count += 1
-	end
-end
-
-local function onCollect(player: Player, ghost: Ghost, id: any)
-	local position = if type(id) == "number" then ghost.wisps[id] else nil
-	local root = Match.rootPart(ghost.ps)
-	if not position or not root then
-		return
-	end
-	if (root.Position - position).Magnitude > GhostService.DUTY_RANGE then
-		return
-	end
-	local now = os.clock()
-	if now - ghost.lastCollect < GhostService.DUTY_COOLDOWN then
-		return
-	end
-	local stats = ghost.ps.stats
-	if (stats.duties or 0) >= GhostService.DUTY_MAX then
-		return
-	end
-	ghost.lastCollect = now
-	stats.duties = (stats.duties or 0) + 1
-	ghost.wisps[id] = nil
-	fillWisps(ghost)
-	sendDuties(player, ghost)
-end
-
 -- Ghost characters --------------------------------------------------------------------------
 
 local function moveTo(ghost: Ghost, venue: string)
@@ -337,9 +231,6 @@ local function setupCharacter(player: Player, character: Model)
 		ghost = {
 			ps = ps,
 			venue = venueForPhase(Match.phase),
-			wisps = {},
-			nextWisp = 0,
-			lastCollect = 0,
 			eligible = false,
 		}
 		ghosts[player] = ghost
@@ -348,96 +239,12 @@ local function setupCharacter(player: Player, character: Model)
 	CharacterService.applyOutfit(player)
 	ghost.venue = venueForPhase(Match.phase)
 	character:PivotTo(spotIn(ghost.venue))
-	fillWisps(ghost)
 	ghost.eligible = not hasAllyAlive(ps)
 	GhostRemote:FireClient(player, { action = "rise", publicName = ps.publicName })
 	sendNames(player, ghost)
-	sendDuties(player, ghost)
 end
 
 -- Away in the lobby ---------------------------------------------------------------------------------
-
-local LOBBY_WISP_RADIUS = 70
-
--- A spot over the lobby's open ground, near its spawn, where a lost soul can drift.
-local function lobbyWispPosition(): Vector3?
-	local lobby = workspace:FindFirstChild("LGameLobby")
-	local spawn = if lobby then lobby:FindFirstChild("LobbySpawn", true) else nil
-	if not spawn or not spawn:IsA("BasePart") then
-		return nil
-	end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { lobby :: Instance }
-	for _ = 1, 8 do
-		local angle = Match.rng:NextNumber(0, math.pi * 2)
-		local distance = Match.rng:NextNumber(12, LOBBY_WISP_RADIUS)
-		local top = spawn.Position + Vector3.new(math.cos(angle) * distance, 40, math.sin(angle) * distance)
-		local hit = workspace:Raycast(top, Vector3.new(0, -80, 0), params)
-		if hit and hit.Normal.Y > 0.7 then
-			return hit.Position + Vector3.new(0, Match.rng:NextNumber(2.5, 5), 0)
-		end
-	end
-	return nil
-end
-
-local function sendAwayDuties(player: Player, away: Away)
-	local list = {}
-	for id, position in pairs(away.wisps) do
-		table.insert(list, { id = id, position = position })
-	end
-	GhostRemote:FireClient(player, {
-		action = "duties",
-		done = away.ps.stats.duties or 0,
-		max = GhostService.DUTY_MAX,
-		wisps = list,
-	})
-end
-
-local function fillAwayWisps(away: Away)
-	if not LOST_SOULS then
-		return
-	end
-	local done = away.ps.stats.duties or 0
-	local count = 0
-	for _ in pairs(away.wisps) do
-		count += 1
-	end
-	while count < ACTIVE_WISPS and done + count < GhostService.DUTY_MAX do
-		local position = lobbyWispPosition()
-		if not position then
-			return
-		end
-		away.nextWisp += 1
-		away.wisps[away.nextWisp] = position
-		count += 1
-	end
-end
-
-local function onAwayCollect(player: Player, away: Away, id: any)
-	local position = if type(id) == "number" then away.wisps[id] else nil
-	local character = player.Character
-	local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
-	if not position or not root or not root:IsA("BasePart") then
-		return
-	end
-	if (root.Position - position).Magnitude > GhostService.DUTY_RANGE then
-		return
-	end
-	local now = os.clock()
-	if now - away.lastCollect < GhostService.DUTY_COOLDOWN then
-		return
-	end
-	local stats = away.ps.stats
-	if (stats.duties or 0) >= GhostService.DUTY_MAX then
-		return
-	end
-	away.lastCollect = now
-	stats.duties = (stats.duties or 0) + 1
-	away.wisps[id] = nil
-	fillAwayWisps(away)
-	sendAwayDuties(player, away)
-end
 
 -- Haunting the lobby: an away Specter flickers the nearest light, whispers at a spot or puffs cold mist, within
 -- HAUNT_RANGE of their body and on a shared cooldown. Every client plays it; nothing says who did it.
@@ -524,8 +331,6 @@ local function setupAway(player: Player, character: Model)
 		return
 	end
 	awayBody(character)
-	fillAwayWisps(away)
-	sendAwayDuties(player, away)
 end
 
 -- A Specter goes back to the lobby (hidden) until the case closes. False when they cannot.
@@ -535,7 +340,7 @@ function GhostService.goAway(player: Player): boolean
 		return false
 	end
 	ghosts[player] = nil
-	awayPlayers[player] = { ps = ps, wisps = {}, nextWisp = 0, lastCollect = 0, lastHaunt = -math.huge }
+	awayPlayers[player] = { ps = ps, lastHaunt = -math.huge }
 	ps.away = true
 	LeaderboardService.hold(player.UserId, true)
 	player.CameraMaxZoomDistance = LOBBY_ZOOM
@@ -684,33 +489,13 @@ local function onRequest(player: Player, payload: any)
 		GhostService.rejoin(player)
 		return
 	end
-	local away = awayPlayers[player]
-	if away then
-		if payload.action == "collect" and Match.active then
-			onAwayCollect(player, away, payload.id)
-		end
+	if payload.action ~= "haunt" or not Match.active or Match.phase ~= "Investigation" then
 		return
 	end
-	local jump = payload.action == "jump" and (payload.venue == "map" or payload.venue == "meeting")
-	local watcher = watchers[player]
-	if watcher then
-		if jump and player.Character then
-			watcher.venue = payload.venue
-			player.Character:PivotTo(spotIn(payload.venue))
-		end
-		return
-	end
+	-- (2026-11-16: haunting is on the map now, for a Specter flying the case)
 	local ghost = ghosts[player]
-	if not ghost or not GhostService.isGhost(player) then
-		return
-	end
-	if payload.action == "collect" then
-		onCollect(player, ghost, payload.id)
-	elseif payload.action == "haunt" and Match.active and Match.phase == "Investigation" then
-		-- (2026-11-16: haunting is on the map now, for a Specter flying the case)
+	if ghost and GhostService.isGhost(player) then
 		onHaunt(player, ghost :: any, payload)
-	elseif jump then
-		moveTo(ghost, payload.venue)
 	end
 end
 

@@ -1,5 +1,5 @@
 -- Emotes: every shop emote reaches the wheel and quick chat once, sits in a section of the shop, has a
--- sound slot and only known faces; the wheel keeps four slots, moves an emote rather than copying it, and
+-- sound slot and only known faces; the wheel keeps four slots (twelve: Premium.spec), moves an emote rather than copying it, and
 -- fills its empty slots with what is bought; every cinematic emote has a cutscene that fits its clip, and every
 -- showpiece camera a known move on a beat inside its clip.
 
@@ -240,10 +240,15 @@ return function(t)
 			local wave = QuickChat.emote("wave") :: any
 			local groove = QuickChat.emote("dance2") :: any
 			local coin = QuickChat.emote("coinFlip") :: any
+			-- (an emote a game pass unlocks too: the VIP's; none of the shop's emotes is pass-only any more)
+			local vipEmote = { id = "vipOne", name = "VIP one", item = "emote_vip_one", pass = "vip" } :: any
 			expect(EmoteWheel.owns(nil, wave)).to.equal(true)
 			expect(EmoteWheel.owns({ owned = {}, passes = {} }, groove)).to.equal(false)
-			expect(EmoteWheel.owns({ owned = {}, passes = { "emotes" } }, groove)).to.equal(true)
-			expect(EmoteWheel.owns({ owned = {}, passes = { "emotes" } }, coin)).to.equal(false)
+			expect(EmoteWheel.owns({ owned = {}, passes = { "vip" } }, groove)).to.equal(false)
+			expect(EmoteWheel.owns({ owned = {}, passes = {} }, vipEmote)).to.equal(false)
+			expect(EmoteWheel.owns({ owned = {}, passes = { "vip" } }, vipEmote)).to.equal(true)
+			expect(EmoteWheel.owns({ owned = {}, passes = { "more_emotes" } }, vipEmote)).to.equal(false)
+			expect(EmoteWheel.owns({ owned = {}, passes = { "vip" } }, coin)).to.equal(false)
 			expect(EmoteWheel.owns({ owned = { "emote_coin" }, passes = {} }, coin)).to.equal(true)
 		end)
 	end)

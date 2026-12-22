@@ -71,6 +71,7 @@ EmoteMedia.SOUNDS = {
 	preDawnBonk = "",
 	blindfoldLift = "",
 	chairPerch = "",
+	takeTheThrone = "",
 	twoFingerGrip = "",
 	sugarTower = "",
 	chipAndPen = "",

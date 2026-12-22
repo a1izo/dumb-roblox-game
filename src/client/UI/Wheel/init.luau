@@ -1,11 +1,12 @@
--- The emote wheel, in the quick-chat page (UI/QuickChatPanel): the four emotes put on it (Shared/EmoteWheel)
--- in the chambers of a revolver's cylinder that rolls into place as it opens, each with the emote's mannequin caught in its move
+-- The emote wheel, in the quick-chat page (UI/QuickChatPanel): the four emotes put on it (Shared/EmoteWheel; twelve
+-- with the More Emotes pass, in a ring of smaller chambers on a drawn cylinder, their names in the line under the
+-- wheel) in the chambers of a revolver's cylinder that rolls into place as it opens, each with the emote's mannequin caught in its move
 -- (Shop/PoseFigure), its key, and its tier's colour on the rim (Shared/Rarity). The one pointed at (the mouse's
 -- angle from the middle, the right stick, a finger dragged from the middle; Shared/WheelMath) lifts, a needle
 -- points to it, you are shown doing it in the middle (a copy of you, live), and the line under the wheel says
 -- what it is: its name, its tier, and whether it walks, has a press-to-do moment, is for two, a group, a
 -- cutscene or the lobby only, or why it cannot be played here (Shared/EmotePolicy). A click, a tap, A, or letting
--- go of Q after holding it plays it; the keys 1 to 4 play a slot at once. Four slots (up, right, down, left; the
+-- go of Q after holding it plays it; the slots' keys (1 to 4, and 5 to 9, 0, - and = for the rest) play a slot at once. Four slots (up, right, down, left; the
 -- user's call of 2026-10-27): the revolver's other chambers stay empty, and every other emote waits on the
 -- inventory's Emotes page until it is put on the wheel.
 --
@@ -48,10 +49,20 @@ local T = Kit.Tokens
 
 local Wheel = {}
 
--- Layout (design px).
-Wheel.SIZE = 340 -- the ring's square
-local RADIUS = 124 -- from the middle to a plate's middle
-local PLATE = 66
+-- Layout (design px), by how many slots the wheel has: four round the revolver, twelve in a ring of smaller chambers
+-- (30 degrees each, a name under none of them: the line under the wheel says it).
+type Layout = {
+	count: number,
+	size: number, -- the ring's square
+	radius: number, -- from the middle to a plate's middle
+	plate: number,
+	names: boolean, -- each plate's name under it
+}
+local LAYOUTS: { [number]: Layout } = {
+	[EmoteWheel.SLOTS] = { count = EmoteWheel.SLOTS, size = 340, radius = 124, plate = 66, names = true },
+	[EmoteWheel.MORE] = { count = EmoteWheel.MORE, size = 410, radius = 152, plate = 60, names = false },
+}
+local layout: Layout = LAYOUTS[EmoteWheel.SLOTS]
 local CENTRE = 116 -- the middle's round view
 local DEAD = 50 -- the middle's dead zone (nothing pointed at)
 local CAPTION = 50
@@ -61,7 +72,10 @@ local STEEL_LIGHT = Color3.fromRGB(104, 107, 117)
 local STEEL_DARK = Color3.fromRGB(22, 23, 27)
 local STEEL_EDGE = Color3.fromRGB(160, 163, 172)
 local BORE = Color3.fromRGB(9, 9, 11)
-Wheel.HEIGHT = Wheel.SIZE + CAPTION + 8
+-- How tall the wheel stands for a player with this many slots (the page makes room for it).
+function Wheel.heightFor(count: number): number
+	return (LAYOUTS[count] or LAYOUTS[EmoteWheel.SLOTS]).size + CAPTION + 8
+end
 local HOLD_RELEASE = 0.25 -- s: holding Q longer than this, letting go plays what is pointed at
 local FOV = 28
 
@@ -83,6 +97,9 @@ type Revolver = { view: ViewportFrame, cylinder: PVInstance, rest: CFrame }
 local revolver: Revolver? = nil
 local spinToken = 0
 local spinOpen: () -> ()
+local buildBody: () -> ()
+local captionFrame: Frame? = nil
+local fitRevolver: () -> ()
 local ringScale: UIScale
 local ink: GuiObject
 local needle: Frame
@@ -311,9 +328,10 @@ end
 
 local function caption(emote: QuickChat.Emote?, reason: string?)
 	-- (an emote's name is under its own chamber already: the line under the wheel only says what it is, so the
-	-- name never shows twice, the user's call of 2026-11-03)
-	nameLabel.Visible = emote == nil
-	lineLabel.Position = UDim2.fromOffset(0, if emote then 4 else 24)
+	-- name never shows twice, the user's call of 2026-11-03; with twelve there is no room under the chambers, so the
+	-- name is here)
+	nameLabel.Visible = emote == nil or not layout.names
+	lineLabel.Position = UDim2.fromOffset(0, if emote and layout.names then 4 else 24)
 	if not emote then
 		nameLabel.Text = if hovered then "Empty" else "Point at an emote"
 		lineLabel.Text = if hovered then "Add emotes from your inventory." else ""
@@ -321,7 +339,7 @@ local function caption(emote: QuickChat.Emote?, reason: string?)
 		return
 	end
 	local info = EmoteInfo.of(emote.id)
-	nameLabel.Text = ""
+	nameLabel.Text = if layout.names then "" else emote.name
 	local words = { Rarity.name(info.rarity) }
 	for _, word in ipairs(flags(emote.id)) do
 		-- (the reason it is locked says it already)
@@ -360,7 +378,7 @@ local function setHover(index: number?)
 		plate.rim.Transparency = 0
 		UiSound.play("uiHover")
 		needle.Visible = true
-		needle.Rotation = (index :: number - 1) * 360 / WheelMath.SLOTS
+		needle.Rotation = (index :: number - 1) * 360 / layout.count
 	else
 		needle.Visible = false
 	end
@@ -423,12 +441,12 @@ local function slotAt(point: Vector2): number?
 		point += GuiService:GetGuiInset()
 	end
 	local middle = ringFrame.AbsolutePosition + size / 2
-	local scale = size.X / Wheel.SIZE
+	local scale = size.X / layout.size
 	local d = (point - middle) / scale
-	if d.Magnitude > Wheel.SIZE * 0.62 then
+	if d.Magnitude > layout.size * 0.62 then
 		return hovered -- (far outside the wheel: keep what was pointed at)
 	end
-	return WheelMath.slot(d.X, d.Y, DEAD)
+	return WheelMath.slot(d.X, d.Y, DEAD, layout.count)
 end
 
 local function onInputChanged(input: InputObject)
@@ -441,7 +459,7 @@ local function onInputChanged(input: InputObject)
 		setHover(slotAt(Vector2.new(input.Position.X, input.Position.Y)))
 	elseif input.KeyCode == Enum.KeyCode.Thumbstick2 then
 		local stick = input.Position
-		setHover(WheelMath.slot(stick.X, -stick.Y, 0.45))
+		setHover(WheelMath.slot(stick.X, -stick.Y, 0.45, layout.count))
 	end
 end
 
@@ -489,12 +507,13 @@ end
 -- Building ---------------------------------------------------------------------------------------------------------
 
 local function plateFor(index: number, emote: QuickChat.Emote?, owned: boolean): Plate
-	local place = WheelMath.place(index) * RADIUS + Vector2.new(Wheel.SIZE, Wheel.SIZE) / 2
+	local PLATE = layout.plate
+	local place = WheelMath.place(index, layout.count) * layout.radius + Vector2.new(layout.size, layout.size) / 2
 	local button = Kit.Base.hit({
 		Name = "Slot" .. index,
-		Size = UDim2.fromOffset(PLATE, PLATE + 16),
+		Size = UDim2.fromOffset(PLATE, PLATE + (if layout.names then 16 else 0)),
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(place.X, place.Y + 8),
+		Position = UDim2.fromOffset(place.X, place.Y + (if layout.names then 8 else 0)),
 		ZIndex = 3,
 		Parent = ringFrame,
 	})
@@ -531,9 +550,10 @@ local function plateFor(index: number, emote: QuickChat.Emote?, owned: boolean):
 		if emote and owned then 0.45 else 0.8
 	)
 	local usable, reason = false, nil
+	local figure: Model? = nil
 	if emote and owned then
 		usable, reason = allowed(emote)
-		local figure = if Settings.get("lowGraphics") == true then nil else figureOf(emote.id)
+		figure = if Settings.get("lowGraphics") == true then nil else figureOf(emote.id)
 		if figure then
 			local view = Create("ViewportFrame", {
 				Name = "Icon",
@@ -547,7 +567,7 @@ local function plateFor(index: number, emote: QuickChat.Emote?, owned: boolean):
 				Parent = disc,
 			}) :: ViewportFrame
 			figure.Parent = view
-			frameView(view, figure, 152)
+			frameView(view, figure :: Model, 152)
 		end
 		local badge = badgeOf(emote.id)
 		if badge then
@@ -573,34 +593,58 @@ local function plateFor(index: number, emote: QuickChat.Emote?, owned: boolean):
 			})
 		end
 	end
+	-- (the key that plays it: 1 to 4, and the rest of the number row for the twelve, as the player has set them)
+	local profile = ClientState.profile
+	local keyText = Bindings.text("slot" .. index, "keyboard", profile and profile.keybinds)
 	Kit.Controls.keycap({
-		text = tostring(index),
+		text = if keyText ~= "" then keyText else tostring(index),
 		AnchorPoint = Vector2.new(0, 0),
 		Position = UDim2.fromOffset(-4, -4),
 		ZIndex = 7,
 		Parent = button,
 	})
-	-- (the whole name, on two lines if it needs them and smaller if even that is too long: never cut short)
-	local name = Kit.label({
-		Name = "Name",
-		Text = if emote and owned then emote.name else "Empty",
-		font = "label",
-		size = "micro",
-		color = if emote and owned and usable then C.bone else C.faint,
-		TextWrapped = true,
-		TextScaled = true,
-		TextXAlignment = Enum.TextXAlignment.Center,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		AutomaticSize = Enum.AutomaticSize.None,
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, PLATE + 1),
-		Size = UDim2.fromOffset(PLATE + 64, 28),
-		ZIndex = 4,
-		Parent = button,
-	})
-	Kit.Base.make("UITextSizeConstraint", { MinTextSize = 8, MaxTextSize = name.TextSize, Parent = name })
-	name.TextStrokeColor3 = C.void
-	name.TextStrokeTransparency = 0.4
+	if layout.names then
+		-- (the whole name, on two lines if it needs them and smaller if even that is too long: never cut short)
+		local name = Kit.label({
+			Name = "Name",
+			Text = if emote and owned then emote.name else "Empty",
+			font = "label",
+			size = "micro",
+			color = if emote and owned and usable then C.bone else C.faint,
+			TextWrapped = true,
+			TextScaled = true,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			TextYAlignment = Enum.TextYAlignment.Top,
+			AutomaticSize = Enum.AutomaticSize.None,
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, PLATE + 1),
+			Size = UDim2.fromOffset(PLATE + 64, 28),
+			ZIndex = 4,
+			Parent = button,
+		})
+		Kit.Base.make("UITextSizeConstraint", { MinTextSize = 8, MaxTextSize = name.TextSize, Parent = name })
+		name.TextStrokeColor3 = C.void
+		name.TextStrokeTransparency = 0.4
+	elseif emote and owned and not figure then
+		-- (twelve: no room under a plate, so with no mannequin drawn, low graphics, its name stands in the chamber)
+		local inside = Kit.label({
+			Name = "Name",
+			Text = emote.name,
+			font = "label",
+			size = "micro",
+			color = if usable then C.bone else C.faint,
+			TextWrapped = true,
+			TextScaled = true,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			AutomaticSize = Enum.AutomaticSize.None,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(PLATE - 12, PLATE - 14),
+			ZIndex = 4,
+			Parent = disc,
+		})
+		Kit.Base.make("UITextSizeConstraint", { MinTextSize = 7, MaxTextSize = inside.TextSize, Parent = inside })
+	end
 	local plate: Plate = {
 		button = button,
 		disc = disc,
@@ -623,6 +667,13 @@ local function plateFor(index: number, emote: QuickChat.Emote?, owned: boolean):
 end
 
 local function buildRing()
+	local profile = ClientState.profile
+	local count = EmoteWheel.count(profile and profile.passes)
+	if layout.count ~= count then
+		layout = LAYOUTS[count] or LAYOUTS[EmoteWheel.SLOTS]
+		buildBody()
+		fitRevolver()
+	end
 	for _, child in ipairs(ringFrame:GetChildren()) do
 		if child.Name:sub(1, 4) == "Slot" then
 			child:Destroy()
@@ -631,9 +682,8 @@ local function buildRing()
 	table.clear(plates)
 	hovered = nil
 	needle.Visible = false
-	local profile = ClientState.profile
-	local slots = EmoteWheel.slots(profile and profile.emoteWheel)
-	for index = 1, WheelMath.SLOTS do
+	local slots = EmoteWheel.slots(profile and profile.emoteWheel, layout.count)
+	for index = 1, layout.count do
 		local emote = QuickChat.emote(slots[index] or "")
 		local owned = emote ~= nil and EmoteWheel.owns(profile, emote)
 		plates[index] = plateFor(index, emote, owned)
@@ -696,8 +746,7 @@ local function buildRevolver()
 	camera.Parent = view
 	view.CurrentCamera = camera
 	revolver = { view = view, cylinder = cylinder :: PVInstance, rest = (cylinder :: PVInstance):GetPivot() }
-	ink.Visible = false
-	flatGun.Visible = false
+	fitRevolver()
 end
 
 -- The cylinder turned `degrees` clockwise on screen from where its chambers meet the plates.
@@ -711,12 +760,12 @@ end
 -- and settles back (an out-back ease); none under reduced motion.
 spinOpen = function()
 	spinToken += 1
-	if not revolver or Motion.isReduced() then
+	if not revolver or layout.count ~= EmoteWheel.SLOTS or Motion.isReduced() then
 		turnCylinder(0)
 		return
 	end
 	local token = spinToken
-	local from = -SPIN_CHAMBERS * 360 / WheelMath.SLOTS
+	local from = -SPIN_CHAMBERS * 360 / layout.count
 	local began = os.clock()
 	turnCylinder(from)
 	task.spawn(function()
@@ -755,11 +804,11 @@ function Wheel.shown(on: boolean)
 		if not Motion.isReduced() then
 			ringScale.Scale = 0.86
 			Motion.tween(ringScale, { Scale = 1 }, T.motion.slow, table.unpack(T.ease.ink))
-			ink.Rotation = -360 / WheelMath.SLOTS -- the cylinder rolls one chamber into place
+			ink.Rotation = -360 / layout.count -- the cylinder rolls one chamber into place
 			Motion.tween(ink, { Rotation = 0 }, T.motion.scene, table.unpack(T.ease.ink))
 			-- (the Blender revolver's spins three chambers round and clicks into place; the emotes come into their
 			-- chambers once it has, so they never ride past on the turning steel: the user's call of 2026-11-03)
-			local lag = if revolver then SPIN_SECONDS - 0.06 else 0
+			local lag = if revolver and layout.count == EmoteWheel.SLOTS then SPIN_SECONDS - 0.06 else 0
 			spinOpen()
 			local opened = shownAt
 			local wait = lag + 0.02 * #plates + 0.14
@@ -826,9 +875,9 @@ local WOOD_DARK = Color3.fromRGB(46, 27, 15)
 -- and the steel wears a light edge (seen first in full-size pictures, 2026-10-23: dark on the dark lobby, the grip
 -- hidden behind the cylinder, the revolver did not read).
 gunParts = function(ring: Frame)
-	local radius = (RADIUS * 2 + PLATE + 24) / 2
+	local radius = (layout.radius * 2 + layout.plate + 24) / 2
 	local k = radius / 150
-	local middle = Wheel.SIZE / 2
+	local middle = layout.size / 2
 	local function piece(
 		name: string,
 		size: Vector2,
@@ -907,28 +956,26 @@ gunParts = function(ring: Frame)
 	steel(cap, 90)
 end
 
--- Builds the wheel in `parent` (it fills it). `played` is called with the emote to play (the panel plays it and
--- closes).
-function Wheel.mount(parent: Frame, played: (QuickChat.Emote) -> ())
-	onPlay = played
-	holder = Kit.frame({ Name = "Wheel", Size = UDim2.fromScale(1, 1), Parent = parent })
-	-- (the emote wheel stays as it is: no boil)
-	holder:SetAttribute("NoBoil", true)
-	ringFrame = Kit.frame({
-		Name = "Ring",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, 0),
-		Size = UDim2.fromOffset(Wheel.SIZE, Wheel.SIZE),
-		Parent = holder,
-	})
-	ringScale = Kit.Base.make("UIScale", { Parent = ringFrame }) :: UIScale
+-- The ring's body, drawn for the layout now: the flat gun, the cylinder with a flute between each two chambers, the
+-- needle and the middle's view of you. Made again, in place of the old, when the wheel's slot count changes (a pass
+-- bought or lost).
+buildBody = function()
+	clearPreview()
+	ringFrame.Size = UDim2.fromOffset(layout.size, layout.size)
+	for _, name in ipairs({ "FlatGun", "Cylinder", "Needle", "You" }) do
+		local old = ringFrame:FindFirstChild(name)
+		if old then
+			old:Destroy()
+		end
+	end
+	copy, copyOf = nil, nil
 	-- (the flat drawing: until the Blender revolver is in, buildRevolver)
 	flatGun = Kit.frame({ Name = "FlatGun", Size = UDim2.fromScale(1, 1), Parent = ringFrame })
 	gunParts(flatGun)
 	-- The cylinder (the owner's call, 2026-10-18): the wheel is a revolver's cylinder seen from the front, the gun
 	-- Light was shot with at the end: blued steel, a flute cut between each two chambers, the bore down its middle
 	-- round the view of you. It rolls a chamber's turn into place as it opens.
-	local across = RADIUS * 2 + PLATE + 24
+	local across = layout.radius * 2 + layout.plate + 24
 	ink = Kit.Base.make("Frame", {
 		Name = "Cylinder",
 		BackgroundColor3 = STEEL,
@@ -950,8 +997,8 @@ function Wheel.mount(parent: Frame, played: (QuickChat.Emote) -> ())
 		Parent = ink,
 	})
 	Kit.Base.stroke(ink, STEEL_EDGE, 2, 0.35)
-	for k = 1, WheelMath.SLOTS do
-		local angle = math.rad((k - 1) * 360 / WheelMath.SLOTS + 180 / WheelMath.SLOTS)
+	for k = 1, layout.count do
+		local angle = math.rad((k - 1) * 360 / layout.count + 180 / layout.count)
 		local at = Vector2.new(math.sin(angle), -math.cos(angle)) * (across / 2 - 22) + Vector2.new(across, across) / 2
 		local flute = Kit.Base.make("Frame", {
 			Name = "Flute",
@@ -986,7 +1033,7 @@ function Wheel.mount(parent: Frame, played: (QuickChat.Emote) -> ())
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(2, (RADIUS - PLATE / 2) * 2),
+		Size = UDim2.fromOffset(2, (layout.radius - layout.plate / 2) * 2),
 		Visible = false,
 		ZIndex = 2,
 		Parent = ringFrame,
@@ -1015,10 +1062,42 @@ function Wheel.mount(parent: Frame, played: (QuickChat.Emote) -> ())
 	}) :: ViewportFrame
 	Kit.Base.corner(centreView, CENTRE / 2)
 	Kit.Base.stroke(centreView, C.dim, 1, 0.5)
+	if captionFrame then
+		captionFrame.Position = UDim2.fromOffset(0, layout.size + 2)
+	end
+end
+
+-- The Blender revolver has the four slots' chambers (eight, four of them in use): only a four-slot wheel shows it; a
+-- twelve-slot one shows the drawn cylinder.
+fitRevolver = function()
+	local shown = revolver ~= nil and layout.count == EmoteWheel.SLOTS
+	if revolver then
+		revolver.view.Visible = shown
+	end
+	ink.Visible = not shown
+	flatGun.Visible = not shown
+end
+
+-- Builds the wheel in `parent` (it fills it). `played` is called with the emote to play (the panel plays it and
+-- closes).
+function Wheel.mount(parent: Frame, played: (QuickChat.Emote) -> ())
+	onPlay = played
+	holder = Kit.frame({ Name = "Wheel", Size = UDim2.fromScale(1, 1), Parent = parent })
+	-- (the emote wheel stays as it is: no boil)
+	holder:SetAttribute("NoBoil", true)
+	ringFrame = Kit.frame({
+		Name = "Ring",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromScale(0.5, 0),
+		Size = UDim2.fromOffset(layout.size, layout.size),
+		Parent = holder,
+	})
+	ringScale = Kit.Base.make("UIScale", { Parent = ringFrame }) :: UIScale
+	buildBody()
 	-- The line under the wheel: the name, the tier and what it is.
-	local captionFrame = Kit.frame({
+	captionFrame = Kit.frame({
 		Name = "Caption",
-		Position = UDim2.fromOffset(0, Wheel.SIZE + 2),
+		Position = UDim2.fromOffset(0, layout.size + 2),
 		Size = UDim2.new(1, 0, 0, CAPTION),
 		Parent = holder,
 	})

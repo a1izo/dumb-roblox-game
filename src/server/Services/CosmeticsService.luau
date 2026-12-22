@@ -31,8 +31,8 @@ local CosmeticsService = {}
 
 local TITLE_TAG = "LTitleTag"
 
--- True when the player may use the item (everyone's, bought, earned, free with VIP, or an emote that came
--- with the Emote Pack).
+-- True when the player may use the item (everyone's, bought, earned, free with VIP, or unlocked by a game pass:
+-- the item's `pass`).
 function CosmeticsService.owns(player: Player, item: Cosmetics.Item): boolean
 	if item.source == "free" then
 		return true
@@ -80,7 +80,7 @@ function CosmeticsService.style(player: any, kind: string): string?
 end
 
 -- The custom deaths a player can write in the Manual: those in a slot of their death loadout that they own, in slot
--- order (Shared/DeathLoadout). Bots and players without a profile have none.
+-- order (Shared/DeathLoadout; four slots, eight with Mass Murderer). Bots and players without a profile have none.
 function CosmeticsService.deathLoadout(player: any): { Cosmetics.Item }
 	if typeof(player) ~= "Instance" then
 		return {}
@@ -91,7 +91,15 @@ function CosmeticsService.deathLoadout(player: any): { Cosmetics.Item }
 	end
 	return DeathLoadout.usable(data.deathLoadout, function(item: Cosmetics.Item): boolean
 		return CosmeticsService.owns(player, item)
-	end)
+	end, DeathLoadout.count(PassService.list(player)))
+end
+
+-- The plain causes in a player's Manual: those they have not taken out (Shared/DeathLoadout `plain`). Bots and players
+-- without a profile have them all.
+function CosmeticsService.plainCauses(player: any): { string }
+	local data = if typeof(player) == "Instance" then DataService.get(player) else nil
+	local removed = if data then data.removedCauses else nil
+	return DeathLoadout.plain(removed, #CosmeticsService.deathLoadout(player))
 end
 
 -- Hands out the titles of the sets now complete. Returns the sets completed (a toast each).

@@ -478,7 +478,7 @@ Cosmetics.ITEMS = {
 		color = Color3.fromRGB(40, 170, 230),
 	},
 
-	-- Emotes (`emote` is the clip). The Emote Pack pass still unlocks its four (`pass`).
+	-- Emotes (`emote` is the clip). `pass` is a game pass that unlocks one too (the VIP's).
 	{
 		id = "emote_groove",
 		kind = "emote",
@@ -488,7 +488,6 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 250,
 		emote = "dance2",
-		pass = "emotes",
 	},
 	{
 		id = "emote_spin",
@@ -499,7 +498,6 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 250,
 		emote = "dance3",
-		pass = "emotes",
 	},
 	{
 		id = "emote_chip",
@@ -510,7 +508,6 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 250,
 		emote = "chip",
-		pass = "emotes",
 	},
 	{
 		id = "emote_think",
@@ -521,7 +518,6 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 250,
 		emote = "think",
-		pass = "emotes",
 	},
 	{
 		id = "emote_coin",
@@ -973,6 +969,20 @@ Cosmetics.ITEMS = {
 		emote = "chairPerch",
 		added = "2026-10-14",
 	},
+	-- The VIP's own emote (plan 18, the owner 2026-12-01): free with the VIP pass, not for sale. `pass` lets the wheel's
+	-- client check count it too (Shared/EmoteWheel.owns).
+	{
+		id = "emote_take_the_throne",
+		kind = "emote",
+		category = "prop",
+		name = "Take the Throne",
+		blurb = "A black throne rises from red smoke. You sit and look down on the room.",
+		rarity = "legendary",
+		source = "vip",
+		emote = "takeTheThrone",
+		pass = "vip",
+		added = "2026-12-01",
+	},
 	{
 		id = "emote_two_finger_grip",
 		kind = "emote",
@@ -1371,7 +1381,9 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 1100,
 	},
-	{ id = "title_vip", kind = "title", name = "Patron of the Arts", rarity = "epic", source = "vip" },
+	-- (the VIP's own, its letters shining like gold: Shared/TitleMotion. The owner, 2026-12-01; it was "Patron of the
+	-- Arts", and the id stays, so whoever wore it still does)
+	{ id = "title_vip", kind = "title", name = "Death's Favorite", rarity = "legendary", source = "vip" },
 	-- Earned: a whole set (Shared/Sets)
 	{ id = "title_set_noir", kind = "title", name = "Film Noir", rarity = "rare", source = "set" },
 	{ id = "title_set_ivory", kind = "title", name = "Ivory Tower", rarity = "epic", source = "set" },
@@ -1463,7 +1475,7 @@ Cosmetics.KIND_NAMES = {
 
 -- The shop's suits ("Death's hand": the shop is a table of cards dealt by Death), in order, each with
 -- its icon and the kinds it deals. Today's hand is the day's rotation (dealt face down, turned by
--- the player); Sets are the matching sets; Robux shows only once a product is on sale.
+-- the player); Premium shows only once a product is on sale.
 export type Suit = { id: string, name: string, icon: string, kinds: { string }? }
 Cosmetics.SUITS = {
 	{ id = "today", name = "Today's hand", icon = "cards" },
@@ -1475,9 +1487,8 @@ Cosmetics.SUITS = {
 	{ id = "titles", name = "Titles", icon = "trophy", kinds = { "title" } },
 	-- (no Sets suit: taken out of the shop 2026-11-10, the user's call; a set's pieces stay on sale in their own
 	-- suits and a full set still earns its title, Shared/Sets)
-	{ id = "robux", name = "Robux", icon = "coin" },
-	-- (2026-11-16, the user: "add a premium shop tab where you can buy things with robux, but leave it empty for now";
-	-- Fate, the Ledger, the Wishlist and The dead were taken out of the shop the same day)
+	-- (everything bought with Robux, UI/Shop/Premium. Fate, the Ledger, the Wishlist and The dead were taken out of the shop on
+	-- 2026-11-16)
 	{ id = "premium", name = "Premium", icon = "coin" },
 } :: { Suit }
 
