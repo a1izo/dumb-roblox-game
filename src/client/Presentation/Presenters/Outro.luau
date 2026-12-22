@@ -17,6 +17,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Terms = require(Shared:WaitForChild("Terms"))
+local Venues = require(Shared:WaitForChild("Venues"))
 local ManualTiming = require(Shared:WaitForChild("Presentation"):WaitForChild("ManualTiming"))
 
 local ClientState = require(script.Parent.Parent.Parent.ClientState)
@@ -86,8 +87,15 @@ local function staged(cue, title: () -> () -> ())
 	local at = cue.at + opening
 	if opening > 0 and type(data.centrepiece) == "string" and WinCinema.get(data.centrepiece) then
 		local stop = WinCinema.play(data.centrepiece, { userId = tonumber(data.lead), at = cue.at, wait = false })
-		Cinema.waitUntil(at - 0.05)
+		Cinema.waitUntil(at - (tonumber(timing.dark) or 0) - 0.05)
+		local uncover = Cinema.black()
 		stop()
+		local cool = CameraDirector.warm(Venues.MEETING)
+		task.spawn(function()
+			Cinema.waitUntil(at + 0.05)
+			cool()
+			uncover()
+		end)
 	end
 	LightingController.hold("RoomScene")
 	task.spawn(function()

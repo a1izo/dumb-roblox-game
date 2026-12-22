@@ -477,6 +477,8 @@ local function outroPlan(winner: string)
 	local ace = if winner == "Team" and cutLength == 0 and base > 0 and lead and lead.alive then ACE_SHOT else 0
 	-- (its own scene: the lead's win cutscene, the scene, the page of names)
 	local scene = if base > 0 then outroScene(winner) else nil
+	-- (after a win cutscene, black while the war room's light is built again: CameraDirector.warm)
+	local dark = if scene and cutLength > 0 then Config.SCENE_LEAD else 0
 	local private = {}
 	for _, ps in ipairs(Match.list) do
 		if ps ~= lead and ps.player and (winner == "Team") ~= Match.isKiraSide(ps) then
@@ -491,7 +493,12 @@ local function outroPlan(winner: string)
 		leadPublicName = if lead then lead.publicName else nil,
 		centrepiece = if cutLength > 0 then cut else nil,
 		timing = if scene
-			then { opening = if cutLength > 0 then opening else 0, book = book, scene = scene.length }
+			then {
+				opening = if cutLength > 0 then opening + dark else 0,
+				dark = dark,
+				book = book,
+				scene = scene.length,
+			}
 			else { opening = opening, book = book, ace = ace, hand = half },
 		shot = if scene then scene.name else nil,
 		cast = if scene then outroCast() else nil,
@@ -499,7 +506,7 @@ local function outroPlan(winner: string)
 		private = private,
 		length = if base <= 0
 			then 0
-			elseif scene then (if cutLength > 0 then opening else 0) + scene.length + book
+			elseif scene then (if cutLength > 0 then opening + dark else 0) + scene.length + book
 			else opening + book + ace + half,
 	}
 end
