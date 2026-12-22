@@ -43,3 +43,4 @@ Shares Animations.blend if bodies are acted.
 
 | Date | Who | What |
 |---|---|---|
+| 2026-12-22 | a1izo coordinator | Both watched in the game. A table sweep with empty chairs, the same shots for both sides, the last shot an empty staircase. Proposed pilot: Diavolo's outro. Waits for the owner. |

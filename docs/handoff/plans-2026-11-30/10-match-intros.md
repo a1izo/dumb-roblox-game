@@ -46,3 +46,4 @@ what players actually see.
 
 | Date | Who | What |
 |---|---|---|
+| 2026-12-22 | a1izo coordinator | The debug panel's Intro plays the map's own intro; players never see the plain fallback. Waits for the owner: which intro was meant, and may the unused fallback go. |

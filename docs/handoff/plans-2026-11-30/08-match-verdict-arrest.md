@@ -49,3 +49,4 @@ Both rebuilt, said yes to by the owner, seen in a real match (not only the debug
 
 | Date | Who | What |
 |---|---|---|
+| 2026-12-22 | a1izo coordinator | Both watched in the game. Verdict: pushes in on a body already dissolving, 0.4 s of an empty chair. Arrest: two black blocks pop in and hide the suspect, no cuffs, an innocent is treated like the guilty. Proposed pilot: Arrest. Waits for the owner. |

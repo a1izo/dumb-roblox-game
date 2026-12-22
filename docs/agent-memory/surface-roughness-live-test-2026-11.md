@@ -22,3 +22,7 @@ exist in this Studio), then `surfaceAppearance.RoughnessMapContent = Content.fro
 the whole campus's terrazzo), so a swap shows everywhere that material is. `Lighting.Technology` cannot be read from a script.
 **How to apply:** do not retune floors' roughness for gloss; light placement and floor colour decide how glossy a floor looks.
 Related: [[vertex-colours-ignored-under-surfaceappearance]], [[graphics-references-2026-11]].
+
+**Update 2026-12-22:** tried again for the painted walls. EditableImage is blocked by an experience security setting (the
+owner's to change), and local `rbxasset://` roughness maps change nothing at any value, though colour maps do show. Only an
+import, or that setting, can show a sheen.

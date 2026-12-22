@@ -54,3 +54,4 @@ data, the venue exports. Shares the Agency, Campus and Tokyo venues and `art/scr
 
 | Date | Who | What |
 |---|---|---|
+| 2026-12-22 | a1izo coordinator | The sheen cannot be judged live: made-at-runtime textures are blocked by an experience security setting (the owner's), and local roughness maps change nothing. It needs that setting or a test import. Contact shadows and room light wait for plan 14's yes. |

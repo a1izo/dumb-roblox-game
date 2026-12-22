@@ -172,3 +172,6 @@
 - [Aura emotes: rung and triggers](aura-emotes-rung-and-triggers.md) - 2026-12-01 plan 02: the nine aura looks are rung 2 only, a case does not cap rungs, how to start each look and its forms in a Play client
 - [Play test a branch with no sync](play-test-branch-no-sync.md) - 2026-12-01: swap the branch's server and client into a play test of the real place (rbxm in the content folder), nothing written; spec, HUD, bot-tag and phone-layout traps
 - [Usernames in cases](usernames-in-cases.md) - plan 19: NameUtil.publicName, aliases gone, real names never spelled by a username, how 20-character names are fitted, names on banners in the handwriting
+- [Far camera jump: black frames](far-camera-jump-black-frames.md): about 68 dark frames after a far cut; hide them behind black
+- [Steel reads as marble](campus-steel-reads-as-marble.md): use PipeSteel for smooth metal near the eye
+- [Recorder and suit in tests](recorder-and-suit-in-tests.md): recordings stop at 30 s; the suit removes body accessories

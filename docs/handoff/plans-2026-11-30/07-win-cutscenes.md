@@ -56,3 +56,4 @@ rooms. Shares Animations.blend, the Sets venue and the Fx file.
 
 | Date | Who | What |
 |---|---|---|
+| 2026-12-22 | a1izo coordinator | All eight watched in the game. Wrong today: nearly black and white, the star alone, the room lost in darkness, the first second a silhouette, the same slow push in each. checkmateCoven has an empty frame at 4.1 s and a flat pink one at 5.4 s. Waits for the owner's word on which one to pilot. |
