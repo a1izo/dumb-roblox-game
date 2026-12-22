@@ -180,11 +180,23 @@ local LEVEL: { [string]: number } = {
 -- AURAS and LEVEL go with the aura once the owner has said yes to each).
 local OWN_EFFECT: { [string]: string } = {
 	menacingPose = "menacingLetters",
+	menacingPose2 = "menacingBloom",
+	menacingPose3 = "menacingStand",
+	menacingPose4 = "menacingKnives",
+	menacingPose5 = "menacingFists",
+	menacingPose6 = "menacingCoin",
+	blindfoldLift = "blindfoldInfinity",
+	blindfoldLiftUp = "blindfoldVoid",
+	writeAir = "writeScript",
 }
 
+local function hasOwn(clip: string): boolean
+	local flag = OWN_EFFECT[clip]
+	return flag ~= nil and (Pilot.on :: any)[flag] == true
+end
+
 local function auraFor(clip: string, rung: number): Aura.Spec?
-	local own = OWN_EFFECT[clip]
-	if own and (Pilot.on :: any)[own] then
+	if hasOwn(clip) then
 		return nil
 	end
 	local tint = AURAS[clip]
@@ -208,7 +220,9 @@ function EmoteFx.play(character: Model, clip: string, preview: boolean?, phase: 
 	-- (another player's emote: its effects and its aura only if the settings allow them, 2026-10-25)
 	local owner = Players:GetPlayerFromCharacter(character)
 	local other = not preview and owner ~= nil and owner ~= Players.LocalPlayer
-	if fx and (preview or rung >= (RUNG[clip] or 1)) and not (other and Settings.get("otherEmoteFx") == false) then
+	-- (an effect of its own is cut down on low graphics, not dropped: it has no aura to fall back on)
+	local needs = if hasOwn(clip) then 1 else (RUNG[clip] or 1)
+	if fx and (preview or rung >= needs) and not (other and Settings.get("otherEmoteFx") == false) then
 		table.insert(stops, fx(character, preview == true, phase))
 	end
 	local spec = if preview or (other and Settings.get("otherAuras") == false) then nil else auraFor(clip, rung)

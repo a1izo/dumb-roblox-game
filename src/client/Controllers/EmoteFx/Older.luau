@@ -788,4 +788,20 @@ local function puppetFresh(character: Model, preview: boolean, phase: number?): 
 end
 FX.puppetDance = flag("puppetDance", puppetFresh, puppetOld)
 
+-- Write in the Air on an effect of its own, no aura (plan 02; Pilot.on.writeScript, false = the chain of stars above with the
+-- aura): a flowing line of gold light off the fingertip, the full stop stamped, the writing burnt away into embers
+-- (Fresh/Handwriting). A scribble, never a name.
+local writeOld: Common.Fx = FX.writeAir
+FX.writeAir = function(character, preview, phase)
+	if not Pilot.on.writeScript then
+		return writeOld(character, preview, phase)
+	end
+	local arm = character:FindFirstChild("Right Arm")
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if preview or not arm or not arm:IsA("BasePart") or not root or not root:IsA("BasePart") then
+		return nothing
+	end
+	return Fresh.write(root, arm, { ramp = WRITE, particles = not Vfx.quiet() }).stop
+end
+
 return FX

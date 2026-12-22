@@ -28,6 +28,8 @@
 --   mist(at: CFrame | Vector3, { ramp, size, density }) -> { stop, destroy }
 --   menace(chest: Vector3, { ramp, floor, size, motes }) -> { stop, destroy }
 --   letters(root: BasePart, { ramp, text, size, own, particles, first, hold }) -> { stop, destroy }  (Fresh/Signs: heavy letters slamming in)
+--   bloom(root), stand(character, root), knives(root), fists(character, root), coin(character, root), infinity(root),
+--   void(root, eyes), write(root, arm): the emotes' own effects (plan 02), each with { ramp, particles, ... } -> { stop, destroy }
 --   tap(at, { ramp, scale, flat, sparks, gather, light, lead }), stepDust(at: CFrame, { ramp, scale, dir, lead }), spores(at, { ramp, scale, lead })
 --   breath(at: Vector3, { ramp, scale, dir, lead })  (a thin blown mist for a cough or a sigh)
 --   flecks(at: CFrame, { ramp, scale, tex, count, fall, lead })  (a few loose pieces thrown up and falling: shavings, crumbs, chips)
@@ -36,11 +38,17 @@
 --
 -- Fresh.Defs is the pure declaration of all of them (textures, moments, parameters, booth variants).
 
+local Bloom = require(script.Bloom)
 local Charge = require(script.Charge)
+local Coin = require(script.Coin)
 local Fire = require(script.Fire)
+local Fists = require(script.Fists)
 local Floor = require(script.Floor)
 local Gameplay = require(script.Gameplay)
+local Handwriting = require(script.Handwriting)
 local Impact = require(script.Impact)
+local Infinity = require(script.Infinity)
+local Knives = require(script.Knives)
 local Menace = require(script.Menace)
 local Scatter = require(script.Scatter)
 local Shine = require(script.Shine)
@@ -48,6 +56,8 @@ local Signs = require(script.Signs)
 local Slash = require(script.Slash)
 local Small = require(script.Small)
 local Smoke = require(script.Smoke)
+local Stand = require(script.Stand)
+local Void = require(script.Void)
 local Win = require(script.Win)
 
 local Fresh = {}
@@ -68,6 +78,15 @@ Fresh.dustKick = Smoke.dustKick
 Fresh.mist = Smoke.mist
 Fresh.menace = Menace.menace
 Fresh.letters = Signs.letters -- (plan 02: heavy ゴ letters that slam in round a body, Menacing Pose)
+-- (plan 02: the other looks' own effects, one each; all return { stop, destroy })
+Fresh.bloom = Bloom.bloom
+Fresh.stand = Stand.stand
+Fresh.knives = Knives.knives
+Fresh.fists = Fists.fists
+Fresh.coin = Coin.coin
+Fresh.infinity = Infinity.infinity
+Fresh.void = Void.void
+Fresh.write = Handwriting.write
 Fresh.dissolve = Scatter.dissolve
 Fresh.scatter = Scatter.scatter
 Fresh.sigil = Floor.sigil

@@ -356,6 +356,94 @@ FX.blindfoldLiftUp = function(character, preview)
 	end
 end
 
+-- Blindfold Lift on effects of its own, no aura (plan 02; Pilot.on.blindfoldInfinity and blindfoldVoid, false = the builds above
+-- with the aura). Waiting: Gojo's Infinity, things drifting in and stopping dead at a bubble nobody sees (Fresh/Infinity). The
+-- LIFT: the eyes light and a window of starry void opens behind him, then snaps shut (Fresh/Void).
+local infinityOld = FX.blindfoldLift
+FX.blindfoldLift = function(character, preview, phase)
+	if not Pilot.on.blindfoldInfinity then
+		return infinityOld(character, preview, phase)
+	end
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if preview or not root or not root:IsA("BasePart") then
+		return nothing
+	end
+	return Fresh.infinity(root, { ramp = BLUE, particles = not Vfx.quiet() }).stop
+end
+
+local liftOld = FX.blindfoldLiftUp
+FX.blindfoldLiftUp = function(character, preview, phase)
+	if not Pilot.on.blindfoldVoid then
+		return liftOld(character, preview, phase)
+	end
+	local head = character:FindFirstChild("Head")
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not head or not head:IsA("BasePart") or not root or not root:IsA("BasePart") then
+		return nothing
+	end
+	-- (the eyes are there from the start, unlit, and light as the blindfold goes up at 0.9 s)
+	local eyes: { BasePart } = {}
+	for _, side in ipairs({ -0.2, 0.2 }) do
+		local eye = Create("Part", {
+			Name = "EmoteEyes",
+			Size = Vector3.new(0.22, 0.13, 0.06),
+			Color = BLUE[1],
+			Material = Enum.Material.Neon,
+			Transparency = 1,
+			CanCollide = false,
+			CanQuery = false,
+			CanTouch = false,
+			Massless = true,
+			CastShadow = false,
+			CFrame = head.CFrame * CFrame.new(side, 0.12, -head.Size.Z / 2 - 0.03),
+			Parent = character,
+		}) :: BasePart
+		eye:SetAttribute("DGEmote", true)
+		Create("WeldConstraint", { Part0 = head, Part1 = eye, Parent = eye })
+		table.insert(eyes, eye)
+	end
+	local gone = false
+	after(
+		head,
+		function()
+			return gone
+		end,
+		0.9,
+		function()
+			for _, eye in ipairs(eyes) do
+				eye.Transparency = 0
+			end
+			if not preview then
+				Create("PointLight", {
+					Color = BLUE[2],
+					Range = 9,
+					Brightness = if Motion.isReduced() then 1.2 else 3,
+					Shadows = false,
+					Parent = eyes[1],
+				})
+			end
+		end
+	)
+	local window: { stop: () -> () }? = nil
+	if not preview then
+		window = Fresh.void(root, eyes, {
+			ramp = BLUE,
+			particles = not Vfx.quiet(),
+			own = Common.mine(character),
+			lead = 0.9,
+		})
+	end
+	return function()
+		gone = true
+		if window then
+			window.stop()
+		end
+		for _, eye in ipairs(eyes) do
+			eye:Destroy()
+		end
+	end
+end
+
 -- The towers: a glint off each cube or die as it is set down; when one comes down, a puff of dust off the floor
 -- and a scatter of sparkles.
 local SUGAR = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(230, 236, 255))

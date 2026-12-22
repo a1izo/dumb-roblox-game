@@ -19,6 +19,15 @@ Pilot.on = {
 	-- plan 02 (2026-12-01), Menacing Pose's own effect in place of the aura: heavy ゴ letters slamming in, one at a time, each with a thud.
 	-- true = the new build and no aura; false = the old fog bank, small signs and the level-2 aura (EmoteFx/init OWN_EFFECT)
 	menacingLetters = true,
+	-- plan 02, the other eight looks, each its own effect in place of the aura (false = the old build and the aura back)
+	menacingBloom = true, -- NEXT POSE 2, Giorno: gold shoots, flowers and butterflies (Fresh/Bloom)
+	menacingStand = true, -- 3, Jotaro's stance: your see-through double behind you (Fresh/Stand)
+	menacingKnives = true, -- 4, DIO: knives hanging in stopped time (Fresh/Knives)
+	menacingFists = true, -- 5, Jotaro's point: a flurry of fists (Fresh/Fists)
+	menacingCoin = true, -- 6, Kira: a coin, a click, a small explosion (Fresh/Coin)
+	blindfoldInfinity = true, -- Blindfold Lift waiting: things stop at an unseen bubble (Fresh/Infinity)
+	blindfoldVoid = true, -- the LIFT: the eyes and a window of starry void (Fresh/Void)
+	writeScript = true, -- Write in the Air: a flowing line of light that burns away (Fresh/Handwriting)
 	cover = true,
 	-- stage 4a (Presentation/Aura.luau: levels 1, 2 and 3)
 	aura1 = true,
