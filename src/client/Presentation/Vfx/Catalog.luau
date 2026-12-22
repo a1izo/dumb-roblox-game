@@ -524,6 +524,8 @@ local function emotes(into: { Entry }, clips: { string })
 				source = "EmoteFx.play",
 				label = if item then item.name else clip,
 				tier = tierOf(if item then item.rarity else nil),
+				-- (the LIFT has no shop item of its own: it is Blindfold Lift's second half)
+				budget = if clip == "blindfoldLiftUp" then "showpiece" else nil,
 				hit = beat or 1,
 				estimated = beat == nil,
 				length = if loop then math.clamp(clipLength, 3, 8) else math.max(clipLength, 1.5),

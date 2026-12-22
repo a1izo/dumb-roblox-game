@@ -98,8 +98,8 @@ return function(t)
 			local ramp = Palette.emote("menacingPose4")
 			expect(ramp ~= nil).to.equal(true)
 			if ramp then
-				expect(ramp[2]).to.equal(Color3.fromRGB(196, 24, 44))
-				expect(ramp[1]).to.equal(Color3.fromRGB(255, 170, 170))
+				expect(ramp[2]).to.equal(Color3.fromRGB(220, 12, 32))
+				expect(ramp[1]).to.equal(Color3.fromRGB(255, 150, 150))
 				expect(brightness(ramp[3]) < brightness(ramp[2])).to.equal(true)
 			end
 			expect(Palette.emote("noSuchEmote")).to.equal(nil)

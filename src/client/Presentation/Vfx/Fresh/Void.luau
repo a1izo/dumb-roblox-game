@@ -3,7 +3,7 @@
 -- tears open behind you for a moment, then snaps shut.
 --
 --   gather   0.2 s before the hit: specks drawn in to between the eyes
---   hit      the eyes flare (a star on each, one at the chest, one light), and the window bursts open from nothing in 0.16 s with
+--   hit      the eyes flare (a star between them, one at the chest; the one light is the eyes' own, EmoteFx/Props), and the window bursts open from nothing in 0.16 s with
 --            a ring of blue light round its edge
 --   body     about 1.4 s: deep black with a blue rim, stars turning slowly in it, two soft violet clouds, a few stars that twinkle
 --   break-up it snaps shut, first flat to a slit, then to nothing, with a white glint where it was
@@ -73,7 +73,10 @@ function Void.void(root: BasePart, eyes: { BasePart }, options: Options?): Handl
 					{ ramp = ramp, scale = 0.8, gather = true, lite = true, sparks = 4, light = false, lead = 0.2 }
 				)
 			)
-			table.insert(cancels, Small.tap(root.Position, { ramp = ramp, scale = 1.7, sparks = 14, lead = 0.2 }))
+			table.insert(
+				cancels,
+				Small.tap(root.Position, { ramp = ramp, scale = 1.7, sparks = 14, light = false, lead = 0.2 })
+			)
 		end)
 	end
 
