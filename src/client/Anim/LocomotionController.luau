@@ -872,6 +872,20 @@ function LocomotionController.setSpeed(character: Model, speed: number)
 	end
 end
 
+-- Where a body is in the cycle it is playing: the walk's (0 to 1), or, standing in a stroll, that of the stroll's
+-- standing loop (and true). Nil for a body it does not move. For effects that fall on moments of a stroll.
+function LocomotionController.cycle(character: Model): (number?, boolean)
+	local state = states[character]
+	if not state then
+		return nil, false
+	end
+	local stand = if state.strollClip then ClipPlayer.get(state.strollClip) else nil
+	if state.moving < 0.5 and stand then
+		return (state.idleTime / stand.length) % 1, true
+	end
+	return state.phase, false
+end
+
 function LocomotionController.init()
 	for _, id in ipairs(REQUIRED) do
 		local clip = ClipPlayer.get(id)

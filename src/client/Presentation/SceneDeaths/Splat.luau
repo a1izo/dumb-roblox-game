@@ -40,6 +40,11 @@ local function picture(id: string, name: string): string
 end
 local NAMES = { "BloodSplatA", "BloodSplatB", "BloodSplatC", "BloodSplatD" }
 
+-- The picture of one of the splats (1 to 4), for an effect that throws it itself.
+function Splat.picture(which: number): string
+	return picture(Splat.IMAGES[which], NAMES[which])
+end
+
 -- A splat on `layer` (a full-screen frame). Returns its holder (gone when it has faded; destroy it sooner to cut it).
 function Splat.screen(layer: GuiObject, options: Options): Frame
 	local rng = Random.new(options.seed or math.random(1, 100000))

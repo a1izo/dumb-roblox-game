@@ -1125,6 +1125,20 @@ Cosmetics.ITEMS = {
 		pace = 4.5, -- studs a second it walks by itself (Controllers/StrollWalker)
 		added = "2026-10-14",
 	},
+	{
+		id = "emote_walk_it_off",
+		kind = "emote",
+		category = "stroll",
+		name = "Walk It Off",
+		rarity = "legendary",
+		source = "shop",
+		price = 1000,
+		emote = "walkItOff",
+		stroll = true,
+		pace = 3.6, -- studs a second it walks by itself (Controllers/StrollWalker)
+		face = "stare",
+		added = "2026-12-22",
+	},
 	-- The emote pack: duos (`duo`: played with the nearest player, who is asked first; DuoService).
 	{
 		id = "emote_match_point",

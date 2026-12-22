@@ -40,6 +40,7 @@ for _, family in ipairs({
 	script.Props,
 	script.Older,
 	script.Strolls,
+	script.WalkItOff,
 	script.Duos,
 	script.Everyone,
 }) do

@@ -200,4 +200,6 @@ return {
 	winPin = { part = 11, length = 14, loop = false },
 	winHunter = { part = 11, length = 14, loop = false },
 	winHunterB = { part = 11, length = 14, loop = false },
+	walkItOff = { part = 11, length = 3, loop = true },
+	walkItOffWalk = { part = 11, length = 1.083, loop = true },
 }

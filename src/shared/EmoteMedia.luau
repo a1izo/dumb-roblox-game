@@ -85,6 +85,7 @@ EmoteMedia.SOUNDS = {
 	theLongClimb = "",
 	griddy = "",
 	mushroomStroll = "",
+	walkItOff = "",
 	-- The emote pack: duos
 	matchPointServe = "",
 	cuffedLead = "",

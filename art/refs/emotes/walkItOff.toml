@@ -1,0 +1,42 @@
+# Walk It Off (clips walkItOff, walkItOffWalk, legendary). Reference notes.
+id = "walkItOff"
+item = "emote_walk_it_off"
+name = "Walk It Off"
+family = "stroll"
+status = "made, waits for the owner's yes"
+uses = []
+
+[origin]
+what = "Cursed Vessel, an emote of Ink Game (after Jujutsu Kaisen's Dismantle): the owner's ask of 2026-12-22."
+recognisable = "A slow walk straight at you, the head low, while cuts nobody sees knock the body about and its blood flies."
+
+[source]
+url = "https://inkgames.fandom.com/wiki/Emotes_AW?file=Cursed_Vessel.gif"
+title = "Cursed Vessel (Ink Game Wiki)"
+kind = "another game's emote"
+watched = "2026-12-22: frames of the gif (200 by 200): an upright heavy walk from the front, thin dark-red spurts and splats off the head, shoulders and chest every few frames"
+mirror = false
+
+[timing]
+length = 1.08
+fit = "The walk cycle at 3.6 studs a second, five cuts a cycle (every 0.2 to 0.25 s); walkItOff is the same standing, 3 s."
+
+[face]
+key = "stare"
+
+[sound]
+cues = ["none yet: a wet cut under each hit would suit it"]
+match = false
+
+[vfx]
+rung = 4
+ideas = ["the cuts are never drawn, only the blood; a trail of splashes behind"]
+
+[camera]
+showpiece = true
+
+[r6]
+notes = "HITS in emotes/strolls.py (the knocks) and in EmoteFx/WalkItOff.luau (the blood) are the same five moments."
+
+[check]
+by = "2026-12-22: stills in Blender; the game's look and check_motion still to do"
