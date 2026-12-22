@@ -29,7 +29,7 @@ local HITS: { Hit } = {
 	{ at = 0.86, part = "Right Arm", point = Vector3.new(0.3, 0, 0), way = Vector3.new(1, 0.15, 0.3) },
 }
 local STAND = 0.98 -- (the standing loop's cuts fall this much earlier in its own cycle)
-local BRIGHT = Color3.fromRGB(158, 8, 16)
+local BRIGHT = Color3.fromRGB(176, 8, 18)
 local DARK = Color3.fromRGB(64, 0, 5)
 local TRAIL = 5 -- seconds a splash on the floor stays
 local FAR = 160 -- studs from the camera past which nothing is drawn
@@ -43,7 +43,7 @@ local function spurt(frame: CFrame, low: boolean, calm: boolean)
 			{
 				tex = "VfxEmber",
 				color = { { 0, BRIGHT }, { 1, DARK } },
-				size = { { 0, 0.2, 0.08 }, { 0.5, 0.15, 0.06 }, { 1, 0.04 } },
+				size = { { 0, 0.34, 0.16 }, { 0.5, 0.26, 0.12 }, { 1, 0.06 } },
 				squash = -1.4,
 				face = "along",
 				life = { 0.4, 0.8 },
@@ -54,7 +54,7 @@ local function spurt(frame: CFrame, low: boolean, calm: boolean)
 				light = 0,
 				lit = 0.75,
 			},
-			if low then 7 else 15,
+			if low then 9 else 22,
 		},
 	}
 	if not low then
@@ -63,11 +63,11 @@ local function spurt(frame: CFrame, low: boolean, calm: boolean)
 			{
 				tex = "VfxStreak",
 				color = { { 0, BRIGHT }, { 1, DARK } },
-				size = { { 0, 0.5, 0.2 }, { 0.35, 1.15, 0.4 }, { 1, 0.3 } },
+				size = { { 0, 0.9, 0.3 }, { 0.35, 2.3, 0.7 }, { 1, 0.7 } },
 				alpha = { { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } },
 				squash = -1.9,
 				face = "along",
-				life = { 0.16, 0.34 },
+				life = { 0.2, 0.42 },
 				speed = { 13, 26 },
 				spread = 16,
 				accel = Vector3.new(0, -26, 0),
@@ -75,7 +75,7 @@ local function spurt(frame: CFrame, low: boolean, calm: boolean)
 				light = 0,
 				lit = 0.7,
 			},
-			6,
+			9,
 		})
 		table.insert(list, {
 			{
@@ -101,9 +101,9 @@ local function spurt(frame: CFrame, low: boolean, calm: boolean)
 	local burst = Vfx.Emit.make(holder, {
 		tex = "VfxGlow",
 		color = Color3.fromRGB(150, 20, 24),
-		size = { { 0, 0.7 }, { 0.35, 2.1, 0.5 }, { 1, 2.4, 0.5 } },
+		size = { { 0, 1 }, { 0.35, 3, 0.6 }, { 1, 3.4, 0.6 } },
 		alpha = { { 0, 0 }, { 0.55, 0.1 }, { 1, 1 } },
-		life = { 0.13, 0.2 },
+		life = { 0.17, 0.26 },
 		speed = { 3, 5 },
 		rot = { 0, 360 },
 		light = 0,
@@ -156,7 +156,7 @@ FX.walkItOff = function(character, preview)
 			local flat = way * Vector3.new(1, 0, 1)
 			local floor, normal =
 				Vfx.Ground.at(wound + flat * (1.2 + math.random() * 1.6), { character :: Instance }, 9)
-			local mark = Splat.ground(Vfx.Emit.folder(), floor, normal, 0.9 + math.random() * 1.3, { hold = TRAIL })
+			local mark = Splat.ground(Vfx.Emit.folder(), floor, normal, 1.3 + math.random() * 1.6, { hold = TRAIL })
 			table.insert(marks, mark)
 			if #marks > MARKS then
 				table.remove(marks, 1):Destroy()
