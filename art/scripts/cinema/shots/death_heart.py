@@ -162,10 +162,10 @@ def make():
     framing.dolly(shot, 3.95, LENGTH, w(-7.1, 8.0, -3.6), w(-7.4, 8.8, -3.9), w(0.3, 2.5, -1.7), w(0.7, 2.6, -1.4), fov0=44, fov1=47,
                   shake=0.3, seed=4)
 
-    shot.grade = (0.12, -0.12, 0.0, (236, 238, 250))
+    shot.grade = (0.26, -0.18, -0.06, (236, 238, 250))  # (by eye in the game, 2026-12-22: the walls were as bright as the face)
     # the lamp on the desk (warm), the street through the blinds (cold, the face's key), a rim off the back wall
     shot.light("point", w(-1.2, 4.3, -3.2), color=(255, 205, 140), brightness=2.0, range=12)
-    shot.light("spot", w(-7.4, 7.6, -4.2), w(0, 3.6, -1.0), color=(176, 200, 255), brightness=2.6, range=16, angle=50)
+    shot.light("spot", w(-7.4, 7.6, -4.2), w(0, 3.6, -1.0), color=(176, 200, 255), brightness=1.2, range=13, angle=40)
     shot.light("spot", w(4.2, 8.0, 3.6), w(0, 4.2, 0), color=(150, 185, 255), brightness=2.0, range=14, angle=60, shadows=False)
 
     for t in (0.1, 1.1):

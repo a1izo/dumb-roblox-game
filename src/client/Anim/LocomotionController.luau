@@ -81,7 +81,7 @@ local LOBBY_FIDGETS = { "idleLook", "idleWatch", "idleTie", "idleNeck", "idleSle
 local CASE_FIDGETS = { "idleLook", "idleWatch", "idleGlance", "idleArmsCross", "idleHand", "idleRoom" }
 local FIDGET_EVERY = { 8, 20 }
 
-local LEAN_MAX = 8 -- degrees a running body banks into a curve at most
+local LEAN_MAX = 14 -- degrees a running body banks into a curve at most
 local TURN_AFTER = 25 -- degrees the root may turn away from a standing body before it comes round
 local CAMERA_TURN = 160 -- degrees a second: a standing turn this fast is the camera's (shift lock), not a step
 
@@ -703,7 +703,7 @@ local function provide(character: Model, dt: number): ({ [string]: CFrame }?, Ve
 	local turned = if state.lastYaw then wrap(yaw - state.lastYaw) else 0
 	state.lastYaw = yaw
 	local yawRate = turned / math.max(dt, 1e-3)
-	local bank = math.clamp(yawRate * speed * 0.0021, -LEAN_MAX, LEAN_MAX) * moving * (1 - airW)
+	local bank = math.clamp(yawRate * speed * 0.0038, -LEAN_MAX, LEAN_MAX) * moving * (1 - airW)
 	state.lean = approach(state.lean, bank, 5, dt)
 	state.tip = approach(state.tip, math.clamp(-accel * 0.03, -5, 3) * moving * (1 - airW), 6, dt)
 

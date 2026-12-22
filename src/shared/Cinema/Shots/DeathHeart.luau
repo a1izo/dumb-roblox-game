@@ -8,10 +8,10 @@ return {
 	length = 5.6,
 	letterbox = true,
 	skippable = false,
-	grade = { contrast = 0.12, saturation = -0.12, brightness = 0, tint = { 236, 238, 250 } },
+	grade = { contrast = 0.26, saturation = -0.18, brightness = -0.06, tint = { 236, 238, 250 } },
 	lights = {
 		{ kind = "point", p = { 118.8, 4.3, 66.8 }, color = { 255, 205, 140 }, brightness = 2, range = 12, angle = 45, shadows = true, show = { 0, 5.6 } },
-		{ kind = "spot", p = { 112.6, 7.6, 65.8 }, aim = { 120, 3.6, 69 }, color = { 176, 200, 255 }, brightness = 2.6, range = 16, angle = 50, shadows = true, show = { 0, 5.6 } },
+		{ kind = "spot", p = { 112.6, 7.6, 65.8 }, aim = { 120, 3.6, 69 }, color = { 176, 200, 255 }, brightness = 1.2, range = 13, angle = 40, shadows = true, show = { 0, 5.6 } },
 		{ kind = "spot", p = { 124.2, 8, 73.6 }, aim = { 120, 4.2, 70 }, color = { 150, 185, 255 }, brightness = 2, range = 14, angle = 60, shadows = false, show = { 0, 5.6 } },
 	},
 	camera = {

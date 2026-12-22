@@ -107,13 +107,16 @@ local function kill(target, kira, cause: string, matchId: number, entry)
 	local shots = Shared:WaitForChild("Cinema"):FindFirstChild("Shots")
 	local shotName = Causes.shot(cause)
 	local module = if shots and shotName then shots:FindFirstChild(shotName) else nil
+	local staged = false
 	if module and module:IsA("ModuleScript") then
+		staged = true
 		hold = ManualTiming.BOOK + (require(module) :: any).length + 0.3
 	end
 	-- A scene death (Presentation/SceneDeaths): everyone watches its cutscene after the book, then the body; the case
 	-- waits for all of it. "A true patriot" is its grave: someone saluting at it (a friend of the dead in the server).
 	local scene = Causes.sceneLength(cause)
 	if scene > 0 then
+		staged = true
 		hold = ManualTiming.BOOK + scene + ManualTiming.SCENE_AFTER + 0.4
 		if data.reason == "patriot" then
 			data.saluter = saluterFor(if typeof(target.player) == "Instance" then target.player else nil)
@@ -148,7 +151,10 @@ local function kill(target, kira, cause: string, matchId: number, entry)
 			string.format("%s collapsed. Cause of death: %s.", target.publicName, string.lower(cause)),
 			{ byKira = true }
 		)
-		Match.announce(target.publicName .. " is dead", "Cause of death: " .. cause, "danger", true)
+		-- (a scene of its own ends on the name and the cause: said here, at its start, it gave the end away)
+		if not staged then
+			Match.announce(target.publicName .. " is dead", "Cause of death: " .. cause, "danger", true)
+		end
 		if entry then
 			entry.struck = true
 		end
