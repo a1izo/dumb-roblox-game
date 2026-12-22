@@ -63,7 +63,7 @@ local function spurt(frame: CFrame, low: boolean, calm: boolean)
 			{
 				tex = "VfxStreak",
 				color = { { 0, BRIGHT }, { 1, DARK } },
-				size = { { 0, 0.9, 0.3 }, { 0.35, 2.3, 0.7 }, { 1, 0.7 } },
+				size = { { 0, 0.16, 0.05 }, { 0.35, 0.5, 0.16 }, { 1, 0.14 } },
 				alpha = { { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } },
 				squash = -1.9,
 				face = "along",
@@ -101,7 +101,7 @@ local function spurt(frame: CFrame, low: boolean, calm: boolean)
 	local burst = Vfx.Emit.make(holder, {
 		tex = "VfxGlow",
 		color = Color3.fromRGB(150, 20, 24),
-		size = { { 0, 1 }, { 0.35, 3, 0.6 }, { 1, 3.4, 0.6 } },
+		size = { { 0, 1 }, { 0.35, 2.7, 0.6 }, { 1, 3, 0.6 } },
 		alpha = { { 0, 0 }, { 0.55, 0.1 }, { 1, 1 } },
 		life = { 0.17, 0.26 },
 		speed = { 3, 5 },
