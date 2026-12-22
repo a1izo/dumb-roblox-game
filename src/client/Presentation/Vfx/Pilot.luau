@@ -25,9 +25,7 @@ Pilot.on = {
 	aura3 = true,
 	-- stage 4b: level 2 on the same build (Menacing Pose and its kind wear it); false = the old level 2
 	aura2 = true,
-	-- stage 4b: the four Godhood emotes (Controllers/EmoteFx/Godhood.luau), each its own flag
-	reapersEyes = false,
-	newWorld = true,
+	-- (the four Godhood emotes have no flag any more: each has one build of its own, plan 03, Controllers/EmoteFx/Godhood.luau)
 	-- stage 4b, second batch (Controllers/EmoteFx: Duos, Strolls, Props), each its own flag, all on after the booth report (FAIL to PASS or fewer reasons); false = the old build
 	cuffedLead = true,
 	theLongClimb = true,

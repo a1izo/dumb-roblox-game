@@ -1,518 +1,63 @@
--- The four Godhood showpieces (New World, Reaper's Eyes, Just As Planned, Final Breakdown), each with a private
--- cutscene (Presentation/EmoteCinema). Just As Planned's effect is in Presentation/Vfx/Fresh/Planned.
+-- The four Godhood showpieces (New World, Reaper's Eyes, Just As Planned, Final Breakdown), each with a private cutscene
+-- (Presentation/EmoteCinema) and, since plan 03 (2026-12), an effect of its own in Presentation/Vfx/Fresh:
+--   New World        Sunrise    a gold sun comes up behind him, rays, the notebook's pages fly into it and burn
+--   Reaper's Eyes    Gaze       two red eyes burning open in front of any hair, red numbers counting down round his head
+--   Just As Planned  Planned    a chess board, red pieces dropping, threads into the fist, every piece toppling at the laugh
+--   Final Breakdown  Breakdown  his shadow long on the floor, lunging as he is thrown back, the floor breaking in it
+-- None of them wears the aura. At a meeting nothing stands on the floor; in a case the floor effects are smaller.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Create = require(Shared:WaitForChild("Create"))
 local EmotePolicy = require(Shared:WaitForChild("EmotePolicy"))
-local Cinema = require(script.Parent.Parent.Parent.Presentation.Cinema)
-local Vfx = require(script.Parent.Parent.Parent.Presentation.Vfx)
-local Fresh = require(script.Parent.Parent.Parent.Presentation.Vfx.Fresh)
-local Palette = require(script.Parent.Parent.Parent.Presentation.Vfx.Palette)
-local Planned = require(script.Parent.Parent.Parent.Presentation.Vfx.Fresh.Planned)
 local Breakdown = require(script.Parent.Parent.Parent.Presentation.Vfx.Fresh.Breakdown)
-local Pilot = require(script.Parent.Parent.Parent.Presentation.Vfx.Pilot)
-local Motion = require(script.Parent.Parent.Parent.UI.Core.Motion)
-local LightingController = require(script.Parent.Parent.Parent.World.LightingController)
+local Gaze = require(script.Parent.Parent.Parent.Presentation.Vfx.Fresh.Gaze)
+local Planned = require(script.Parent.Parent.Parent.Presentation.Vfx.Fresh.Planned)
+local Sunrise = require(script.Parent.Parent.Parent.Presentation.Vfx.Fresh.Sunrise)
 local ClientState = require(script.Parent.Parent.Parent.ClientState)
 
 local Common = require(script.Parent.Shared)
 local nothing = Common.nothing
-local floorUnder = Common.floorUnder
 local mine = Common.mine
 
 type Fx = Common.Fx
 
 local FX: { [string]: Fx } = {}
 
--- A steady layer laid flat on the floor (a sigil, a pool of light) on `point`: one long particle at a time
--- crossfading into the next, `solid` its strongest transparency. Returns set(size) (every particle at once) and stop.
-local function floorLayer(
-	point: BasePart,
-	spec: { [string]: any },
-	size: number,
-	solid: number
-): ((number) -> (), () -> ())
-	spec.life = 4
-	spec.rate = 1 / 3.8
-	spec.alpha = { { 0, 1 }, { 0.05, solid }, { 0.95, solid }, { 1, 1 } }
-	spec.speed = 0.001
-	spec.face = "flat"
-	spec.size = size
-	local e, stop = Vfx.Emit.hold(point, spec)
-	e:Emit(1)
-	return function(s: number)
-		e.Size = NumberSequence.new(math.max(s, 0.01))
-	end, stop
+-- (where this body stands in a case: whether it is seated at a meeting, and whether it is in a case at all)
+local function situation(): (boolean, boolean)
+	local inCase = ClientState.isParticipant()
+	return inCase, inCase and EmotePolicy.SEATED_PHASES[ClientState.phase()] == true
 end
 
-local GOLD = Color3.fromRGB(255, 222, 140)
-local BLOOD = Color3.fromRGB(150, 12, 24)
-local BLOOD_HOT = Color3.fromRGB(255, 70, 70)
-
--- New World: a hard light from above and a pale column of it standing round the body.
--- On the new kit (stage 4b, Pilot.on.newWorld; false = the old build below). One sentence: a god's page-storm, the notebook's
--- pages burning into light as the fist closes (motif: paper and pages, cold gold light). The five moments, by the clip's beat:
---   gather    0.0 to 3.4 s  the column pours down, the sigil opens, the pages spiral up round him (the old build, kept)
---   hit       3.42 s        the fist closes: a heavy gold blow with a white core at it (Fresh.impact), the ring out over the floor
---   body      3.42 s on     the column flares wide, the dark layer under the blow, the pages thrown out
---   break-up  3.5 to 4.2 s  the pages go out in one scatter of burning paper at the middle (Fresh.scatter), not seven twinkles
---   residue   to 6 s        gold ash drifting down the column and the impact's thread of smoke; the sigil holds
 FX.newWorld = function(character, preview)
-	local root = character:FindFirstChild("HumanoidRootPart")
-	if preview or not root or not root:IsA("BasePart") then
+	if preview then
 		return nothing
 	end
-	local fresh = Pilot.on.newWorld
-	local ramp = Palette.emote("newWorld") :: Palette.Ramp
-	local own = mine(character)
-	local calm = Motion.isReduced()
-	local warm = Color3.fromRGB(255, 244, 214)
-	local removeLight = Cinema.spotlight(character, warm)
-	local floor = floorUnder(root.Position, character)
-	local base = Vfx.Emit.point(CFrame.new(floor + Vector3.new(0, 0.06, 0)))
-	local over = false
-	local stops: { () -> () } = {}
-	-- the column of light pouring down on him: a white core in a gold glow, its streaks falling
-	local top = floor + Vector3.new(0, 70, 0)
-	local columns = {}
-	for k, layer in ipairs({
-		{ width = 2.2, color = Color3.new(1, 1, 1), bright = 1.4, speed = -30, repeats = 26 },
-		{ width = 6, color = GOLD, bright = 0.75, speed = -18, repeats = 40 },
-		{ width = 12, color = GOLD, bright = 0.3, speed = -10, repeats = 55 },
-	}) do
-		local beam, stop = Vfx.Beams.line(top, floor, {
-			tex = "VfxColumn",
-			color = layer.color,
-			width = 0.01,
-			bright = layer.bright,
-			speed = layer.speed,
-			repeats = layer.repeats,
-			z = k,
-		})
-		table.insert(columns, { beam = beam, width = layer.width })
-		table.insert(stops, function()
-			stop(0.6)
-		end)
-		Vfx.Clock.tween(1.1 + 0.1 * k, Vfx.Ease.outCubic, function(u)
-			beam.Width0, beam.Width1 = layer.width * u, layer.width * u
-		end)
-	end
-	-- light falling through it
-	local motesAt = Vfx.Emit.point(CFrame.new(floor + Vector3.new(0, 14, 0)), Vector3.new(4, 0.1, 4))
-	local _, stopMotes = Vfx.Emit.hold(motesAt, {
-		tex = if fresh then "VfxAshFlakes" else "VfxEmber",
-		color = { { 0, Color3.new(1, 1, 1) }, { 1, GOLD } },
-		size = if fresh then { { 0, 0.5 }, { 1, 0.3 } } else { { 0, 0.16 }, { 1, 0 } },
-		alpha = if fresh then { { 0, 1 }, { 0.15, 0.15 }, { 0.8, 0.3 }, { 1, 1 } } else nil,
-		life = { 2.2, 3.2 },
-		rate = if fresh then 10 else 18,
-		speed = { 2, 4 },
-		dir = Enum.NormalId.Bottom,
-		spread = 8,
-		shape = Enum.ParticleEmitterShape.Box,
-		bright = 1.4,
-	})
-	-- the sigil on the floor opening and turning, a glow under it
-	local setSigil, stopSigil = floorLayer(
-		base,
-		{ tex = "VfxCircle", color = GOLD, light = 0.6, bright = 1.15, spin = if calm then 0 else 9 },
-		0.5,
-		0.15
-	)
-	local _, stopGlow = floorLayer(base, { tex = "VfxGlow", color = warm, light = 0.6, bright = 0.7 }, 16, 0.55)
-	Vfx.Clock.tween(1.3, Vfx.Ease.outQuart, function(u)
-		setSigil(0.5 + 13.5 * u)
-	end)
-	-- pages of the notebook spiralling up round him
-	local pages = {}
-	for k = 1, 7 do
-		local page = Vfx.Shape.part("page", "VfxPage")
-		page.Anchored = true
-		page.CanCollide = false
-		page.CanQuery = false
-		page.CanTouch = false
-		page.CastShadow = false
-		page.Material = Enum.Material.SmoothPlastic
-		page.Size = page.Size * 1.15
-		page.Transparency = 1
-		page.Parent = Vfx.Emit.folder()
-		table.insert(
-			pages,
-			{ part = page, phase = k / 7 * math.pi * 2, radius = 3.1 + (k % 3) * 0.55, lift = (k - 1) / 7 }
-		)
-	end
-	local began = Vfx.Clock.now()
-	table.insert(
-		stops,
-		Vfx.Clock.every(function(_, now)
-			if over or not root.Parent then
-				return false
-			end
-			local t = now - began
-			local middle = Vector3.new(root.Position.X, floor.Y, root.Position.Z)
-			for _, p in ipairs(pages) do
-				if not p.flying then
-					local a = p.phase + t * 1.1
-					local y = 0.6 + ((p.lift + t / 3.4) % 1) * 6.2
-					local pos = middle + Vector3.new(math.cos(a) * p.radius, y, math.sin(a) * p.radius)
-					local face = CFrame.lookAt(pos, Vector3.new(middle.X, pos.Y, middle.Z))
-					p.part.CFrame = face
-						* CFrame.Angles(math.sin(t * 3 + p.phase) * 0.35, 0, math.sin(t * 2.3 + p.phase) * 0.25)
-					p.part.Transparency = math.max(0, 1 - t / 0.8)
-				end
-			end
-			return true
-		end)
-	)
-	-- the fist closes (3.42 s): a burst of light at it, the column flares, the pages scatter and burn into light
-	table.insert(
-		stops,
-		Vfx.Clock.after(3.42, function()
-			if over or not root.Parent then
-				return
-			end
-			local arm = character:FindFirstChild("Right Arm")
-			local fist = if arm and arm:IsA("BasePart")
-				then (arm.CFrame * CFrame.new(0, -1.1, 0)).Position
-				else root.Position + Vector3.new(0, 3, 0)
-			if fresh then
-				Fresh.impact(
-					CFrame.new(fist),
-					{ style = "heavy", ramp = ramp, scale = 1.05, shake = own, flash = own, lead = 0.02 }
-				)
-			else
-				Vfx.Recipes.impact(CFrame.new(fist), { color = GOLD, scale = 1.15, shake = own, flash = own })
-			end
-			if not fresh then
-				Vfx.Beams.wave(CFrame.new(floor + Vector3.new(0, 0.1, 0)), 1, 24, 0.7, {
-					tex = "VfxRingBand",
-					color = warm,
-					width = 2.2,
-					light = 0.6,
-					bright = 1.1,
-				})
-			end
-			Vfx.Rim.glow(character, warm, 2.2, { fill = 0.25 })
-			if own and not calm then
-				Vfx.Screen.impact({ character }, 0.08)
-			end
-			for _, c in ipairs(columns) do
-				Vfx.Clock.tween(0.6, Vfx.Ease.outQuad, function(u)
-					local w = c.width * (1.8 - 0.8 * u)
-					c.beam.Width0, c.beam.Width1 = w, w
-				end)
-			end
-			Vfx.Clock.tween(0.7, Vfx.Ease.outQuad, function(u)
-				setSigil(14 + 4 * math.sin(u * math.pi))
-			end)
-			if fresh then
-				-- the pages go out as one scatter of burning paper at the middle of the ring
-				Fresh.scatter(
-					CFrame.new(root.Position + Vector3.new(0, 1.5, 0)),
-					{ kind = "paper", ramp = ramp, scale = 1.3, count = 14, flash = false, lead = 0.1 }
-				)
-			end
-			for _, p in ipairs(pages) do
-				p.flying = true
-				local from = p.part.CFrame
-				local out = Vector3.new(from.X - root.Position.X, 0, from.Z - root.Position.Z)
-				out = if out.Magnitude > 0.01 then out.Unit else Vector3.xAxis
-				Vfx.Clock.tween(0.7, Vfx.Ease.outCubic, function(u)
-					p.part.CFrame = (from + out * 14 * u + Vector3.new(0, 3 * u, 0)) * CFrame.Angles(u * 4, u * 6, 0)
-					p.part.Transparency = u
-				end, function()
-					if p.part.Parent then
-						if not fresh then
-							Vfx.Recipes.twinkle(p.part.Position, { color = GOLD, scale = 1.2 })
-						end
-						p.part:Destroy()
-					end
-				end)
-			end
-		end)
-	)
-	if own then
-		LightingController.lean(0.55, GOLD, 0.2, 1.2)
-	end
-	return function()
-		over = true
-		removeLight()
-		for _, stop in ipairs(stops) do
-			stop()
-		end
-		stopMotes()
-		stopSigil()
-		stopGlow()
-		for _, p in ipairs(pages) do
-			if p.part.Parent then
-				p.part:Destroy()
-			end
-		end
-		Vfx.Clock.after(4.5, function()
-			base:Destroy()
-			motesAt:Destroy()
-		end)
-		if own then
-			LightingController.unlean(1.2)
-		end
-	end
+	local inCase, seated = situation()
+	return Sunrise.play(character, { own = mine(character), seated = seated, inCase = inCase })
 end
 
--- Reaper's Eyes: two red slivers of light on the face from when the head starts to turn.
--- On the new kit (stage 4b, Pilot.on.reapersEyes; false = the old build). One sentence: the eyes open red in the dark, a bank of red
--- mist rising round his feet (motif: cold light, smoke). Five moments by the clip (the hand comes away at 1.75 s):
---   gather    0.0 to 1.75 s  the hand over the eyes, nothing yet
---   hit       1.75 s         a white-hot four-point glint on each eye in red (Fresh.glint), a red ring out from the face, a red light
---   body      1.75 s on      a red glow held on each eye, the mist bank round the feet with a dark bank under it
---   break-up  at the end     the glows and the mist are switched off, they thin out by their own lives
---   residue   2 to 3 s after the last of the mist drifting off the floor
 FX.reapersEyes = function(character, preview)
-	local head = character:FindFirstChild("Head")
-	if not head or not head:IsA("BasePart") then
+	if preview then
 		return nothing
 	end
-	local own = mine(character)
-	local fresh = Pilot.on.reapersEyes
-	local ramp = Palette.emote("reapersEyes") :: Palette.Ramp
-	local calm = Motion.isReduced()
-	local parts: { BasePart } = {}
-	local stops: { () -> () } = {}
-	local gone = false
-	-- (when the hand comes away from the eyes)
-	task.delay(1.75, function()
-		if gone or not head.Parent then
-			return
-		end
-		for _, side in ipairs({ -0.2, 0.2 }) do
-			local part = Create("Part", {
-				Name = "EmoteEyes",
-				Size = Vector3.new(0.2, 0.12, 0.06),
-				Color = Color3.fromRGB(255, 25, 25),
-				Material = Enum.Material.Neon,
-				CanCollide = false,
-				CanQuery = false,
-				CanTouch = false,
-				Massless = true,
-				CastShadow = false,
-				CFrame = head.CFrame * CFrame.new(side, 0.12, -head.Size.Z / 2 - 0.03),
-				Parent = character,
-			}) :: BasePart
-			part:SetAttribute("DGEmote", true)
-			Create("WeldConstraint", { Part0 = head, Part1 = part, Parent = part })
-			table.insert(parts, part)
-			-- each eye: a red star flaring open as it lights, a red glow held on it
-			local at = Create("Attachment", { Name = "EmoteEyeGlow", Parent = part })
-			at:SetAttribute("DGEmote", true)
-			if fresh then
-				if side < 0 then
-					-- (one star between the eyes: two would put the effect over its emitter budget. Fourth batch, a second try: the
-					-- recipe's glint (gather, two stars, a halo, a light and its sparks) was six emitters and a light of its own over
-					-- the eyes' lamp and the pulse's light, so the two stars are made here, no gather, no halo (the dark bank at the feet is the dark layer), no light)
-					local between = head.Position + head.CFrame.LookVector * (head.Size.Z / 2 + 0.05)
-					local hot = { ramp[1], ramp[2], ramp[3] }
-					Vfx.Emit.burst(between, {
-						{
-							{
-								tex = "VfxGlint",
-								ramp = hot,
-								size = Vfx.Tex.real("VfxGlint") and { { 0, 2.6 }, { 1, 2.8 } }
-									or { { 0, 0 }, { 0.35, 2.6 }, { 1, 0 } },
-								alpha = { { 0, 0 }, { 0.5, 0.05 }, { 1, 1 } },
-								life = 0.55,
-								rot = { -12, 12 },
-								bright = 2.4,
-								z = 2,
-							},
-							1,
-						},
-						{
-							{
-								tex = "VfxGlint",
-								ramp = hot,
-								size = Vfx.Tex.real("VfxGlint") and { { 0, 1.5 }, { 1, 1.6 } }
-									or { { 0, 0 }, { 0.35, 1.5 }, { 1, 0 } },
-								alpha = { { 0, 0 }, { 0.5, 0.1 }, { 1, 1 } },
-								life = 0.55,
-								rot = { 44, 50 },
-								bright = 2,
-								z = 3,
-							},
-							1,
-						},
-					})
-				end
-			else
-				local flare = Vfx.Emit.make(at, {
-					tex = "VfxFlare",
-					color = BLOOD_HOT,
-					size = { { 0, 0 }, { 0.25, 2.4 }, { 1, 0 } },
-					life = 0.55,
-					rot = { 0, 45 },
-					spin = { 60, 120 },
-					locked = true,
-					bright = 1.5,
-					z = 1,
-				})
-				flare:Emit(1)
-			end
-			if not fresh then
-				-- (the new kit has no plain glow dots on the eyes: the eyes are lit parts, the star and the pulse's light are enough)
-				local _, stopGlow = Vfx.Emit.hold(at, {
-					tex = "VfxGlow",
-					color = BLOOD_HOT,
-					size = 0.9,
-					life = 4,
-					rate = 1 / 3.8,
-					alpha = { { 0, 1 }, { 0.05, 0.25 }, { 0.95, 0.25 }, { 1, 1 } },
-					locked = true,
-					bright = 1.2,
-					z = 0.8,
-				})
-				table.insert(stops, stopGlow)
-			end
-		end
-		if preview then
-			return
-		end
-		Create("PointLight", {
-			Color = Color3.fromRGB(255, 40, 40),
-			Range = 8,
-			Brightness = 4,
-			Parent = parts[1],
-		})
-		-- a red pulse rolling out from the eyes, red smoke rising round the feet, the world going red round him
-		Vfx.Emit.burst(head.Position, {
-			tex = if fresh then "VfxShock" else "VfxRing",
-			color = BLOOD_HOT,
-			size = { { 0, 1 }, { 1, 16 } },
-			alpha = { { 0, 0.1 }, { 0.6, 0.5 }, { 1, 1 } },
-			life = 0.55,
-			light = 0.5,
-			bright = 1.1,
-		}, 1)
-		local root = character:FindFirstChild("HumanoidRootPart")
-		if root and root:IsA("BasePart") then
-			local ground = Vfx.Emit.point(
-				CFrame.new(floorUnder(root.Position, character) + Vector3.new(0, 0.2, 0)),
-				Vector3.new(5, 0.1, 5)
-			)
-			if fresh then
-				-- (a bank of red mist lying round the feet and a dark bank under it. Fourth batch, a second try: Fresh.mist is eight
-				-- emitters with its first fill and its flat bank and motes, which put the eyes over the scene budget on top of the
-				-- aura; these are its two held banks only, the pulse and the stars carry the rest)
-				local shade = Fresh.Small.shadow(ramp)
-				local bank = Fresh.Small.loop(ground, {
-					{
-						tex = "VfxMist",
-						ramp = ramp,
-						size = { { 0, 2.8 }, { 1, 4 } },
-						alpha = { { 0, 1 }, { 0.25, 0.72 }, { 0.75, 0.72 }, { 1, 1 } },
-						life = { 8, 10 },
-						speed = { 0.2, 0.8 },
-						spread = 180,
-						rot = { 0, 360 },
-						rate = 1.4,
-						light = 0.4,
-						lit = 0.4,
-						shape = Enum.ParticleEmitterShape.Box,
-					},
-					{
-						tex = "VfxMist",
-						ramp = shade,
-						size = { { 0, 3.2 }, { 1, 4.6 } },
-						alpha = { { 0, 1 }, { 0.3, 0.82 }, { 0.75, 0.84 }, { 1, 1 } },
-						life = { 10, 12 },
-						speed = { 0.1, 0.5 },
-						spread = 180,
-						rot = { 0, 360 },
-						rate = 0.7,
-						light = 0,
-						lit = 0.1,
-						z = -1,
-						shape = Enum.ParticleEmitterShape.Box,
-					},
-				})
-				table.insert(stops, function()
-					bank.stop()
-					Vfx.Clock.after(12, function()
-						bank.destroy()
-						ground:Destroy()
-					end)
-				end)
-			else
-				local _, stopSmoke = Vfx.Emit.hold(ground, {
-					tex = "VfxSmoke",
-					grid = 8,
-					mode = "OneShot",
-					color = BLOOD,
-					light = 0,
-					lit = 0.3,
-					size = { { 0, 1.2 }, { 1, 3.2 } },
-					alpha = { { 0, 0.6 }, { 0.5, 0.55 }, { 1, 1 } },
-					life = { 1.6, 2.4 },
-					rate = 4,
-					speed = { 0.6, 1.4 },
-					shape = Enum.ParticleEmitterShape.Box,
-					rot = { 0, 360 },
-					spin = { -20, 20 },
-				})
-				table.insert(stops, function()
-					stopSmoke()
-					Vfx.Clock.after(2.6, function()
-						ground:Destroy()
-					end)
-				end)
-			end
-		end
-		if own and not calm then
-			Vfx.Screen.punch(-4, 0.6)
-			Vfx.Screen.shake(0.6, 0.4)
-			LightingController.lean(0.4, BLOOD, 0.15, 0.4)
-		end
-	end)
-	return function()
-		gone = true
-		for _, stop in ipairs(stops) do
-			stop()
-		end
-		for _, part in ipairs(parts) do
-			part:Destroy()
-		end
-		if own then
-			LightingController.unlean(1)
-		end
-	end
+	return Gaze.play(character, { own = mine(character) })
 end
 
--- Just As Planned: an effect of its own (Vfx/Fresh/Planned, plan 03): a chess board under him, red pieces dropping
--- onto it, red threads drawing tight into his fist and every piece toppling at the laugh, each on the clip's beats.
--- At a meeting nothing stands on the floor; in a case it is smaller.
 FX.justAsPlanned = function(character, preview)
 	if preview then
 		return nothing
 	end
-	local inCase = ClientState.isParticipant()
-	return Planned.play(character, {
-		own = mine(character),
-		seated = inCase and EmotePolicy.SEATED_PHASES[ClientState.phase()] == true,
-		inCase = inCase,
-	})
+	local inCase, seated = situation()
+	return Planned.play(character, { own = mine(character), seated = seated, inCase = inCase })
 end
 
--- Final Breakdown: an effect of its own (Vfx/Fresh/Breakdown, plan 03): his shadow lies long across the floor beside him,
--- lunges as he is thrown back (the floor breaks in it, glass flies up) and snaps back into his feet as he folds over.
--- At a meeting nothing lies on the floor; in a case the shadow is shorter.
 FX.finalBreakdown = function(character, preview)
 	if preview then
 		return nothing
 	end
-	local inCase = ClientState.isParticipant()
-	return Breakdown.play(character, {
-		own = mine(character),
-		seated = inCase and EmotePolicy.SEATED_PHASES[ClientState.phase()] == true,
-		inCase = inCase,
-	})
+	local inCase, seated = situation()
+	return Breakdown.play(character, { own = mine(character), seated = seated, inCase = inCase })
 end
 
 return FX

@@ -34,10 +34,12 @@ match = false
 
 [vfx]
 rung = 1
-ideas = ["two red slivers of light on the face"]
+# 2026-12-22 (plan 03): an effect of its own, no aura (Presentation/Vfx/Fresh/Gaze)
+ideas = ["two red eyes burn open in front of any hair at 1.75 s, a ring and a glint from them", "red numbers (digits only, made up) appear round and above his head and count down, then flicker out", "a faint red breath on the floor"]
 
 [camera]
 showpiece = false
+cinematic = "2026-12-22: three shots from in front: a slow push on the hand over the eyes, close on the eyes at the reveal, back and up for the numbers (EmoteMeta)"
 
 [r6]
 notes = "Lobby only (it looks like the Eyes)."

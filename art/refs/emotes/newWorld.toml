@@ -34,10 +34,12 @@ match = false
 
 [vfx]
 rung = 2
-ideas = ["the beam of light from above"]
+# 2026-12-22 (plan 03): an effect of its own, no aura (Presentation/Vfx/Fresh/Sunrise)
+ideas = ["a gold sun rises behind him as the arms open, slow rays fan out from it", "the notebook's pages spiral up round him, then fly into the sun at 3.42 s and burn", "a gold ring across the floor and a pool of gold light in front of him", "he stands as a dark shape against the gold, lit gold at the edges"]
 
 [camera]
 showpiece = false
+cinematic = "2026-12-22: four shots from in front: wide and low on the dawn, from his left as the arms rise, low and close on the flash, wide and still on the silhouette (EmoteMeta)"
 
 [r6]
 notes = "S14 adds its private cutscene (a white flash into the pose)."

@@ -462,6 +462,8 @@ local FIRST_BEAT: { [string]: number } = {
 	jackpotShuffle = 0,
 	animatronicWelcome = 0,
 	justAsPlanned = 4.95, -- the laugh: every piece topples (Vfx/Fresh/Planned)
+	newWorld = 3.42, -- the arms thrown wide: the sun flares and the pages burn in it (Vfx/Fresh/Sunrise)
+	reapersEyes = 1.75, -- the hand comes away: the eyes open (Vfx/Fresh/Gaze)
 	finalBreakdown = 2.25, -- thrown back: the shadow lunges and the floor breaks (Vfx/Fresh/Breakdown)
 }
 

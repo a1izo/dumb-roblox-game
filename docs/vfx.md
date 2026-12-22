@@ -9,7 +9,7 @@ the per-batch numbers and the traps.
 **In one paragraph.** There is a kit (`src/client/Presentation/Vfx/`), a texture and mesh library that comes into the
 place in the Fx props file (ModelsFx, now version 6), a debug booth that plays any one effect alone and an effect report
 that scores it against a bar written as numbers. The new recipes (`Vfx/Fresh/`) sit beside the old ones (`Vfx/Recipes`,
-`Presentation/FxKit`), and one switch per effect (`Vfx/Pilot.luau`, 100 flags: 56 ON, 44 OFF) says which build plays. An
+`Presentation/FxKit`), and one switch per effect (`Vfx/Pilot.luau`, 98 flags: 55 ON, 43 OFF) says which build plays. An
 effect went ON only when its report passed (or got better) and a booth or lobby picture was clearly better than the old;
 everything else stayed OFF and still plays the old way. Nothing was watched in a real match.
 
@@ -115,7 +115,7 @@ texture costs memory on every phone, so textures are reused.
 
 `Pilot.on.<name>`: true plays the new build (Fresh), false plays the old build that is still in the code. The call sites read the
 table, so a before and an after come from the same code with one flag flipped; a script sync (Rojo) picks a change up. There
-are **100 flags: 56 ON, 44 OFF** (2026-12-02: Just As Planned and Final Breakdown have one build each, `Vfx/Fresh/Planned` and `Vfx/Fresh/Breakdown`, and no flag). ON means: the effect report passed or had fewer reasons AND a booth or lobby picture read
+are **98 flags: 55 ON, 43 OFF** (2026-12-22: the four Godhood emotes have one build each and no flag: `Vfx/Fresh/Sunrise`, `Gaze`, `Planned` and `Breakdown`). ON means: the effect report passed or had fewer reasons AND a booth or lobby picture read
 clearly better than the old (the plan's rule: a thing that is not better does not ship). ON does not mean seen in a real
 match, on a phone, on Low graphics or under Reduce motion: none of that was looked at. OFF means built and either not
 seen in any picture or not better; the reason is on the row. The OFF reasons come from the comments in `Pilot.luau` and the
@@ -135,12 +135,8 @@ rollout notes (`vfx-rollout-4a-first-batch` to `4f`, `fx-v6-fire-redo`); a few "
 | `aura3` | ON |  |
 | `aura2` | ON |  |
 
-**Godhood emotes (Controllers/EmoteFx/Godhood)**
-
-| Flag | State | Why (OFF) or note (ON) |
-| --- | --- | --- |
-| `reapersEyes` | OFF | the second try (20 emitters) was not clearly better than the old build (vfx-rollout-4b-fourth-batch) |
-| `newWorld` | ON |  |
+**Godhood emotes (Controllers/EmoteFx/Godhood)**: no flags. Each of the four plays its one build (plan 03, 2026-12): New World
+`Fresh/Sunrise`, Reaper's Eyes `Fresh/Gaze`, Just As Planned `Fresh/Planned`, Final Breakdown `Fresh/Breakdown`.
 
 **Emotes, second batch (EmoteFx/Duos, Strolls, Props)**
 

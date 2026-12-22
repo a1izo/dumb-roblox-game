@@ -850,46 +850,44 @@ return {
 	goalCelebration = { lowBody = true },
 	aceCrouch = { lowBody = true, camera = { move = "high", at = 1.6 } },
 	takeTheL = { lowBody = true },
-	-- New World (the owner's Q23): out of white, the figure resolving close on the bowed head; from the front-left as
-	-- the arms rise, tilting up after them; the flash as they are thrown wide open (spread out as in the anime, the
-	-- user's call of 2026-11-03) and the low hero angle up at him; then wide and low, held still on the silhouette
-	-- against the sky.
+	-- New World (cameras redone 2026-12-02, the owner: they were "random"): four shots, all from in front, each on one beat of the
+	-- gold sunrise behind him. Wide and low on the dawn, the small figure against the first glow; from his left as the arms rise and
+	-- the sun climbs; the flash as they are thrown wide, low and close so the open arms and the whole sun fill the frame; then
+	-- wide and still on the silhouette against the sun, held to the end. No white-out: the opening flash is short and soft.
 	newWorld = {
 		cinematic = true,
 		fx = 4,
 		cinema = {
-			grade = { saturation = -0.25, contrast = 0.22, brightness = 0, tint = { 255, 244, 226 } },
-			vignette = { color = { 0, 0, 0 }, strength = 0.3 },
+			grade = { saturation = 0.06, contrast = 0.14, brightness = 0, tint = { 255, 242, 224 } },
+			vignette = { color = { 0, 0, 0 }, strength = 0.26 },
 			shots = {
 				{
 					at = 0,
-					eye = { 0.5, 0.7, -3.8 },
-					look = { 0, 1.35, 0 },
-					fov = 34,
-					to = { eye = { 0.35, 0.85, -3.1 } },
-					focus = 3,
+					eye = { 1.6, 0.4, -8.4 },
+					look = { 0, 2, 1 },
+					fov = 46,
+					to = { eye = { 1.1, 0.7, -6.6 } },
 				},
 				{
 					at = 2.3,
-					eye = { -2.6, 0.6, -6.4 },
-					look = { 0.2, 0.9, 0 },
-					fov = 46,
-					to = { eye = { -2.2, 0.4, -5.6 }, look = { 0.4, 1.3, 0 } },
+					eye = { -2.8, 0.3, -6.4 },
+					look = { 0.2, 1.9, 0 },
+					fov = 50,
+					to = { eye = { -2.4, 0.4, -5.4 }, look = { 0.2, 2.5, 0 } },
 				},
 				{
 					at = 3.42,
-					eye = { 3.2, -1.1, -4.6 },
-					look = { 0.2, 1.3, 0 },
+					eye = { 0, -1.1, -6.8 },
+					look = { 0, 2.5, 0 },
 					fov = 58,
-					to = { eye = { 2.8, -1.3, -4.1 }, look = { 0.2, 1.5, 0 } },
+					to = { eye = { 0, -0.9, -5.9 } },
 				},
-				{ at = 4.7, glide = 0.8, eye = { -0.6, -1.1, -7.6 }, look = { 0, 1.6, 0 }, fov = 50 },
+				{ at = 4.7, glide = 0.8, eye = { 0, 0.9, -11.5 }, look = { 0, 2.6, 1 }, fov = 48 },
 			},
 			beats = {
-				{ at = 0, kind = "flash", color = { 255, 252, 244 }, strength = 1, seconds = 1.4 },
-				{ at = 3.42, kind = "flash", color = { 255, 252, 240 }, strength = 0.85, seconds = 0.7 },
+				{ at = 0, kind = "flash", color = { 255, 240, 205 }, strength = 0.5, seconds = 0.7 },
+				{ at = 3.42, kind = "flash", color = { 255, 240, 200 }, strength = 0.4, seconds = 0.45 },
 				{ at = 3.42, kind = "shake", strength = 0.08, seconds = 0.3 },
-				{ at = 4.7, kind = "vignette", color = { 0, 0, 0 }, strength = 0.55 },
 			},
 		},
 	},
@@ -934,27 +932,43 @@ return {
 			},
 		},
 	},
-	-- Reaper's Eyes (the owner's Q23): one slow push, unbroken, from the turned-away head to the eyes as the hand is
-	-- drawn off them (the red reveal), ending right on the stare.
+	-- Reaper's Eyes (cameras redone 2026-12-02, the owner: they were "random"): three shots from in front. A slow push on the hand
+	-- over the eyes; a cut to close on the eyes at the reveal (they burn open in front of the hair), held steady; then back and a
+	-- little up so the red numbers round his head are all in the frame. No red veil over the screen.
 	reapersEyes = {
 		cinematic = true,
 		fx = 4,
 		cinema = {
-			grade = { saturation = -0.6, contrast = 0.25, brightness = -0.05, tint = { 222, 226, 240 } },
-			vignette = { color = { 0, 0, 0 }, strength = 0.35 },
+			grade = { saturation = 0, contrast = 0.2, brightness = -0.02, tint = { 232, 230, 240 } },
+			vignette = { color = { 0, 0, 0 }, strength = 0.3 },
 			shots = {
 				{
 					at = 0,
-					eye = { -0.6, 1.42, -7.2 },
-					look = { 0, 1.36, 0 },
-					fov = 40,
-					to = { eye = { 0, 1.45, -2.5 }, look = { 0, 1.42, -0.3 }, fov = 28 },
-					focus = 2,
+					eye = { -1.7, 1.35, -5.6 },
+					look = { 0, 1.4, 0 },
+					fov = 36,
+					to = { eye = { -1, 1.4, -4.3 } },
+					focus = 4,
+				},
+				{
+					at = 1.75,
+					eye = { 0.3, 1.5, -3.2 },
+					look = { 0, 1.5, -0.3 },
+					fov = 28,
+					to = { eye = { 0.15, 1.5, -2.8 } },
+					focus = 3,
+				},
+				{
+					at = 2.5,
+					glide = 0.4,
+					eye = { 0, 2.4, -6.8 },
+					look = { 0, 2.4, 0 },
+					fov = 44,
+					to = { eye = { 0, 2.4, -7.6 } },
 				},
 			},
 			beats = {
-				{ at = 1.75, kind = "still", color = { 163, 25, 47 }, seconds = 0.3 },
-				{ at = 1.75, kind = "vignette", color = { 120, 12, 24 }, strength = 0.4 },
+				{ at = 1.75, kind = "flash", color = { 255, 235, 235 }, strength = 0.35, seconds = 0.25 },
 			},
 		},
 	},
