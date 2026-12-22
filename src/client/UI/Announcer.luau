@@ -1,6 +1,6 @@
 -- Big announcements across the upper middle of the screen (rounds, deaths, votes): the title
--- slams in as Aktura lettering on a bar (red for danger, black otherwise), and the subtitle is cut in
--- beneath it, always clear of the bar. In a case the slam sits under the HUD's phase banner, so the phase,
+-- slams in as Aktura lettering on a bar (red for danger, black otherwise; a title holding a player's name is in the
+-- handwriting instead), and the subtitle is cut in beneath it, always clear of the bar. In a case the slam sits under the HUD's phase banner, so the phase,
 -- clock and place stay readable. While a full-screen overlay is up (the briefing, the results, your own
 -- elimination) the queue waits, and anything older than a few seconds is dropped instead of
 -- shown late.
@@ -57,11 +57,18 @@ local function run()
 			group.Position = if hudBottom
 				then UDim2.new(0.5, 0, 0, math.floor((hudBottom - probe.AbsolutePosition.Y) / scale) + 12)
 				else UDim2.fromScale(0.5, 0.18)
+			-- A title with a player's name is in the handwriting, as the username is written, and shrinks until the
+			-- whole line fits the screen (a username is up to 20 characters; a letter is about 0.56 of the size wide).
+			local size = if Kit.Layout.isPhone() then T.size.display else 72
+			if item.hand then
+				local room = group.AbsoluteSize.X / scale - 80
+				size = math.clamp(math.floor(room / (#item.title * 0.56 + 1.4)), 28, size)
+			end
 			local bannerFrame = Kit.banner({
-				text = Kit.mixedCase(item.title),
-				face = "Title",
+				text = if item.hand then item.title else Kit.mixedCase(item.title),
+				face = if item.hand then "Semi" else "Title",
 				underline = false,
-				size = if Kit.Layout.isPhone() then T.size.display else 72,
+				size = size,
 				tone = tone[1],
 				ink = tone[2],
 				AnchorPoint = Vector2.new(0.5, 0),
@@ -103,8 +110,8 @@ function Announcer.isShowing(): boolean
 	return group ~= nil and group.Visible
 end
 
-function Announcer.show(titleText: string, subtitle: string?, tone: string?)
-	table.insert(queue, { title = titleText, subtitle = subtitle, tone = tone, at = os.clock() })
+function Announcer.show(titleText: string, subtitle: string?, tone: string?, hand: boolean?)
+	table.insert(queue, { title = titleText, subtitle = subtitle, tone = tone, hand = hand == true, at = os.clock() })
 	if #queue > 4 then
 		table.remove(queue, 1)
 	end
@@ -138,7 +145,7 @@ function Announcer.init()
 	glitch = Glitch.attach(group, { loop = false, enter = false })
 	Net.event("Announce").OnClientEvent:Connect(function(payload)
 		if type(payload) == "table" and type(payload.title) == "string" then
-			Announcer.show(payload.title, payload.subtitle, payload.tone)
+			Announcer.show(payload.title, payload.subtitle, payload.tone, payload.hand == true)
 		end
 	end)
 end

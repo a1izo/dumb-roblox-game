@@ -27,7 +27,6 @@ local function summary(overrides)
 		kills = 0,
 		reads = 0,
 		arrests = 0,
-		duties = 0,
 		reports = 0,
 		rigs = 0,
 		xpBefore = 0,

@@ -39,8 +39,8 @@ local function refresh()
 	previous.Visible = following
 	nextButton.Visible = following
 	if following then
-		local alias = FollowCam.alias()
-		followLabel.Text = if alias then "Watching " .. alias else "Nobody left to watch"
+		local name = FollowCam.targetName()
+		followLabel.Text = if name then "Watching " .. name else "Nobody left to watch"
 	else
 		followLabel.Text = "Flying free"
 	end

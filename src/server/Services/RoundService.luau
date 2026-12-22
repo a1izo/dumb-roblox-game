@@ -54,7 +54,6 @@ local DataService = require(script.Parent.DataService)
 local ClipLengths = require(script.Parent.ClipLengths)
 local TaskBarService = require(script.Parent.TaskBarService)
 local VoteService = require(script.Parent.VoteService)
-local WagerService = require(script.Parent.WagerService)
 
 local BriefingRemote = Net.event("Briefing")
 local RevealRemote = Net.event("Reveal")
@@ -288,7 +287,6 @@ local function sendBriefings()
 			length = if hasShot then roleShotLength(ps.role) else nil,
 			at = at,
 			role = ps.role,
-			alias = ps.alias,
 			realName = ps.realName,
 			allies = Match.allies(ps),
 			playerCount = #Match.list,
@@ -366,9 +364,9 @@ end
 -- What the meeting's announcement says about why it was called.
 local function meetingReason(call): string
 	if call.reason == "death" and call.by then
-		return call.by.alias .. " is dead."
+		return call.by.publicName .. " is dead."
 	elseif call.reason == "bell" and call.by then
-		return call.by.alias .. " rang the emergency bell."
+		return call.by.publicName .. " rang the emergency bell."
 	end
 	return "Time to talk."
 end
@@ -458,7 +456,7 @@ local function outroPlan(winner: string)
 	end
 	return {
 		lead = if lead then lead.userId else nil,
-		leadAlias = if lead then lead.alias else nil,
+		leadPublicName = if lead then lead.publicName else nil,
 		centrepiece = if cutLength > 0 then cut else nil,
 		timing = { opening = opening, book = book, ace = ace, hand = half },
 		aceUserId = if ace > 0 and lead then lead.userId else nil,
@@ -482,11 +480,11 @@ local function outroData(winner: string)
 		winner = winner,
 		reason = Match.winReason or "",
 		handUserId = if hand then hand.userId else nil,
-		handAlias = if hand then hand.alias else nil,
+		handPublicName = if hand then hand.publicName else nil,
 		handRealName = if hand then hand.realName else nil,
 		handAlive = hand ~= nil and hand.alive,
 		zeroUserId = if zero then zero.userId else nil,
-		zeroAlias = if zero then zero.alias else nil,
+		zeroPublicName = if zero then zero.publicName else nil,
 		winners = winners,
 		center = meetingCenter(),
 		-- Every name written in the Manual this match (filtered when written), struck once it killed.
@@ -509,7 +507,7 @@ local function startOutro()
 	local plan = outroPlan(Match.winner or "Kira")
 	data.duration = plan.length
 	data.lead = plan.lead
-	data.leadAlias = plan.leadAlias
+	data.leadPublicName = plan.leadPublicName
 	data.centrepiece = plan.centrepiece
 	data.timing = plan.timing
 	data.aceUserId = plan.aceUserId
@@ -530,15 +528,19 @@ function RoundService.debugCue(kind: string, player: Player, target, extra: stri
 	elseif kind == "outro" then
 		Cues.fire("outro", outroData(if extra == "Kira" then "Kira" else "Team"), to)
 	elseif kind == "death" then
-		Cues.fire("death", { userId = target.userId, alias = target.alias, cause = extra or "Heart attack" }, to)
+		Cues.fire(
+			"death",
+			{ userId = target.userId, publicName = target.publicName, cause = extra or "Heart attack" },
+			to
+		)
 	elseif kind == "verdict" then
 		Cues.fire("verdict", {
 			counts = {
-				{ name = target.alias, count = 3, userId = target.userId },
+				{ name = target.publicName, count = 3, userId = target.userId },
 				{ name = "Skip", count = 1 },
 			},
 			removedUserId = target.userId,
-			removedAlias = target.alias,
+			removedPublicName = target.publicName,
 			tie = false,
 			total = 4,
 			climax = VoteService.CLIMAX,
@@ -546,7 +548,7 @@ function RoundService.debugCue(kind: string, player: Player, target, extra: stri
 	elseif kind == "arrest" then
 		Cues.fire("arrest", {
 			userId = target.userId,
-			alias = target.alias,
+			publicName = target.publicName,
 			result = if target.role == "Kira"
 				then "hand"
 				elseif target.role == "Follower" then "cultist"
@@ -626,8 +628,6 @@ local function reveal()
 	local winnerName = if winner == "Team" then Terms.side("Team", "Name") else Terms.role("Kira", "Name")
 	EventLog.add(winnerName .. " wins. " .. reason, "end")
 
-	-- Diavolo guesses are settled first, so their coins are paid with the rest.
-	WagerService.settleCase()
 	local rewards = RewardService.payout(winner)
 	ProgressService.onMatchEnd(rewards)
 	for ps, reward in pairs(rewards) do
@@ -641,8 +641,7 @@ local function reveal()
 		local title = CosmeticsService.titleOf(ps.player)
 		table.insert(roster, {
 			userId = ps.userId,
-			alias = ps.alias,
-			displayName = ps.displayName,
+			publicName = ps.publicName,
 			realName = ps.realName,
 			role = ps.role,
 			status = ps.status,
@@ -730,7 +729,7 @@ local function runMatch(players: { Player })
 	EventLog.add(Terms.f("{n} {agents} were deployed to {map}.", { n = #Match.list, map = map.name }), "start")
 	for _, ps in ipairs(Match.list) do
 		EventLog.add(
-			string.format("%s was %s. Real name: %s.", ps.alias, Terms.role(ps.role, "a"), ps.realName),
+			string.format("%s was %s. Real name: %s.", ps.publicName, Terms.role(ps.role, "a"), ps.realName),
 			"role"
 		)
 	end
@@ -742,7 +741,6 @@ local function runMatch(players: { Player })
 	MeetingService.onMatchStart(map)
 	ChatService.onMatchStart()
 	GhostService.onMatchStart()
-	WagerService.onMatchStart()
 	Mechanics.start(map)
 
 	local starts = MapService.dealSpawns(map, #Match.list, Match.rng)
@@ -816,7 +814,6 @@ local function runMatch(players: { Player })
 					MeetingService.standUp(result.removed)
 				end
 				VoteService.present(result)
-				WagerService.settleVote(if result.removed then result.removed.userId else nil)
 			end, function()
 				ChatService.setMeetingOpen(false)
 			end, { length = if result.removed then nil else 4, uncuttable = true })
@@ -845,7 +842,6 @@ local function cleanup()
 
 	MeetingService.onMatchEnd()
 	GhostService.onMatchEnd()
-	WagerService.onMatchEnd()
 	Mechanics.stop()
 
 	local participants = Match.list
@@ -854,7 +850,6 @@ local function cleanup()
 	for _, ps in ipairs(participants) do
 		local player = ps.player
 		if player.Parent == Players then
-			player:SetAttribute("Alias", nil)
 			player.CameraMaxZoomDistance = LOBBY_ZOOM
 			player.DevEnableMouseLock = true
 			Match.clearPrivate(player)
@@ -881,9 +876,9 @@ function RoundService.init()
 	Players.PlayerRemoving:Connect(function(player)
 		local ps = Match.getLiving(player)
 		if ps then
-			EventLog.add(string.format("%s (%s) left the investigation.", ps.alias, Terms.role(ps.role)), "left")
-			Elimination.eliminate(ps, "left", nil, ps.alias .. " left the investigation.", {})
-			Match.announce(ps.alias .. " left the case", "They disconnected.", "neutral")
+			EventLog.add(string.format("%s (%s) left the investigation.", ps.publicName, Terms.role(ps.role)), "left")
+			Elimination.eliminate(ps, "left", nil, ps.publicName .. " left the investigation.", {})
+			Match.announce(ps.publicName .. " left the case", "They disconnected.", "neutral", true)
 		end
 	end)
 end

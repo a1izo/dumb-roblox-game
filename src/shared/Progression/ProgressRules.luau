@@ -28,11 +28,9 @@ export type Summary = {
 	kills: number,
 	reads: number,
 	arrests: number,
-	duties: number,
 	reports: number,
 	rigs: number,
 	-- (kept in the summary for the stats: no quest reads them any more)
-	wagersWon: number?,
 	haunts: number?,
 	ghost: boolean?,
 	vip: boolean?, -- VIP pays more for the quests this case finishes (Shared/VipBonus)
@@ -182,7 +180,6 @@ function ProgressRules.apply(data: any, summary: Summary, now: number): Result
 	stats.reads += summary.reads
 	stats.correctVotes += summary.correctVotes
 	stats.notesFound += summary.notesFound
-	stats.duties += summary.duties
 	-- (the Ferryman achievements read this since the lost souls went: it was never added up before 2026-11-16)
 	stats.haunts = (stats.haunts or 0) + (summary.haunts or 0)
 	stats.reports += summary.reports

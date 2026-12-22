@@ -27,7 +27,7 @@ function Elimination.eliminate(ps, kind: string, cause: string?, text: string, c
 
 	EliminationRemote:FireAllClients({
 		userId = ps.userId,
-		alias = ps.alias,
+		publicName = ps.publicName,
 		kind = kind,
 		cause = cause,
 		text = text,

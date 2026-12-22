@@ -1,7 +1,7 @@
 -- The briefing: your role's own cutscene (made in Blender, art/scripts/cinema/shots/role_*.py), with you in it and the
 -- allies you know: a voiced role's line typed as it is said (the Operative's scene runs your role card as captions).
 -- Then your role card stays up to read until the investigation begins: who you are, how you win, your first move,
--- your alias, your real name in red, your allies. The briefing lasts the match's longest cutscene and a hold, the same
+-- your real name in red, your allies. The briefing lasts the match's longest cutscene and a hold, the same
 -- for everyone. Without the cutscene the card shows from the start. Everything here can be seen again on the role card
 -- (hold C).
 
@@ -47,19 +47,19 @@ local function alliesText(role: string, allies): string
 	local kira, ace = nil, nil
 	for _, ally in ipairs(allies or {}) do
 		if ally.role == "Kira" then
-			kira = ally.alias
+			kira = ally.publicName
 		elseif ally.role == "L" then
-			ace = ally.alias
+			ace = ally.publicName
 		end
 	end
 	if role == "Kira" then
 		return Terms.f("Your {cultists} know you. You don't know them.")
 	elseif role == "Follower" then
-		return Terms.f("{Hand} is {alias}. They don't know you.", { alias = kira or "unknown" })
+		return Terms.f("{Hand} is {who}. They don't know you.", { who = kira or "unknown" })
 	elseif role == "L" then
 		return Terms.f("Only {butler} knows who you are.")
 	elseif role == "Watari" then
-		return Terms.f("{Zero} is {alias}. They don't know you.", { alias = ace or "unknown" })
+		return Terms.f("{Zero} is {who}. They don't know you.", { who = ace or "unknown" })
 	end
 	return "Trust no one."
 end
@@ -98,7 +98,7 @@ local function mono(text: string, props: { [string]: any }): TextLabel
 	})
 end
 
--- The role poster (concept A): your real name large in the serif, your alias in mono, three short rules
+-- The role poster (concept A): your real name large in the serif, the warning under it, three short rules
 -- numbered in red, and the role itself huge and lowercase across the foot, red for Diavolo's side.
 local function build(payload)
 	Kit.clear(body)
@@ -134,7 +134,7 @@ local function build(payload)
 	task.delay(0.3, function()
 		name:write(0.9)
 	end)
-	mono(string.format("ALIAS %s   NEVER SAY IT", string.upper(tostring(payload.alias))), {
+	mono("NEVER SAY IT", {
 		color = C.bone,
 		Position = UDim2.fromOffset(left, top + if phone then 164 else 200),
 		Parent = holder,
@@ -204,12 +204,10 @@ local function caption(key: string, payload): (() -> ())?
 		})
 	elseif key == "names" then
 		local lines: { any } = {
-			{ text = tostring(payload.alias), head = true, size = 40 },
-			{ text = "YOUR REAL NAME", font = "label", size = "micro", color = C.dim },
 			{ text = tostring(payload.realName), head = true, size = 40, color = C.danger },
 			{ text = alliesText(role, payload.allies), size = "small" },
 		}
-		return Cinema.caption("YOUR ALIAS", lines)
+		return Cinema.caption("YOUR REAL NAME", lines)
 	end
 	return nil
 end

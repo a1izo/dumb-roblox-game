@@ -7,7 +7,7 @@ What it is about: a Bureau agent alone in the locker room before the night's wor
 checks it and puts it on (the badge first, then the cuffs, the earpiece, the tie), and every one makes them a little more
 the Bureau; then they turn and walk out through the door. The one big action: take, check, wear, with weight on every
 item, ending on the walk to the lit doorway. A quiet scene: slow long-lens cameras, no strikes. The captions (YOU ARE /
-YOUR RULES / YOUR ALIAS, the "card" events) sit low left, so the subject lives on the right and high.
+YOUR RULES / YOUR REAL NAME, the "card" events) sit low left, so the subject lives on the right and high.
 
 A  0.0-2.8   Wide and low from the room's corner, behind and to the left, creeping in: the open locker, the still figure
              facing it, hands low. The head lifts to the shelf; the left hand starts up.

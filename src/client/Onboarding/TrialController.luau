@@ -135,9 +135,13 @@ end
 
 -- The stare --------------------------------------------------------------------------------------------------
 
-local function dummy(alias: string): BasePart?
+local function dummy(publicName: string): BasePart?
 	for _, part in ipairs(CollectionService:GetTagged("LDummy")) do
-		if part:IsA("BasePart") and part:GetAttribute("Alias") == alias and part:IsDescendantOf(workspace) then
+		if
+			part:IsA("BasePart")
+			and part:GetAttribute("PublicName") == publicName
+			and part:IsDescendantOf(workspace)
+		then
 			return part
 		end
 	end
@@ -422,9 +426,7 @@ function showStep()
 	end
 	local index = Trial.count(done) + 1
 	cardOpenSince, cardSeconds = nil, 0
-	RoleCard.setPractice(
-		if step.id == "card" then { role = "TaskForce", alias = Trial.ALIAS, realName = Trial.REAL_NAME } else nil
-	)
+	RoleCard.setPractice(if step.id == "card" then { role = "TaskForce", realName = Trial.REAL_NAME } else nil)
 	if step.id == "write" then
 		PracticePanel.prefer(DUMMY, stared)
 	else

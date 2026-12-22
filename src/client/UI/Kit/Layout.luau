@@ -5,7 +5,7 @@
 -- HUD zones inside the safe area:
 --   topCenter     the phase banner and clock
 --   topLeft       objectives
---   bottomLeft    who you are (seal and alias)
+--   bottomLeft    who you are (seal and name)
 --   bottomRight   actions
 --   right         slips (notifications)
 --   bottomCenter  subtitles and announcements

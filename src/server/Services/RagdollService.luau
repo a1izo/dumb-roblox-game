@@ -1,7 +1,7 @@
 -- Bodies. A player who dies first plays their collapse (on every client), then goes limp:
 -- each joint becomes a ball socket with limits. A few seconds later the body is frozen in
 -- place as a lifeless copy at the table and the player respawns. The copies are cleared
--- when free roam starts again, and a card with the alias marks the empty place.
+-- when free roam starts again, and a card with their name marks the empty place.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -83,7 +83,7 @@ function RagdollService.ragdoll(character: Model)
 end
 
 -- Leaves a frozen, lifeless copy of the body where it lies.
-local function freezeCopy(character: Model, alias: string)
+local function freezeCopy(character: Model, publicName: string)
 	local folder = bodiesFolder()
 	if not folder or not character.Parent then
 		return
@@ -95,7 +95,7 @@ local function freezeCopy(character: Model, alias: string)
 	if not copy then
 		return
 	end
-	copy.Name = "Body_" .. alias
+	copy.Name = "Body_" .. publicName
 	for _, item in ipairs(copy:GetDescendants()) do
 		if item:IsA("BasePart") then
 			item.Anchored = true
@@ -128,7 +128,7 @@ end
 -- Plays out a death: the collapse, the ragdoll, then the frozen copy and the respawn.
 -- respawn(player) is called when the player should get a new character. cause picks the
 -- collapse clip (the same one every client plays).
-function RagdollService.collapse(player: Player, alias: string, respawn: (Player) -> (), cause: string?)
+function RagdollService.collapse(player: Player, publicName: string, respawn: (Player) -> (), cause: string?)
 	local character = player.Character
 	if not character then
 		respawn(player)
@@ -164,7 +164,7 @@ function RagdollService.collapse(player: Player, alias: string, respawn: (Player
 		end
 		task.delay(RagdollService.BODY_TIME, function()
 			if character.Parent then
-				freezeCopy(character, alias)
+				freezeCopy(character, publicName)
 			end
 			if player.Parent == Players and player.Character == character then
 				respawn(player)

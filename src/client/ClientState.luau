@@ -178,10 +178,10 @@ function ClientState.living()
 	return result
 end
 
-function ClientState.aliasOf(userId: number): string?
+function ClientState.publicNameOf(userId: number): string?
 	for _, entry in ipairs(ClientState.public.players) do
 		if entry.userId == userId then
-			return entry.alias
+			return entry.publicName
 		end
 	end
 	return nil

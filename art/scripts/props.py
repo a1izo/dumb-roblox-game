@@ -506,7 +506,7 @@ def pen():
 
 @prop("Memorial", pivot="bottom", material="Metal", collide=False, texture=512)
 def memorial():
-    """The card that stands in a dead player's empty place at the war table (Models.memorial writes their alias over
+    """The card that stands in a dead player's empty place at the war table (Models.memorial writes their name over
     the card's top, so the card keeps its place and size): a weighted iron foot in two steps, a turned post with its
     collars, a ledge with rolled ends holding the card, the card edged in a thin mourning border, a black ribbon folded
     across its lower corner, and a white lily laid on the foot."""
@@ -526,11 +526,11 @@ def memorial():
     ]
     for sx in (-1, 1):  # (the ledge's rolled ends)
         parts.append(mk.cylinder("Roll", 0.05, 0.16, (sx * 0.84, -0.01, 2.06), rot=(90, 0, 0), mat=iron, verts=12))
-    # the mourning border, inside the card's own margin (the alias is written within 1.5 by 1.0)
+    # the mourning border, inside the card's own margin (the name is written within 1.5 by 1.0)
     for size, at in (((1.56, 0.012, 0.025), (0, -0.056, 3.15)), ((1.56, 0.012, 0.025), (0, -0.056, 2.09)),
                      ((0.025, 0.012, 1.06), (-0.78, -0.056, 2.62)), ((0.025, 0.012, 1.06), (0.78, -0.056, 2.62))):
         parts.append(mk.box("Border", size, at, mat=black))
-    # the ribbon folded over the lower left corner (clear of the alias, written across the card's top)
+    # the ribbon folded over the lower left corner (clear of the name, written across the card's top)
     parts.append(mk.box("Ribbon", (0.5, 0.014, 0.1), (-0.6, -0.06, 2.24), rot=(0, 45, 0), mat=black))
     parts.append(mk.box("RibbonBack", (0.5, 0.014, 0.1), (-0.6, 0.022, 2.24), rot=(0, 45, 0), mat=black))
     # a white lily laid on the foot: its stem along the step, a leaf, the flower's six petals curled open round gold

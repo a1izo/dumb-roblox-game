@@ -77,6 +77,7 @@ export type CardOptions = {
 	textColor: Color3?,
 	y: number?, -- vertical position, 0..1 (0.72 by default)
 	typewriter: boolean?, -- cut the title in letter by letter after the glitch
+	hand: boolean?, -- the title is a player's name: in the handwriting, as the username is written
 }
 
 local function fadeAway(group: CanvasGroup)
@@ -118,8 +119,8 @@ function Cinema.card(options: CardOptions): () -> ()
 		})
 	end
 	local banner, title = Kit.banner({
-		text = Kit.mixedCase(options.title),
-		face = "Title",
+		text = if options.hand then options.title else Kit.mixedCase(options.title),
+		face = if options.hand then "Semi" else "Title",
 		size = if Kit.Layout.isPhone() then T.size.heading else T.size.display,
 		tone = options.color or C.g0,
 		ink = options.textColor or C.white,

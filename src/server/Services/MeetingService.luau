@@ -149,7 +149,7 @@ function MeetingService.standUp(ps)
 	end
 end
 
--- A card with the alias stands at the place of each player who died.
+-- A card with their name stands at the place of each player who died.
 local function placeMemorials()
 	local map = Match.map
 	if not map or not map.model or #seats == 0 then
@@ -158,7 +158,7 @@ local function placeMemorials()
 	local folder = map.model:FindFirstChild("Memorials") or Create("Folder", { Name = "Memorials", Parent = map.model })
 	for i, ps in ipairs(Match.list) do
 		if ps.status == "dead" and not folder:FindFirstChild(tostring(ps.userId)) then
-			local memorial = Models.memorial(ps.alias)
+			local memorial = Models.memorial(ps.publicName)
 			memorial.Name = tostring(ps.userId)
 			memorial:PivotTo(seatFor(i))
 			memorial.Parent = folder
@@ -177,8 +177,13 @@ function MeetingService.release()
 end
 
 -- What the meeting room's screen says while the meeting runs (why it was called).
+-- (The reason holds a username, up to 20 characters. The screen's redrawn lettering showed only the first line of a
+-- text that needed two, so "is dead." fell off a long name. A fixed size per length keeps the whole line in view,
+-- two lines at the longest: 60 holds 27 characters on one line, 44 holds the longest bell line on two.)
 function MeetingService.setScreen(text: string)
 	if screenLabel then
+		screenLabel.TextScaled = false
+		screenLabel.TextSize = if #text <= 27 then 60 else 44
 		screenLabel.Text = text
 	end
 end
@@ -210,8 +215,8 @@ function MeetingService.ring(ps): boolean
 		return false
 	end
 	ps.bellUsed = true
-	EventLog.add(string.format("%s rang the emergency bell.", ps.alias), "bell")
-	Match.announce(Terms.f("{Meeting} called"), ps.alias .. " rang the emergency bell.", "neutral")
+	EventLog.add(string.format("%s rang the emergency bell.", ps.publicName), "bell")
+	Match.announce(Terms.f("{Meeting} called"), ps.publicName .. " rang the emergency bell.", "neutral")
 	Match.requestMeeting("bell", ps)
 	Match.pushPrivate(ps)
 	return true

@@ -38,7 +38,7 @@ end
 local function playArrest(_ace, suspect, result: string)
 	-- (arrested at the table, they get up out of their chair first)
 	MeetingService.standUp(suspect)
-	Cues.fire("arrest", { userId = suspect.userId, alias = suspect.alias, result = result }, { hold = 4 })
+	Cues.fire("arrest", { userId = suspect.userId, publicName = suspect.publicName, result = result }, { hold = 4 })
 end
 
 -- Why this player cannot arrest right now (nil: they can).
@@ -66,17 +66,17 @@ function ArrestService.arrest(ace, suspect, force: boolean?): boolean
 	if ace.fakeAce then
 		-- A Coven player wearing the title: nothing happens, and now everyone knows.
 		EventLog.add(
-			Terms.f("{alias} tried to arrest {suspect} with a fake title.", {
-				alias = ace.alias,
-				suspect = suspect.alias,
+			Terms.f("{who} tried to arrest {suspect} with a fake title.", {
+				who = ace.publicName,
+				suspect = suspect.publicName,
 			}),
 			"arrest"
 		)
 		Match.announce(
 			Terms.f("A fake {zero}!"),
-			Terms.f("{alias}'s arrest on {suspect} failed.", {
-				alias = ace.alias,
-				suspect = suspect.alias,
+			Terms.f("{who}'s arrest on {suspect} failed.", {
+				who = ace.publicName,
+				suspect = suspect.publicName,
 			}),
 			"danger"
 		)
@@ -86,22 +86,22 @@ function ArrestService.arrest(ace, suspect, force: boolean?): boolean
 	playArrest(ace, suspect, result)
 	if result == "innocent" then
 		EventLog.add(
-			Terms.f("{Zero} ({alias}) arrested innocent {suspect} and died.", {
-				alias = ace.alias,
-				suspect = suspect.alias,
+			Terms.f("{Zero} ({who}) arrested innocent {suspect} and died.", {
+				who = ace.publicName,
+				suspect = suspect.publicName,
 			}),
 			"arrest"
 		)
 		Match.announce(
-			Terms.f("{alias} was {zero}", { alias = ace.alias }),
-			Terms.f("{suspect} was innocent. {Zero} paid with their life.", { suspect = suspect.alias }),
+			Terms.f("{who} was {zero}", { who = ace.publicName }),
+			Terms.f("{suspect} was innocent. {Zero} paid with their life.", { suspect = suspect.publicName }),
 			"kira"
 		)
 		Elimination.eliminate(
 			ace,
 			"dead",
 			"False arrest",
-			Terms.f("{alias} ({zero}) died after arresting an innocent player.", { alias = ace.alias }),
+			Terms.f("{who} ({zero}) died after arresting an innocent player.", { who = ace.publicName }),
 			{}
 		)
 		return true
@@ -110,25 +110,25 @@ function ArrestService.arrest(ace, suspect, force: boolean?): boolean
 		ace.stats.arrestedKira = true
 	end
 	EventLog.add(
-		Terms.f("{Zero} ({alias}) arrested {suspect}, who was {role}.", {
-			alias = ace.alias,
-			suspect = suspect.alias,
+		Terms.f("{Zero} ({who}) arrested {suspect}, who was {role}.", {
+			who = ace.publicName,
+			suspect = suspect.publicName,
 			role = Terms.role(suspect.role, "a"),
 		}),
 		"arrest"
 	)
 	Match.announce(
-		Terms.f("{alias} was {zero}: {suspect} arrested", { alias = ace.alias, suspect = suspect.alias }),
+		Terms.f("{who} was {zero}: {suspect} arrested", { who = ace.publicName, suspect = suspect.publicName }),
 		if result == "hand"
-			then Terms.f("{suspect} was {HAND}!", { suspect = suspect.alias })
-			else Terms.f("{suspect} was a {cultist}.", { suspect = suspect.alias }),
+			then Terms.f("{suspect} was {HAND}!", { suspect = suspect.publicName })
+			else Terms.f("{suspect} was a {cultist}.", { suspect = suspect.publicName }),
 		"team"
 	)
 	Elimination.eliminate(
 		suspect,
 		"arrested",
 		nil,
-		Terms.f("{suspect} was arrested by {zero}.", { suspect = suspect.alias }),
+		Terms.f("{suspect} was arrested by {zero}.", { suspect = suspect.publicName }),
 		{}
 	)
 	return true
@@ -157,11 +157,11 @@ end
 
 -- Succession ---------------------------------------------------------------------------------
 
-local function candidates(butler): { { userId: number, alias: string } }
+local function candidates(butler): { { userId: number, publicName: string } }
 	local list = {}
 	for _, ps in ipairs(Match.living()) do
 		if ps ~= butler then
-			table.insert(list, { userId = ps.userId, alias = ps.alias })
+			table.insert(list, { userId = ps.userId, publicName = ps.publicName })
 		end
 	end
 	return list
@@ -193,9 +193,9 @@ function ArrestService.appoint(butler, chosen)
 		Match.notify(chosen.player, Terms.f("You are the new {zero}. You have one arrest."), "good")
 	end
 	EventLog.add(
-		Terms.f("{Butler} ({butler}) named {alias} the next {zero}{fake}.", {
-			butler = butler.alias,
-			alias = chosen.alias,
+		Terms.f("{Butler} ({butler}) named {who} the next {zero}{fake}.", {
+			butler = butler.publicName,
+			who = chosen.publicName,
 			fake = if chosen.fakeAce then Terms.f(" (fake)") else "",
 		}),
 		"succession"
@@ -272,7 +272,7 @@ end
 function ArrestService.debugServe(suspect)
 	local ace = Match.ace()
 	if not ace or ace == suspect then
-		ace = { alias = "Ace", stats = {}, player = suspect.player, isAce = true, fakeAce = false }
+		ace = { publicName = "Ace", stats = {}, player = suspect.player, isAce = true, fakeAce = false }
 	end
 	ArrestService.arrest(ace, suspect, true)
 end

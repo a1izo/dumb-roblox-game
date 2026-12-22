@@ -24,7 +24,7 @@ local T = Kit.Tokens
 
 local PracticePanel = {}
 
-type Dummy = { part: BasePart, model: Model, alias: string, name: string, first: string, last: string }
+type Dummy = { part: BasePart, model: Model, publicName: string, name: string, first: string, last: string }
 
 -- The arrest drill's notes: where each dummy was (one each, so the clue points at one).
 local PLACES = { "the archive", "the courtyard", "the bell tower", "the library", "the chapel" }
@@ -41,13 +41,13 @@ local function dummies(): { Dummy }
 	local list = {}
 	for _, part in ipairs(CollectionService:GetTagged("LDummy")) do
 		local name = part:GetAttribute("PracticeName")
-		local alias = part:GetAttribute("Alias")
+		local publicName = part:GetAttribute("PublicName")
 		if part:IsA("BasePart") and part.Parent and part.Parent:IsA("Model") and type(name) == "string" then
 			local first, last = string.match(name, "^(%S+)%s+(%S+)$")
 			table.insert(list, {
 				part = part,
 				model = part.Parent :: Model,
-				alias = tostring(alias),
+				publicName = tostring(publicName),
 				name = name,
 				first = first or name,
 				last = last or "",
@@ -55,7 +55,7 @@ local function dummies(): { Dummy }
 		end
 	end
 	table.sort(list, function(a, b)
-		return a.alias < b.alias
+		return a.publicName < b.publicName
 	end)
 	return list
 end
@@ -122,7 +122,7 @@ local function grimoireDrill()
 	local target = list[math.random(1, #list)]
 	local trial = false
 	for _, entry in ipairs(list) do
-		if entry.alias == preferred then
+		if entry.publicName == preferred then
 			target = entry
 			trial = true
 		end
@@ -131,7 +131,7 @@ local function grimoireDrill()
 	if trial and not preferredKnown then
 		-- The Trial's turn to stare comes first: no name to write yet.
 		Kit.label({
-			Text = string.format("You don't know %s's real name yet. Stare at it first.", target.alias),
+			Text = string.format("You don't know %s's real name yet. Stare at it first.", target.publicName),
 			LayoutOrder = 1,
 			Parent = body,
 		})
@@ -150,8 +150,8 @@ local function grimoireDrill()
 	end
 	Kit.label({
 		Text = Terms.f(
-			if trial then "{alias}'s real name is {name}. Write it in full." else "Write {alias}'s real name: {name}.",
-			{ alias = target.alias, name = string.upper(target.name) }
+			if trial then "{who}'s real name is {name}. Write it in full." else "Write {who}'s real name: {name}.",
+			{ who = target.publicName, name = string.upper(target.name) }
 		),
 		LayoutOrder = 1,
 		Parent = body,
@@ -200,8 +200,8 @@ local function warrantDrill()
 	end
 	local where, notes = {}, {}
 	for index, entry in ipairs(list) do
-		where[entry.alias] = places[(index - 1) % #places + 1]
-		table.insert(notes, string.format("%s:  %s", entry.alias, where[entry.alias]))
+		where[entry.publicName] = places[(index - 1) % #places + 1]
+		table.insert(notes, string.format("%s:  %s", entry.publicName, where[entry.publicName]))
 	end
 	Kit.label({
 		Text = Terms.f("You are {zero}. Point at your suspect."),
@@ -215,7 +215,7 @@ local function warrantDrill()
 		Parent = body,
 	})
 	Kit.label({
-		Text = string.format("Clue: someone in %s was staring at the victim with red eyes.", where[target.alias]),
+		Text = string.format("Clue: someone in %s was staring at the victim with red eyes.", where[target.publicName]),
 		font = "bodyBold",
 		color = C.candle,
 		LayoutOrder = 3,
@@ -223,7 +223,7 @@ local function warrantDrill()
 	})
 	local options = {}
 	for _, entry in ipairs(list) do
-		table.insert(options, { id = entry.alias, text = entry.alias })
+		table.insert(options, { id = entry.publicName, text = entry.publicName })
 	end
 	local picked: string? = nil
 	local grid = Kit.frame({
@@ -250,7 +250,7 @@ local function warrantDrill()
 		if result then
 			result:Destroy()
 		end
-		if picked ~= target.alias then
+		if picked ~= target.publicName then
 			result = feedback(Terms.f("Wrong suspect. In a real match, {zero} would die."))
 		else
 			-- Arrested: the puppet is yanked upright on its strings.
@@ -324,10 +324,10 @@ end
 
 local DRILLS = { grimoire = grimoireDrill, warrant = warrantDrill, eyes = eyesDrill }
 
--- The Manual drill uses this dummy (its alias, "Dummy B") until set back to nil (the Trial points at one).
+-- The Manual drill uses this dummy (its shown name, "Dummy B") until set back to nil (the Trial points at one).
 -- known: its real name was learned by staring; until then the drill sends the player to stare first.
-function PracticePanel.prefer(alias: string?, known: boolean?)
-	preferred = alias
+function PracticePanel.prefer(publicName: string?, known: boolean?)
+	preferred = publicName
 	preferredKnown = known == true
 end
 

@@ -20,6 +20,7 @@ local Create = require(Shared:WaitForChild("Create"))
 local ManualBook = require(Shared:WaitForChild("ManualBook"))
 local ModelLibrary = require(Shared:WaitForChild("ModelLibrary"))
 local Models = require(Shared:WaitForChild("Models"))
+local NameUtil = require(Shared:WaitForChild("NameUtil"))
 local Venues = require(Shared:WaitForChild("Venues"))
 local WinCuts = require(Shared:WaitForChild("Cinema"):WaitForChild("WinCuts")) :: any
 local DeathCuts = require(Shared:WaitForChild("Cinema"):WaitForChild("DeathCuts")) :: any
@@ -29,6 +30,7 @@ local SceneDeaths = require(script.Parent:WaitForChild("SceneDeaths"))
 local Life = require(script.Parent.Parent.Anim.Life)
 local PoseController = require(script.Parent.Parent.Anim.PoseController)
 local Sfx = require(script.Parent.Parent.Audio.Sfx)
+local ClientState = require(script.Parent.Parent.ClientState)
 local EmoteController = require(script.Parent.Parent.Controllers.EmoteController)
 local BookStage = require(script.Parent.BookStage)
 local CameraDirector = require(script.Parent.CameraDirector)
@@ -1654,7 +1656,9 @@ function WinCinema.play(name: string, options: Options?): () -> ()
 			r.star = star
 			r.token = token
 			local who = if opts.userId then Players:GetPlayerByUserId(opts.userId) else nil
-			r.starName = if who then who.DisplayName else "Unknown"
+			-- (the case's own list first: it names the test bots too)
+			r.starName = (if opts.userId then ClientState.publicNameOf(opts.userId) else nil)
+				or (if who then NameUtil.publicName(who) else "Unknown")
 			-- (a death scene's clip starts later, `clipAt`: until then the star stands in its first frame)
 			local clipAt = cut.clipAt or 0
 			local elapsed = math.max(0, workspace:GetServerTimeNow() - zero)
@@ -1859,7 +1863,7 @@ function WinCinema.preview(name: string, onEnd: (() -> ())?): boolean
 			stopper = SceneDeaths.play(scene, {
 				victim = me.UserId,
 				saluter = saluter,
-				named = me.DisplayName,
+				named = NameUtil.publicName(me),
 				wait = false,
 				glideBack = true,
 				onEnd = function()
@@ -1902,7 +1906,7 @@ function WinCinema.preview(name: string, onEnd: (() -> ())?): boolean
 	end
 	local first = WinCinema.play(name, {
 		userId = if grave then WinCinema.saluter() else me.UserId,
-		named = if grave then me.DisplayName else nil,
+		named = if grave then NameUtil.publicName(me) else nil,
 		wait = false,
 		glideBack = after == nil,
 		onEnd = function()
@@ -1912,7 +1916,7 @@ function WinCinema.preview(name: string, onEnd: (() -> ())?): boolean
 			end
 			current = WinCinema.play(after :: string, {
 				userId = saluter,
-				named = me.DisplayName,
+				named = NameUtil.publicName(me),
 				wait = false,
 				glideBack = true,
 				onEnd = finished,

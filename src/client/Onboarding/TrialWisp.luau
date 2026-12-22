@@ -1,5 +1,5 @@
 -- The Trial's wisp, on this client only: a warm amber soul-flame you follow to where the next step is done.
--- It is built to be seen and never mistaken for the pale blue lost souls a Deathsinger gathers:
+-- It is built to be seen:
 --   * a white-hot heart in a flickering flame, two motes circling it, a thread of smoke off its tip, sparks, a
 --     wake of light behind it, a lamp, and a glow that shows through walls once you are far from it;
 --   * it walks the real way there (PathfindingService, round walls and across bridges), a little ahead of

@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local NameUtil = require(Shared:WaitForChild("NameUtil"))
 local Net = require(Shared:WaitForChild("Net"))
 local Signal = require(Shared:WaitForChild("Signal"))
 
@@ -72,8 +73,8 @@ local function newState(player: Player)
 	return {
 		player = player,
 		userId = player.UserId,
-		displayName = player.DisplayName,
-		alias = "",
+		-- The name everyone sees; the secret one is first, last and realName.
+		publicName = NameUtil.publicName(player),
 		role = "TaskForce",
 		first = "",
 		last = "",
@@ -111,12 +112,9 @@ local function newState(player: Player)
 			correctVotes = 0,
 			kills = 0,
 			reads = 0,
-			duties = 0,
 			-- Votes cast in meetings (the stat key is older than the meaning).
 			reports = 0,
-			-- A Deathsinger's: Death's wager winnings and wins, lobby haunts.
-			wagerCoins = 0,
-			wagersWon = 0,
+			-- A Deathsinger's haunts.
 			haunts = 0,
 			arrestedKira = false,
 		},
@@ -365,23 +363,6 @@ function Match.canSee(ps, point: Vector3, range: number, target: Instance?): boo
 	return Match.hasLineOfSight(eye, point, target)
 end
 
-function Match.nearestArea(position: Vector3): string
-	local map = Match.map
-	if not map or not map.areas then
-		return "an unknown spot"
-	end
-	local best = "the map"
-	local bestDistance = math.huge
-	for _, area in ipairs(map.areas) do
-		local distance = (area.position - position).Magnitude
-		if distance < bestDistance then
-			best = area.name
-			bestDistance = distance
-		end
-	end
-	return best
-end
-
 -- Winning -------------------------------------------------------------------
 
 function Match.declareWinner(side: string, reason: string)
@@ -399,7 +380,7 @@ function Match.publicState()
 	for _, ps in ipairs(Match.list) do
 		table.insert(players, {
 			userId = ps.userId,
-			alias = ps.alias,
+			publicName = ps.publicName,
 			alive = ps.alive,
 			status = ps.status,
 			cause = ps.cause,
@@ -437,7 +418,7 @@ local function allyList(ps)
 			if visible then
 				table.insert(allies, {
 					userId = other.userId,
-					alias = other.alias,
+					publicName = other.publicName,
 					-- The Butler sees the title, never the side (a fake Ace shows as Ace too).
 					role = if ps.role == "Watari" then "L" else other.role,
 					alive = other.alive,
@@ -460,7 +441,6 @@ function Match.privateState(ps)
 		inMatch = true,
 		alive = ps.alive,
 		role = ps.role,
-		alias = ps.alias,
 		realName = ps.realName,
 		allies = allyList(ps),
 		carrying = if ps.carrying then ps.carrying.kind else nil,
@@ -481,14 +461,14 @@ function Match.privateState(ps)
 			if other then
 				table.insert(learned, {
 					userId = other.userId,
-					alias = other.alias,
+					publicName = other.publicName,
 					realName = other.realName,
 					alive = other.alive,
 				})
 			end
 		end
 		table.sort(learned, function(a, b)
-			return a.alias < b.alias
+			return string.lower(a.publicName) < string.lower(b.publicName)
 		end)
 		payload.learned = learned
 	end
@@ -543,9 +523,15 @@ function Match.notify(player: Player, text: string, kind: string?)
 	end
 end
 
--- tone: "neutral", "danger", "team" or "kira"
-function Match.announce(title: string, subtitle: string?, tone: string?)
-	AnnounceRemote:FireAllClients({ title = title, subtitle = subtitle or "", tone = tone or "neutral" })
+-- tone: "neutral", "danger", "team" or "kira". hand: the title holds a player's name, set in the handwriting as the
+-- username is written (the gothic lettering of the other banners is hard to read on one: an x looks like an r).
+function Match.announce(title: string, subtitle: string?, tone: string?, hand: boolean?)
+	AnnounceRemote:FireAllClients({
+		title = title,
+		subtitle = subtitle or "",
+		tone = tone or "neutral",
+		hand = hand == true,
+	})
 end
 
 return Match

@@ -44,7 +44,7 @@ local function rebuild()
 		if entry.userId ~= LocalPlayer.UserId then
 			table.insert(options, {
 				id = entry.userId,
-				text = entry.alias,
+				text = entry.publicName,
 				sub = if voted[entry.userId] then "voted" else nil,
 			})
 		end

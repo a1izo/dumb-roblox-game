@@ -1,8 +1,8 @@
 --!strict
--- The tag over every player's head (your own only in the lobby): their alias (outside a match, their display
+-- The tag over every player's head (your own only in the lobby): their username in a case (outside one, their display
 -- name), in the Notch style, hidden behind walls like Roblox's own. The server turns Roblox's default tag off for every
 -- character; this draws the replacement. It is exactly the information the default tag carried: whatever
--- the server put in Humanoid.DisplayName (the alias in a match, never the account name).
+-- the server put in Humanoid.DisplayName (NameUtil.publicName in a case).
 --
 -- A tag is hidden while the character carries the `NameHidden` attribute (ghosts, spectators and bodies, set by
 -- the server) and during cutscenes (the Stage hides every BillboardGui inside the characters it uses).
@@ -77,7 +77,7 @@ local function build(character: Model, player: Player)
 	line.ZIndex = 2
 	line.Parent = plate
 	local label = Instance.new("TextLabel")
-	label.Name = "Alias"
+	label.Name = "NameText"
 	label.BackgroundTransparency = 1
 	label.AutomaticSize = Enum.AutomaticSize.X
 	label.Size = UDim2.fromOffset(0, 28)

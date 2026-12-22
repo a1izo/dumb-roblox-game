@@ -30,15 +30,6 @@ local function now(): number
 	return workspace:GetServerTimeNow()
 end
 
-local function aliasOf(userId: number): string
-	for _, entry in ipairs(ClientState.public.players or {}) do
-		if entry.userId == userId then
-			return tostring(entry.alias)
-		end
-	end
-	return "?"
-end
-
 -- Drops the book from high above onto `landing` over `seconds`, spinning as it falls.
 local function dropBook(book: Model, landing: CFrame, seconds: number, onLand: () -> ())
 	local roof = ShotSolver.ceiling(landing.Position + Vector3.new(0, 1, 0), 60)
@@ -171,9 +162,9 @@ return function(cue)
 			if where ~= "" then
 				line = line .. ", " .. where
 			end
-			-- (the alias in the heading face, what they are doing under it)
+			-- (the name in the heading face, what they are doing under it)
 			local hideCaption = Cinema.caption("", {
-				{ text = aliasOf(role.userId), head = true, size = 48 },
+				{ text = ClientState.publicNameOf(role.userId) or "?", head = true, size = 48 },
 				{ text = line, font = "label", size = "lead" },
 			})
 			table.insert(cleanup, hideCaption)
