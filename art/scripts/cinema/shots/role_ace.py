@@ -522,9 +522,12 @@ framing.dolly(shot, 16.4, LENGTH, (AX + 0.9, 5.0, -7.0), (AX + 0.7, 4.95, -6.8),
 # The light: the screens' cold glow is the only light (the set's own); a flickering key on his face from the screens, a cold
 # rim from behind him, and a warm spill through the pantry door from the moment the Butler is there to be seen.
 HEAD = world((0.0, 3.0, -0.3))
-shot.grade = (0.22, -0.18, -0.02, (212, 228, 255))
-shot.light("spot", (AX - 1.6, 8.0, ACE[1] - 5.6), HEAD, color=(150, 200, 255), brightness=2.2, range=14, angle=60, flicker=0.3)
-shot.light("spot", (AX + 3.0, 7.5, ACE[1] + 4.2), HEAD, color=(130, 175, 255), brightness=2.4, range=15, angle=55)
+shot.grade = (0.14, -0.16, -0.01, (212, 228, 255))
+shot.light("spot", (AX - 1.6, 8.0, ACE[1] - 5.6), HEAD, color=(150, 200, 255), brightness=3.4, range=16, angle=66, flicker=0.3)
+# (his suit is black: without a strong light from behind on both shoulders it is a hole in the dark, seen 2026-12-22)
+BODY = world((0.0, 1.6, 0.0))
+shot.light("spot", (AX + 3.0, 7.5, ACE[1] + 4.2), BODY, color=(130, 175, 255), brightness=6.0, range=17, angle=62, shadows=False)
+shot.light("spot", (AX - 3.6, 6.2, ACE[1] + 3.6), BODY, color=(150, 190, 255), brightness=4.0, range=15, angle=60, shadows=False)
 shot.light("point", (AX + 8.6, 5.0, 0.0), color=(255, 196, 130), brightness=1.6, range=11, shadows=False, show=(WALK_T0 - 0.3, LENGTH))
 shot.light("point", (AX - 7.0, 5.4, ACE[1] - 1.0), color=(160, 195, 255), brightness=1.1, range=10, shadows=False, show=(TURN - 0.1, LENGTH))  # (the face turned to the lens is never the darkest thing in the frame)
 
