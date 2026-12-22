@@ -11,6 +11,7 @@ local Terms = require(Shared:WaitForChild("Terms"))
 local Kit = require(script.Parent.Parent.Parent.UI.Kit)
 local Mixer = require(script.Parent.Parent.Parent.Audio.Mixer)
 local ClientState = require(script.Parent.Parent.Parent.ClientState)
+local LightingController = require(script.Parent.Parent.Parent.World.LightingController)
 local Cinema = require(script.Parent.Parent.Cinema)
 local CueRouter = require(script.Parent.Parent.CueRouter)
 local ShotPlayer = require(script.Parent.Parent.ShotPlayer)
@@ -28,6 +29,11 @@ return function(cue)
 	broken = false
 	local phase = ClientState.phase()
 	Mixer.duck("eyes", true)
+	-- (the shrine in its own dark, not in the light of the map they stand on: changed behind the scene's black opening)
+	task.spawn(function()
+		Cinema.waitUntil(cue.at - 1)
+		LightingController.hold("RoomScene")
+	end)
 	ShotPlayer.play("EyesDeal", {
 		at = cue.at,
 		cast = { self = LocalPlayer.UserId },
@@ -49,5 +55,6 @@ return function(cue)
 			})
 		end,
 	})
+	LightingController.hold(nil)
 	Mixer.duck("eyes", false)
 end
