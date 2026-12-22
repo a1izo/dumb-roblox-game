@@ -231,8 +231,11 @@ def science_rooms(s, g):
     s.prop("Plant", 50.8, 40.0, 0)
     # (The hall is lit by the lab through its glass and by the exit sign: of its four fittings one in four stays lit, the one
     # over the stair end past the lab's glass, the others dead on the pattern. Graphics plan phase 11 step 2.)
+    # (2026-12-22, plan 15: with the darker floor one was too dark, the owner: "add light". Every other one is lit, the new
+    # one dimmer.)
     for z in (48.0, 66.0, 84.0, 100.0):
-        fit.panel(s, 58.0, z, C, color=fit.COOL, brightness=0.75, range_=18, rot=90, on=z == 84.0, shadows=z == 84.0)
+        fit.panel(s, 58.0, z, C, color=fit.COOL, brightness=0.75 if z == 84.0 else 0.5, range_=18, rot=90, on=z in (48.0, 84.0),
+                  shadows=z == 84.0)
     fit.plaque(s, 67.7, 10.2, 46.0, 90, 5.8, 0.9, "法医学教室  FORENSIC MEDICINE", (240, 236, 226), (26, 40, 60))
     # The way out at the hall's far end: a green exit sign on the blank wall beside the door (2026-11-26, the owner's
     # corridor picture: the hall is dark and its end is coloured by one small sign; graphics plan phase 11 step 3).

@@ -199,8 +199,8 @@ def exam_hall(s):
                    (110, 24, 28))
     for x in (-45.0, -20.0, 5.0):
         for z in (-97.0, -86.0):
-            kit.pendant(s, x, H, z, drop=6.0, shade="Brass", color=fit.WARM, range_=34, brightness=1.4, wide=1.6)
-    fit.downlight(s, -20.0, -104.8, H, range_=22, brightness=1.0, angle=60)
+            kit.pendant(s, x, H, z, drop=6.0, shade="Brass", color=fit.WARM, range_=36, brightness=2.1, wide=1.6)
+    fit.downlight(s, -20.0, -104.8, H, range_=24, brightness=1.6, angle=60)
     s.sound("clockTick", (-20.0, 16.0, -107.0), 40.0, 0.3)
 
 

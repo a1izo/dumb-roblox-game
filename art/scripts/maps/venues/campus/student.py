@@ -152,7 +152,8 @@ def locker_room(s):
     s.station("Fingerprint", "Club Locker Prints", -99.0, 106.3, 0, prop="StationPrintKit", spare=True)
     # (One key over the bench and a dead fitting on the pattern: a small room has one light, graphics plan phase 11 step 1.)
     for z in (84.0, 98.0):
-        fit.room_tube(s, -99.0, C, z, length=6.0, rot=90, range_=16, brightness=0.6, on=z == 84.0, shadows=z == 84.0)
+        fit.room_tube(s, -99.0, C, z, length=6.0, rot=90, range_=16, brightness=0.6 if z == 84.0 else 0.4,
+                      shadows=z == 84.0)  # (both lit since 2026-12-22, the far one dimmer: "add light")
     fit.plaque(s, -99.0, 10.2, 76.7, 0, 4.4, 0.8, "更衣室  LOCKERS")
 
 
