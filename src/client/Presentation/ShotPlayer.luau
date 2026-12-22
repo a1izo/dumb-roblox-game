@@ -39,6 +39,9 @@ local Stage = require(script.Parent.Stage)
 local Vfx = require(script.Parent.Vfx)
 local Motion = require(script.Parent.Parent.UI.Core.Motion)
 
+-- A shot this many studs from the camera is lit ahead when it is known at least this many seconds early.
+local WARM_FAR, WARM_FROM = 400, 0.5
+
 local ShotPlayer = {}
 
 export type Options = {
@@ -523,9 +526,23 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 	end
 
 	-- Wait for the start (a cue arrives a little early).
+	-- (a far-off set is lit while we wait, behind black: CameraDirector.warm)
 	local wait = startClock - os.clock()
 	if wait > 0 then
-		task.wait(wait)
+		local view = workspace.CurrentCamera
+		local opening = camFrames[1].Position
+		if wait > WARM_FROM and view and (view.CFrame.Position - opening).Magnitude > WARM_FAR then
+			local uncover = Cinema.black()
+			local cool = CameraDirector.warm(opening)
+			task.wait(wait)
+			-- (let go once the shot has the camera and has drawn its first frame)
+			task.delay(0.05, function()
+				cool()
+				uncover()
+			end)
+		else
+			task.wait(wait)
+		end
 	end
 
 	local stage = Stage.new()

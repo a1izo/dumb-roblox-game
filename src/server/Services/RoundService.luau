@@ -273,11 +273,11 @@ local function briefingLength(): number?
 	if longest <= 0 or Match.phaseLength("Briefing") <= 0 then
 		return nil
 	end
-	return longest + Config.BRIEFING_HOLD
+	return Config.SCENE_LEAD + longest + Config.BRIEFING_HOLD
 end
 
 local function sendBriefings()
-	local at = workspace:GetServerTimeNow() + 0.4
+	local at = workspace:GetServerTimeNow() + Config.SCENE_LEAD
 	for _, ps in ipairs(Match.list) do
 		local shotName = ROLE_SHOTS[ps.role]
 		local hasShot = shotData(shotName) ~= nil
@@ -585,6 +585,8 @@ function RoundService.debugCue(kind: string, player: Player, target, extra: stri
 				cast[slot] = table.remove(others, 1) :: number
 			end
 		end
+		-- (as early as the real ones are announced, so its set is lit when it opens)
+		to.lead = Config.SCENE_LEAD
 		Cues.fire("shot", { shot = extra, cast = cast }, to)
 	else
 		return "Unknown cutscene " .. kind

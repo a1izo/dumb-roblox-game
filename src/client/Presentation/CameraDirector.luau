@@ -24,34 +24,9 @@ local function camera(): Camera
 	return workspace.CurrentCamera
 end
 
--- The engine draws lamps round Camera.Focus, not round the lens, and a scripted camera leaves the focus where the player
--- stands: a cutscene on a far-off set (the role scenes', the wins', the deaths' rooms) was drawn black (found 2026-12-22).
--- So while a cutscene holds the camera its focus rides just in front of the lens.
-local FOCUS_STEP = "DGCutsceneFocus"
-local AHEAD = CFrame.new(0, 0, -6)
-local focusing = false
-
-local function focus(on: boolean)
-	if on == focusing then
-		return
-	end
-	focusing = on
-	if on then
-		RunService:BindToRenderStep(FOCUS_STEP, Enum.RenderPriority.Last.Value + 1, function()
-			local cam = camera()
-			if cam then
-				cam.Focus = cam.CFrame * AHEAD
-			end
-		end)
-	else
-		RunService:UnbindFromRenderStep(FOCUS_STEP)
-	end
-end
-
 local function restore()
 	local state = saved
 	saved = nil
-	focus(false)
 	if tween then
 		tween:Cancel()
 		tween = nil
@@ -70,6 +45,30 @@ local function restore()
 	cam.FieldOfView = state.fov
 end
 
+-- The engine lights only what is round Camera.Focus, and builds that light again when the focus jumps far: about 68 frames of
+-- a pitch black picture (1.1 s at 60 frames a second, 2.3 s at 30; measured 2026-12-22). warm() aims the focus at a far-off
+-- set before the camera cuts there. Everything round the player goes dark meanwhile, so cover the screen first. Returns
+-- the function that lets go (call it on the cut: from then on the focus follows the camera by itself).
+local warming = 0
+
+function CameraDirector.warm(position: Vector3): () -> ()
+	warming += 1
+	local step = "DGWarmFocus" .. warming
+	RunService:BindToRenderStep(step, Enum.RenderPriority.Last.Value + 1, function()
+		local cam = camera()
+		if cam then
+			cam.Focus = CFrame.new(position)
+		end
+	end)
+	local open = true
+	return function()
+		if open then
+			open = false
+			RunService:UnbindFromRenderStep(step)
+		end
+	end
+end
+
 -- True while a cutscene holds the camera.
 function CameraDirector.busy(): boolean
 	return saved ~= nil
@@ -84,7 +83,6 @@ function CameraDirector.take(maxSeconds: number): number
 		saved = { cameraType = cam.CameraType, subject = cam.CameraSubject, fov = cam.FieldOfView }
 	end
 	cam.CameraType = Enum.CameraType.Scriptable
-	focus(true)
 	task.delay(maxSeconds, function()
 		if token == myToken and saved then
 			restore()

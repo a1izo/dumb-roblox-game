@@ -22,6 +22,9 @@ Config.PHASE_TIME = {
 	Reveal = 30,
 }
 
+-- Seconds a role cutscene is announced ahead of its start: its far-off room is lit in them, behind black
+-- (CameraDirector.warm), so it never opens on a second of darkness.
+Config.SCENE_LEAD = 1.6
 -- Seconds the role card stays up to read after the longest role cutscene of the match (the briefing's length is that
 -- cutscene's and this: Services/RoundService).
 Config.BRIEFING_HOLD = 5

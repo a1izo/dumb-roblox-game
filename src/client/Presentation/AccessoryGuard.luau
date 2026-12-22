@@ -190,12 +190,18 @@ local function behindBody(self: Guard, eye: Vector3, point: Vector3, except: Mod
 	return false
 end
 
--- Five points of a target, as the lens sees it: its middle, and halfway out to each side.
+-- Nine points of a target, as the lens sees it: its middle, and out to each side and corner.
 local function points(camera: Camera, target: Target): { Vector3 }
 	local middle, size = target.frame.Position, target.size
-	local out = math.max(size.X, size.Y, size.Z) * 0.28
+	local out = math.max(size.X, size.Y, size.Z) * 0.32
 	local right, up = camera.CFrame.RightVector * out, camera.CFrame.UpVector * out
-	return { middle, middle + right, middle - right, middle + up, middle - up }
+	local list = {}
+	for x = -1, 1 do
+		for y = -1, 1 do
+			table.insert(list, middle + right * x + up * y)
+		end
+	end
+	return list
 end
 
 local function covers(worn: Worn, eye: Vector3, point: Vector3): boolean
@@ -278,7 +284,7 @@ function AccessoryGuard.step(self: Guard)
 					table.insert(clear, point)
 				end
 			end
-			if #clear >= 2 then
+			if #clear >= 3 then
 				table.insert(seen, { owner = target.owner, points = clear })
 			end
 		end
