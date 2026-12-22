@@ -103,6 +103,13 @@ local function kill(target, kira, cause: string, matchId: number, entry)
 	-- The case waits while the body falls.
 	local fall = Causes.timing(Causes.clipFor(cause))
 	local hold = ManualTiming.BOOK + math.max(ManualTiming.HOLD - ManualTiming.BOOK, fall.length + 1.8)
+	-- A plain cause with a scene of its own (Causes.shot): the case waits for all of it.
+	local shots = Shared:WaitForChild("Cinema"):FindFirstChild("Shots")
+	local shotName = Causes.shot(cause)
+	local module = if shots and shotName then shots:FindFirstChild(shotName) else nil
+	if module and module:IsA("ModuleScript") then
+		hold = ManualTiming.BOOK + (require(module) :: any).length + 0.3
+	end
 	-- A scene death (Presentation/SceneDeaths): everyone watches its cutscene after the book, then the body; the case
 	-- waits for all of it. "A true patriot" is its grave: someone saluting at it (a friend of the dead in the server).
 	local scene = Causes.sceneLength(cause)

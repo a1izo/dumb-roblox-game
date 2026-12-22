@@ -35,6 +35,7 @@ export type Line = {
 }
 
 local SET = Vector3.new(0, 1500, 300) -- far above the world, beside the role reveal's void
+local ABOVE = 90 -- how far over the next scene the book lies
 local INK = Color3.fromRGB(26, 17, 11)
 local PIXELS = 380 -- per stud, on the page (sharp in the close-up; the page stays under 1024 across)
 local STROKE = math.floor(PIXELS * 0.012) -- a strike-through's thickness
@@ -55,7 +56,7 @@ local function block(parent: Instance, size: Vector3, cf: CFrame, color: Color3)
 end
 
 -- The set: a black floor, a black lid high above it that keeps the sky off, and one soft light.
-local function buildSet(stage: any, page: Vector3)
+local function buildSet(stage: any, page: Vector3, SET: Vector3)
 	local set = Instance.new("Model")
 	set.Name = "Manual"
 	local dark = Color3.fromRGB(9, 8, 10)
@@ -240,8 +241,10 @@ end
 
 -- Plays the shot on the camera token's behalf: the open book, then `lines` written in over
 -- `seconds`, in `style` (a writing style, or nil for plain ink). Returns a function that takes the set away
--- (call it when the shot is over).
-function BookStage.play(token: number, lines: { Line }, seconds: number, style: string?): () -> ()
+-- (call it when the shot is over). `near`: the scene that comes next stands here, so the book is laid high above it: the
+-- engine builds its light round the camera, and the scene is lit already when the cut comes (CameraDirector.warm).
+function BookStage.play(token: number, lines: { Line }, seconds: number, style: string?, near: Vector3?): () -> ()
+	local SET = if near then near + Vector3.new(0, ABOVE, 0) else SET
 	-- (lit by its own look, applied at once: the set stands far above the world, which counts as the lobby, so the shot
 	-- used to borrow the look the camera had left for its first two seconds and then blend into the lobby's over 3.5 s,
 	-- a black frame under the grade: LightingPresets.scenes.manual)
@@ -254,7 +257,7 @@ function BookStage.play(token: number, lines: { Line }, seconds: number, style: 
 	local sheet = ManualBook.page(book)
 	local rule = ManualBook.rule(book)
 	local page = if sheet then sheet.Position else SET + Vector3.new(0, 0.4, 0)
-	buildSet(stage, page)
+	buildSet(stage, page, SET)
 	-- The open book first, looking down from its foot; then in close on the lines as they are written
 	-- (a name is a hand's size on its ruled line: from where the whole book shows, it cannot be read).
 	local rows, wide = 0, false

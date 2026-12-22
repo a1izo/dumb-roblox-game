@@ -26,6 +26,16 @@ for _, item in ipairs(Cosmetics.ofKind("reason")) do
 	end
 end
 
+-- A plain cause with a scene of its own (Shared/Cinema/Shots, art/scripts/cinema/shots/death_*.py): everyone watches it
+-- after the book, instead of cuts round the body. The others still get the cuts.
+Causes.SHOT = {
+	["Heart attack"] = "DeathHeart",
+} :: { [string]: string }
+
+function Causes.shot(cause: string?): string?
+	return Causes.SHOT[cause or ""]
+end
+
 function Causes.clipFor(cause: string?): string
 	return Causes.CLIP[cause or ""] or Causes.CLIP["Heart attack"]
 end

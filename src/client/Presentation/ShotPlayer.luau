@@ -106,6 +106,12 @@ local function origin(venue: string): Vector3
 end
 
 -- The key index i with times[i] <= t < times[i + 1] (binary search).
+-- Where a shot's camera starts, in the world (nil: no such shot).
+function ShotPlayer.opening(name: string): Vector3?
+	local shot = ShotPlayer.get(name)
+	return if shot then origin(shot.venue) + Vector3.new(shot.camera.p[1], shot.camera.p[2], shot.camera.p[3]) else nil
+end
+
 local function find(times: { number }, t: number): number
 	local low, high = 1, #times
 	if t <= times[1] then

@@ -20,6 +20,9 @@ D  9.4-13.0  From the door's side: the Butler holds out the tray; the right fist
 E  13.0-15.2 Extreme close, low, creeping in: the stare.
 F  15.2-17.5 Wide again from the door's side, pulling back: Ace small in the screens' light with his face turned to us.
 
+Longer since 2026-12-22 (plan 13): before A, 1.6 s of the tower on his knee and the hand that sets one more cube on it; after
+F, 1.3 s: the left hand takes the last cube off the tower and lets it fall into the cup.
+
 Ace's room (maps/venues/sets/ace.py, Sets scene space, origin x 240): x 228..250, z -9..9, 12 high; the screens and CRT
 banks along the north wall (the banks reach out to z -5.7); the armchair at (238, -1.8) facing north (its cushion 2 high);
 the low table at (241.6, -1.4) (top 1.375); the door in the east wall at z 0 into the pantry (x 251..265)."""
@@ -32,11 +35,13 @@ import posekit
 from animlib import J
 from cinema import footwork, framing
 from cinema.acting import beat, body_reach, facing, hold, keep_arm, soft, walking
-from cinema.shot import Shot
+from cinema.shot import Retime, Shot
 from motion import Motion
 
 NAME = "RoleAce"
-LENGTH = 16.6
+OLD_END = 16.6  # where the scene ended until 2026-12-22 (plan 13: the owner wants it longer; nothing in between moved)
+LENGTH = 17.9  # the end beat: the last cube goes into the cup, and he is back at his screens
+BEFORE = 1.6  # the opening beat, at times below 0: another cube onto the tower without a look (Retime, at the end)
 DONE = 14.2  # the stare is let go: the cut to the wide, the Butler leaving, Ace back to his screens
 AX = 240.0
 SEAT = 2.0  # the armchair's cushion
@@ -298,7 +303,20 @@ R_HOLD = Held(1, lambda j, o, n: (1.0, 2.1, -2.2), CUP_R, bend=(0.0, 0.2, 0.0)) 
 
 
 
+T_LAST, T_DROP = 16.72, 17.2  # the last cube leaves the tower in his left fist; it is let go over the cup
+_NEAR = (0.55, 1.75, -2.25)  # the cup's middle for the last cube
+R_NEAR = Held(1, lambda j, o, n: _NEAR, CUP_R, bend=(0.0, 0.2, 0.0))
+L_CUBE = Held(-1, lambda j, o, n: tuple(np.array(cube_base(0, j, o)) + [0.0, CUBE / 2, 0.0]), CUBE_R)
+L_DROP = Held(-1, lambda j, o, n: (_NEAR[0] - 0.05, _NEAR[1] + 0.75, _NEAR[2] + 0.1), CUBE_R)
+
+
 # ---- the key poses (blocked; the timing between them is worked out afterwards) ----------------------------------------
+# -1.6 the opening: a cube in the right fist comes down on the tower, squares it, and the hand goes back to rest
+key(-BEFORE, "smooth", -18, turn=-2, neck=(8, 4, 0), right=R_HOVER, left=L_KNEE)
+key(-1.2, "sine", -18, turn=-2, neck=(8, 4, 0), right=R_HOVER, left=L_KNEE)
+key(-0.8, "out", -19, turn=-2, neck=(8, 4, 0), right=R_CUBE, left=L_KNEE)
+key(-0.55, "sine", -19, turn=-2, neck=(8, 4, 0), right=R_CUBE, left=L_KNEE)
+key(-0.35, "sine", -18, turn=-1, neck=(8, 2, 0), right=R_HOVER.shift(0.0, -0.15, 0.1), left=L_KNEE)
 # 0.0 still: bowed over the knees, the head up to the screens, both hands resting
 key(0.0, "smooth", -17, neck=(8, 0, 0), right=R_REST, left=L_KNEE)
 key(0.9, "sine", -17, neck=(8, 0, 0), right=R_REST, left=L_KNEE)
@@ -347,7 +365,13 @@ key(14.7, "sine", -17, turn=28, neck=(-3, 68, 9), right=R_HOLD, left=L_KNEE)
 # the stare is let go: he looks back at his screens, slowly, as if nothing had been said
 key(15.0, "sine", -17, turn=26, neck=(-3, 70, 9), right=R_HOLD, left=L_KNEE)
 key(15.9, "sine", -16, turn=-4, neck=(7, 4, 4), right=R_HOLD, left=L_KNEE)
-key(LENGTH, "smooth", -16, turn=-4, neck=(8, 2, 4), right=R_HOLD, left=L_KNEE)
+# the end beat: the left hand takes the last cube off the tower without a look, the cup comes in under it, and it falls
+key(16.45, "sine", -19, turn=-16, neck=(8, 14, 4), right=R_HOLD, left=L_CUBE.shift(0.0, 0.4, 0.0))
+key(16.65, "out", -20, turn=-18, neck=(8, 16, 4), right=R_NEAR, left=L_CUBE)
+key(T_LAST + 0.05, "sine", -20, turn=-18, neck=(8, 16, 4), right=R_NEAR, left=L_CUBE)
+key(17.1, "sine", -17, turn=-10, neck=(8, 8, 4), right=R_NEAR, left=L_DROP)
+key(T_DROP + 0.05, "sine", -17, turn=-10, neck=(8, 8, 4), right=R_NEAR, left=L_DROP)
+key(LENGTH, "smooth", -17, turn=-6, neck=(8, 4, 5), right=R_NEAR, left=L_DROP.shift(-0.5, -0.4, 0.2))
 soft(ace, head=4.2, arms=5.0, head_damp=0.55, arm_damp=0.55)
 ace.build()
 T_PICK, T_EAT = 5.45, 6.55  # the top cube leaves the tower in his fist; it is eaten at the lips
@@ -400,8 +424,8 @@ def cube_local(k):
 for k in range(CUBES):
     yaw = (8, -6, 14)[k % 3]
     rot = tuple(round(float(v), 2) for v in posekit.euler(_leg[:3, :3].T @ posekit.ry(yaw)))
-    me.hold("SugarCube", "Right Leg", tuple(round(v, 3) for v in cube_local(k)), rot, t0=0.0,
-            t1=T_PICK if k == CUBES - 1 else LENGTH)
+    me.hold("SugarCube", "Right Leg", tuple(round(v, 3) for v in cube_local(k)), rot, t0=-0.65 if k == CUBES - 1 else -BEFORE,
+            t1=T_PICK if k == CUBES - 1 else T_LAST)
 
 
 def sampled(m, t0, t1, step=1 / 30):
@@ -430,6 +454,28 @@ for t, parts in sampled(ace, T_PICK, T_EAT):
     centre = on_tower * (1 - u) + in_fist * u
     cube.at(round(t, 4), tuple(round(v, 3) for v in world(centre - np.array([0.0, CUBE / 2, 0.0]))), (0, 0, 0), "linear")
 
+# the opening's cube, in the right fist until it stands on the tower
+first = shot.prop("SugarCube", show=(-BEFORE, -0.65))
+for t, parts in sampled(ace, -BEFORE, -0.65):
+    in_fist = (parts["Right Arm"] @ np.array([0.0, -1.0 - CUBE / 2, 0.0, 1.0]))[:3]
+    on_tower = (parts["Right Leg"] @ np.array([*cube_local(CUBES - 1), 1.0]))[:3] + np.array([0.0, CUBE / 2, 0.0])
+    u = smooth((t + 0.95) / 0.3)
+    centre = in_fist * (1 - u) + on_tower * u
+    first.at(round(t, 4), tuple(round(v, 3) for v in world(centre - np.array([0.0, CUBE / 2, 0.0]))), (0, 0, 0), "linear")
+# the last cube, in the left fist from the tower to over the cup, and let fall
+last = shot.prop("SugarCube", show=(T_LAST, T_DROP + 0.2))
+fell = None
+for t, parts in sampled(ace, T_LAST, T_DROP + 0.2):
+    on_tower = (parts["Right Leg"] @ np.array([*cube_local(0), 1.0]))[:3] + np.array([0.0, CUBE / 2, 0.0])
+    in_fist = (parts["Left Arm"] @ np.array([0.0, -1.0 - CUBE / 2, 0.0, 1.0]))[:3]
+    if t <= T_DROP:
+        u = smooth((t - T_LAST) / 0.2)
+        centre = on_tower * (1 - u) + in_fist * u
+        fell = centre
+    else:
+        centre = fell - np.array([0.0, 14 * (t - T_DROP) ** 2, 0.0])
+    last.at(round(t, 4), tuple(round(v, 3) for v in world(centre - np.array([0.0, CUBE / 2, 0.0]))), (0, 0, 0), "linear")
+
 cup = shot.prop("Teacup", show=(T_TAKE, LENGTH))
 TILT = [(T_TAKE, 0.0), (10.75, 0.0), (11.2, 10.0), (11.85, 10.0), (TURN + 0.1, 0.0), (LENGTH, 0.0)]
 
@@ -450,8 +496,11 @@ for t, parts in sampled(ace, T_TAKE, LENGTH):
 
 # The cameras: every one held by a person's hand and creeping (a locked camera is a tripod), a long lens from far enough that
 # a raised arm is a shape beside the face and not a wall in front of it.
+# The opening: from the screens, close on the knee and the tower: the fist comes down behind the cube.
+framing.dolly(shot, -BEFORE, 0.0, (AX - 0.4, 4.7, -6.3), (AX - 0.7, 4.6, -6.0), world((0.6, 1.75, -1.4)), world((0.6, 1.65, -1.4)),
+              fov0=40, fov1=37, shake=0.35, seed=8, cut=False)
 # A: low, from the door's side, the whole room and the small still figure, creeping in.
-shot.pan(0.0, 3.4, "self", (AX + 8.2, 3.2, 3.0), aim="Torso", dy=0.5, fov=48, drift=(-2.2, 0.2, -1.6), operator=True, seed=1,
+shot.pan(0.0, 3.4, "self", (AX + 8.2, 3.2, 3.0), aim="Torso", dy=0.5, fov=48, cut=True, drift=(-2.2, 0.2, -1.6), operator=True, seed=1,
          shake=0.5, fov_to=40, ease_move=True)
 # B: from his right, low: the head jumps from screen to screen while the right hand rises over the tower and takes a cube.
 shot.pan(3.4, 6.8, "self", (AX - 11.1, 4.8, -2.2), aim="Head", dy=-0.2, fov=36, cut=True, drift=(0.5, 0.0, 0.2), operator=True,
@@ -463,8 +512,12 @@ shot.pan(6.8, 9.4, "butler", (AX - 5.8, 3.6, -0.2), aim="Torso", dy=0.9, fov=40,
 shot.pan(9.4, DONE, "self", (AX - 11.1, 5.0, -1.0), aim="Head", dy=-0.2, fov=34, cut=True, operator=True, seed=4, shake=0.45,
          drift=(2.0, 0.0, -0.3), fov_to=19, ease_move=True)
 # E: wide from his left, hardly moving: the Butler going out through the door, Ace back at his screens; then a cut to black.
-shot.pan(DONE, LENGTH, "self", (AX - 9.8, 3.4, 0.4), aim="Torso", dy=0.6, fov=38, cut=True, drift=(-0.5, 0.1, 0.4), operator=True,
+shot.pan(DONE, 16.4, "self", (AX - 9.8, 3.4, 0.4), aim="Torso", dy=0.6, fov=38, cut=True, drift=(-0.5, 0.1, 0.4), operator=True,
          seed=6, shake=0.35, fov_to=40, ease_move=True)
+
+# F: the end: close over the cup from the screens' side.
+framing.dolly(shot, 16.4, LENGTH, (AX + 0.9, 5.0, -7.0), (AX + 0.7, 4.95, -6.8), world((0.1, 2.0, -1.6)), world((0.1, 2.05, -1.6)), fov0=42,
+              fov1=39, shake=0.35, seed=9)
 
 # The light: the screens' cold glow is the only light (the set's own); a flickering key on his face from the screens, a cold
 # rim from behind him, and a warm spill through the pantry door from the moment the Butler is there to be seen.
@@ -477,7 +530,11 @@ shot.light("point", (AX - 7.0, 5.4, ACE[1] - 1.0), color=(160, 195, 255), bright
 
 # Sound and effects on the beats: a soft focus that goes where the eye should (the head, the hand, the Butler), the cube's
 # tick, the cup's, and on the turn a pulse of the lens, a heartbeat and a low swell; then the colour drains.
-shot.event(0.0, "sfx", slot="mapServerHum")
+shot.event(-BEFORE, "sfx", slot="mapServerHum")
+shot.event(-0.8, "sfx", slot="clockTick")
+shot.event(T_DROP + 0.12, "sfx", slot="clockTick")
+shot.event(-BEFORE, "fx", name="focus", slot="self", part="Right Leg", radius=3.0, far=0.12, near=0.06, rack=0.0)
+shot.event(16.4, "fx", name="focus", slot="self", part="Right Arm", radius=3.0, far=0.12, near=0.06, rack=0.0)
 for t, slot, part, radius, rack in ((0.0, "self", "Torso", 7.0, 0.0), (3.4, "self", "Head", 3.2, 0.0),
                                     (4.9, "self", "Right Arm", 2.6, 0.6), (6.3, "self", "Head", 3.2, 0.6),
                                     (6.8, "butler", "Torso", 5.0, 0.0), (9.4, "self", "Right Arm", 3.0, 0.0),
@@ -496,3 +553,12 @@ shot.event(LENGTH - 0.35, "fx", name="black")  # (out: the role card comes up on
 shot.audio(voice="voiceAce", voice_at=SAID, bed="bedAce")
 shot.line(SAID, "I had to test this just in case, but I, I never thought it would actually happen. {Hand}... it seems you "
                 "can kill people without having to be there in person.")
+
+# The opening beat stands at times below 0: the whole scene moves along by it, the acting and the line with it.
+for a in shot.actors:
+    a.show = (-BEFORE, a.show[1])
+for light in shot.lights:
+    if light["show"][0] == 0.0:
+        light["show"] = (-BEFORE, light["show"][1])
+Retime([(-BEFORE, LENGTH)]).apply(shot, [ace, b])
+shot.sound["voiceAt"] = round(SAID + BEFORE, 3)

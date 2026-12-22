@@ -7,6 +7,7 @@
 -- victim sees their own screen drain of colour instead. The name goes into the book in the writer's writing style on
 -- the writer's screen only (the server sends it there alone); a custom death's effect (Presentation/CustomDeaths) plays
 -- on the body as it goes, timed to its acting.
+-- A plain cause with a scene of its own (Causes.shot: the heart attack) plays that instead, on every screen.
 -- A scene death (Presentation/SceneDeaths: requiem, Blackwall, the god, Iron Man, Sam, Walrider, sans, the patriot's
 -- grave, dead by selection) plays its own full cutscene instead, then shows the body.
 
@@ -30,6 +31,7 @@ local Cinema = require(script.Parent.Parent.Cinema)
 local DeathFx = require(script.Parent.Parent.DeathFx)
 local Fallen = require(script.Parent.Parent.Fallen)
 local ShotSolver = require(script.Parent.Parent.ShotSolver)
+local ShotPlayer = require(script.Parent.Parent.ShotPlayer)
 local StageLight = require(script.Parent.Parent.StageLight)
 local SceneDeaths = require(script.Parent.Parent.SceneDeaths)
 
@@ -84,6 +86,18 @@ local function frameAt(target: Vector3, facing: Vector3, distance: number, heigh
 	return CFrame.lookAt(target + flat * 2 + Vector3.new(0, 1, 0), target)
 end
 
+-- Who died and of what, written low across the picture. Returns the function that takes it away.
+local function causeCard(data: any): () -> ()
+	return Cinema.card({
+		kicker = "Cause of death: " .. tostring(data.cause or ""),
+		title = tostring(data.publicName or ""),
+		hand = true,
+		subtitle = "is dead.",
+		color = C.danger,
+		y = 0.74,
+	})
+end
+
 return function(cue)
 	-- Players in the case and spectators watching it (the cues carry only public things).
 	if not (ClientState.isParticipant() or ClientState.isWatching()) then
@@ -92,6 +106,15 @@ return function(cue)
 	local data = cue.data
 	Cinema.waitUntil(cue.at)
 	Mixer.duck("death", true)
+	-- What follows the book: a scene of its own for a plain cause (Causes.shot), a scene death, or the cuts round the body.
+	local shot = Causes.shot(tostring(data.cause or ""))
+	local scene = Causes.scene(tostring(data.cause or ""))
+	local near: Vector3? = nil
+	if shot then
+		near = ShotPlayer.opening(shot)
+	elseif scene and SceneDeaths.has(scene) then
+		near = SceneDeaths.ORIGIN.Position
+	end
 	-- The name, written. (The server lets the body fall only when this shot is over.)
 	local book = data.written == true and type(data.realName) == "string"
 	local bookToken = 0
@@ -101,7 +124,7 @@ return function(cue)
 		-- (one sentence: the name and how they died, the words scattered as a hand writes: Shared/Presentation/DeathLines)
 		local lines = { { text = DeathLines.sentence(data.realName, tostring(data.cause or "")), scatter = true } }
 		local writing = if type(data.writing) == "string" then data.writing else nil
-		local stop = BookStage.play(bookToken, lines, ManualTiming.BOOK, writing)
+		local stop = BookStage.play(bookToken, lines, ManualTiming.BOOK, writing, near)
 		task.wait(ManualTiming.BOOK)
 		stop()
 		-- (The cuts below take the camera over; the victim's own screen gets it back.)
@@ -110,9 +133,23 @@ return function(cue)
 			Cinema.letterbox(false)
 		end
 	end
+	-- A plain cause's own scene: everyone watches it, the victim too. Their name and the cause come up at its end.
+	if shot and near then
+		if book then
+			CameraDirector.release(bookToken)
+		end
+		ShotPlayer.play(shot, {
+			at = cue.at + (if book then ManualTiming.BOOK else 0),
+			cast = { victim = data.userId },
+			onCard = function()
+				return causeCard(data)
+			end,
+		})
+		Mixer.duck("death", false)
+		return
+	end
 	-- A scene death (Presentation/SceneDeaths): everyone watches its cutscene from the moment the book closes, then the
 	-- body where it lies, from above, under the cause of death.
-	local scene = Causes.scene(tostring(data.cause or ""))
 	if scene and SceneDeaths.has(scene) then
 		if book then
 			CameraDirector.release(bookToken)
@@ -138,14 +175,7 @@ return function(cue)
 			local at = mark.Position
 			CameraDirector.cut(token, CFrame.lookAt(at + Vector3.new(3, 6, 3), at), 46)
 			CameraDirector.move(token, CFrame.lookAt(at + Vector3.new(2.2, 4.4, 2.2), at), ManualTiming.SCENE_AFTER, 42)
-			local closeCard = Cinema.card({
-				kicker = "Cause of death: " .. tostring(data.cause or ""),
-				title = tostring(data.publicName or ""),
-				hand = true,
-				subtitle = "is dead.",
-				color = C.danger,
-				y = 0.74,
-			})
+			local closeCard = causeCard(data)
 			Sfx.play("flatline")
 			task.wait(ManualTiming.SCENE_AFTER)
 			closeCard()
@@ -209,17 +239,7 @@ return function(cue)
 				table.insert(cleanup, StageLight.dip(start.Position, 40, 0.35, total))
 			end)
 			task.delay(timing.hit, function()
-				table.insert(
-					cleanup,
-					Cinema.card({
-						kicker = "Cause of death: " .. tostring(data.cause or ""),
-						title = tostring(data.publicName or ""),
-						hand = true,
-						subtitle = "is dead.",
-						color = C.danger,
-						y = 0.74,
-					})
-				)
+				table.insert(cleanup, causeCard(data))
 			end)
 			task.wait(timing.hit + 0.5)
 			-- The witnesses react (their bodies act on every screen through ActingController).
