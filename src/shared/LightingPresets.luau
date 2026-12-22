@@ -590,24 +590,24 @@ LightingPresets.scenes = {
 	-- Desert hills at dusk: the sun low and gold to the front-left of the over-the-shoulder shots, long shadows.
 	sam = scene({
 		clockTime = 17.5,
-		-- (2026-11-14, the user: "make the sky more dramatic": the sun lower and redder under a storm front, the
-		-- shadows deeper, the horizon burning; the scene adds the cloud banks and the dry lightning)
-		sunAim = aim(0.55, 0.11, 0.82),
-		brightness = 2.7,
-		exposure = -0.22,
-		ambient = rgb(84, 60, 52),
-		outdoorAmbient = rgb(118, 80, 62),
-		envDiffuse = 0.45,
+		-- (2026-12-22, from the source: a pale gold sky with grey in it, dark hills, everyone lit from one side. The
+		-- red dusk of 2026-11 drowned the picture in one colour; red is for the blades and the blood now)
+		sunAim = aim(0.62, 0.2, 0.76),
+		brightness = 2.4,
+		exposure = -0.1,
+		ambient = rgb(92, 84, 76),
+		outdoorAmbient = rgb(126, 112, 94),
+		envDiffuse = 0.5,
 		envSpecular = 0.5,
-		density = 0.33,
-		haze = 2.0,
-		glare = 1.1,
-		atmosphereColor = rgb(214, 134, 84),
-		decay = rgb(176, 72, 40),
-		saturation = 0.04,
-		contrast = 0.24,
-		tint = rgb(255, 222, 190),
-		bloom = 0.42,
+		density = 0.3,
+		haze = 1.7,
+		glare = 0.6,
+		atmosphereColor = rgb(226, 200, 156),
+		decay = rgb(150, 124, 92),
+		saturation = -0.12,
+		contrast = 0.2,
+		tint = rgb(255, 242, 220),
+		bloom = 0.35,
 		sky = "SceneDusk",
 	}),
 	-- A battlefield's orange dusk under smoke: the sun low behind the warlord's army (silhouettes), ember fill.

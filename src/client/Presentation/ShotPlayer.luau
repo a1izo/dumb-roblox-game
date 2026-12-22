@@ -55,6 +55,9 @@ export type Options = {
 	-- How long this showing lasts, from the server (Shared/Cinema/CutLength): a voiced shot whose clip is longer than
 	-- its line's time plays slower, everything in it by the same share (its line's words too), the voice at its own pace.
 	length: number?,
+	-- (an extra's body, ready made: a scene death's costumed killer; and each actor's body once it is cast)
+	models: { [string]: Model }?,
+	onActor: ((slot: string, model: Model) -> ())?,
 	base: Vector3?, -- where its set stands, when that is not a venue of the map's (a scene death's own: SceneDeaths)
 }
 
@@ -719,7 +722,10 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 			local number = tonumber(string.match(data.slot, "%d+")) or 1
 			local civilian = bodies[(number * 5) % math.max(1, #bodies) + 1]
 			model = stage:cast(
-				if civilian and civilian:IsA("Model") then civilian else Stage.figure(),
+				if opts.models and opts.models[data.slot]
+					then opts.models[data.slot]
+					elseif civilian and civilian:IsA("Model") then civilian
+					else Stage.figure(),
 				CFrame.new(0, -500, 0),
 				nil,
 				nil
@@ -766,6 +772,9 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 			end
 			table.insert(actors, live)
 			bySlot[data.slot] = live
+			if opts.onActor then
+				opts.onActor(data.slot, model)
+			end
 		end
 	end
 
