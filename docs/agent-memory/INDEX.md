@@ -179,3 +179,6 @@
 - [Bite by Night movement](bite-by-night-movement.md) - the run, turns and emotes the owner wants ours to feel like, frame by frame
 - [Victory references](victory-references-2026-12-22.md) - Gojo floating, Reze's pin, the pool: beats and times
 - [The arrest is in the war room](arrest-is-in-the-war-room.md) - only in a meeting, so it is staged at the table
+- [Sound picks](sound-picks.md): library sounds for empty slots are in SoundPicks.luau, an id in Assets.luau always wins
+- [Shop pictures](shop-pictures.md): the Premium tab's pictures, how to render, upload and check them
+- [Studio recordings lie](studio-recordings-lie.md): the recorder is too dark, bundles are cached by name, warm far sets
