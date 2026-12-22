@@ -1222,12 +1222,12 @@ FX.takeTheThrone = function(character, preview, phase)
 	end
 	bank(0.05, 2.4, 14)
 	bank(2.4, 6.6, 3)
-	bank(6.6, 7.8, 12)
+	bank(6.6, 7.1, 9)
 
 	-- red light on the stone: one behind the back, so its edge is cut out of the dark, one low in front, up the plinth
 	for _, lamp in ipairs({
 		{ at = Vector3.new(0, 6, 2.6), range = 13, bright = 5 },
-		{ at = Vector3.new(0, 1.2, -4), range = 11, bright = 2.6 },
+		{ at = Vector3.new(0, 0.8, -3.6), range = 8, bright = 1.8 },
 	}) do
 		at(0.2, function()
 			local holder = Vfx.Emit.point(floorAt + root.CFrame:VectorToWorldSpace(lamp.at))
@@ -1251,10 +1251,7 @@ FX.takeTheThrone = function(character, preview, phase)
 		local seat = floorAt + Vector3.new(0, 2.6, 0)
 		table.insert(
 			made,
-			Fresh.impact(
-				CFrame.new(seat),
-				{ style = "soft", ramp = THRONE, scale = 0.9, ground = false, shake = false }
-			)
+			Fresh.Small.tap(seat, { ramp = THRONE, scale = 1.6, sparks = 12, lite = true, light = false })
 		)
 	end)
 	-- embers lifting off the stone while he sits

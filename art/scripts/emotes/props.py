@@ -494,9 +494,9 @@ grip.build()
 THRONE_SEAT = 2.56  # the cushion's top (art/scripts/props_seats.py SEAT_TOP)
 THRONE_FRONT = -3.0  # where he stands, in front of the throne (z: forward is negative)
 SIT_LEG_RT, SIT_LEG_LT = J((84, 0, 3), (0, 0.05, 0)), J((84, 0, -3), (0, 0.05, 0))
-ARM_REST = reach(1, (1.5, 0.1, -1.8), direction=(0.0, -0.45, -1.0))  # the forearm along the right rest
+ARM_REST = reach(1, (1.5, -0.45, -1.7), direction=(0.0, -0.45, -1.0))  # the forearm along the right rest
 FIST_CHEEK = reach(-1, (-0.4, 1.15, -0.8), direction=(0.45, 0.8, -0.5))  # the left fist propped at the cheek
-LEFT_REST = reach(-1, (-1.5, 0.1, -1.8), direction=(0.0, -0.45, -1.0))
+LEFT_REST = reach(-1, (-1.5, -0.45, -1.7), direction=(0.0, -0.45, -1.0))
 
 
 def _throne_sit(root, z=-0.4, rise=0.0):
