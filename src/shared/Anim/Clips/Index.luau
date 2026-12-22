@@ -187,7 +187,7 @@ return {
 	winCheckmateCoven = { part = 10, length = 8, loop = false },
 	winFinalPage = { part = 10, length = 8, loop = false },
 	winFinalPageBureau = { part = 10, length = 8, loop = false },
-	winNewWorld = { part = 10, length = 8, loop = false },
+	winNewWorld = { part = 10, length = 11.5, loop = false },
 	winNewWorldBureau = { part = 10, length = 8, loop = false },
 	workCamera = { part = 10, length = 2, loop = true },
 	workFingerprint = { part = 10, length = 1.6, loop = true },
@@ -195,4 +195,6 @@ return {
 	workPhone = { part = 10, length = 3, loop = true },
 	write = { part = 11, length = 2.4, loop = true },
 	writeAir = { part = 11, length = 3, loop = false },
+	winFollowers = { part = 11, length = 11.5, loop = false },
+	winFollowersB = { part = 11, length = 11.5, loop = false },
 }

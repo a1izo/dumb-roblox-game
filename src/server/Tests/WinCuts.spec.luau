@@ -20,6 +20,9 @@ local ACTS = {
 	flash = true,
 	pages = true,
 	cityOut = true,
+	cityOn = true,
+	sunOut = true,
+	pagesHang = true,
 	snap = true,
 	hold = true,
 	drop = true,
@@ -34,7 +37,17 @@ local ACTS = {
 	scorch = true,
 	fx = true,
 }
-local NAMELESS = { pages = true, cityOut = true, snap = true, glow = true, scorch = true, fx = true }
+local NAMELESS = {
+	pages = true,
+	cityOut = true,
+	cityOn = true,
+	sunOut = true,
+	pagesHang = true,
+	snap = true,
+	glow = true,
+	scorch = true,
+	fx = true,
+}
 -- (an "fx" event's kinds: WinCinema's FX; it plays at a `place` or on something on the set or the star's body)
 local FX_KINDS = {
 	impact = true,
@@ -74,6 +87,10 @@ return function(t)
 				local entry = Index[cut.clip]
 				expect(entry ~= nil).to.equal(true)
 				expect(math.abs((entry and entry.length or 0) - cut.length) < 0.01).to.equal(true)
+				for _, extra in ipairs(cut.extras or {}) do
+					local other = Index[extra.clip]
+					expect(other ~= nil and math.abs(other.length - cut.length) < 0.01).to.equal(true)
+				end
 				expect(cut.side == "coven" or cut.side == "bureau").to.equal(true)
 				local last = -1
 				for _, shot in ipairs(cut.shots) do

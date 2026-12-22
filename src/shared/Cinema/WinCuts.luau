@@ -429,27 +429,31 @@ return {
 	-- The Coven's Godhood one: a rooftop over a night city under a red sky. The winner walks to the edge, opens the
 	-- Manual and its pages tear loose and spiral round them while the city's lights die block by block; it ends with
 	-- the arms spread over the dark city, in Godhood's crimson.
+	-- (Rebuilt 2026-12-22, the owner: the win most in need; the moment they love is Gojo hanging in the air. The winner
+	-- walks between their kneeling followers, the Manual's pages tear loose, then up off the roof and out over the
+	-- city, turned to face the ones who kneel, the sun behind their head: art/refs/cinema/WinNewWorld.toml.)
 	newWorld = {
 		side = "coven",
 		clip = "winNewWorld",
-		length = 8,
+		length = 11.5,
 		room = { name = "rooftop", at = { 900, 0 } },
-		grade = { saturation = -0.15, contrast = 0.18, brightness = -0.03, tint = { 255, 206, 206 } },
-		vignette = { strength = 0.5, color = { 60, 6, 14 } },
+		grade = { saturation = 0.12, contrast = 0.12, brightness = 0.02, tint = { 255, 236, 226 } },
+		vignette = { strength = 0.35, color = { 40, 4, 10 } },
+		-- the ones who kneel, either side of the winner's way to the edge
+		extras = {
+			{ clip = "winFollowers", at = { -3.6, 0, 3.4 }, turn = -8 },
+			{ clip = "winFollowersB", at = { 3.6, 0, 3.0 }, turn = 9 },
+			{ clip = "winFollowersB", at = { -4.4, 0, -0.6 }, turn = -12 },
+			{ clip = "winFollowers", at = { 4.5, 0, -1.0 }, turn = 11 },
+			{ clip = "winFollowers", at = { -7.6, 0, 1.6 }, turn = -18 },
+			{ clip = "winFollowersB", at = { 7.4, 0, 1.4 }, turn = 17 },
+		},
 		props = {
 			-- (stand-ins: crates by the stair hut where the roof is not built)
 			{ key = "Crate", stand = true, at = { 14.5, 0, 12.5 }, size = 4, color = { 90, 70, 44 } },
 			{ key = "Crate", stand = true, at = { 15.6, 0, 8.2 }, turn = 20, size = 3.2, color = { 90, 70, 44 } },
 		},
 		parts = {
-			-- (2026-11-24) the star's own light: a cold rim from behind-left on his shoulders and the back of the head, so the Godhood silhouette has an edge against the red sky
-			{
-				name = "RimBack",
-				size = { 0.2, 0.2, 0.2 },
-				at = { -3.0, 8.0, 5.0 },
-				alpha = 1,
-				light = { color = { 190, 200, 240 }, range = 12, brightness = 0.5 },
-			},
 			{
 				name = "Roof",
 				stand = true,
@@ -536,71 +540,92 @@ return {
 				light = { color = { 255, 40, 50 }, range = 10, brightness = 1.2 },
 			},
 			{ stand = true, size = { 5, 7, 4 }, at = { 11, 3.5, 10 }, color = { 54, 54, 58 }, material = "Concrete" },
-			-- the red sky behind the city, a glow along its horizon
-			{ name = "Sky", size = { 2200, 700, 2 }, at = { 0, 120, -620 }, color = { 54, 6, 12 }, glow = true },
-			{ name = "Horizon", size = { 2200, 60, 2 }, at = { 0, -40, -610 }, color = { 120, 18, 30 }, glow = true },
-			-- the crimson rim from the sky's side, a cold fill from the roof's
+			-- the red sky behind the city, a brighter band along its horizon
+			{ name = "Sky", size = { 2200, 900, 2 }, at = { 0, 180, -660 }, color = { 92, 10, 18 }, glow = true },
+			{ name = "Horizon", size = { 2200, 90, 2 }, at = { 0, -30, -650 }, color = { 206, 58, 34 }, glow = true },
+			-- gold from the sun's side along the deck, before the winner leaves it
 			{
 				name = "Rim",
 				size = { 1, 1, 1 },
-				at = { 0, 7, -10 },
+				at = { 0, 6, -11 },
 				alpha = 1,
-				light = { color = { 255, 60, 70 }, range = 22, brightness = 2.2 },
+				light = { color = { 255, 150, 84 }, range = 26, brightness = 2.4 },
+			},
+			-- the winner in the air: gold on the shoulders from the sun, and a soft light on the face from the roof's side
+			{
+				name = "AirRim",
+				size = { 1, 1, 1 },
+				at = { 1.5, 15, -20.5 },
+				alpha = 1,
+				light = { color = { 255, 190, 104 }, range = 16, brightness = 3 },
+			},
+			{
+				name = "AirFace",
+				size = { 1, 1, 1 },
+				at = { -3.5, 10.5, -8.5 },
+				alpha = 1,
+				light = { color = { 255, 206, 190 }, range = 17, brightness = 1.5 },
 			},
 			{
 				name = "Fill",
 				size = { 1, 1, 1 },
-				at = { 4, 6, 6 },
+				at = { 4, 7, 7 },
 				alpha = 1,
-				light = { color = { 170, 180, 210 }, range = 18, brightness = 0.5 },
+				light = { color = { 190, 180, 214 }, range = 22, brightness = 0.8 },
 			},
 		},
-		-- the city: rows of buildings from 40 to 240 studs out, their tops from 30 below the roof to 25 above it
-		city = { near = 40, far = 240, width = 240, ground = -70, low = 30, high = 95, seed = 7 },
+		-- the great gold sun, and the cloud over it (WinCinema.makeSun): `at` its middle, `size` the disc's
+		sun = { at = { 0, 184, -640 }, size = 150, color = { 255, 206, 116 }, cloud = { 150, 30, 30 }, banks = 9 },
+		-- the city: rows of buildings from 40 to 240 studs out, their tops from 40 below the roof to 10 above it
+		city = { near = 44, far = 250, width = 300, ground = -80, low = 40, high = 88, seed = 7 },
 		shots = {
-			-- (redone 2026-11-24, art/refs/cinema/WinNewWorld.toml: the walk from behind, the book low and close, his face lit by
-			-- the dying city from out past the edge (it was a shot of the city with his head in the corner), and the
-			-- Godhood silhouette from low and near enough to read, drifting wider as it holds)
+			-- low on the deck behind them: the walk between the kneeling, the sun they walk to still behind its cloud
 			{
 				at = 0,
-				eye = { 3.2, 2.4, 8.5 },
-				look = { 0.0, 3.2, -6.0 },
-				fov = 48,
-				to = { eye = { 2.0, 2.3, 4.2 }, fov = 46 },
+				eye = { 0.5, 1.5, 11.5 },
+				look = { 0, 4.6, -6 },
+				fov = 52,
+				to = { eye = { 0.3, 1.5, 7.6 }, look = { 0, 4.4, -6 }, fov = 48 },
 			},
+			-- from past the edge: the Manual opened, the pages, the face going still
 			{
-				at = 2.6,
-				eye = { 2.6, 1.6, -7.8 },
-				look = { 0.0, 5.2, -4.4 },
-				fov = 50,
-				to = { eye = { 2.1, 1.7, -7.5 }, fov = 47 },
+				at = 2.4,
+				eye = { 2.4, 3.1, -9.6 },
+				look = { 0, 4.7, -4.5 },
+				fov = 44,
+				to = { eye = { 1.5, 4.0, -8.8 }, look = { 0, 4.9, -4.5 }, fov = 38 },
 			},
+			-- on the deck: the soles leave it
 			{
-				at = 3.9,
-				eye = { 2.2, 5.2, -10.8 },
-				look = { 0.0, 5.0, -4.5 },
-				fov = 40,
-				to = { eye = { 1.4, 5.0, -9.6 }, fov = 36 },
-			},
-			{
-				at = 5.5,
-				eye = { -2.6, 1.4, 3.0 },
-				look = { 0.0, 5.6, -4.5 },
+				at = 4.2,
+				eye = { -2.7, 0.5, -1.7 },
+				look = { 0, 1.0, -4.7 },
 				fov = 46,
-				to = { eye = { -3.4, 1.8, 5.0 }, fov = 44 },
+				to = { eye = { -2.9, 0.5, -1.4 }, look = { 0, 3.2, -6.4 }, fov = 50 },
+			},
+			-- from behind the ones who kneel: very small before the sun, turning, as the city goes dark and comes back red
+			{
+				at = 5.4,
+				eye = { 0.6, 2.5, 15.5 },
+				look = { 0, 7.0, -16 },
+				fov = 52,
+				to = { eye = { 0.2, 2.7, 13.5 }, look = { 0, 8.6, -16 }, fov = 46 },
+			},
+			-- near, from under them, up to the face: the ring of the sun behind the head; then held
+			{
+				at = 8.0,
+				eye = { -1.7, 7.8, -1.5 },
+				look = { 0, 10.2, -16 },
+				fov = 27,
+				to = { eye = { 0.2, 9.3, -0.5 }, look = { 0, 12.7, -16 }, fov = 20 },
 			},
 		},
 		beats = {
-			{ at = 3.1, kind = "flash", color = { 255, 70, 80 }, strength = 0.3, seconds = 0.25 },
-			{ at = 4.2, kind = "flash", color = { 255, 80, 90 }, strength = 0.18, seconds = 0.2 },
-			{ at = 5.62, kind = "still", color = { 163, 25, 47 }, seconds = 0.26 },
-			{ at = 5.62, kind = "shake", strength = 0.09, seconds = 0.4 },
-			{ at = 5.64, kind = "flash", color = { 255, 60, 70 }, strength = 0.4, seconds = 0.3 },
+			{ at = 3.1, kind = "flash", color = { 255, 190, 120 }, strength = 0.22, seconds = 0.25 },
+			{ at = 7.0, kind = "flash", color = { 255, 206, 120 }, strength = 0.28, seconds = 0.5 },
+			{ at = 7.0, kind = "shake", strength = 0.06, seconds = 0.5 },
 		},
 		events = {
-			-- (2026-11-15: ash drifting over the roof from the start; the pages tear loose in a crimson bloom; red
-			-- lightning over the dying city; the Godhood pose lands with a shockwave across the roof, a ring of light,
-			-- a bolt behind it and embers rising round the feet)
 			{
 				at = 0,
 				act = "fx",
@@ -608,100 +633,52 @@ return {
 				place = { 0, 14, -2 },
 				box = { 30, 1, 22 },
 				seconds = 8,
-				color = { 120, 80, 80 },
-				rate = 26,
+				color = { 190, 120, 90 },
+				rate = 20,
 			},
-			{ at = 3.1, act = "pages", around = { 0, 4, -4.5 }, count = 26, seconds = 4.6 },
+			{ at = 3.1, act = "pages", around = { 0, 4, -4.5 }, count = 34, seconds = 5.2 },
+			-- rings of gold on the wet deck, as on water, from under the soles as they leave it
 			{
-				at = 3.1,
-				act = "fx",
-				kind = "bloom",
-				place = { -0.4, 3.9, -5.4 },
-				color = { 255, 60, 70 },
-				scale = 0.6,
-				size = 6,
-				seconds = 0.8,
-			},
-			{ at = 3.1, act = "fx", kind = "ring", place = { -0.4, 3.9, -5.4 }, color = { 255, 70, 80 }, scale = 0.5 },
-			{ at = 3.4, act = "cityOut", seconds = 2.2 },
-			{
-				at = 4.2,
-				act = "fx",
-				kind = "bolt",
-				place = { -70, 120, -320 },
-				to = { -55, -20, -300 },
-				color = { 255, 70, 80 },
-				scale = 5,
-				seconds = 0.3,
-				range = 120,
-			},
-			{
-				at = 5.0,
-				act = "fx",
-				kind = "bolt",
-				place = { 90, 130, -380 },
-				to = { 70, -10, -350 },
-				color = { 255, 70, 80 },
-				scale = 4,
-				seconds = 0.25,
-				range = 120,
-			},
-			{
-				at = 5.62,
+				at = 4.5,
 				act = "fx",
 				kind = "wave",
-				place = { 0, 0.15, -4.5 },
-				color = { 255, 50, 64 },
-				to = 26,
-				width = 2,
-				seconds = 1.1,
+				place = { 0, 0.12, -4.5 },
+				color = { 255, 190, 96 },
+				to = 9,
+				width = 0.5,
+				seconds = 1.2,
 			},
 			{
-				at = 5.62,
+				at = 4.85,
 				act = "fx",
-				kind = "ring",
-				place = { 0, 4.2, -4.5 },
-				color = { 255, 60, 70 },
-				scale = 1.2,
-				size = 10,
+				kind = "wave",
+				place = { 0, 0.12, -4.5 },
+				color = { 255, 190, 96 },
+				to = 14,
+				width = 0.6,
+				seconds = 1.5,
 			},
+			-- the city goes dark, building by building; the cloud parts off the sun; the city comes back red
+			{ at = 5.5, act = "cityOut", seconds = 1.2 },
+			{ at = 6.5, act = "sunOut", seconds = 1.5 },
+			{ at = 7.1, act = "cityOn", seconds = 0.8, color = { 255, 62, 46 } },
 			{
-				at = 5.62,
-				act = "fx",
-				kind = "light",
-				place = { 0, 5, -4.5 },
-				color = { 255, 50, 64 },
-				range = 30,
-				brightness = 6,
-				seconds = 0.7,
-			},
-			{
-				at = 5.64,
-				act = "fx",
-				kind = "bolt",
-				place = { 8, 90, -90 },
-				to = { 2, -40, -70 },
-				color = { 255, 60, 72 },
-				scale = 3,
-				seconds = 0.35,
-				range = 90,
-			},
-			{
-				at = 5.75,
+				at = 8.0,
 				act = "fx",
 				kind = "embers",
-				place = { 0, 0.3, -4.5 },
-				box = { 5, 0.2, 5 },
-				seconds = 2.3,
-				color = { 255, 60, 60 },
-				rate = 30,
+				place = { 0, 5.0, -16.5 },
+				box = { 9, 0.4, 5 },
+				seconds = 3.4,
+				color = { 255, 170, 80 },
+				rate = 16,
 			},
+			{ at = 8.0, act = "pagesHang", around = { 0, 11.6, -16.6 }, count = 14 },
 		},
 		sounds = {
 			{ at = 0, slot = "winWind" },
 			{ at = 3.1, slot = "winPagesTear" },
-			{ at = 3.4, slot = "winCityDie" },
-			{ at = 5.6, slot = "winGodhood" },
+			{ at = 5.4, slot = "winCityDie" },
+			{ at = 6.9, slot = "winGodhood" },
 		},
 	},
 

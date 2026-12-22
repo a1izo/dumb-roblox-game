@@ -1087,25 +1087,37 @@ return {
 				stand = { shape = "Block", size = { 0.24, 1.7, 1.15 }, color = { 22, 22, 26 } },
 				mount = "Left Arm",
 				at = { { p = { -0.66, -1.3, 0 } }, { r = { 0, 90, 0 } }, { r = { 90, 0, 0 } } },
-				hide = 2.8,
+				hide = 2.7,
 			},
 			-- then held open before the chest (its pages tear loose: WinCinema), in Furious Scribbling's grip
 			{
 				model = "Grimoire",
 				size = 1.7,
-				open = 2.9,
-				show = 2.8,
+				open = 2.8,
+				show = 2.7,
+				hide = 4.0,
 				stand = { shape = "Block", size = { 1.6, 0.14, 1.2 }, color = { 22, 22, 26 } },
 				mount = "Left Arm",
 				at = { { p = { 0.147, -0.898, -0.538 } }, { r = { -27.52, 13.58, -24.27 } } }, -- (Furious Scribbling's)
 			},
+			-- then let go of: it hangs open in the air by the winner's side
+			{
+				model = "Grimoire",
+				size = 1.9,
+				open = 3.0,
+				show = 4.0,
+				stand = { shape = "Block", size = { 1.6, 0.14, 1.2 }, color = { 22, 22, 26 } },
+				mount = "Torso",
+				at = { { p = { -2.7, 0.7, -1.0 } }, { r = { 62, 18, 0 } } },
+			},
 		},
 		-- the open book rests on its hand, and the right hand turns it open
 		allow = {
-			{ prop = 2, part = "Left Arm", from = 2.8, to = 8 },
-			{ prop = 2, part = "Right Arm", from = 2.8, to = 3.3 },
+			{ prop = 2, part = "Left Arm", from = 2.7, to = 4.0 },
+			{ prop = 2, part = "Right Arm", from = 2.7, to = 3.3 },
 		},
 	},
+
 	winCaseClosed = {
 		props = {
 			{

@@ -173,6 +173,20 @@ def city(spec):
     return out
 
 
+def sun(spec):
+    """The great sun (WinCinema.makeSun; its glow and clouds are not drawn)."""
+    x, y, z = spec["at"]
+    return [{"shape": "Cylinder", "size": (1, w, w), "rot": (0, 90, 0), "at": (x, y, z + dz), "color": c, "glow": g}
+            for w, dz, c, g in ((spec["size"] * 1.05, -2, spec["color"], True), (spec["size"], 0, (255, 228, 178), True))]
+
+
+def kneeling(extra):
+    """A block figure on its knees where an extra is (WinCuts `extras`): the framing only, not its acting."""
+    ax, _, az = extra["at"]
+    return [{"size": s, "at": (ax + x, y, az + z), "color": (24, 24, 28)}
+            for s, x, y, z in (((2, 2, 1), 0, 2.0, 0), ((1, 1, 1), 0, 3.5, -0.2), ((2, 1, 2), 0, 0.5, 0.6))]
+
+
 def board(spec):
     out = []
     n, s = int(spec["squares"]), spec["square"]
@@ -247,7 +261,7 @@ def main():
     names = []
     build = False
     in_room = False
-    every = 0.0
+    every, since, until = 0.0, 0.0, 1e9
     for a in argv:
         if a.startswith("--size="):
             size = int(a.split("=", 1)[1])
@@ -257,6 +271,10 @@ def main():
             in_room = True
         elif a.startswith("--every="):
             every = float(a.split("=", 1)[1])
+        elif a.startswith("--from="):  # (with --every: only this stretch of the cut)
+            since = float(a.split("=", 1)[1])
+        elif a.startswith("--to="):
+            until = float(a.split("=", 1)[1])
         else:
             names.append(a)
     cuts = emotemeta.read(WINCUTS)
@@ -310,6 +328,10 @@ def main():
         specs = [spec for spec in cut.get("parts") or [] if not (room and spec.get("stand"))]
         if cut.get("city"):
             specs += city(cut["city"])
+        if cut.get("sun"):
+            specs += sun(cut["sun"])
+        for extra in cut.get("extras") or []:
+            specs += kneeling(extra)
         if cut.get("board"):
             specs += board(cut["board"])
         for group in cut.get("pieces") or []:
@@ -333,8 +355,8 @@ def main():
         stills = []
         shots = cut["shots"]
         if every > 0:
-            t = 0.0
-            while t < length - 0.04:
+            t = since
+            while t < min(until, length - 0.04):
                 i = max(k for k, s in enumerate(shots) if s["at"] <= t + 1e-6)
                 t1 = shots[i + 1]["at"] if i + 1 < len(shots) else length
                 scene.frame_set(int(round(t * rv.FPS)))

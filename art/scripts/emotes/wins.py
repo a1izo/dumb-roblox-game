@@ -28,6 +28,7 @@ and each told for the other side (the user, 2026-10-27: every shop win cutscene 
 
 import posekit
 from animlib import J
+from deathkit import kneel_key
 from emotes.kit import reach
 from emotes.props import BOOK_HAND, THUMB_LIP, OVER_KNEES, _low
 from motion import Motion
@@ -133,47 +134,74 @@ page.build()
 
 
 # God of the New World (winNewWorld) ---------------------------------------------------------------------------
-# Walks 4.5 studs to the roof's edge (0.4-2.6) with the Manual closed in the left hand, opens it before the chest
-# (2.6-3.0; its pages tear loose), looks down on the city (3.0-6.0), then spreads the arms wide over it.
+# Rebuilt 2026-12-22 (the owner: the win most in need; the moment they love is Gojo hanging in the air, "the honored
+# one"; art/refs/cinema/WinNewWorld.toml): the winner walks to the roof's edge between their kneeling followers, opens
+# the Manual (its pages tear loose), goes quite still, and leaves the ground: out over the city, turning in the air to
+# face the ones who kneel, the sun behind their head; one arm bent over the head, the other palm low, and held.
 BOOK_DOWN = J((6, 0, -6), (0.0, 0.05, 0.0))  # the book hanging in the left hand
 BOOK_UP = BOOK_HAND  # held open before the chest (Furious Scribbling's pose: its grip on the Manual fits it)
 OPEN_R = reach(1, (0.45, 0.45, -1.4), direction=(-0.45, -0.2, -0.85))  # the right hand turning it open
-# (2026-11-15: the spread was two mirrored arms that still moved at the end. Now the right arm goes high and wide,
-# the palm to the sky, the left lower and forward with the open Manual in it; it lands by 5.9 and holds to the end.)
-SPREAD_R, SPREAD_L = J((24, 0, 132)), J((34, 0, -102), (0.0, 0.05, 0.0))
+GOD_LENGTH = 11.5
 EDGE = -4.5
+AIR = (0.0, 8.5, -16.0)  # where they hang: over the city, past the edge
+OVER_R = reach(1, (0.45, 3.0, 0.55), direction=(-0.45, 0.85, 0.25))  # the right arm up behind the head, bent over it
+PALM_L = J((34, 0, -30), (0.0, 0.05, 0.0))  # the left hand low before them, its palm out
 
 
 def roof_upper(t, k):
     swing = 10 * (1 if k % 2 else -1)
-    return dict(root=(-2, 2 * (1 if k % 2 else -1), 0), neck=(-6, 0, 0), rShoulder=J((swing, 0, 4)),
+    return dict(root=(-2, 2 * (1 if k % 2 else -1), 0), neck=(-3, 0, 0), rShoulder=J((swing, 0, 4)),
                 lShoulder=BOOK_DOWN)
 
 
-god = Motion("winNewWorld", LENGTH, note="God of the New World: to the roof's edge, the Manual opened as its pages "
-             "tear loose, the arms spread over the dying city.", unwrap=True, floor=True)
-god.key(0.0, "smooth", offset=(0, 0, 0), root=(0, 0, 0), neck=(-4, 0, 0), rShoulder=J((0, 0, 3)), lShoulder=BOOK_DOWN,
+god = Motion("winNewWorld", GOD_LENGTH, note="God of the New World: to the roof's edge between the kneeling, the "
+             "Manual opened as its pages tear loose, then up off the ground, over the city, turned to face them.",
+             unwrap=True, floor=False)
+god.key(0.0, "smooth", offset=(0, 0, 2.0), root=(0, 0, 0), neck=(-2, 0, 0), rShoulder=J((0, 0, 3)),
+        lShoulder=BOOK_DOWN, **STAND)
+walk(god, 0.1, 2.4, 2.0, EDGE, 5, roof_upper)
+god.key(2.8, "out", offset=(0, 0, EDGE), root=(-4, 0, 0), neck=(-14, 0, 0), rShoulder=OPEN_R, lShoulder=BOOK_UP,
         **STAND)
-walk(god, 0.4, 2.6, 0.0, EDGE, 4, roof_upper)
-god.key(2.85, "out", offset=(0, 0, EDGE), root=(-4, 0, 0), neck=(-12, 0, 0), rShoulder=OPEN_R, lShoulder=BOOK_UP,
-        **STAND)
-god.key(3.1, "snap", offset=(0, 0.02, EDGE), root=(2, 0, 0), neck=(-4, 0, 0),
-        rShoulder=J((30, 0, 40)), lShoulder=BOOK_UP, **STAND)  # the pages tear loose: a flinch back
-for t, neck in ((3.7, (-18, -8, 0)), (4.35, (-20, 6, 0)), (4.95, (-16, 0, 0))):  # looking down on it, the lights going
-    god.key(t, "sine", offset=(0, 0, EDGE), root=(-3, 0, 0), neck=neck, rShoulder=J((10, 0, 12)),
-            lShoulder=BOOK_UP, **STAND)
-god.key(5.3, "in", offset=(0, -0.05, EDGE), root=(-8, 0, 0), neck=(-12, 0, 0), rShoulder=J((12, 0, -8)),
-        lShoulder=reach(-1, (-0.5, 0.05, -1.15)), **STAND)  # gathering in, down: the wind-up
-god.key(5.62, "out", offset=(0, 0.06, EDGE), root=(11, 0, 0), neck=(20, 0, 0), rShoulder=J((26, 0, 140)),
-        lShoulder=J((36, 0, -110), (0.0, 0.05, 0.0)), **STAND)  # the arms thrown out, past where they rest
-god.key(5.9, "sine", offset=(0, 0.05, EDGE), root=(9, 0, 0), neck=(17, 0, 0), rShoulder=SPREAD_R,
-        lShoulder=SPREAD_L, **STAND)  # settled: the Godhood pose, held to the end
-god.key(6.9, "sine", offset=(0, 0.06, EDGE), root=(10, 1, 0), neck=(19, 2, 1), rShoulder=J((25, 0, 133)),
-        lShoulder=J((35, 0, -103), (0.0, 0.05, 0.0)), **STAND)
-god.key(8.0, "smooth", offset=(0, 0.05, EDGE), root=(9, 0, 0), neck=(18, 1, 2), rShoulder=SPREAD_R,
-        lShoulder=SPREAD_L, **STAND)
-god.follow("neck", 2.4, 0.75).follow(("rShoulder", "lShoulder"), 2.6, 0.72)
+god.key(3.1, "snap", offset=(0, 0.02, EDGE), root=(3, 0, 0), neck=(-2, 0, 0),
+        rShoulder=J((34, 0, 46)), lShoulder=BOOK_UP, **STAND)  # the pages tear loose: a flinch back
+god.key(3.6, "sine", offset=(0, 0, EDGE), root=(-1, 0, 0), neck=(4, 0, 0), rShoulder=J((8, 0, 14)),
+        lShoulder=BOOK_UP, **STAND)  # the eyes go up after them
+god.key(4.15, "sine", offset=(0, 0, EDGE), root=(-3, 0, 0), neck=(-16, 0, 0), rShoulder=J((2, 0, 8)),
+        lShoulder=J((8, 0, -12)), **STAND)  # quite still, the head bowed, the hands empty (the book hangs by itself)
+god.key(4.5, "in", offset=(0, 0, EDGE), root=(-4, 0, 0), neck=(-18, 0, 0), rShoulder=J((3, 0, 9)),
+        lShoulder=J((6, 0, -11)), **STAND)
+# Off the ground: slowly first (the soles leave the wet deck), the feet trailing, the head coming up last.
+god.key(5.3, "smooth", offset=(0, 1.5, -5.6), root=(2, 0, 0), neck=(-10, 0, 0), rShoulder=J((-6, 0, 16)),
+        lShoulder=J((-6, 0, -18)), rHip=J((-9, 0, 2)), lHip=J((3, 0, -2)))
+god.key(6.2, "smooth", offset=(0.3, 5.2, -11.0), root=(5, 40, 0), neck=(2, 8, 0), rShoulder=J((-10, 0, 30)),
+        lShoulder=J((-8, 0, -32)), rHip=J((-14, 0, 2)), lHip=J((2, 0, -2)))
+god.key(7.0, "smooth", offset=(0.1, 7.9, -15.2), root=(6, 140, 0), neck=(4, 14, 0), rShoulder=J((4, 0, 70)),
+        lShoulder=J((6, 0, -34)), rHip=J((-12, 0, 2)), lHip=J((5, 0, -2)))  # turning, the right arm on its way up
+god.key(7.6, "smooth", offset=AIR, root=(7, 180, 0), neck=(8, 0, 0), rShoulder=J((10, 0, 150)), lShoulder=PALM_L,
+        rHip=J((-11, 0, 2)), lHip=J((7, 0, -2)))
+god.key(8.3, "sine", offset=(0, 8.6, -16.0), root=(8, 180, 0), neck=(14, -4, 0), rShoulder=OVER_R, lShoulder=PALM_L,
+        rHip=J((-12, 0, 2)), lHip=J((8, 0, -2)))  # there: one arm over the head, one palm low, the chin up
+for t, y, neck in ((9.4, 8.72, (15, -5, 1)), (10.5, 8.6, (14, -4, 2)), (GOD_LENGTH, 8.68, (15, -5, 2))):
+    # held: nothing moves but the slow rise and fall
+    god.key(t, "sine", offset=(0, y, -16.0), root=(8, 180, 0), neck=neck, rShoulder=OVER_R, lShoulder=PALM_L,
+            rHip=J((-12, 0, 2)), lHip=J((8, 0, -2)))
+god.follow("neck", 2.2, 0.8).follow(("rShoulder", "lShoulder"), 2.2, 0.8).follow(("rHip", "lHip"), 1.8, 0.7)
 god.build()
+
+# The ones who kneel (winFollowers, winFollowersB): on one roof with them, faces in the shadow, the heads bowed until
+# the winner leaves the ground; then they look up, one after another (the second clip later and lower).
+for name, late, low in (("winFollowers", 0.0, 0.0), ("winFollowersB", 0.45, -5.0)):
+    f = Motion(name, GOD_LENGTH, note="A follower kneeling on the roof (God of the New World): the head bowed, then up "
+               "to the one in the air.", unwrap=True, floor=False)
+    BOWED = dict(rShoulder=J((22, 0, 7)), lShoulder=J((26, 0, -7)))
+    kneel_key(f, 0.0, "smooth", lean=-14.0 + low, head=-24.0, **BOWED)
+    kneel_key(f, 2.6, "sine", lean=-16.0 + low, head=-26.0, **BOWED)
+    kneel_key(f, 4.9 + late, "sine", lean=-15.0 + low, head=-25.0, **BOWED)
+    kneel_key(f, 5.7 + late, "out", lean=-4.0 + low, head=14.0, rShoulder=J((8, 0, 9)), lShoulder=J((10, 0, -9)))
+    kneel_key(f, 7.4 + late, "sine", lean=2.0 + low, head=24.0, rShoulder=J((-4, 0, 12)), lShoulder=J((-2, 0, -12)))
+    kneel_key(f, 9.5, "sine", lean=1.0 + low, head=23.0, rShoulder=J((-3, 0, 11)), lShoulder=J((-1, 0, -11)))
+    kneel_key(f, GOD_LENGTH, "smooth", lean=2.0 + low, head=24.0, rShoulder=J((-4, 0, 12)), lShoulder=J((-2, 0, -12)))
+    f.build()
 
 
 # Case Closed (winCaseClosed) ----------------------------------------------------------------------------------
@@ -532,4 +560,4 @@ roof.follow("neck", 2.2, 0.75).follow(("rShoulder", "lShoulder"), 2.8, 0.72)
 roof.build()
 
 WINS = ("winFinalPage", "winNewWorld", "winCaseClosed", "winCheckmate", "winFinalPageBureau", "winNewWorldBureau",
-        "winCaseClosedCoven", "winCheckmateCoven")
+        "winCaseClosedCoven", "winCheckmateCoven", "winFollowers", "winFollowersB")

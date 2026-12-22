@@ -63,6 +63,7 @@ type Refs = {
 	emitters: { [string]: any },
 	strings: { { beam: Beam, far: Attachment } },
 	buildings: { { gui: SurfaceGui, order: number } },
+	sun: any, -- the sun's glow and clouds (makeSun)
 	rows: { [number]: { Instance } },
 	folder: Instance,
 	origin: CFrame,
@@ -440,6 +441,85 @@ local function makeCity(spec: any, origin: CFrame, folder: Instance, refs: Refs)
 	end
 end
 
+-- The sun over the city (WinCuts `sun`): a great pale gold disc with its glow, and the banks of cloud over
+-- it, which a "sunOut" event draws apart.
+local SMOKE_CELL = 128 -- (VfxSmoke: 1024 square, eight frames a side)
+local function picture(
+	name: string,
+	size: Vector2,
+	cf: CFrame,
+	color: Color3,
+	clear: number,
+	folder: Instance
+): ImageLabel
+	local board = Create("Part", {
+		Name = name,
+		Size = Vector3.new(size.X, size.Y, 0.2),
+		CFrame = cf,
+		Transparency = 1,
+		Anchored = true,
+		CanCollide = false,
+		CanQuery = false,
+		CanTouch = false,
+		CastShadow = false,
+		Parent = folder,
+	})
+	local gui = Create("SurfaceGui", {
+		Face = Enum.NormalId.Back,
+		SizingMode = Enum.SurfaceGuiSizingMode.FixedSize,
+		CanvasSize = Vector2.new(256, math.floor(256 * size.Y / size.X)),
+		LightInfluence = 0,
+		Parent = board,
+	})
+	return Create("ImageLabel", {
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		ImageColor3 = color,
+		ImageTransparency = clear,
+		Parent = gui,
+	}) :: ImageLabel
+end
+
+local function makeSun(spec: any, origin: CFrame, folder: Instance, refs: Refs)
+	local at = origin * CFrame.new(vec(spec.at))
+	local size, gold = spec.size, rgb(spec.color)
+	local halo = picture("SunGlow", Vector2.new(size * 3.4, size * 3.4), at * CFrame.new(0, 0, -6), gold, 0.62, folder)
+	halo.Image = Vfx.Tex.id("VfxGlow")
+	local function disc(name: string, wide: number, z: number, color: Color3)
+		Create("Part", {
+			Name = name,
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(1, wide, wide),
+			CFrame = at * CFrame.new(0, 0, z) * CFrame.Angles(0, math.pi / 2, 0),
+			Color = color,
+			Material = Enum.Material.Neon,
+			Anchored = true,
+			CanCollide = false,
+			CanQuery = false,
+			CanTouch = false,
+			CastShadow = false,
+			Parent = folder,
+		})
+	end
+	disc("SunRing", size * 1.05, -2, gold)
+	disc("SunDisc", size, 0, gold:Lerp(Color3.new(1, 1, 1), 0.45))
+	local banks = {}
+	local n = spec.banks or 8
+	for k = 1, n do
+		local side = if k % 2 == 0 then 1 else -1
+		local wide = size * (1.5 + 0.7 * hash3(k, 2, 5))
+		local x = side * size * (0.1 + 0.42 * hash3(k, 7, 3))
+		local y = size * (-0.55 + 1.1 * (k - 1) / math.max(1, n - 1))
+		local cf = at * CFrame.new(x, y, 8 + 2 * k)
+		local image = picture("Cloud", Vector2.new(wide, wide * 0.5), cf, rgb(spec.cloud), 0.12, folder)
+		image.Image = Vfx.Tex.id("VfxSmoke")
+		image.ImageRectSize = Vector2.new(SMOKE_CELL, SMOKE_CELL)
+		image.ImageRectOffset = Vector2.new((k * 3) % 8, 2 + k % 3) * SMOKE_CELL
+		table.insert(banks, { image = image, side = side, wide = wide })
+	end
+	refs.sun = { halo = halo, banks = banks, size = size, gold = gold }
+end
+
 local function makeBoard(spec: any, origin: CFrame, folder: Instance)
 	local n, s = spec.squares, spec.square
 	local at = vec(spec.at)
@@ -599,6 +679,9 @@ local function build(cut: any, origin: CFrame, folder: Instance, inRoom: boolean
 	end
 	if cut.city then
 		makeCity(cut.city, origin, folder, refs)
+	end
+	if cut.sun then
+		makeSun(cut.sun, origin, folder, refs)
 	end
 	if cut.board then
 		makeBoard(cut.board, origin, folder)
@@ -812,6 +895,79 @@ ACTS.cityOut = function(refs, event)
 		local upTo = math.floor(u * n + 0.5)
 		for k = 1, upTo do
 			list[k].gui.Enabled = false
+		end
+	end)
+end
+
+-- The city's lights come back building by building, the nearest first, all in one `color`.
+ACTS.cityOn = function(refs, event)
+	local list = table.clone(refs.buildings)
+	table.sort(list, function(a, b)
+		return a.order < b.order
+	end)
+	local color = rgb(event.color)
+	local lit = 0
+	over(refs, event.seconds or 1, function(u)
+		local upTo = math.floor(u * #list + 0.5)
+		for k = lit + 1, upTo do
+			local gui = list[k].gui
+			for _, pane in ipairs(gui:GetChildren()) do
+				if pane:IsA("Frame") then
+					pane.BackgroundColor3 = color
+				end
+			end
+			gui.Enabled = true
+		end
+		lit = math.max(lit, upTo)
+	end)
+end
+
+-- The cloud over the sun draws apart, its edges catching the gold, and the glow comes up.
+ACTS.sunOut = function(refs, event)
+	local sun = refs.sun
+	if not sun then
+		return
+	end
+	local seconds = event.seconds or 1.5
+	tween(sun.halo, seconds, { ImageTransparency = 0.12 }, Enum.EasingStyle.Sine)
+	for _, bank in ipairs(sun.banks) do
+		local image = bank.image :: ImageLabel
+		local gui = image.Parent :: any
+		local board = gui.Parent :: BasePart
+		tween(board, seconds * 1.6, {
+			CFrame = board.CFrame * CFrame.new(bank.side * (sun.size * 0.55 + bank.wide * 0.45), 0, 0),
+		}, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+		tween(image, seconds, { ImageColor3 = (image.ImageColor3 :: Color3):Lerp(sun.gold, 0.55) })
+	end
+end
+
+-- Loose pages hanging in the air round a point, turning very slowly.
+ACTS.pagesHang = function(refs, event)
+	local centre = refs.origin * CFrame.new(vec(event.around))
+	local random = Random.new(17)
+	local sheets = {}
+	for _ = 1, event.count or 12 do
+		local a = random:NextNumber(0, math.pi * 2)
+		local away = random:NextNumber(3.2, 7.5)
+		local at = centre * CFrame.new(math.cos(a) * away, random:NextNumber(-3.5, 4), math.sin(a) * away * 0.6)
+		local sheet = Create("Part", {
+			Name = "Page",
+			Size = Vector3.new(0.8, 0.03, 1.1),
+			Color = Color3.fromRGB(232, 222, 196),
+			Material = Enum.Material.SmoothPlastic,
+			Anchored = true,
+			CanCollide = false,
+			CanQuery = false,
+			CanTouch = false,
+			CastShadow = false,
+			CFrame = at * CFrame.Angles(random:NextNumber(-2, 2), a, random:NextNumber(-1, 1)),
+			Parent = refs.folder,
+		}) :: BasePart
+		table.insert(sheets, { part = sheet, home = sheet.CFrame, turn = random:NextNumber(-0.25, 0.25) })
+	end
+	over(refs, event.seconds or 4, function(u)
+		for _, s in ipairs(sheets) do
+			s.part.CFrame = (s.home + Vector3.new(0, u * 0.7, 0)) * CFrame.Angles(s.turn * u, s.turn * 2 * u, 0)
 		end
 	end)
 end
@@ -1672,6 +1828,18 @@ function WinCinema.play(name: string, options: Options?): () -> ()
 				task.delay(clipAt - elapsed, dress)
 			else
 				dress()
+			end
+		end
+		-- (whoever else is in it: faceless figures, each at a mark of its own, in step with the star)
+		for _, extra in ipairs(cut.extras or {}) do
+			local mark = origin * CFrame.new(vec(extra.at)) * CFrame.Angles(0, math.rad(extra.turn or 0), 0)
+			local other = stage:cast(Stage.figure() :: any, mark, nil)
+			if other then
+				PoseController.bindWhenReady(other, 2)
+				PoseController.play(other, extra.clip, {
+					fadeIn = 0,
+					startAt = os.clock() - math.max(0, workspace:GetServerTimeNow() - zero),
+				})
 			end
 		end
 		Cinema.letterbox(true)
