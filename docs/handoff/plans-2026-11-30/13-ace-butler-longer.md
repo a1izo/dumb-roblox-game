@@ -47,3 +47,4 @@ Animations.blend. Does not touch the old modules `role_l.py` and `role_watari_ol
 | Date | Who | What |
 |---|---|---|
 | 2026-12-22 | a1izo coordinator | Proposal, nothing built. Ace 16.6 s to at most 19.6 s: he stacks one more sugar cube without looking before the tea, and drops one in the cup at the end. Butler 12.3 s to about 15.8 s: he pours the tea first, and at the end sets the cup within reach, bows and steps back. Waits for the owner's yes. |
+- 2026-12-22 (a1izo): the owner asked for the Butler's arms to be fixed. He carries the tray by both handles and offers it on one knee, 16.2 s. Seen in the game, on main, in the place (v686). check_motion marks him for mirrored arms (two hands on one tray) and for no wind-up before five moves.
