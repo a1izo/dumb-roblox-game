@@ -1617,10 +1617,7 @@ function WinCinema.play(name: string, options: Options?): () -> ()
 			stage:destroy()
 		end)
 		if opts.glideBack then
-			CameraDirector.move(token, home, 0.6, homeFov, Enum.EasingStyle.Quint)
-			task.delay(0.6, function()
-				CameraDirector.release(token)
-			end)
+			Cinema.comeHome(token, home, homeFov)
 		else
 			CameraDirector.release(token)
 		end

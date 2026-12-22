@@ -16,6 +16,7 @@ local Motion = require(script.Parent.Parent.UI.Core.Motion)
 local Screens = require(script.Parent.Parent.UI.Screens)
 local UiSound = require(script.Parent.Parent.UI.Core.UiSound)
 local Characters = require(script.Parent.Parent.Characters)
+local CameraDirector = require(script.Parent.CameraDirector)
 local Lens = require(script.Parent.Lens)
 local ShotSolver = require(script.Parent.ShotSolver)
 
@@ -567,8 +568,8 @@ function Cinema.blink(model: Model, color: Color3, seconds: number?, strength: n
 	end)
 end
 
--- A hard cut to black (under the cards, so a title can come up on it). Returns a remover.
-function Cinema.black(): () -> ()
+-- A hard cut to black (under the cards, so a title can come up on it). Returns a remover (it can fade out).
+function Cinema.black(): (number?) -> ()
 	local frame = Kit.Base.make("Frame", {
 		Name = "CutToBlack",
 		BackgroundColor3 = C.void,
@@ -577,9 +578,41 @@ function Cinema.black(): () -> ()
 		ZIndex = 0,
 		Parent = Screens.cinematic,
 	})
-	return function()
+	return function(seconds: number?)
+		local tween = if seconds then Motion.tween(frame, { BackgroundTransparency = 1 }, seconds) else nil
+		if tween then
+			tween.Completed:Wait()
+		end
 		frame:Destroy()
 	end
+end
+
+-- Gives the camera back where it was (`home`) after a scene. Near by it glides there; from a far-off set it cuts to black and
+-- comes up at home once the light there is built (CameraDirector.warm): the glide used to fly through the empty sky.
+local HOME_FAR, HOME_FRAMES, HOME_SECONDS = 400, 72, 1.6
+
+function Cinema.comeHome(token: number, home: CFrame, fov: number)
+	local view = workspace.CurrentCamera
+	if not view or (view.CFrame.Position - home.Position).Magnitude < HOME_FAR then
+		CameraDirector.move(token, home, 0.6, fov, Enum.EasingStyle.Quint)
+		task.delay(0.6, function()
+			CameraDirector.release(token)
+		end)
+		return
+	end
+	local uncover = Cinema.black()
+	CameraDirector.cut(token, home, fov)
+	task.spawn(function()
+		local from = os.clock()
+		for _ = 1, HOME_FRAMES do
+			RunService.RenderStepped:Wait()
+			if os.clock() - from > HOME_SECONDS then
+				break
+			end
+		end
+		CameraDirector.release(token)
+		uncover(0.3)
+	end)
 end
 
 -- A slash across the screen (the Muerto's DELETE; the owner, 2026-10-28: one line travelling the screen, then "give
