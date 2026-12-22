@@ -51,3 +51,4 @@ Both rebuilt, said yes to by the owner, seen in a real match (not only the debug
 |---|---|---|
 | 2026-12-22 | a1izo coordinator | Both watched in the game. Verdict: pushes in on a body already dissolving, 0.4 s of an empty chair. Arrest: two black blocks pop in and hide the suspect, no cuffs, an innocent is treated like the guilty. Proposed pilot: Arrest. Waits for the owner. |
 - 2026-12-22 (a1izo): the owner's yes to the arrest. Both endings seen through a real arrest in a match (guilty: settled; innocent: the Ace dies, a new Ace is picked). Its lights were lowered for the painted grey suit. Voted out next.
+- 2026-12-22 (a1izo): Voted out, first piece built (shot VoteOut, reference: Invasion of the Body Snatchers 1978). Seen in the game by a real vote, by a forced one and with the viewer voted out. Clip sent; on the branch only, waits for the owner's yes.

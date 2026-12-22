@@ -1,0 +1,35 @@
+# Diavolo's ending (shot OutroDiavolo). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "OutroDiavolo"
+name = "The Coven wins"
+status = "first piece, 2026-12-22 (plan 09; the owner's mark: Redo)"
+
+[scene]
+sentence = "The harmless one with the bad leg walks out while the detective is still reading the board."
+action = "A limp that turns into a stride."
+mood = "Quiet; one strike (the cup). Everything after it is too late."
+
+[source]
+url = "https://www.youtube.com/watch?v=LlzfPI2ngcg"
+title = "The Usual Suspects (1995), the ending"
+kind = "a film scene, a recording"
+watched = "2026-12-22: 16 frames over 150-360 s, 16 over 236-306 s, 16 over 336-366 s, in the built-in browser"
+mirror = false
+
+[[beat]]
+src = "190-205"
+pose = "A cup in his hand, at ease, the board of papers behind him."
+[[beat]]
+src = "236-248"
+pose = "His face close, cut against the board, closer each time. The face hardly moves; the eyes do."
+[[beat]]
+src = "341-346"
+pose = "Only the shoes: one foot turned in, set down late, dragged level with the other."
+[[beat]]
+src = "347-348"
+pose = "The same foot straight, the toe up, heel first: a long clean step."
+[[beat]]
+src = "355-366"
+pose = "The curled hand opens. A cigarette, the head up, no hurry."
+
+[r6]
+notes = "No knees: the limp is the turned foot, the body dipping and rolling to the bad side, and a foot that slides instead of lifting."

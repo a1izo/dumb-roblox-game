@@ -186,3 +186,4 @@
 - [Testing without a sync](testing-without-sync.md): swapping a packed branch in during play, and its traps
 - [Lights for the painted suit](lights-for-the-painted-suit.md): lights raised for the old black suit bleach the grey one, lower them
 - [See a real win](test-a-real-win.md): the lead's cutscene plays, so be Ace, equip it, then force the win
+- [Scene lamps and jumps](scene-lamps-and-jumps.md) — shadowed scene lamps about 3x dimmer in the game, the war room's balcony, bodies that jump on a cut, holding the room's light in the dark phases

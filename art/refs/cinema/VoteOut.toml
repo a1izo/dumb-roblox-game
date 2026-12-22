@@ -1,0 +1,26 @@
+# Voted out (shot VoteOut). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "VoteOut"
+name = "Voted out"
+status = "first piece, 2026-12-22 (plan 08; the owner's mark: Redo)"
+
+[scene]
+sentence = "A lamp finds one person, the whole table points at them, the lamp takes them."
+action = "Arms come up one after another, straight, and do not come down."
+mood = "Silent until the fists hit the table; silent again after the lamp."
+
+[source]
+url = "https://www.youtube.com/watch?v=GEStsLJZhzo"
+title = "Invasion of the Body Snatchers (1978), the ending"
+kind = "a film scene, a recording"
+watched = "2026-12-22: a sheet over 0.4-20.4 s, in the built-in browser"
+mirror = false
+
+[[beat]]
+src = "0.4-4.8"
+pose = "He stands still, arms down, looking at the lens. Nothing else moves."
+[[beat]]
+src = "4.8-5.6"
+pose = "One arm straight up at the lens in under a second."
+[[beat]]
+src = "5.6-20.4"
+pose = "It stays there, rigid. Only the camera moves, creeping in."
