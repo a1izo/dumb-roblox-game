@@ -592,14 +592,15 @@ end
 local HOME_FAR, HOME_FRAMES, HOME_SECONDS = 400, 72, 1.6
 
 -- Black from now until the light round the camera is built, then up; `before` runs just before it lifts. (For a scene that
--- gives the camera back by itself from a far-off set: call it as the scene ends.)
-function Cinema.homeInBlack(before: (() -> ())?)
+-- gives the camera back by itself from a far-off set: call it as the scene ends. `seconds`: the longest it stays black.)
+function Cinema.homeInBlack(before: (() -> ())?, seconds: number?)
+	local longest = seconds or HOME_SECONDS
 	local uncover = Cinema.black()
 	task.spawn(function()
 		local from = os.clock()
 		for _ = 1, HOME_FRAMES do
 			RunService.RenderStepped:Wait()
-			if os.clock() - from > HOME_SECONDS then
+			if os.clock() - from > longest then
 				break
 			end
 		end

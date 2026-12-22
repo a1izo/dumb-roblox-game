@@ -66,3 +66,4 @@ uses plan 12's accessory guard.
 | Date | Who | What |
 |---|---|---|
 | 2026-12-22 | a1izo coordinator | Diavolo's clipping: covered by plan 12's guard (hat, hair and mask watched in the game from a clean start: lit from the first frame, hat steady, off only in the shot it would hide the Deathsinger in, mask off for the whole scene). Eyes deal watched: a red wash over everything, the Deathsinger rigid, the player unreadable. The bending body needs an import: jointed pieces or one skinned mesh. Waits for the owner. |
+| 2026-12-22 | a1izo coordinator | The Eyes deal rebuilt as a cutscene of its own (see plan 08's log): the Deathsinger stands and turns its head, the acting is the player's. The jointed body still needs an import. |

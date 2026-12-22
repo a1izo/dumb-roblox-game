@@ -55,7 +55,8 @@ return function(cue)
 			})
 		end,
 	})
-	Cinema.homeInBlack()
+	-- (broken off by a death, whose own scene starts in a moment: only the cut between the two is covered)
+	Cinema.homeInBlack(nil, if broken then 0.3 else nil)
 	LightingController.hold(nil)
 	Mixer.duck("eyes", false)
 end
