@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 
 local Assets = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Assets"))
+local SoundPicks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SoundPicks"))
 
 local AudioCheck = require(script.Parent.AudioCheck)
 local Mixer = require(script.Parent.Mixer)
@@ -44,6 +45,9 @@ function Sfx.play(key: string, options: Options?): Sound?
 				sound:Destroy()
 			end
 		end)
+	end
+	if not sound.Looped then
+		sound.TimePosition = SoundPicks.start(key, id)
 	end
 	sound:Play()
 	return sound

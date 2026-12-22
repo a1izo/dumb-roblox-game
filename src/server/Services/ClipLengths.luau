@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 
 local Assets = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Assets"))
+require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SoundPicks")) -- (fills the slots with no id)
 
 local ClipLengths = {}
 
