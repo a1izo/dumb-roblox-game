@@ -207,9 +207,10 @@ local function points(camera: Camera, target: Target, wide: number): { Vector3 }
 	return list
 end
 
-local function covers(worn: Worn, eye: Vector3, point: Vector3): boolean
+-- (an insert is cleared of a brim's whole box; a face, of what really hides it)
+local function covers(worn: Worn, eye: Vector3, point: Vector3, share: number): boolean
 	for _, part in ipairs(worn.parts) do
-		if AccessoryGuard.crosses(part.CFrame, part.Size * TIGHT, eye, point) then
+		if AccessoryGuard.crosses(part.CFrame, part.Size * share, eye, point) then
 			return true
 		end
 	end
@@ -318,7 +319,7 @@ function AccessoryGuard.step(self: Guard)
 					if target.owner ~= worn.owner and not (worn.hair and target.owner) then
 						local hit = 0
 						for _, point in ipairs(target.points) do
-							if covers(worn, eye, point) then
+							if covers(worn, eye, point, if target.owner or worn.hair then TIGHT else 1) then
 								hit += 1
 							end
 						end
