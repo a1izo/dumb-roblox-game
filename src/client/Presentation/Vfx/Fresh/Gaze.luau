@@ -90,11 +90,18 @@ function Gaze.play(character: Model, options: Options): () -> ()
 		at(4.2, stop)
 	end
 
+	-- (the signs hang on two points of their own that never turn: a sign's offset turns with the part it is on, so on the head it slid
+	-- down the face as he bowed)
+	local face = Emit.point(head.Position)
+	local crown = Emit.point(head.Position)
+	table.insert(made, face)
+	table.insert(made, crown)
+
 	-- The eyes: a sign that faces the camera, held out toward the viewer past the hair, only while the face is toward whoever
 	-- looks. (Never AlwaysOnTop: the game's own captures leave such a sign out, and it would show through walls.)
 	local eyes = Instance.new("BillboardGui")
 	eyes.Name = "DGVfxEyes"
-	eyes.Adornee = head
+	eyes.Adornee = face
 	eyes.Size = UDim2.fromScale(EYES.X, EYES.Y)
 	eyes.Brightness = 1.4
 	eyes.LightInfluence = 0
@@ -162,7 +169,6 @@ function Gaze.play(character: Model, options: Options): () -> ()
 			end
 		end
 	end
-	-- (the sign's offset follows the way the head faces, a stud ahead of the face)
 	table.insert(
 		stops,
 		Clock.every(function()
@@ -170,13 +176,14 @@ function Gaze.play(character: Model, options: Options): () -> ()
 				return false
 			end
 			local camera = workspace.CurrentCamera
-			local face = head.CFrame.LookVector * 0.6 + head.CFrame.UpVector * 0.16
-			local way = camera.CFrame.Position - (head.Position + face)
+			local brow = head.Position + head.CFrame.LookVector * 0.55 + head.CFrame.UpVector * 0.1
+			local way = camera.CFrame.Position - brow
 			-- (in front of any fringe: up to a stud toward the viewer, and smaller by as much, so it looks as big as on the face)
 			local far = way.Magnitude
 			local out = math.min(OUT, far * 0.4)
 			local size = math.max(0.1, (far - out) / math.max(far, 0.1))
-			eyes.StudsOffsetWorldSpace = face + way.Unit * out
+			face.CFrame = CFrame.new(brow + way.Unit * out)
+			crown.CFrame = CFrame.new(head.Position)
 			eyes.Size = UDim2.fromScale(EYES.X * size, EYES.Y * size)
 			toward = math.clamp((head.CFrame.LookVector:Dot(way.Unit) - 0.1) / 0.3, 0, 1)
 			apply()
@@ -191,20 +198,20 @@ function Gaze.play(character: Model, options: Options): () -> ()
 			label: TextLabel,
 			value: number,
 			born: number,
-			orbit: number,
-			radius: number,
-			height: number,
-			speed: number,
+			phase: number,
+			place: Vector3,
 		}
 	} =
 		{}
 	local function pair(): string
 		return string.format("%02d", rng:NextInteger(0, 99))
 	end
+	local turn = root.CFrame.Rotation
 	for k = 1, COUNT do
+		local row = (k - 2) // 2 -- (of the columns, from the bottom)
 		local gui = Instance.new("BillboardGui")
 		gui.Name = "DGVfxNumber"
-		gui.Adornee = head
+		gui.Adornee = crown
 		-- (one big number over the head, the rest small and further out)
 		gui.Size = if k == 1 then UDim2.fromScale(3.4, 1.1) else UDim2.fromScale(1.3, 0.42)
 		gui.LightInfluence = 0
@@ -230,10 +237,17 @@ function Gaze.play(character: Model, options: Options): () -> ()
 			label = label,
 			value = rng:NextInteger(100000, 999999),
 			born = SEEN_AT + 0.15 + (k - 1) * 0.085,
-			orbit = (k / COUNT) * math.pi * 2 + rng:NextNumber(-0.15, 0.15),
-			radius = if k == 1 then 0 else 2.6 + 1.2 * rng:NextNumber(),
-			height = if k == 1 then 2 else 0.9 + 2.7 * ((k * 5) % COUNT) / COUNT, -- (over the head: none crosses a face)
-			speed = 0.3,
+			phase = k * 1.7,
+			-- (the big one over the head; the rest in two loose columns beside it, seen from in front: none crosses a face)
+			place = if k == 1
+				then Vector3.new(0, 2.1, 0)
+				else turn:VectorToWorldSpace(
+					Vector3.new(
+						(if k % 2 == 0 then 1 else -1) * (2 + 0.55 * ((row * 3) % 4) + rng:NextNumber(0, 0.3)),
+						0.3 + 0.95 * row + rng:NextNumber(-0.15, 0.15),
+						rng:NextNumber(-0.6, 0.6)
+					)
+				),
 		})
 	end
 
@@ -255,20 +269,16 @@ function Gaze.play(character: Model, options: Options): () -> ()
 					n.gui.Enabled = false
 				else
 					n.gui.Enabled = true
-					local angle = n.orbit + (if calm then 0 else n.speed * age)
-					n.gui.StudsOffsetWorldSpace = Vector3.new(
-						math.cos(angle) * n.radius,
-						n.height + (if calm then 0 else 0.15 * math.sin(age * 2 + n.orbit)),
-						math.sin(angle) * n.radius
-					)
+					n.gui.StudsOffsetWorldSpace = n.place
+						+ Vector3.new(0, if calm then 0 else 0.12 * math.sin(age * 2 + n.phase) + 0.12 * age, 0)
 					-- (counts down twice a second; flickers out near the end)
 					local value = math.max(0, n.value - math.floor(age * 2) * 37)
 					n.label.Text = string.format("%06d", value)
 					local fadeIn = math.clamp(age / 0.25, 0, 1)
-					local fadeOut = math.clamp((3.9 + (n.orbit % 1) * 0.5 - t) / 0.4, 0, 1)
+					local fadeOut = math.clamp((3.9 + (n.phase % 1) * 0.5 - t) / 0.4, 0, 1)
 					local flicker = if calm or fadeOut >= 1
 						then 1
-						else (if math.noise(now * 22, n.orbit) > 0 then 1 else 0.4)
+						else (if math.noise(now * 22, n.phase) > 0 then 1 else 0.4)
 					n.label.TextTransparency = 1 - fadeIn * fadeOut * flicker * 0.95
 					n.label.TextStrokeTransparency = 1 - fadeIn * fadeOut * flicker * 0.65
 				end
