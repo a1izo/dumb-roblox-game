@@ -40,7 +40,6 @@ Settings.DEFAULTS = {
 	weather = true, -- rain and snow falling round you
 	nameTags = true, -- the names over other players
 	chatBubbles = true,
-	otherAuras = true, -- other players' auras
 	otherEmoteFx = true, -- other players' emote effects
 	-- (2026-11-01, the lighting rework)
 	depthOfField = 1, -- 0 off, 1 subtle (far blur only), 2 cinematic

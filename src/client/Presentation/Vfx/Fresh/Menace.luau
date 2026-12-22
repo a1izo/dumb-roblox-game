@@ -9,8 +9,6 @@
 --   break-up the bank thins as the emitters stop (no cut)
 --   residue  the motes and the last of the fog drift 3 to 4 s after
 --
--- With `lean` (under the level-2 aura, which has its own bank, specks, glint and light: stage 4b) it is the floor bank and the star
--- only (no motes, no ring), and holds no light of its own.
 -- Twelve emitters and two lights at most (the showpiece budget, plan Part 9): four loop emitters, a gather, a star, a glint, a
 -- ring and sparks at the release, and the beat's light plus the held one.
 
@@ -27,7 +25,6 @@ export type Options = {
 	ramp: Palette.Ramp?, -- the pose's own colour (Palette.emote), full strength
 	floor: number?, -- studs below the chest to the floor (2.8 by default)
 	size: number?, -- the bank's width in studs
-	lean: boolean?, -- under an aura (it has its own bank, specks, glint and light): only the floor bank and the star
 	motes: boolean?, -- false leaves out the motes turning in the bank (three loop emitters instead of four)
 }
 
@@ -107,9 +104,7 @@ function Menace.menace(chest: Vector3, options: Options?): Handle
 			lit = 0.1,
 		},
 	}
-	if o.lean then
-		specs = { specs[3] }
-	elseif o.motes == false then
+	if o.motes == false then
 		-- (no motes in the bank: Menacing Pose's slamming letters bring their own emitters and the budget is twelve)
 		table.remove(specs, 4)
 	end
@@ -120,9 +115,7 @@ function Menace.menace(chest: Vector3, options: Options?): Handle
 	local cancel = Moment.play(chest, {
 		lead = 0.55,
 		gather = function()
-			if not o.lean then
-				C.gather(chest, ramp, 2.6, 0.55, 14, 0.4)
-			end
+			C.gather(chest, ramp, 2.6, 0.55, 14, 0.4)
 		end,
 		hit = function()
 			if stopped then
@@ -170,33 +163,24 @@ function Menace.menace(chest: Vector3, options: Options?): Handle
 					10,
 				},
 			}
-			if o.lean then
-				table.remove(list, 3)
-				table.remove(list, 2)
-			end
 			Emit.burst(chest, list)
 			-- the ring lies on the floor
-			Emit.burst(
-				base,
-				if o.lean
-					then {}
-					else {
-						{
-							{
-								tex = "VfxShock",
-								ramp = ramp,
-								size = C.size("VfxShock", 7, { { 0, 2 }, { 0.5, 6 }, { 1, 7 } }),
-								alpha = { { 0, 0.4 }, { 0.5, 0.6 }, { 1, 1 } },
-								life = 0.5,
-								face = "flat",
-								speed = 0.001,
-								bright = 0.9,
-								z = 1,
-							},
-							1,
-						},
-					}
-			)
+			Emit.burst(base, {
+				{
+					{
+						tex = "VfxShock",
+						ramp = ramp,
+						size = C.size("VfxShock", 7, { { 0, 2 }, { 0.5, 6 }, { 1, 7 } }),
+						alpha = { { 0, 0.4 }, { 0.5, 0.6 }, { 1, 1 } },
+						life = 0.5,
+						face = "flat",
+						speed = 0.001,
+						bright = 0.9,
+						z = 1,
+					},
+					1,
+				},
+			})
 			C.beat(chest, ramp[2], 16, 2.4, 0.04)
 		end,
 		body = function()
@@ -229,10 +213,8 @@ function Menace.menace(chest: Vector3, options: Options?): Handle
 				return true
 			end)
 			feedStop = stopFeed
-			if not o.lean then
-				local _, release = Light.hold(holder, ramp[2], 12, 0.8, 1.2)
-				releaseLight = release
-			end
+			local _, release = Light.hold(holder, ramp[2], 12, 0.8, 1.2)
+			releaseLight = release
 		end,
 	})
 	local function longest(): number

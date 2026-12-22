@@ -41,7 +41,7 @@ export type Options = {
 	backdrop: string?, -- "dark" or "lit"
 	camera: string?, -- "follow" or "close"
 	hold: boolean?, -- freeze the kit's clock at the effect's hit
-	preview: boolean?, -- an emote plays as the shop's preview does (no aura, no lights or billboards)
+	preview: boolean?, -- an emote plays as the shop's preview does (no lights or billboards)
 	yaw: number?, -- degrees the camera turns round the dummy (0: behind it)
 	onEnd: (() -> ())?, -- a whole scene or a stop ends it: called once
 }
@@ -559,13 +559,6 @@ local TEXTURES = {
 	"VfxSlashBand",
 	"VfxSpike",
 	"AuraGlow",
-	"AuraSpecks",
-	"AuraTwinkle",
-	"AuraHalo",
-	"AuraCrescent",
-	"AuraSpikeRing",
-	"AuraWisp",
-	"AuraBolt",
 }
 
 -- A function from a texture string (an asset id) back to the kit's name for it.

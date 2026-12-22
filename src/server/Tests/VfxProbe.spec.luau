@@ -113,7 +113,7 @@ return function(t)
 			local rows = {
 				row({ t = 0.7, tex = "VfxGlow" }),
 				row({ t = 1, tex = "VfxEmber", size = 6, bright = 3, light = 0, life = 2.5 }),
-				row({ t = 1, tex = "AuraTwinkle", size = 2 }),
+				row({ t = 1, tex = "AuraGlow", size = 2 }),
 			}
 			local text = table.concat(judge(rows, {}).fails, "; ")
 			expect(text).to.contain("dots 3 of 3 layers")

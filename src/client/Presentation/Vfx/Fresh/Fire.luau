@@ -28,7 +28,7 @@ export type Flame = {
 }
 
 export type FlameOptions = {
-	kind: string?, -- "candle" (the realm's pale candle flame), "fire" (a cold brazier fire) or "aura" (a drawn tongue)
+	kind: string?, -- "candle" (the realm's pale candle flame) or "fire" (a cold brazier fire)
 	scale: number?, -- studs tall the flame stands
 	ramp: Palette.Ramp?, -- the flame's colours (the candle's cream or the world's pale by default)
 	light: boolean?, -- a flickering light (true)
@@ -47,10 +47,10 @@ local HEART_SIZE, HEART_BRIGHT, HEART_TINT = 0.38, 1.5, 0.35 -- (a fire's heart 
 function Fire.flame(parent: Instance, options: FlameOptions?): Flame
 	local o = options or {}
 	local kind = o.kind or "candle"
-	local candle, aura = kind == "candle", kind == "aura"
-	local height = o.scale or (if candle then 0.55 elseif aura then 2.4 else 3)
+	local candle = kind == "candle"
+	local height = o.scale or (if candle then 0.55 else 3)
 	local ramp = o.ramp or (if candle then CANDLE else Palette.WORLD.pale)
-	local tex = if candle then "VfxCandle" elseif aura then "VfxAuraFlame" else "VfxFire"
+	local tex = if candle then "VfxCandle" else "VfxFire"
 	local size = height * 1.45 -- (the flame fills about 70 % of its square's height)
 	local scale = 0
 	local flaring = false

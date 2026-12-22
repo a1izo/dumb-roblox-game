@@ -15,9 +15,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Create = require(Shared:WaitForChild("Create"))
 local EmoteInfo = require(Shared:WaitForChild("EmoteInfo"))
 local EmotePolicy = require(Shared:WaitForChild("EmotePolicy"))
-local Aura = require(script.Parent.Parent.Presentation.Aura)
 local Vfx = require(script.Parent.Parent.Presentation.Vfx)
-local Pilot = require(script.Parent.Parent.Presentation.Vfx.Pilot)
 local ClientState = require(script.Parent.Parent.ClientState)
 local Motion = require(script.Parent.Parent.UI.Core.Motion)
 local Settings = require(script.Parent.Parent.UI.Core.Settings)
@@ -27,7 +25,6 @@ local Common = require(script.Shared)
 local EmoteFx = Common.EmoteFx
 local nothing = Common.nothing
 local floorUnder = Common.floorUnder
-local mine = Common.mine
 local burst = Common.burst
 local GLINT = Common.GLINT
 local hand = Common.hand
@@ -73,16 +70,18 @@ end
 
 -- The rung each effect needs on the ladder (Shared/EmoteInfo `fx`): 1 one small accent, 2 a tailored effect with
 -- light, 3 layered, 4 the cutscene emotes'. The four above keep their own looks; the rest come with each emote.
+-- (the showpieces that are their effect need 1 only: low graphics thins them, Vfx/Emit's share, and never drops them, or New World has
+-- no sun and the throne is a black shape in the dark, seen 2026-12-22)
 local RUNG: { [string]: number } = {
 	menacingPose = 1,
 	lowBattery = 1,
 	reapersEyes = 1,
-	newWorld = 2,
-	justAsPlanned = 3,
+	newWorld = 1,
+	justAsPlanned = 1,
 	chipAndPen = 2,
 	appleBite = 1,
 	puppetDance = 1,
-	writeAir = 2,
+	writeAir = 1,
 	aceCrouch = 2,
 	twoLeggedBop = 1,
 	ratDance = 1,
@@ -103,10 +102,10 @@ local RUNG: { [string]: number } = {
 	menacingPose6 = 1,
 	lowBatteryCharge = 1,
 	preDawnBonk = 2,
-	blindfoldLift = 2,
-	blindfoldLiftUp = 2,
+	blindfoldLift = 1,
+	blindfoldLiftUp = 1,
 	chairPerch = 2,
-	takeTheThrone = 3,
+	takeTheThrone = 1,
 	sugarTower = 2,
 	sugarTowerAdd = 2,
 	sugarTowerTopple = 2,
@@ -124,7 +123,7 @@ local RUNG: { [string]: number } = {
 	itsYou = 1,
 	deducing = 1,
 	reapersCackle = 1,
-	finalBreakdown = 3,
+	finalBreakdown = 1,
 	theLongClimb = 1,
 	nahIdWin = 1,
 }
@@ -145,107 +144,22 @@ function EmoteFx.rung(clip: string): number
 	return rung
 end
 
--- The aura (Presentation/Aura, the owner's three tutorials of 2026-10-24) burns round a body, so only the emotes
--- about power wear it, under their own effect (2026-10-26: on nearly every emote, a Griddy or a sugar tower on fire
--- made no sense): Menacing Pose and its poses, Gojo's blindfold, Write in the Air and the Godhood emotes were
--- taken off it (plan 03: each of the four has an effect of its own, Presentation/Vfx/Fresh), each
--- in its own colours (colour, accent). Its level follows the emote's rung (glow, flames, specks and flares; the
--- ground, wisps and smoke too; the spiral beams, a halo and lightning too); LEVEL lifts a showpiece a rung.
-local AURAS: { [string]: { Color3 } } = {
-	writeAir = { Color3.fromRGB(240, 226, 190), Color3.fromRGB(255, 250, 236) },
-	menacingPose = { Color3.fromRGB(150, 92, 205), Color3.fromRGB(232, 206, 255) },
-	menacingPose2 = { Color3.fromRGB(214, 190, 120), Color3.fromRGB(255, 244, 210) },
-	menacingPose3 = { Color3.fromRGB(110, 120, 220), Color3.fromRGB(210, 216, 255) },
-	menacingPose4 = { Color3.fromRGB(196, 24, 44), Color3.fromRGB(255, 170, 170) },
-	menacingPose5 = { Color3.fromRGB(120, 170, 232), Color3.fromRGB(220, 236, 255) },
-	menacingPose6 = { Color3.fromRGB(214, 180, 96), Color3.fromRGB(255, 236, 190) },
-	blindfoldLift = { Color3.fromRGB(90, 170, 255), Color3.fromRGB(220, 240, 255) },
-	blindfoldLiftUp = { Color3.fromRGB(90, 170, 255), Color3.fromRGB(220, 240, 255) },
-}
-local LEVEL: { [string]: number } = {
-	menacingPose = 2,
-	menacingPose2 = 2,
-	menacingPose3 = 2,
-	menacingPose4 = 2,
-	menacingPose5 = 2,
-	menacingPose6 = 2,
-	blindfoldLift = 2,
-	blindfoldLiftUp = 2,
-	writeAir = 2,
-}
-
--- Emotes that now carry an effect of their own and wear no aura while their Pilot flag is on (plan 02, 2026-12-01; the entries,
--- AURAS and LEVEL go with the aura once the owner has said yes to each).
-local OWN_EFFECT: { [string]: string } = {
-	menacingPose = "menacingLetters",
-	menacingPose2 = "menacingBloom",
-	menacingPose3 = "menacingStand",
-	menacingPose4 = "menacingKnives",
-	menacingPose5 = "menacingFists",
-	menacingPose6 = "menacingCoin",
-	blindfoldLift = "blindfoldInfinity",
-	blindfoldLiftUp = "blindfoldVoid",
-	writeAir = "writeScript",
-}
-
--- Showpieces that are their effect: thinned on low graphics (Vfx/Emit's share), never dropped, or New World has no sun and the
--- throne is a black shape in the dark (seen 2026-12-22).
-local THINNED: { [string]: boolean } = {
-	newWorld = true,
-	reapersEyes = true,
-	justAsPlanned = true,
-	finalBreakdown = true,
-	takeTheThrone = true,
-}
-
-local function hasOwn(clip: string): boolean
-	local flag = OWN_EFFECT[clip]
-	return flag ~= nil and (Pilot.on :: any)[flag] == true
-end
-
-local function auraFor(clip: string, rung: number): Aura.Spec?
-	if hasOwn(clip) then
-		return nil
-	end
-	local tint = AURAS[clip]
-	local level = math.max(LEVEL[clip] or 0, rung - 1)
-	if not tint or rung < 2 or level < 1 then
-		return nil
-	end
-	return {
-		colour = tint[1],
-		accent = tint[2],
-		level = level,
-	}
-end
-
--- Starts an emote's effect on a character, and its aura (nothing for emotes without them, or when their rung is
--- out of reach here; a preview always shows the effect, never the aura). Returns a function that clears it away.
+-- Starts an emote's effect on a character (nothing for emotes without one, or when its rung is out of reach here; a preview
+-- always shows it). Returns a function that clears it away.
 function EmoteFx.play(character: Model, clip: string, preview: boolean?, phase: number?): () -> ()
 	local fx = FX[clip]
-	local rung = if preview then 0 else EmoteFx.rung(clip)
-	local stops: { () -> () } = {}
-	-- (another player's emote: its effects and its aura only if the settings allow them, 2026-10-25)
-	local owner = Players:GetPlayerFromCharacter(character)
-	local other = not preview and owner ~= nil and owner ~= Players.LocalPlayer
-	-- (an effect of its own is cut down on low graphics, not dropped: it has no aura to fall back on)
-	local needs = if hasOwn(clip) or THINNED[clip] then 1 else (RUNG[clip] or 1)
-	if fx and (preview or rung >= needs) and not (other and Settings.get("otherEmoteFx") == false) then
-		table.insert(stops, fx(character, preview == true, phase))
-	end
-	local spec = if preview or (other and Settings.get("otherAuras") == false) then nil else auraFor(clip, rung)
-	if spec then
-		spec.own = mine(character)
-		table.insert(stops, Aura.start(character, spec))
-	end
-	if #stops == 0 then
+	if not fx then
 		return nothing
 	end
-	return function()
-		for _, stop in ipairs(stops) do
-			stop()
+	if not preview then
+		-- (another player's emote: its effects only if the settings allow them, 2026-10-25)
+		local owner = Players:GetPlayerFromCharacter(character)
+		local other = owner ~= nil and owner ~= Players.LocalPlayer
+		if EmoteFx.rung(clip) < (RUNG[clip] or 1) or (other and Settings.get("otherEmoteFx") == false) then
+			return nothing
 		end
 	end
+	return fx(character, preview == true, phase)
 end
 
 -- Clip ids that have an effect (for checks).

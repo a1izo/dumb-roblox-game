@@ -82,8 +82,7 @@ function Palette.rarity(id: string?): Ramp
 	return ramp
 end
 
--- Each emote's own colours (colour, accent): the ones still wearing the aura as AURAS in Controllers/EmoteFx/init.luau
--- gives them, those with effects of their own, and The Long Climb's green (Strolls.luau). Deep on purpose: the lobby's grade
+-- Each emote's own colours (colour, accent). Deep on purpose: the lobby's grade
 -- drains colour, and a pale gold or blue comes out white there (2026-12-22, seen).
 local EMOTE_COLOURS: { [string]: { Color3 } } = {
 	writeAir = { Color3.fromRGB(255, 170, 40), Color3.fromRGB(255, 226, 140) },

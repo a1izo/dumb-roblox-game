@@ -52,7 +52,6 @@ Tex.FALLBACK = {
 	VfxFire = "VfxFlame",
 	VfxFireBurst = "VfxBurst",
 	VfxCandle = "VfxCandleFlame",
-	VfxAuraFlame = "VfxFlame",
 } :: { [string]: string }
 
 local found: { [string]: string } = {}

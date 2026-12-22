@@ -10,7 +10,6 @@ local Create = require(Shared:WaitForChild("Create"))
 local Vfx = require(script.Parent.Parent.Parent.Presentation.Vfx)
 local Fresh = require(script.Parent.Parent.Parent.Presentation.Vfx.Fresh)
 local Palette = require(script.Parent.Parent.Parent.Presentation.Vfx.Palette)
-local Pilot = require(script.Parent.Parent.Parent.Presentation.Vfx.Pilot)
 local Motion = require(script.Parent.Parent.Parent.UI.Core.Motion)
 
 local Common = require(script.Parent.Shared)
@@ -28,225 +27,7 @@ type Fx = Common.Fx
 
 local FX: { [string]: Fx } = {}
 
--- Menacing Pose: the sign of menace (ゴ) rising and fading round the body, one after another, a different
--- arrangement and colour for each of the three poses (NEXT POSE; the owner's Q33): violet by turns on either side;
--- bone white stacked in a column up the right; near-black outlined in white, in an arc behind the head.
-type Menace = {
-	colour: Color3,
-	stroke: Color3,
-	size: number,
-	every: number,
-	place: (Random, number) -> (Vector3, number),
-	fresh: boolean?, -- wears the new kit's menace (the pilot, V3.2: only the first pose; Pilot.on.menacing)
-	pose: string?, -- (fourth batch) the other poses wear it behind Pilot.on.menacingPoses, in the colours of this clip (Vfx/Palette.emote)
-}
-
-local MENACES: { [string]: Menace } = {
-	menacingPose = {
-		fresh = true,
-		colour = Color3.fromRGB(150, 92, 205),
-		stroke = Color3.fromRGB(20, 8, 30),
-		size = 1.8,
-		every = 0.45,
-		place = function(random: Random, _: number): (Vector3, number)
-			local side = if random:NextNumber() < 0.5 then -1 else 1
-			local at =
-				Vector3.new(side * random:NextNumber(1.6, 2.8), random:NextNumber(0, 2), random:NextNumber(-0.8, 0.8))
-			return at, side * random:NextNumber(4, 14)
-		end,
-	},
-	menacingPose2 = {
-		pose = "menacingPose2",
-		colour = Color3.fromRGB(236, 230, 214),
-		stroke = Color3.fromRGB(12, 12, 14),
-		size = 1.5,
-		every = 0.3,
-		place = function(random: Random, k: number): (Vector3, number)
-			return Vector3.new(2.3 + random:NextNumber(-0.15, 0.15), -0.6 + (k % 4) * 0.9, 0), random:NextNumber(-6, 6)
-		end,
-	},
-	menacingPose3 = {
-		pose = "menacingPose3",
-		colour = Color3.fromRGB(26, 22, 30),
-		stroke = Color3.fromRGB(236, 230, 214),
-		size = 2.2,
-		every = 0.5,
-		place = function(random: Random, k: number): (Vector3, number)
-			local a = math.rad(-70 + (k % 5) * 35 + random:NextNumber(-6, 6))
-			return Vector3.new(3.2 * math.sin(a), 2.0 + 1.6 * math.cos(a), -1.5), math.deg(a) * 0.4
-		end,
-	},
-	-- (4: DIO thrown back, the signs bursting up out of him in a crown, blood red on black)
-	menacingPose4 = {
-		pose = "menacingPose4",
-		colour = Color3.fromRGB(196, 24, 44),
-		stroke = Color3.fromRGB(10, 4, 6),
-		size = 2.0,
-		every = 0.28,
-		place = function(random: Random, k: number): (Vector3, number)
-			local a = math.rad(-60 + (k % 6) * 24 + random:NextNumber(-5, 5))
-			return Vector3.new(2.6 * math.sin(a), 3.0 + 0.9 * math.cos(a), -0.4), math.deg(a) * 0.6
-		end,
-	},
-	-- (5: Jotaro's point, the signs in a line down his pointing side, steel blue)
-	menacingPose5 = {
-		pose = "menacingPose5",
-		colour = Color3.fromRGB(120, 170, 232),
-		stroke = Color3.fromRGB(8, 14, 30),
-		size = 1.6,
-		every = 0.26,
-		place = function(random: Random, k: number): (Vector3, number)
-			return Vector3.new(-2.4 - (k % 3) * 0.5, 2.4 - (k % 4) * 0.8, -0.8 + random:NextNumber(-0.2, 0.2)),
-				random:NextNumber(-10, 4)
-		end,
-	},
-	-- (6: Kira side-on, the signs drifting up behind the raised hand, a dull gold)
-	menacingPose6 = {
-		pose = "menacingPose6",
-		colour = Color3.fromRGB(214, 180, 96),
-		stroke = Color3.fromRGB(30, 18, 6),
-		size = 1.7,
-		every = 0.4,
-		place = function(random: Random, _: number): (Vector3, number)
-			return Vector3.new(random:NextNumber(1.4, 2.6), random:NextNumber(1.2, 3.0), random:NextNumber(0.4, 1.2)),
-				random:NextNumber(-14, -2)
-		end,
-	},
-}
-
-local function menace(kind: Menace): Fx
-	return function(character, preview)
-		local root = character:FindFirstChild("HumanoidRootPart")
-		if preview or not root or not root:IsA("BasePart") then
-			return nothing
-		end
-		local going = true
-		local random = Random.new()
-		local calm = Motion.isReduced()
-		-- The first pose's menace on the new kit (the pilot V3.2; Pilot.on.menacing = false brings the old haze back). The
-		-- idea: the room's pressure. Specks draw in to the chest, a small violet-white star is let go as the first sign
-		-- lands, and a violet bank of fog climbs off the floor round the body until the pose ends. The five moments, a
-		-- loop's (art/refs/vfx/aura.toml), built in Fresh/Menace:
-		--   gather   0.0 s, specks drawn in to the chest (the reference's close-up before the power-up)
-		--   hit      0.55 s, the release: a small star, a white-hot glint, a flat ring on the floor, sparks, one light
-		--   body     from 0.6 s, the violet bank (a dark bank under it, motes in it) and one soft light, the signs in it
-		--   break-up the bank thins away as the emitters stop when the pose ends (no cut)
-		--   residue  the motes and the last of the fog drift 3 to 4 s after
-		-- (this replaces the old haze and ember emitters only; the aura and the signs are untouched, AURAS' colours kept)
-		-- (fourth batch: the other five poses wear the same bank in their own colours, behind Pilot.on.menacingPoses)
-		local useFresh = (if kind.pose ~= nil then Pilot.on.menacingPoses else kind.fresh == true and Pilot.on.menacing)
-			and not Vfx.quiet()
-		local haze: Attachment? = nil
-		local bank: { stop: () -> (), destroy: () -> () }? = nil
-		if useFresh then
-			bank = Fresh.menace(root.Position + Vector3.new(0, 0.6, 0), {
-				ramp = Palette.emote(kind.pose or "menacingPose") :: Palette.Ramp,
-				floor = 3.4,
-				lean = Pilot.on.aura2,
-			})
-		else
-			haze = Create("Attachment", { Name = "EmoteMenace", Position = Vector3.new(0, -0.5, 0.6), Parent = root })
-			haze:SetAttribute("DGEmote", true)
-		end
-		-- the menace in the air: a haze of the signs' colour rising off the body and specks of it drifting up
-		if not calm and haze then
-			Vfx.Emit.make(haze, {
-				tex = "VfxSmoke",
-				grid = 8,
-				mode = "OneShot",
-				color = kind.colour:Lerp(Color3.new(0, 0, 0), 0.45),
-				light = 0.15,
-				lit = 0.3,
-				size = { { 0, 2.2 }, { 1, 4.4 } },
-				alpha = { { 0, 1 }, { 0.25, 0.72 }, { 0.6, 0.78 }, { 1, 1 } },
-				life = { 1.6, 2.4 },
-				speed = { 1.2, 2.4 },
-				spread = 25,
-				accel = Vector3.new(0, 0.6, 0),
-				rot = { 0, 360 },
-				spin = { -20, 20 },
-				rate = 5,
-				shape = Enum.ParticleEmitterShape.Box,
-				z = -2,
-			})
-			Vfx.Emit.make(haze, {
-				tex = "VfxEmber",
-				color = kind.colour:Lerp(Color3.new(1, 1, 1), 0.3),
-				size = { { 0, 0.14 }, { 1, 0 } },
-				life = { 1.2, 2 },
-				speed = { 1.5, 3 },
-				spread = 30,
-				accel = Vector3.new(0, 1.5, 0),
-				bright = 1.3,
-				rate = 8,
-				shape = Enum.ParticleEmitterShape.Box,
-			})
-		end
-		-- (each sign pops in a size too big and snaps down, shudders while it hangs, and rises away fading)
-		local shaking: { TextLabel } = {}
-		local stopShake = if calm
-			then function() end
-			else Vfx.Clock.every(function()
-				for _, label in ipairs(shaking) do
-					if label.Parent then
-						label.Position = UDim2.fromOffset(random:NextInteger(-2, 2), random:NextInteger(-2, 2))
-					end
-				end
-				return going or #shaking > 0
-			end)
-		task.spawn(function()
-			task.wait(0.3)
-			local k = 0
-			while going and root.Parent do
-				local start, tilt = kind.place(random, k)
-				k += 1
-				local gui, label = signLabel(root, {
-					text = "ゴ",
-					colour = kind.colour,
-					stroke = kind.stroke,
-					size = kind.size,
-					at = start,
-					tilt = tilt,
-				})
-				table.insert(shaking, label)
-				if not calm then
-					gui.Size = UDim2.fromScale(kind.size * 1.5, kind.size * 1.5)
-					TweenService:Create(
-						gui,
-						TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-						{ Size = UDim2.fromScale(kind.size, kind.size) }
-					):Play()
-				end
-				local info = TweenInfo.new(1.6, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
-				TweenService:Create(gui, info, { StudsOffset = start + Vector3.new(0, 1.4, 0) }):Play()
-				TweenService:Create(label, info, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
-				task.delay(1.7, function()
-					local i = table.find(shaking, label)
-					if i then
-						table.remove(shaking, i)
-					end
-					gui:Destroy()
-				end)
-				task.wait(kind.every)
-			end
-		end)
-		return function()
-			going = false
-			if haze then
-				haze:Destroy()
-			end
-			if bank then
-				bank.stop()
-			end
-			task.delay(1.8, stopShake)
-		end
-	end
-end
-
-local menaceOld = menace(MENACES.menacingPose)
-
--- Menacing Pose on its own effect, no aura under it (plan 02, 2026-12-01; Pilot.on.menacingLetters = false brings the old fog bank,
--- the small signs and the level-2 aura back). One sentence: the sound of menace made visible, heavy ゴ letters that slam in round
+-- Menacing Pose. One sentence: the sound of menace made visible, heavy ゴ letters that slam in round
 -- you one at a time, three to a round, each landing with a thud (motif: the weight of a pose, JoJo's ゴゴゴ). The five moments:
 --   gather    0.0 to 0.55 s  specks drawn in to the chest (Fresh.menace)
 --   hit       0.55 s          the release: a violet-white star, a flat ring, sparks, one light (Fresh.menace); every letter after it
@@ -255,7 +36,7 @@ local menaceOld = menace(MENACES.menacingPose)
 --   break-up  each letter swells and goes out in 0.28 s, throwing ash; the bank thins away when the pose ends
 --   residue   the ash drifting down for a second or two
 -- Low graphics (the rung is capped at 1) keeps the letters alone; Reduce motion has the letters fade in, no flashes and no punch.
-local function menacingLetters(character: Model, preview: boolean, _phase: number?): () -> ()
+FX.menacingPose = function(character, preview)
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if preview or not root or not root:IsA("BasePart") then
 		return nothing
@@ -273,10 +54,6 @@ local function menacingLetters(character: Model, preview: boolean, _phase: numbe
 			bank.stop()
 		end
 	end
-end
-
-FX.menacingPose = function(character, preview, phase)
-	return (if Pilot.on.menacingLetters then menacingLetters else menaceOld)(character, preview, phase)
 end
 
 -- Low Battery: a battery over the head, running down from green to red, then blinking empty.
@@ -715,8 +492,7 @@ FX.reapersCackle = accent(1.6, { 0.0, 0.4, 0.8, 1.2 }, function(character)
 	end
 end)
 
--- Menacing Pose's other five poses (NEXT POSE), each with an effect of its own and no aura (plan 02; each behind its Pilot
--- flag, false = the old build: the same smoke and signs in five colours, MENACES above, under the level-2 aura).
+-- Menacing Pose's other five poses (NEXT POSE), each with an effect of its own:
 --   2  Giorno: gold shoots, flowers and butterflies (Fresh/Bloom)
 --   3  Jotaro's stance: your own see-through double behind you (Fresh/Stand)
 --   4  DIO thrown back: knives hanging in stopped time (Fresh/Knives)
@@ -725,16 +501,8 @@ end)
 type OwnOptions = { ramp: Palette.Ramp, particles: boolean, own: boolean }
 type OwnHandle = { stop: () -> (), destroy: () -> () }
 
-local function ownPose(
-	clip: string,
-	flagName: string,
-	build: (character: Model, root: BasePart, options: OwnOptions) -> OwnHandle
-): Fx
-	local old = menace(MENACES[clip])
-	return function(character, preview, phase)
-		if not (Pilot.on :: any)[flagName] then
-			return old(character, preview, phase)
-		end
+local function ownPose(clip: string, build: (character: Model, root: BasePart, options: OwnOptions) -> OwnHandle): Fx
+	return function(character, preview)
 		local root = character:FindFirstChild("HumanoidRootPart")
 		if preview or not root or not root:IsA("BasePart") then
 			return nothing
@@ -748,20 +516,20 @@ local function ownPose(
 	end
 end
 
-FX.menacingPose2 = ownPose("menacingPose2", "menacingBloom", function(character, root, options)
+FX.menacingPose2 = ownPose("menacingPose2", function(character, root, options)
 	local floor = root.Position.Y - Common.floorUnder(root.Position, character).Y
 	return Fresh.bloom(root, { ramp = options.ramp, particles = options.particles, floor = floor })
 end)
-FX.menacingPose3 = ownPose("menacingPose3", "menacingStand", function(character, root, options)
+FX.menacingPose3 = ownPose("menacingPose3", function(character, root, options)
 	return Fresh.stand(character, root, options)
 end)
-FX.menacingPose4 = ownPose("menacingPose4", "menacingKnives", function(_, root, options)
+FX.menacingPose4 = ownPose("menacingPose4", function(_, root, options)
 	return Fresh.knives(root, options)
 end)
-FX.menacingPose5 = ownPose("menacingPose5", "menacingFists", function(character, root, options)
+FX.menacingPose5 = ownPose("menacingPose5", function(character, root, options)
 	return Fresh.fists(character, root, options)
 end)
-FX.menacingPose6 = ownPose("menacingPose6", "menacingCoin", function(character, root, options)
+FX.menacingPose6 = ownPose("menacingPose6", function(character, root, options)
 	return Fresh.coin(character, root, options)
 end)
 

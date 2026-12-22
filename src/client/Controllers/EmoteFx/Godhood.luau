@@ -4,7 +4,7 @@
 --   Reaper's Eyes    Gaze       two red eyes burning open in front of any hair, red numbers counting down round his head
 --   Just As Planned  Planned    a chess board, red pieces dropping, threads into the fist, every piece toppling at the laugh
 --   Final Breakdown  Breakdown  his shadow long on the floor, lunging as he is thrown back, the floor breaking in it
--- None of them wears the aura. At a meeting nothing stands on the floor; in a case the floor effects are smaller.
+-- At a meeting nothing stands on the floor; in a case the floor effects are smaller.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")

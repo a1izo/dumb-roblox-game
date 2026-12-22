@@ -5,35 +5,14 @@
 -- of that effect (a script sync picks it up); nothing else reads these.
 --
 --   impact    the burst of a body hitting the floor (Presentation/DeathFx.burst)
---   menacing  Menacing Pose's own effect (Controllers/EmoteFx/Poses.luau, the first pose only)
 --   cover     the highest Manual cover's tell (World/CoverTells.luau, the Black Mirror)
---   aura1, aura2, aura3  the aura an emote wears at level 1, 2 and 3 (Presentation/Aura)
 --   materialize   things drawn into being or taken out of it (Presentation/Materialize)
 
 local Pilot = {}
 
 Pilot.on = {
 	impact = true,
-	-- (stage 3 had it off: a soft white blob and 26 emitters; the stage 4b retry on the rebuilt level-2 aura reads clearly better, 13 emitters)
-	menacing = true,
-	-- plan 02 (2026-12-01), Menacing Pose's own effect in place of the aura: heavy ゴ letters slamming in, one at a time, each with a thud.
-	-- true = the new build and no aura; false = the old fog bank, small signs and the level-2 aura (EmoteFx/init OWN_EFFECT)
-	menacingLetters = true,
-	-- plan 02, the other eight looks, each its own effect in place of the aura (false = the old build and the aura back)
-	menacingBloom = true, -- NEXT POSE 2, Giorno: gold shoots, flowers and butterflies (Fresh/Bloom)
-	menacingStand = true, -- 3, Jotaro's stance: your see-through double behind you (Fresh/Stand)
-	menacingKnives = true, -- 4, DIO: knives hanging in stopped time (Fresh/Knives)
-	menacingFists = true, -- 5, Jotaro's point: a flurry of fists (Fresh/Fists)
-	menacingCoin = true, -- 6, Kira: a coin, a click, a small explosion (Fresh/Coin)
-	blindfoldInfinity = true, -- Blindfold Lift waiting: things stop at an unseen bubble (Fresh/Infinity)
-	blindfoldVoid = true, -- the LIFT: the eyes and a window of starry void (Fresh/Void)
-	writeScript = true, -- Write in the Air: a flowing line of light that burns away (Fresh/Handwriting)
 	cover = true,
-	-- stage 4a (Presentation/Aura.luau: levels 1, 2 and 3)
-	aura1 = true,
-	aura3 = true,
-	-- stage 4b: level 2 on the same build (Menacing Pose and its kind wear it); false = the old level 2
-	aura2 = true,
 	-- (the four Godhood emotes have no flag any more: each has one build of its own, plan 03, Controllers/EmoteFx/Godhood.luau)
 	-- stage 4b, second batch (Controllers/EmoteFx: Duos, Strolls, Props), each its own flag, all on after the booth report (FAIL to PASS or fewer reasons); false = the old build
 	cuffedLead = true,
@@ -43,9 +22,6 @@ Pilot.on = {
 	preDawnBonk = true,
 	diceTower = true,
 	-- stage 4b, third batch (Controllers/EmoteFx: Older, Props, Dances), each its own flag, each on after the booth report (fewer reasons than before) and a still; false = the old build
-	writeAir = true,
-	blindfoldLift = true,
-	blindfoldLiftUp = false, -- the LIFT press (never seen in the booth: stays off)
 	aceCrouch = true,
 	chairPerch = true,
 	chipAndPen = true,
@@ -69,7 +45,6 @@ Pilot.on = {
 	itsYou = true,
 	deducing = true,
 	reapersCackle = false, -- (dark smoke on a dark booth: not seen)
-	menacingPoses = false, -- (the other five poses of Menacing Pose, NEXT POSE: 13 emitters against 12, no better than the old build)
 	twoFingerGrip = false, -- (report only, no picture taken)
 	furiousScribbling = false, -- (Furious Scribbling and WRITE IT: report only, no picture taken)
 	appleTossThrow = false, -- (black feathers on a dark booth: not seen)

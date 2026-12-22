@@ -73,7 +73,7 @@ return function(t)
 
 		it("lists every family the plan names, in order", function()
 			expect(table.concat(Catalog.FAMILIES, ",")).to.equal(
-				"recipe,aura,emote,death,scenedeath,win,verdict,writing,cover,form,moment,world"
+				"recipe,emote,death,scenedeath,win,verdict,writing,cover,form,moment,world"
 			)
 		end)
 
@@ -120,7 +120,7 @@ return function(t)
 			end
 		end)
 
-		it("has every recipe and an aura at each level", function()
+		it("has every recipe", function()
 			for _, id in ipairs({
 				"recipe_impact",
 				"recipe_slam",
@@ -129,9 +129,6 @@ return function(t)
 				"recipe_flame_candle",
 				"recipe_flame_fire",
 				"recipe_dissolve",
-				"aura_level1",
-				"aura_level2",
-				"aura_level3",
 			}) do
 				expect(byId[id] ~= nil).to.equal(true)
 			end

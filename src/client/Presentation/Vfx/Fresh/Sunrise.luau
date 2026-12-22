@@ -1,6 +1,5 @@
 --!strict
--- New World's own effect (plan 03, 2026-12; it takes the place of the shared aura, the white column of light and the floor
--- circle): a god's sunrise. A gold sun comes up BEHIND him as his arms open, slow rays fan out from it, the notebook's pages
+-- New World's own effect (plan 03, 2026-12): a god's sunrise. A gold sun comes up BEHIND him as his arms open, slow rays fan out from it, the notebook's pages
 -- rise round him and, as the arms are thrown wide, fly into the sun and burn. He stands as a dark shape against the gold.
 --
 -- By the clip's seconds (art/scripts/emotes/poses.py):

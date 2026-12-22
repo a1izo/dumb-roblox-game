@@ -205,7 +205,6 @@ function SettingsPanel.init()
 		header("Other players")
 		toggle("nameTags", "Player names")
 		toggle("chatBubbles", "Chat bubbles")
-		toggle("otherAuras", "Player auras")
 		toggle("otherEmoteFx", "Player emote effects")
 		toggle("emoteMusic", "Player emote music")
 	end

@@ -1,5 +1,5 @@
 --!strict
--- Reaper's Eyes' own effect (plan 03, 2026-12; it takes the place of the shared aura, the red veil and the red mist): the death
+-- Reaper's Eyes' own effect (plan 03, 2026-12): the death
 -- god's sight. When the hand comes away two red eyes burn open over any hair or mask (a sign held in front of it,
 -- toward the viewer, not a part inside it), a red ring rolls out from them, and glowing red numbers appear round his head and
 -- count down while they drift (digits only: made up, never a real name or a real life span).

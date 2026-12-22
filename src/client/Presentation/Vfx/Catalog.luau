@@ -1,8 +1,8 @@
 --!strict
 -- The effects catalogue (the VFX rework, ticket V0.1, docs/handoff/vfx-rework-plan-2026-11-16.md): every effect in the
 -- game as one entry, so any of them can be played alone, by name, in the debug booth (Debug/FxBooth) and held at a
--- chosen moment. An entry never copies an effect's code: its play() calls what the game itself calls (a recipe, an
--- aura, EmoteFx.play for an emote, the cutscene gallery's WinCinema.preview for a whole scene).
+-- chosen moment. An entry never copies an effect's code: its play() calls what the game itself calls (a recipe,
+-- EmoteFx.play for an emote, the cutscene gallery's WinCinema.preview for a whole scene).
 --
 --   { id, family, source, tier, hit, length, play }
 --     id      "<family>_<name>", unique
@@ -38,7 +38,6 @@ local Catalog = {}
 
 Catalog.FAMILIES = {
 	"recipe",
-	"aura",
 	"emote",
 	"death",
 	"scenedeath",
@@ -56,7 +55,6 @@ Catalog.TIERS = { "free", "scrawl", "penned", "sealed", "condemned", "godhood" }
 -- What each family is called on the booth's buttons.
 Catalog.FAMILY_NAMES = {
 	recipe = "Recipes",
-	aura = "Auras",
 	emote = "Emotes",
 	death = "Deaths",
 	scenedeath = "Scene deaths",
@@ -360,35 +358,6 @@ local function fresh(into: { Entry })
 	end
 end
 
--- Auras ---------------------------------------------------------------------------------------------------------------
-
-local function auras(into: { Entry })
-	local colour, accent = Color3.fromRGB(150, 92, 205), Color3.fromRGB(232, 206, 255)
-	for level, tier in ipairs({ "sealed", "condemned", "godhood" }) do
-		table.insert(
-			into,
-			make({
-				id = "aura_level" .. level,
-				family = "aura",
-				source = "Aura.start, level " .. level,
-				label = "Aura level " .. level,
-				tier = tier,
-				hit = 0.2,
-				length = 6,
-				loop = true,
-				play = function(stage: Stage)
-					return need("Presentation", "Aura").start(stage.body, {
-						colour = colour,
-						accent = accent,
-						level = level,
-						own = false,
-					})
-				end,
-			})
-		)
-	end
-end
-
 -- Emotes --------------------------------------------------------------------------------------------------------------
 
 -- When each emote's first accent beat lands, in seconds into the clip (read from EmoteFx's own accent() calls and the
@@ -473,7 +442,7 @@ local FIRST_BEAT: { [string]: number } = {
 	finalBreakdown = 2.25, -- thrown back: the shadow lunges and the floor breaks (Vfx/Fresh/Breakdown)
 }
 
--- The emote's own effect, and its aura, on the dummy, as a player sees it (the clip plays on the body too, so the effect
+-- The emote's own effect on the dummy, as a player sees it (the clip plays on the body too, so the effect
 -- lands on the body's beat; stage.preview plays it as the shop's preview instead).
 local function playEmote(stage: Stage, clip: string, loop: boolean, length: number): () -> ()
 	local EmoteFx = need("Controllers", "EmoteFx")
@@ -1155,7 +1124,6 @@ function Catalog.build(sources: Sources?): { Entry }
 		light = true,
 	})
 	fresh(list)
-	auras(list)
 	emotes(list, given.emotes or {})
 	deaths(list, given.customDeaths or {})
 	scenes(list)

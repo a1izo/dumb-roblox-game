@@ -16,7 +16,7 @@
 --   slash(at: CFrame, { ramp, scale, angle, floor, shake, lead })
 --   glint(at: CFrame | Vector3, { ramp, scale, lead })
 --   pillar(at: CFrame, { ramp, height, radius, seconds, lead })
---   flame(parent: Instance, { kind = "candle" | "fire" | "aura", scale, ramp, light, lit }) -> { set, flare, out, destroy }
+--   flame(parent: Instance, { kind = "candle" | "fire", scale, ramp, light, lit }) -> { set, flare, out, destroy }
 --   fireBurst(at: CFrame, { ramp, scale, ground, lead })
 --   smokePuff(at: CFrame | Vector3, { ramp, scale, rise, lead })
 --   dustKick(at: CFrame, { ramp, scale, dir, lead })

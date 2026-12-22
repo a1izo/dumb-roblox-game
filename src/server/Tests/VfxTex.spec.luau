@@ -67,7 +67,6 @@ local NEW = {
 	"VfxFire",
 	"VfxFireBurst",
 	"VfxCandle",
-	"VfxAuraFlame",
 }
 
 return function(t)

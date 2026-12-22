@@ -43,14 +43,12 @@ Probe.BUDGETS = {
 	scene = { particles = 600, big = 10, emitters = 20, lights = 3 },
 } :: { [string]: { particles: number, big: number, emitters: number, lights: number } }
 
--- The plain sprites that may only support a layer (Part 3, rule 2), and their Aura twins.
+-- The plain sprites that may only support a layer (Part 3, rule 2), and the glow of the shop window.
 Probe.DOTS = {
 	VfxGlow = true,
 	VfxEmber = true,
 	VfxFlare = true,
 	AuraGlow = true,
-	AuraSpecks = true,
-	AuraTwinkle = true,
 } :: { [string]: boolean }
 
 local BIG = 8 -- studs: a sprite this size or more is a big one

@@ -37,7 +37,6 @@ Sheets.NEW = {
 	VfxFire = { grid = 8, mode = "loop", fps = 30 },
 	VfxFireBurst = { grid = 8, mode = "oneshot" },
 	VfxCandle = { grid = 8, mode = "loop", fps = 30 },
-	VfxAuraFlame = { grid = 4, mode = "loop", fps = 24 },
 	VfxImpactA = { grid = 4, mode = "oneshot" },
 	VfxImpactB = { grid = 4, mode = "oneshot" },
 	VfxImpactC = { grid = 4, mode = "oneshot" },

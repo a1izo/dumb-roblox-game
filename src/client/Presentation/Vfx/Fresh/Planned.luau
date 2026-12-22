@@ -1,5 +1,5 @@
 --!strict
--- Just As Planned's own effect (plan 03, 2026-12-01; it takes the place of the shared aura and the old red circle): a
+-- Just As Planned's own effect (plan 03, 2026-12-01): a
 -- game already won. A chess board lights up under him, red pieces drop onto it one by one, red threads run from them
 -- into his fist and pull tight as it closes, and at the laugh every piece topples at once.
 --

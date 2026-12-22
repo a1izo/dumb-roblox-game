@@ -43,7 +43,6 @@ local SETTINGS = {
 	weather = "boolean",
 	nameTags = "boolean",
 	chatBubbles = "boolean",
-	otherAuras = "boolean",
 	otherEmoteFx = "boolean",
 	depthOfField = { min = 0, max = 2 },
 	shadowQuality = { min = 0, max = 2 },

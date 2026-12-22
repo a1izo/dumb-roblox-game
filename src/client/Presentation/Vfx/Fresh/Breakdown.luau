@@ -1,5 +1,5 @@
 --!strict
--- Final Breakdown's own effect (plan 03, 2026-12; it takes the place of the shared aura, the smoke and the slam's dome): his
+-- Final Breakdown's own effect (plan 03, 2026-12): his
 -- shadow takes over the floor. A long flat shadow of his body, shaped as he stands and moving as he moves, stretches across the
 -- ground beside him (Light's giant shadow on the wall in the warehouse scene); as he is thrown back it lunges, the floor inside it
 -- breaks like glass with ember light in the cracks and glass flies up; as he folds over it snaps back into his feet.

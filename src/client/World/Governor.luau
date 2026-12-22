@@ -26,7 +26,7 @@ function Governor.step(): number
 	return forced or state.step
 end
 
--- Older names some callers use for a cut (2026-11-15: the VFX kit, the emotes and the auras asked for "emoteFx",
+-- Older names some callers use for a cut (2026-11-15: the VFX kit and the emotes asked for "emoteFx",
 -- which is no cut at all, so the governor never thinned an effect; they mean the particles cut).
 local ALIAS = { emoteFx = "particles" }
 
