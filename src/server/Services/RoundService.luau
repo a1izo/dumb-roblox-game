@@ -604,6 +604,7 @@ function RoundService.debugCue(kind: string, player: Player, target, extra: stri
 	elseif kind == "arrest" then
 		ArrestService.play(target, if extra == "innocent" then "innocent" else "hand", { player })
 	elseif kind == "eyesDeal" then
+		to.lead = Config.SCENE_LEAD
 		Cues.fire("eyesDeal", { lifespan = Config.OCULUS_LIFESPAN }, to)
 	elseif kind == "shot" then
 		-- Any Blender cutscene by name: you play the lead ("self" or the first part), the others fill the

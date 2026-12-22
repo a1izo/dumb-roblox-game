@@ -302,6 +302,84 @@ local function hold(actor: Model, spec: any): Instance?
 	return model
 end
 
+-- One eye burning red on an actor's head: a glow drawn forward of whatever hair is over it, a hard star in it, sparks, and
+-- its light on the face. (No glowing block: the owner turned those down, 2026-10-28.)
+local function burningEye(actor: Model, left: boolean)
+	local head = actor:FindFirstChild("Head")
+	if not head or not head:IsA("BasePart") then
+		return
+	end
+	local spot = Create("Part", {
+		Name = "ShotBurningEye",
+		Size = Vector3.new(0.1, 0.1, 0.1),
+		Anchored = false,
+		CanCollide = false,
+		CanQuery = false,
+		CanTouch = false,
+		Massless = true,
+		Transparency = 1,
+		-- (its own left is the head's -x)
+		CFrame = head.CFrame * CFrame.new(if left then -0.2 else 0.2, 0.14, -head.Size.Z / 2 - 0.05),
+		Parent = actor,
+	})
+	Create("WeldConstraint", { Part0 = head, Part1 = spot, Parent = spot })
+	local light = Create("PointLight", {
+		Color = Color3.fromRGB(255, 34, 34),
+		Range = 7,
+		Brightness = 0,
+		Shadows = false,
+		Parent = spot,
+	})
+	-- (it catches in two frames, over-bright, and settles)
+	light.Brightness = 9
+	Motion.tween(light, { Brightness = 3.2 }, 0.7)
+	Vfx.Emit.burst(spot.Position, {
+		tex = "VfxFlare",
+		color = Color3.fromRGB(255, 130, 118),
+		size = { { 0, 0.2 }, { 0.12, 2.1 }, { 1, 0 } },
+		life = 0.55,
+		rot = { 0, 20 },
+		bright = 2.2,
+		z = 1.2,
+	}, 1)
+	Vfx.Emit.make(spot, {
+		tex = "VfxGlow",
+		color = Color3.fromRGB(255, 26, 26),
+		size = { { 0, 0.75 }, { 0.5, 0.95 }, { 1, 0.75 } },
+		alpha = { { 0, 1 }, { 0.1, 0.25 }, { 0.9, 0.25 }, { 1, 1 } },
+		life = 0.8,
+		rate = 4,
+		locked = true,
+		light = 1,
+		bright = 1.8,
+		z = 1,
+	})
+	Vfx.Emit.make(spot, {
+		tex = "VfxFlare",
+		color = Color3.fromRGB(255, 150, 138),
+		size = { { 0, 0.4 }, { 0.5, 0.52 }, { 1, 0.4 } },
+		alpha = { { 0, 1 }, { 0.1, 0.05 }, { 0.5, 0.3 }, { 0.6, 0.05 }, { 0.9, 0.2 }, { 1, 1 } },
+		life = 0.45,
+		rate = 6,
+		rot = { 0, 20 },
+		locked = true,
+		light = 1,
+		bright = 2,
+		z = 1.1,
+	})
+	Vfx.Emit.make(spot, {
+		tex = "VfxEmber",
+		color = Color3.fromRGB(255, 50, 44),
+		size = { { 0, 0.07 }, { 1, 0 } },
+		life = { 0.5, 1 },
+		speed = { 0.5, 1.3 },
+		spread = 35,
+		accel = Vector3.new(0, 1.6, 0),
+		bright = 1.6,
+		rate = 7,
+	})
+end
+
 -- Red glowing eyes on an actor's head (the Deathsinger's deal).
 local function eyes(actor: Model): { BasePart }
 	local head = actor:FindFirstChild("Head")
@@ -1236,6 +1314,11 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 				local live = bySlot[event.slot or ""]
 				if live then
 					setFace(live.model, event.face or "")
+				end
+			elseif event.kind == "eye" then
+				local live = bySlot[event.slot or ""]
+				if live then
+					burningEye(live.model, event.side == "left")
 				end
 			elseif event.kind == "materialize" then
 				-- a prop drawn into being out of smoke (Presentation/Materialize), not popped in or raised from the floor

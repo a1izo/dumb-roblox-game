@@ -150,7 +150,7 @@ function EyesController.deal()
 		clearSheen()
 		EyesRequest:FireServer({ action = "deal" })
 		-- Let it be asked again if the server turned it down (a meeting began, say).
-		task.delay(Config.OCULUS_RITUAL + 2, function()
+		task.delay(Config.OCULUS_RITUAL + 12, function() -- (the ritual lasts as long as its scene)
 			sent = false
 		end)
 		return

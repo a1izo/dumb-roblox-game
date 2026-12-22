@@ -14,7 +14,7 @@ more than 24 hours with no push from its holder may be questioned through the hu
 | Shared file | Held by (who, since when, plan) |
 |---|---|
 | The place (imports, script syncs, saves) | |
-| `art/blend/Animations.blend` (clip builds, `run_anims.py`) | a1izo coordinator, 2026-12-22 19:14 UTC, plan 08 (Voted out) |
+| `art/blend/Animations.blend` (clip builds, `run_anims.py`) | a1izo coordinator, 2026-12-22 19:14 UTC, plans 08, 09, 11 (Voted out, Diavolo's ending, Eyes deal) |
 | Scenes venue export (death sets) | |
 | Sets venue export (win rooms) | |
 | Agency venue export | |

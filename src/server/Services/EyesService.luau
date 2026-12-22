@@ -152,6 +152,13 @@ local function dieOfDeal(ps)
 	Match.announce(ps.publicName .. " is dead", Terms.f("Killed by {eyes}. They worked with {hand}."), "danger", true)
 end
 
+-- How long the deal's scene lasts on the Muerto's screen, its black opening included.
+local function dealScene(): number
+	local shots = Shared:WaitForChild("Cinema"):FindFirstChild("Shots")
+	local module = if shots then shots:FindFirstChild("EyesDeal") else nil
+	return if module and module:IsA("ModuleScript") then Config.SCENE_LEAD + (require(module) :: any).length else 0
+end
+
 local function deal(ps, force: boolean?)
 	if not force then
 		-- (its own checks: canStare needs the Oculus, which this is how you get)
@@ -165,12 +172,18 @@ local function deal(ps, force: boolean?)
 		end
 	end
 	stopStare(ps, nil)
-	-- The ritual: rooted to the spot, eyes blazing, for everyone to see.
+	-- The ritual: rooted to the spot, eyes blazing, for everyone to see; the Muerto sees its scene meanwhile, and is held
+	-- until it is over (a test bot, which sees nothing, for the ritual alone).
+	local scene = if typeof(ps.player) == "Instance" then dealScene() else 0
+	local held = math.max(Config.OCULUS_RITUAL, scene)
+	if scene > 0 then
+		Cues.fire("eyesDeal", { lifespan = Config.OCULUS_LIFESPAN }, { to = { ps.player }, lead = Config.SCENE_LEAD })
+	end
 	ps.ritual = true
 	CharacterService.setFrozen(ps.player, true)
 	CharacterService.glowEyes(ps.player, Config.OCULUS_RITUAL + 0.5)
 	local matchId = Match.id
-	task.delay(if force then 0 else Config.OCULUS_RITUAL, function()
+	task.delay(held, function()
 		ps.ritual = nil
 		if Match.id ~= matchId or not ps.alive then
 			return
@@ -190,7 +203,6 @@ local function deal(ps, force: boolean?)
 			),
 			"secret"
 		)
-		Cues.fire("eyesDeal", { lifespan = Config.OCULUS_LIFESPAN }, { to = { ps.player }, lead = 0.1 })
 		EventLog.add(Terms.f("{who} ({cultist}) accepted {eyes}.", { who = ps.publicName }), "eyes")
 		Match.pushPrivate(ps)
 	end)
