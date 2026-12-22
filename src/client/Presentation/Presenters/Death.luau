@@ -166,7 +166,15 @@ return function(cue)
 			named = named,
 			at = fell,
 			wait = true,
+			closing = function()
+				Sfx.play("flatline")
+				return causeCard(data)
+			end,
 		})
+		if SceneDeaths.closes(scene) then
+			Mixer.duck("death", false)
+			return
+		end
 		local body = Fallen.bodyOf(data.userId)
 		local mark = if body then body:FindFirstChild("Torso") or body:FindFirstChild("HumanoidRootPart") else nil
 		if mark and mark:IsA("BasePart") then

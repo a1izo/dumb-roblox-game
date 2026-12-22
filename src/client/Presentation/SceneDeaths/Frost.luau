@@ -1,7 +1,12 @@
--- Frozen where they stood (12 s; rebuilt 2026-12-22, the owner's mark: redo). They follow somebody's footprints out of the
+-- Frozen where they stood (14.4 s, its last 2.4 the name over it, which the case waits for after every scene: SCENE_AFTER; rebuilt 2026-12-22, the owner's mark: redo). They follow somebody's footprints out of the
 -- snow, and the footprints are their own; one breath later it is morning, and they are still standing there. The acting,
 -- the cameras and the lamps are the shot DeathFrost (art/scripts/cinema/shots/death_frost.py), played here over the
 -- scene's own set (maps/venues/scenes/remade.py frost), with the snow, the prints and the two skies.
+
+local ContentProvider = game:GetService("ContentProvider")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Assets = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Assets"))
 
 local SceneDeaths = require(script.Parent)
 local ShotPlayer = require(script.Parent.Parent.ShotPlayer)
@@ -11,7 +16,7 @@ local SHOT = "DeathFrost"
 -- (as in death_frost.py: where the set stands in its import, when the prints are first seen, when morning comes, the
 -- ring's radius, how far apart its prints lie and how far to the side of the way)
 local CELL = Vector3.new(7000, 0, 0)
-local SEEN, DAWN = 4.15, 9.4
+local SEEN, DAWN, NAMED = 4.15, 9.4, 11.6
 local RING, STEP, SIDE = 13, 1.2, 0.42
 
 local COLD = Color3.fromRGB(170, 204, 255)
@@ -79,7 +84,7 @@ local function weather(ctx)
 		SceneDeaths.emit(ctx, at, size, {
 			tex = "Snowflake",
 			color = Color3.fromRGB(236, 242, 250),
-			size = { { 0, 0.13 }, { 1, 0.1 } },
+			size = { { 0, 0.09 }, { 1, 0.07 } },
 			alpha = { { 0, 0.1 }, { 0.85, 0.3 }, { 1, 1 } },
 			life = { 2.4, 3.6 },
 			speed = speed,
@@ -88,7 +93,8 @@ local function weather(ctx)
 			accel = wind,
 			rot = { 0, 360 },
 			spin = { -60, 60 },
-			lit = 0.6,
+			light = 0.2,
+			lit = 0.8,
 			rate = rate,
 		}, t0, t1)
 	end
@@ -143,9 +149,25 @@ local function build(ctx)
 			end,
 		})
 	end)
+	-- (the morning's sky loaded during the night: it came up a second late, over a white lake)
+	task.spawn(function()
+		local faces = {}
+		for _, face in ipairs({ "Bk", "Dn", "Ft", "Lf", "Rt", "Up" }) do
+			local id = (Assets :: any).texture("SkySceneMist" .. face)
+			if id ~= "" then
+				table.insert(faces, id)
+			end
+		end
+		pcall(ContentProvider.PreloadAsync, ContentProvider, faces)
+	end)
 	ctx:at(DAWN, function()
 		LightingController.scene("frostDawn")
 	end)
+	ctx:at(NAMED, function()
+		if ctx.closing then
+			table.insert(ctx.cleanups, ctx.closing())
+		end
+	end)
 end
 
-return { length = 12, build = build }
+return { length = 14.4, closes = true, build = build }

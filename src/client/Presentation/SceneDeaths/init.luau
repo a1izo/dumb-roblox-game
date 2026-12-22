@@ -103,6 +103,13 @@ function SceneDeaths.length(name: string?): number
 	return if s then s.length else 0
 end
 
+-- Whether a scene ends on its own picture of them, with the name and the cause over it (`closes` in its module): nothing
+-- of the body in the case is shown after it.
+function SceneDeaths.closes(name: string?): boolean
+	local s = if name then scene(name) else nil
+	return s ~= nil and s.closes == true
+end
+
 function SceneDeaths.names(): { string }
 	return table.clone(NAMES)
 end
@@ -519,6 +526,7 @@ export type Options = {
 	at: number?, -- the server time its first frame stands at (now when nil)
 	wait: boolean?,
 	glideBack: boolean?,
+	closing: (() -> () -> ())?, -- puts the name and the cause up (a scene that `closes`); returns what takes them down
 	onEnd: (() -> ())?,
 }
 
@@ -558,6 +566,7 @@ function SceneDeaths.play(name: string, options: Options?): () -> ()
 		cleanups = {},
 		victim = opts.victim,
 		saluter = opts.saluter,
+		closing = opts.closing,
 		victimName = opts.named or victimName,
 		length = length,
 	}, Ctx)

@@ -11,7 +11,7 @@ D 5.3-6.9    In front: somebody was here. Faster, a hand out ahead of them.
 E 6.9-8.2    Straight down: the boot comes down in the next print. It fits.
 F 8.2-9.4    The face: down at it, slowly up. One last breath.
 G 9.4-10.3   A hard cut, the same picture, morning: frozen.
-H 10.3-12.0  High above: the prints go round and round in one ring, and they stand in it.
+H 10.3-14.4  High above: the prints go round and round in one ring, and they stand in it. Name and cause (from 11.6).
 
 The lake (maps/venues/scenes/remade.py frost): its cell's middle is where they end. The ring's prints lie every STEP studs of
 the way, right and left in turn; every step taken here lands in one."""
@@ -29,7 +29,7 @@ from cinema.shot import Shot
 from maps.venues.scenes.plan import FROST
 from motion import Motion
 
-LENGTH = 12.0
+LENGTH = 14.4
 SEE, STOP, GO, FITS, LAST, DAWN, HIGH = 3.3, 3.9, 5.2, 7.75, 9.05, 9.4, 10.3
 RING = 13.0  # the ring's radius; its middle is RING studs to their left where they end
 STEP = 1.2  # between a right print and the next left one, along the way
@@ -170,9 +170,9 @@ def victim():
     arms(GO + 0.55, "out", 20, fist, out)
     arms(GO + 1.0, "sine", 20, fist, ((-0.9, 3.85, -2.1), (0.12, 0.1, -1.0)))
     arms(FITS - 0.35, "smooth", 20, fist, out)
-    # it stays there, half held out, when there is nothing left to reach for
-    end = ((-1.15, 3.0, -1.7), (0.1, -0.42, -0.9))
-    arms(FITS + 0.6, "smooth", 8, fist, end)
+    # it sinks, when there is nothing left to reach for
+    end = ((-1.2, 2.35, -1.05), (0.06, -0.8, -0.55))
+    arms(FITS + 0.75, "smooth", 8, fist, end)
     arms(LAST, "sine", 6, fist, end)
 
     # the head: down into the collar, onto the prints, along them; then down at the boot, and up
@@ -251,20 +251,20 @@ def make():
     shot.cam(HIGH, eye1, look1, fov=29, ease="linear")
     # H: the ring
     mid = (-RING, 0.0)
-    framing.dolly(shot, HIGH, LENGTH, w(mid[0] + 9, 37.0, 17.0), w(mid[0] + 8.4, 45.0, 19.0), w(mid[0] + 2.6, 0, 0.4), w(mid[0] + 1.6, 0, 0.2), fov0=44, fov1=44,
+    framing.dolly(shot, HIGH, LENGTH, w(mid[0] + 9, 37.0, 17.0), w(mid[0] + 8.0, 54.0, 21.0), w(mid[0] + 2.6, 0, 0.4), w(mid[0] + 1.6, 0, 0.2), fov0=44, fov1=44,
                   shake=0.2, seed=7, ease_move=False)
 
-    shot.grade = (0.0, 0.0, 0.0, (255, 255, 255))
+    shot.grade = (0.0, -0.3, 0.0, (244, 247, 255))
     # one cold light low behind them, and only enough in front to find a face; all of it goes with the night
     night = (0.0, DAWN)
     cold = (150, 190, 255)
     shot.light("spot", by(s1, -34.0, -5.0, 8.0), by(s1, 0, 0, 2.5), color=cold, brightness=9.0, range=60, angle=60, show=(0.0, 4.2))
     shot.light("spot", by(s1, 6.5, -5.5, 6.5), by(s1, 0, 0, 3.8), color=cold, brightness=1.6, range=20, angle=50, shadows=False, show=(2.6, 5.3))
-    shot.light("spot", by(s1, -10.0, 4.0, 8.0), by(s1, 5.0, 0, 0), color=cold, brightness=3.6, range=34, angle=70, show=(4.2, 5.3))
+    shot.light("spot", by(s1, -10.0, 4.0, 8.0), by(s1, 5.0, 0, 0), color=cold, brightness=1.6, range=34, angle=70, show=(4.2, 5.3))
     shot.light("spot", by(s2, -18.0, -3.5, 8.0), by(s2, 0, 0, 3.0), color=cold, brightness=8.0, range=44, angle=70, show=(5.3, DAWN))
     shot.light("spot", by(s2, 9.0, 6.0, 7.0), by(s2 + 2, 0, 0, 3.6), color=cold, brightness=2.2, range=26, angle=60, shadows=False, show=(5.3, 6.9))
-    shot.light("spot", by(0, 3.0, -5.5, 5.5), by(0, 0, 0.3, 0.0), color=cold, brightness=4.0, range=16, angle=60, show=(6.9, 8.2))
-    shot.light("spot", by(s2, 5.5, 4.6, 6.2), by(s2, 0, 0, 4.2), color=cold, brightness=2.6, range=14, angle=46, shadows=False, show=(8.2, night[1]))
+    shot.light("spot", by(0, 3.0, -5.5, 5.5), by(0, 0, 0.3, 0.0), color=cold, brightness=1.1, range=16, angle=60, show=(6.9, 8.2))
+    shot.light("spot", by(s2, 5.5, 4.6, 6.2), by(s2, 0, 0, 4.2), color=cold, brightness=2.0, range=14, angle=46, shadows=False, show=(8.2, night[1]))
 
     shot.event(0.0, "sfx", slot="gameDiveWind")
     for t in (0.5, 1.35, 2.2, 2.95, 3.6, 4.5, 5.5, 6.05, 6.6, 8.35):
