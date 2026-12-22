@@ -335,6 +335,10 @@ local function makeProp(spec: any, origin: CFrame, folder: Instance, refs: Refs)
 	else
 		model = ModelLibrary.get(spec.key)
 	end
+	-- (dressing that is better missing than a plain block: a tree)
+	if not model and spec.optional then
+		return
+	end
 	if model then
 		local extents = model:GetExtentsSize()
 		local biggest = math.max(extents.X, extents.Y, extents.Z)
@@ -769,6 +773,306 @@ ACTS.show = function(refs, event)
 			setShown(item, true)
 		end
 	end
+end
+
+ACTS.hide = function(refs, event)
+	for _, name in ipairs(each(event)) do
+		local item = refs.parts[name] or refs.props[name]
+		if item then
+			setShown(item, false)
+		end
+	end
+end
+
+-- The pin (WinCuts.pin) ----------------------------------------------------------------------------------------
+
+local function piece(refs: Refs, props: { [string]: any }): BasePart
+	local part = Create("Part", {
+		Anchored = false,
+		Massless = true,
+		CanCollide = false,
+		CanQuery = false,
+		CanTouch = false,
+		CastShadow = false,
+		TopSurface = Enum.SurfaceType.Smooth,
+		BottomSurface = Enum.SurfaceType.Smooth,
+	}) :: any
+	for key, value in pairs(props) do
+		part[key] = value
+	end
+	part.Parent = refs.folder
+	return part
+end
+
+local function weldAt(part: BasePart, to: BasePart, at: CFrame): Weld
+	part.CFrame = to.CFrame * at
+	return Create("Weld", { Name = "Held", Part0 = to, Part1 = part, C0 = at, Parent = part }) :: Weld
+end
+
+-- A black band round the star's throat with a steel ring on it (`place`: the ring's middle, torso frame), and the pin the
+-- ring draws. "pull" takes ring and pin off in the fist; "spark" burns where they were.
+local STEEL = Color3.fromRGB(206, 208, 216)
+ACTS.collar = function(refs, event)
+	local torso = refs.star and refs.star:FindFirstChild("Torso")
+	if not torso or not torso:IsA("BasePart") then
+		return
+	end
+	local band = piece(refs, {
+		Name = "Collar",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(event.tall or 0.2, event.wide or 1.3, event.wide or 1.3),
+		Color = Color3.fromRGB(14, 13, 16),
+		Material = Enum.Material.Fabric,
+	})
+	weldAt(band, torso, CFrame.new(0, event.y or 1.06, 0) * CFrame.Angles(0, 0, math.pi / 2))
+	local heart = piece(refs, { Name = "PinRing", Size = Vector3.new(0.05, 0.05, 0.05), Transparency = 1 })
+	local home = CFrame.new(vec(event.place))
+	weldAt(heart, torso, home)
+	local radius, n = event.radius or 0.22, 12
+	for k = 1, n do
+		local a = k / n * math.pi * 2
+		local bit = piece(refs, {
+			Name = "PinRingBit",
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(2 * math.pi * radius / n * 1.25, 0.06, 0.06),
+			Color = STEEL,
+			Material = Enum.Material.Metal,
+			Reflectance = 0.15,
+		})
+		weldAt(bit, heart, CFrame.Angles(0, 0, a) * CFrame.new(0, radius, 0))
+	end
+	local rod = piece(refs, {
+		Name = "PinRod",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.62, 0.07, 0.07),
+		Color = STEEL,
+		Material = Enum.Material.Metal,
+		Reflectance = 0.15,
+	})
+	-- (in the collar until it is pulled: lying along the band)
+	weldAt(rod, heart, CFrame.new(-0.3, radius, 0.02))
+	refs.parts.Collar = band
+	refs.parts.PinRing = heart
+	refs.parts.PinRod = rod
+end
+
+ACTS.pull = function(refs, event)
+	local hand = refs.star and refs.star:FindFirstChild(event.part or "Right Arm")
+	local heart, rod = refs.parts.PinRing, refs.parts.PinRod
+	if not heart or not rod or not hand or not hand:IsA("BasePart") then
+		return
+	end
+	local old, rodWeld = heart:FindFirstChild("Held"), rod:FindFirstChild("Held") :: Weld?
+	local from = hand.CFrame:ToObjectSpace(heart.CFrame)
+	if old then
+		old:Destroy()
+	end
+	local grip = weldAt(heart, hand, from)
+	local to = CFrame.new(vec(event.grip)) * angles(event.turn)
+	local rodFrom, rodTo =
+		if rodWeld then rodWeld.C0 else CFrame.identity, CFrame.new(0, -0.5, 0) * CFrame.Angles(0, 0, math.pi / 2)
+	over(refs, event.seconds or 0.2, function(u)
+		grip.C0 = from:Lerp(to, u)
+		if rodWeld then
+			rodWeld.C0 = rodFrom:Lerp(rodTo, u)
+		end
+	end)
+end
+
+-- One spark at the throat, growing over `seconds`: a hot point, bits spat off it, its light on the face; then gone (the
+-- blast takes over).
+ACTS.spark = function(refs, event)
+	local torso = refs.star and refs.star:FindFirstChild("Torso")
+	if not torso or not torso:IsA("BasePart") then
+		return
+	end
+	local seconds, big = event.seconds or 1.4, event.size or 0.7
+	local offset = CFrame.new(vec(event.place))
+	local dot = piece(refs, {
+		Name = "Spark",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.one * 0.05,
+		Material = Enum.Material.Neon,
+		Color = Color3.fromRGB(255, 120, 40),
+		Anchored = true,
+	})
+	local light =
+		Create("PointLight", { Color = Color3.fromRGB(255, 120, 48), Range = 6, Brightness = 0, Parent = dot })
+	local holder = Vfx.Emit.point(torso.CFrame * offset)
+	local rays = Vfx.Emit.make(holder, {
+		tex = "VfxSparks",
+		ramp = { Color3.fromRGB(255, 244, 200), Color3.fromRGB(255, 176, 56), Color3.fromRGB(230, 70, 16) },
+		size = { { 0, 0.34 }, { 1, 0.05 } },
+		life = { 0.12, 0.32 },
+		speed = { 3, 9 },
+		spread = 180,
+		accel = Vector3.new(0, -8, 0),
+		face = "along",
+		rate = 46,
+		bright = 2.4,
+		z = 1,
+	})
+	local star = Vfx.Emit.make(holder, {
+		tex = "VfxGlow",
+		color = Color3.fromRGB(255, 150, 50),
+		size = 1,
+		alpha = { { 0, 1 }, { 0.3, 0.35 }, { 1, 1 } },
+		life = 0.16,
+		rate = 34,
+		speed = 0.001,
+		light = 1,
+		bright = 1.6,
+		z = 1.5,
+	})
+	table.insert(refs.cleanups, function()
+		holder:Destroy()
+	end)
+	over(refs, seconds, function(u)
+		local k = u * u
+		local flick = 0.82 + 0.18 * math.sin(u * seconds * 47) * math.cos(u * seconds * 31)
+		local at = torso.CFrame * offset
+		dot.CFrame = at
+		holder.CFrame = at
+		dot.Size = Vector3.one * (0.09 + (big - 0.09) * k) * flick
+		dot.Color = Color3.fromRGB(255, 112, 30):Lerp(Color3.fromRGB(255, 238, 150), k)
+		light.Range = 7 + 17 * k
+		light.Brightness = (1.2 + 5 * k) * flick
+		light.Color = Color3.fromRGB(255, 104, 40):Lerp(Color3.fromRGB(255, 206, 110), k)
+		local glow = (0.9 + 5.5 * k) * big / 0.7
+		star.Size = NumberSequence.new(glow * flick)
+		rays.Rate = 40 + 90 * k
+	end, function()
+		dot:Destroy()
+		holder:Destroy()
+	end)
+end
+
+-- The blast: a cluster of burning balls thrown open from one point, white at its heart and orange at its rim, going to
+-- red and then to smoke as it climbs; fire sheets and sparks through it, a ring along the ground, petals torn off the
+-- bushes, and its light over everything.
+local HEAT = {
+	{ 0, Color3.fromRGB(255, 250, 226) },
+	{ 0.16, Color3.fromRGB(255, 226, 120) },
+	{ 0.36, Color3.fromRGB(255, 150, 40) },
+	{ 0.6, Color3.fromRGB(206, 58, 14) },
+	{ 0.82, Color3.fromRGB(70, 18, 12) },
+	{ 1, Color3.fromRGB(22, 14, 14) },
+}
+local function heatAt(u: number): Color3
+	for k = 2, #HEAT do
+		local a, b = HEAT[k - 1] :: any, HEAT[k] :: any
+		if u <= b[1] then
+			return a[2]:Lerp(b[2], (u - a[1]) / (b[1] - a[1]))
+		end
+	end
+	return (HEAT[#HEAT] :: any)[2]
+end
+
+ACTS.blast = function(refs, event)
+	local at = refs.origin * CFrame.new(vec(event.place))
+	local s, seconds = event.scale or 1, event.seconds or 2
+	local random = Random.new(23)
+	local balls: { { part: BasePart, dir: Vector3, reach: number, size: number, cool: number, late: number } } = {}
+	local count = event.count or 34
+	for k = 1, count do
+		local rim = (k - 1) / (count - 1) -- (0 the heart, 1 the rim)
+		local a, y = random:NextNumber(0, math.pi * 2), random:NextNumber(-0.15, 1)
+		local flat = math.sqrt(math.max(0, 1 - y * y))
+		table.insert(balls, {
+			part = piece(refs, {
+				Name = "Fireball",
+				Shape = Enum.PartType.Ball,
+				Size = Vector3.one * 0.1,
+				Material = Enum.Material.Neon,
+				Anchored = true,
+				CFrame = at,
+			}),
+			dir = Vector3.new(math.cos(a) * flat, y, math.sin(a) * flat),
+			reach = s * (1 + 9 * rim) * random:NextNumber(0.85, 1.1),
+			size = s * (8.5 - 4.6 * rim) * random:NextNumber(0.8, 1.2),
+			cool = 0.55 + 0.6 * rim, -- (the rim goes red first)
+			late = 0.05 * rim,
+		})
+	end
+	over(refs, seconds, function(u)
+		local t = u * seconds
+		for _, ball in ipairs(balls) do
+			local mine = math.max(0, t - ball.late)
+			local open = 1 - (1 - math.clamp(mine / 0.5, 0, 1)) ^ 4
+			local age = math.clamp(u * ball.cool * 1.15, 0, 1)
+			local swell = open * (1 - 0.75 * math.clamp((age - 0.62) / 0.38, 0, 1))
+			ball.part.Size = Vector3.one * math.max(0.05, ball.size * swell)
+			ball.part.CFrame =
+				CFrame.new(at.Position + ball.dir * ball.reach * open + Vector3.new(0, 2.6 * s * u * u, 0))
+			ball.part.Color = heatAt(age)
+			ball.part.Transparency = math.clamp((age - 0.5) / 0.32, 0, 1)
+		end
+	end, function()
+		for _, ball in ipairs(balls) do
+			ball.part:Destroy()
+		end
+	end)
+	local fire =
+		{ Color3.fromRGB(255, 240, 190), Color3.fromRGB(255, 148, 44), Color3.fromRGB(150, 34, 10) } :: Palette.Ramp
+	for k, off in ipairs({ { 0, 2, 0 }, { -5, 1, -2 }, { 5, 2.5, -1 }, { 0, 6, 1 } }) do
+		Fresh.fireBurst(at * CFrame.new(vec(off) * s), {
+			ramp = fire,
+			scale = s * (if k == 1 then 2.4 else 1.7),
+			lead = 0.05 * k,
+		})
+	end
+	Fresh.Win.wave(at * CFrame.new(0, 0.2 - (event.place[2] or 0), 0), { to = 30, from = 2, seconds = 1.1 }, fire[2], s)
+	Vfx.Emit.burst(at, {
+		{
+			{
+				tex = "VfxSparks",
+				ramp = fire,
+				size = { { 0, 1.1 * s }, { 1, 0.1 * s } },
+				life = { 0.7, 1.9 },
+				speed = { 26 * s, 70 * s },
+				drag = 2,
+				accel = Vector3.new(0, -26, 0),
+				spread = 180,
+				face = "along",
+				bright = 2.2,
+				z = 2,
+			},
+			70,
+		},
+		{
+			{
+				tex = "VfxAshFlakes",
+				color = rgb(event.petals, Color3.fromRGB(226, 96, 128)),
+				size = { { 0, 0.6 }, { 1, 0.4 } },
+				alpha = { { 0, 0 }, { 0.8, 0.2 }, { 1, 1 } },
+				life = { 2.5, 5 },
+				speed = { 14, 40 },
+				drag = 2.2,
+				accel = Vector3.new(0, -2.4, 0),
+				spread = 180,
+				light = 0.2,
+				lit = 0.8,
+				rot = { 0, 360 },
+				spin = { -160, 160 },
+			},
+			90,
+		},
+	})
+	local sun = piece(
+		refs,
+		{
+			Name = "BlastLight",
+			Size = Vector3.one * 0.1,
+			Transparency = 1,
+			Anchored = true,
+			CFrame = at * CFrame.new(0, 4, 0),
+		}
+	)
+	local light = Create("PointLight", { Color = fire[1], Range = 60, Brightness = 9, Shadows = true, Parent = sun })
+	over(refs, seconds, function(u)
+		light.Brightness = 9 * (1 - u) ^ 2
+		light.Color = fire[1]:Lerp(Color3.fromRGB(255, 96, 34), math.min(1, u * 2))
+	end)
 end
 
 ACTS.close = function(refs, event)
@@ -1704,6 +2008,38 @@ end
 
 WinCinema.ACTS = ACTS
 
+-- A torch in an extra's right hand (WinCuts `extras`: torch), its beam down the arm.
+local function giveTorch(refs: Refs, who: Model)
+	local hand = who:FindFirstChild("Right Arm")
+	if not hand or not hand:IsA("BasePart") then
+		return
+	end
+	local body = piece(refs, {
+		Name = "Torch",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(1.1, 0.26, 0.26),
+		Color = Color3.fromRGB(20, 20, 24),
+		Material = Enum.Material.Metal,
+	})
+	weldAt(body, hand, CFrame.new(0, -1.25, 0) * CFrame.Angles(0, 0, math.pi / 2))
+	local lens = piece(refs, {
+		Name = "TorchLens",
+		Size = Vector3.new(0.22, 0.05, 0.22),
+		Color = Color3.fromRGB(255, 244, 220),
+		Material = Enum.Material.Neon,
+	})
+	weldAt(lens, hand, CFrame.new(0, -1.82, 0))
+	Create("SpotLight", {
+		Color = Color3.fromRGB(255, 236, 206),
+		Face = Enum.NormalId.Bottom,
+		Angle = 34,
+		Range = 34,
+		Brightness = 4,
+		Shadows = true,
+		Parent = lens,
+	})
+end
+
 -- Playing ---------------------------------------------------------------------------------------------------
 
 export type Options = {
@@ -1838,6 +2174,9 @@ local function perform(name: string, options: Options?): () -> ()
 			local mark = origin * CFrame.new(vec(extra.at)) * CFrame.Angles(0, math.rad(extra.turn or 0), 0)
 			local other = stage:cast(Stage.figure() :: any, mark, nil)
 			if other then
+				if extra.torch then
+					giveTorch(refs :: Refs, other)
+				end
 				PoseController.bindWhenReady(other, 2)
 				PoseController.play(other, extra.clip, {
 					fadeIn = 0,

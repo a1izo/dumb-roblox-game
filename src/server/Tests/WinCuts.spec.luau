@@ -36,6 +36,11 @@ local ACTS = {
 	text = true,
 	scorch = true,
 	fx = true,
+	hide = true,
+	collar = true,
+	pull = true,
+	spark = true,
+	blast = true,
 }
 local NAMELESS = {
 	pages = true,
@@ -47,7 +52,13 @@ local NAMELESS = {
 	glow = true,
 	scorch = true,
 	fx = true,
+	collar = true,
+	pull = true,
+	spark = true,
+	blast = true,
 }
+-- (what the "collar" act puts on the star)
+local WORN = { Collar = true, PinRing = true, PinRod = true }
 -- (an "fx" event's kinds: WinCinema's FX; it plays at a `place` or on something on the set or the star's body)
 local FX_KINDS = {
 	impact = true,
@@ -142,7 +153,7 @@ return function(t)
 							error(name .. ": an unknown effect " .. tostring(event.kind))
 						end
 						local on = event.on
-						if not (vec(event.place) or (on and (named[on] or BODY[on]))) then
+						if not (vec(event.place) or (on and (named[on] or BODY[on] or WORN[on]))) then
 							error(name .. ": an effect at nothing: " .. tostring(event.kind) .. " " .. tostring(on))
 						end
 						if event.kind == "bolt" then

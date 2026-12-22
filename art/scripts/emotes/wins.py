@@ -22,6 +22,8 @@ and each told for the other side (the user, 2026-10-27: every shop win cutscene 
                          the screens across the square show the news
     winCaseClosedCoven   Diavolo in the detective's armchair before the fire, the case file read and thrown on it,
                          laughing as the string wall burns (the ClubChair's cushion 2.0 high, its back behind)
+    winPin               the winner of either side, cornered in a garden: the ring at the throat pulled, the blast,
+                         out of the fire with the pin (14 s; the agents with torches: winHunter, winHunterB)
     winCheckmateCoven    Diavolo at a crate on a roof's edge in the rain, the white king flicked off the board and
                          over the parapet, watching it fall (the board 2.4 high, 2.4 ahead)
 """
@@ -559,5 +561,108 @@ roof.key(8.0, "smooth", offset=(0, 0, 0.22), root=(1, 180, 0), neck=(-2, -6, 0),
 roof.follow("neck", 2.2, 0.75).follow(("rShoulder", "lShoulder"), 2.8, 0.72)
 roof.build()
 
+# The Pin (winPin) ---------------------------------------------------------------------------------------------
+# 2026-12-22, the owner: "Build the pin win" (Reze pulls the pin, Chainsaw Man; art/refs/cinema/WinPin.toml): cornered
+# in a garden at night, the winner stands with their back to us; a fist comes up to the collar at the throat, hooks the
+# ring on it, tears it out wide and holds it there; the light goes; one spark at the throat; the blast (7.8). Then they
+# walk out of the fire and hold the pin up beside the face. The agents who had them cornered: winHunter, winHunterB.
+PIN_LENGTH = 14.0
+BLAST = 7.8
+LOOSE_R, LOOSE_L = J((3, 0, 5)), J((2, 0, -6))
+RISE_R = reach(1, (1.25, 0.35, -1.25), direction=(-0.45, 0.35, -0.8))  # on its way up, the elbow going out
+AT_PIN = reach(1, (0.82, 0.86, -0.98), direction=(-0.86, 0.06, -0.42))  # the fist at the ring, the arm level across
+HOOKED = reach(1, (0.7, 0.84, -0.86), direction=(-0.88, 0.04, -0.38))  # in under it
+GATHER = reach(1, (0.62, 0.92, -0.84), direction=(-0.88, 0.06, -0.36))  # pushed in a hair before the pull
+OUT_FAR = J((28, 0, 112), (0.12, 0.06, 0.0))  # torn out wide, past where it rests
+OUT_R = J((24, 0, 98), (0.05, 0.03, 0.0))  # ... and held out there, the ring hanging off the fist
+PIN_UP = reach(1, (1.2, 1.75, -1.0), direction=(-0.12, 0.88, -0.45))  # the pin held up beside the face
+PIN_UP_IN = reach(1, (1.3, 1.45, -1.05), direction=(-0.1, 0.8, -0.55))
+
+
+def out_of_fire(t, k):
+    sway = 1 if k % 2 else -1
+    return dict(root=(-3, 3 * sway, 1.0 * sway), neck=(-9 + k, -2 * sway, 0), rShoulder=J((-14 * sway, 0, 8)),
+                lShoulder=J((16 * sway, 0, -8)))
+
+
+pin = Motion("winPin", PIN_LENGTH, note="The Pin: cornered in the garden, the ring at the throat hooked and torn out, "
+             "a spark, the blast; then out of the fire with the pin held up.", unwrap=True, floor=False)
+pin.key(0.0, "sine", root=(-1, 0, 0), neck=(-4, 0, 0), rShoulder=LOOSE_R, lShoulder=LOOSE_L, **STAND)
+pin.key(0.9, "sine", root=(0, 1, 0), neck=(-3, 12, 0), rShoulder=J((4, 0, 6)), lShoulder=LOOSE_L, **STAND)
+pin.key(1.7, "sine", root=(0, -1, 0), neck=(-2, -13, 1), rShoulder=J((-2, 0, 6)), lShoulder=J((3, 0, -6)), **STAND)
+pin.key(2.05, "in", root=(-1, -2, 0), neck=(-5, -4, 0), rShoulder=J((-7, 0, 9)), lShoulder=J((3, 0, -6)), **STAND)
+pin.key(2.55, "smooth", root=(1, 3, 0), neck=(2, -4, -2), rShoulder=RISE_R, lShoulder=J((-1, 0, -7)), **STAND)
+pin.key(3.0, "out", root=(2, 4, 0), neck=(7, -10, -5), rShoulder=AT_PIN, lShoulder=J((-3, 0, -8)), **STAND)
+pin.key(3.25, "snap", root=(2, 4, 0), neck=(9, -12, -6), rShoulder=HOOKED, lShoulder=J((-3, 0, -8)), **STAND)
+pin.key(4.05, "sine", root=(3, 3, 0), neck=(12, -14, -7), rShoulder=HOOKED, lShoulder=J((-4, 0, -9)), **STAND)
+pin.key(4.3, "in", root=(1, 8, 0), neck=(7, -14, -6), rShoulder=GATHER, lShoulder=J((2, 0, -5)), **STAND)
+pin.key(4.5, "snap", root=(-2, -13, -2), neck=(-3, 7, 2), rShoulder=OUT_FAR, lShoulder=J((-10, 0, -15)), **STAND)
+pin.key(4.85, "sine", root=(-1, -9, -1), neck=(-6, 8, 2), rShoulder=OUT_R, lShoulder=J((-6, 0, -12)), **STAND)
+pin.key(5.6, "sine", root=(-2, -8, -1), neck=(-10, 8, 5), rShoulder=J((26, 0, 97), (0.05, 0.03, 0.0)),
+        lShoulder=J((-5, 0, -11)), **STAND)  # the head goes down and to one side
+pin.key(6.7, "sine", root=(-1, -7, 0), neck=(-4, 6, 4), rShoulder=J((25, 0, 98), (0.05, 0.03, 0.0)),
+        lShoulder=J((-7, 0, -13)), **STAND)
+pin.key(7.5, "in", root=(4, -4, 0), neck=(14, 2, 0), rShoulder=J((16, 0, 88)), lShoulder=J((-10, 0, -22)), **STAND)
+pin.key(BLAST, "snap", root=(9, 0, 0), neck=(22, 0, 0), rShoulder=J((-12, 0, 84)), lShoulder=J((-12, 0, -80)), **STAND)
+pin.key(8.6, "sine", root=(6, 0, 0), neck=(12, 0, 0), rShoulder=J((-8, 0, 50)), lShoulder=J((-8, 0, -48)), **STAND)
+pin.key(9.4, "smooth", offset=(0, 0, 2.6), root=(-3, 0, 0), neck=(-10, 0, 0), rShoulder=LOOSE_R, lShoulder=LOOSE_L,
+        **STAND)  # (unseen in the fire: back to where the walk starts)
+walk(pin, 9.6, 11.3, 2.6, -2.6, 5, out_of_fire)
+REST_OUT = dict(offset=(0, 0, -2.6), lShoulder=J((-3, 0, -9)), **STAND)
+pin.key(11.55, "in", root=(-2, -2, 0), neck=(-7, 2, 0), rShoulder=J((-9, 0, 9)), **REST_OUT)
+pin.key(11.95, "out", root=(2, 7, 0), neck=(3, -7, 2), rShoulder=PIN_UP, **REST_OUT)  # up beside the face
+pin.key(12.2, "sine", root=(1, 6, 0), neck=(5, -6, 4), rShoulder=PIN_UP_IN, **REST_OUT)
+for t, d in ((12.8, 1.0), (13.4, 0.0), (PIN_LENGTH, 0.8)):  # held, only breathing
+    pin.key(t, "sine", root=(1 + 0.6 * d, 6, 0), neck=(6 + d, -6, 4), rShoulder=PIN_UP_IN, **REST_OUT)
+pin.follow("neck", 2.4, 0.8).follow(("rShoulder", "lShoulder"), 3.0, 0.8)
+pin.build()
+
+# The agents who had them cornered: in out of the trees with a torch in the right hand, held on them; then they see
+# what has been pulled. A stands his ground too long; B has already turned to run. The blast takes both off their feet.
+LIGHT_R = reach(1, (0.8, 0.95, -2.0), direction=(-0.2, 0.05, -1.0))
+LIGHT_R_LOW = reach(1, (0.95, 0.55, -1.95), direction=(-0.15, -0.2, -1.0))
+GUARD_L = reach(-1, (-0.2, 1.45, -1.15), direction=(0.75, 0.45, -0.5))
+for name, late, runs in (("winHunter", 0.0, False), ("winHunterB", 0.22, True)):
+    h = Motion(name, PIN_LENGTH, note="An agent with a torch closing in, then caught in the blast (The Pin).",
+               unwrap=True, floor=False)
+
+    def stalk(t, k, side=1 if runs else -1):
+        return dict(root=(-7, 5 * side, 0), neck=(-2, -5 * side, 0), rShoulder=LIGHT_R,
+                    lShoulder=J((12 * (1 if k % 2 else -1), 0, -10)))
+
+    h.key(0.0, "smooth", offset=(0, 0, 4.4), rHip=J((0, 0, 1)), lHip=J((0, 0, -1)), **stalk(0, 0))
+    walk(h, 0.05 + late, 2.1 + late, 4.4, 0.0, 4, stalk)
+    h.key(3.6, "sine", root=(-6, 4, 0), neck=(-1, -4, 0), rShoulder=LIGHT_R, lShoulder=J((8, 0, -12)), **STAND)
+    h.key(4.55 + late, "in", root=(-8, 4, 0), neck=(-5, -4, 0), rShoulder=LIGHT_R, lShoulder=J((10, 0, -10)), **STAND)
+    h.key(4.8 + late, "snap", root=(4, -3, 0), neck=(4, 3, 0), rShoulder=LIGHT_R_LOW, lShoulder=J((26, 0, -28)),
+          **STAND)  # the ring is out
+    h.key(6.0 + late, "sine", offset=(0, 0, 0.5), root=(5, -4, 0), neck=(-3, 4, 0), rShoulder=LIGHT_R_LOW,
+          lShoulder=J((34, 0, -24)), rHip=J((-14, 0, 2)), lHip=J((10, 0, -2)))  # a foot back
+    if runs:
+        h.key(6.7, "smooth", offset=(0.4, 0.05, 1.0), root=(-4, -70, 0), neck=(0, 42, 0), rShoulder=J((-24, 0, 14)),
+              lShoulder=J((40, 0, -12)), rHip=J((26, 0, 1)), lHip=J((-20, 0, -1)))
+        h.key(BLAST - 0.05, "smooth", offset=(0.6, 0.05, 3.4), root=(-12, -165, 0), neck=(4, 24, 0),
+              rShoulder=J((44, 0, 8)), lShoulder=J((-34, 0, -8)), rHip=J((-28, 0, 1)), lHip=J((32, 0, -1)))
+        air = dict(root=(-46, -170, 14), neck=(24, 0, 0))
+        down = dict(root=(-84, -172, 4), neck=(8, 0, 10))
+        far, yaw_legs = 10.5, 1
+    else:
+        h.key(7.2, "sine", offset=(0, 0, 0.7), root=(3, -5, 0), neck=(-2, 6, 0), rShoulder=LIGHT_R_LOW,
+              lShoulder=J((60, 0, -10)), rHip=J((-15, 0, 2)), lHip=J((10, 0, -2)))
+        h.key(BLAST - 0.05, "snap", offset=(0, 0, 0.9), root=(-6, 10, 0), neck=(-14, -6, 0), rShoulder=LIGHT_R_LOW,
+              lShoulder=GUARD_L, rHip=J((-14, 0, 2)), lHip=J((14, 0, -2)))  # an arm over the face
+        air = dict(root=(48, 6, -10), neck=(-24, 0, 0))
+        down = dict(root=(86, 8, -4), neck=(-8, 0, -10))
+        far, yaw_legs = 9.0, -1
+    spread = dict(rShoulder=J((70, 0, 62)), lShoulder=J((64, 0, -70)))
+    h.key(BLAST + 0.3, "out", offset=(0.2, 2.5, 0.45 * far), rHip=J((30, 0, 12)), lHip=J((14, 0, -14)), **spread, **air)
+    h.key(BLAST + 0.95, "in", offset=(0.3, -2.35, far), rHip=J((6, 0, 9)), lHip=J((2, 0, -11)),
+          rShoulder=J((96, 0, 58)), lShoulder=J((90, 0, -64)), **down)
+    h.key(BLAST + 1.15, "out", offset=(0.3, -2.4, far + 0.9), rHip=J((3, 0, 8)), lHip=J((1, 0, -9)),
+          rShoulder=J((88, 0, 66)), lShoulder=J((84, 0, -70)), **down)
+    h.key(PIN_LENGTH, "sine", offset=(0.3, -2.4, far + 0.9), rHip=J((3, 0, 8)), lHip=J((1, 0, -9)),
+          rShoulder=J((88, 0, 66)), lShoulder=J((84, 0, -70)), **down)
+    h.build()
+
 WINS = ("winFinalPage", "winNewWorld", "winCaseClosed", "winCheckmate", "winFinalPageBureau", "winNewWorldBureau",
-        "winCaseClosedCoven", "winCheckmateCoven", "winFollowers", "winFollowersB")
+        "winCaseClosedCoven", "winCheckmateCoven", "winFollowers", "winFollowersB", "winPin", "winHunter", "winHunterB")

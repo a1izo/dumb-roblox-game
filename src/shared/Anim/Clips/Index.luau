@@ -197,4 +197,7 @@ return {
 	writeAir = { part = 11, length = 3, loop = false },
 	winFollowers = { part = 11, length = 11.5, loop = false },
 	winFollowersB = { part = 11, length = 11.5, loop = false },
+	winPin = { part = 11, length = 14, loop = false },
+	winHunter = { part = 11, length = 14, loop = false },
+	winHunterB = { part = 11, length = 14, loop = false },
 }
