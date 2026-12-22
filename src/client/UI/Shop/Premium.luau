@@ -30,9 +30,9 @@ local Premium = {}
 export type Section = (title: string?, order: number, line: string?) -> Frame
 export type Built = { first: GuiButton?, note: string }
 
-local PACK = Vector2.new(196, 96)
-local PASS = Vector2.new(250, 118)
-local FRIEND = Vector2.new(250, 0)
+local PACK_TEXT = 92 -- a pack's height over its button
+local PASS_PAD = 26 -- a pass's height round its two buttons
+local BUTTONS = 0.44 -- the share of a pass's row its buttons take, on the right
 local GAP = 6
 
 -- What each id costs, once Roblox has said (false: asked, not known).
@@ -92,35 +92,47 @@ local function priced(word: string, id: number, kind: Enum.InfoType, onKnown: (s
 	return word
 end
 
-local function cells(grid: Frame, size: Vector2)
+-- `across` cards in a row, together as wide as the table.
+local function cells(grid: Frame, across: number, height: number)
 	local layout = grid:FindFirstChildOfClass("UIGridLayout")
 	if layout then
-		layout.CellSize = UDim2.fromOffset(size.X, size.Y)
+		local gap = layout.CellPadding.X.Offset
+		layout.CellSize = UDim2.new(1 / across, -math.ceil(gap * (across - 1) / across) - 1, 0, height)
 	end
 end
 
-local function card(grid: Frame, order: number, title: string, lines: { string }): Frame
+-- `width` is the share of the card its words may take.
+local function card(grid: Frame, order: number, title: string, lines: { string }, width: number): Frame
 	local holder = Kit.card({ Size = UDim2.fromScale(1, 1), LayoutOrder = order, Parent = grid })
 	Kit.text({ face = "Head", text = title, size = 22, color = C.bone, Parent = holder })
 	Kit.label({
 		Text = table.concat(lines, "\n"),
 		color = C.dim,
 		Position = UDim2.fromOffset(0, 32),
+		Size = UDim2.fromScale(width, 0),
 		Parent = holder,
 	})
 	return holder
 end
 
--- A button across the foot of a card, `row` rows up from the bottom. Without `onClick` it is closed.
-local function foot(holder: Frame, row: number, text: string, variant: string, onClick: (() -> ())?): GuiButton
+-- A button at the foot of a card, `row` rows up from the bottom, `width` of the card wide from its right side. Without
+-- `onClick` it is closed.
+local function foot(
+	holder: Frame,
+	row: number,
+	width: number,
+	text: string,
+	variant: string,
+	onClick: (() -> ())?
+): GuiButton
 	local button = Kit.button({
 		text = text,
 		variant = variant,
 		size = "s",
 		upper = false,
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 0, 1, -row * (T.touch + GAP)),
-		Size = UDim2.new(1, 0, 0, T.touch),
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, 0, 1, -row * (T.touch + GAP)),
+		Size = UDim2.new(width, 0, 0, T.touch),
 		Parent = holder,
 	}, onClick)
 	Kit.setEnabled(button, onClick ~= nil)
@@ -130,12 +142,12 @@ end
 local function buildPacks(section: Section, order: number): GuiButton?
 	local first: GuiButton? = nil
 	local grid = section("Reál", order, "Roblox Premium members get 10% more.")
-	cells(grid, PACK + Vector2.new(0, T.touch))
+	cells(grid, 2, PACK_TEXT + T.touch)
 	for index, pack in ipairs(Products.COIN_PACKS) do
 		if shows(pack.id) then
-			local holder = card(grid, index, pack.label, { string.format("%d Reál", pack.coins) })
+			local holder = card(grid, index, pack.label, { string.format("%d Reál", pack.coins) }, 1)
 			if pack.id == 0 then
-				foot(holder, 0, "Not on sale yet", "secondary", nil)
+				foot(holder, 0, 1, "Not on sale yet", "secondary", nil)
 			else
 				local button: GuiButton
 				local text = priced("Buy", pack.id, Enum.InfoType.Product, function(known: string)
@@ -143,7 +155,7 @@ local function buildPacks(section: Section, order: number): GuiButton?
 						Kit.setText(button, known, false)
 					end
 				end)
-				button = foot(holder, 0, text, "primary", function()
+				button = foot(holder, 0, 1, text, "primary", function()
 					MarketplaceService:PromptProductPurchase(LocalPlayer, pack.id)
 				end)
 				first = first or button
@@ -156,17 +168,17 @@ end
 local function buildPasses(section: Section, order: number, profile: any, rebuild: () -> ()): GuiButton?
 	local first: GuiButton? = nil
 	local grid = section("Passes", order, "Bought once, yours for good.")
-	cells(grid, PASS + Vector2.new(0, 2 * T.touch + GAP))
+	cells(grid, 1, PASS_PAD + 2 * T.touch + GAP)
 	for index, pass in ipairs(Products.PASSES) do
 		local mine = owns(profile, pass.key)
 		if shows(pass.id) or mine then
-			local holder = card(grid, index, pass.name, pass.perks)
+			local holder = card(grid, index, pass.name, pass.perks, 1 - BUTTONS - 0.03)
 			local gift = Products.gift(pass.key)
 			local waiting = if gift then tonumber((profile.giftsWaiting or {})[gift.key]) or 0 else 0
 			if mine then
-				foot(holder, 1, "Owned", "secondary", nil)
+				foot(holder, 1, BUTTONS, "Owned", "secondary", nil)
 			elseif pass.id == 0 then
-				foot(holder, 1, "Not on sale yet", "secondary", nil)
+				foot(holder, 1, BUTTONS, "Not on sale yet", "secondary", nil)
 			else
 				local button: GuiButton
 				local text = priced("Buy", pass.id, Enum.InfoType.GamePass, function(known: string)
@@ -174,7 +186,7 @@ local function buildPasses(section: Section, order: number, profile: any, rebuil
 						Kit.setText(button, known, false)
 					end
 				end)
-				button = foot(holder, 1, text, "primary", function()
+				button = foot(holder, 1, BUTTONS, text, "primary", function()
 					MarketplaceService:PromptGamePassPurchase(LocalPlayer, pass.id)
 				end)
 				first = first or button
@@ -188,13 +200,13 @@ local function buildPasses(section: Section, order: number, profile: any, rebuil
 							Kit.setText(button, known, false)
 						end
 					end)
-				button = foot(holder, 0, text, if waiting > 0 then "primary" else "secondary", function()
+				button = foot(holder, 0, BUTTONS, text, if waiting > 0 then "primary" else "secondary", function()
 					giving = pass.key
 					rebuild()
 				end)
 				first = first or button
 			elseif gift and RunService:IsStudio() then
-				foot(holder, 0, "Gift", "secondary", nil)
+				foot(holder, 0, BUTTONS, "Gift", "secondary", nil)
 			end
 		end
 	end
@@ -207,7 +219,7 @@ local function buildFriends(section: Section, passKey: string, rebuild: () -> ()
 	local name = if pass then pass.name else passKey
 	local first: GuiButton? = nil
 	local grid = section("Who is it for?", 1, string.format("Give %s to someone in this server.", name))
-	cells(grid, FRIEND + Vector2.new(0, T.touch))
+	cells(grid, 2, T.touch)
 	first = Kit.button({
 		text = "Back",
 		variant = "secondary",
