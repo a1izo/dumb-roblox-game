@@ -55,7 +55,7 @@ local function ground(ctx)
 				prints,
 				ctx:part({
 					size = piece[1],
-					at = at + CFrame.Angles(0, math.rad(yaw), 0) * Vector3.new(0, 0.112, piece[2]),
+					at = at + CFrame.Angles(0, math.rad(yaw), 0) * Vector3.new(0, 0.073, piece[2]),
 					rot = Vector3.new(0, yaw, 0),
 					color = Color3.fromRGB(104, 124, 158),
 					material = Enum.Material.Snow,

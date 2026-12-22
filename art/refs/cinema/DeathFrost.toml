@@ -1,0 +1,38 @@
+# Frozen where they stood (shot DeathFrost). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "DeathFrost"
+name = "Frozen where they stood"
+status = "first piece, 2026-12-22 (plan 06; the owner's mark: Redo)"
+
+[scene]
+sentence = "Lost in the snow at night they follow somebody's footprints, and the footprints are their own."
+action = "They walk bent and hugging themselves, find prints, follow them with a hand out, put a boot in one and it fits."
+mood = "Slow and tired, then white and still. Nothing attacks them."
+
+[source]
+url = "https://www.youtube.com/watch?v=S8w7XlbAvXM"
+title = "The Shining (1980): the maze"
+kind = "film, a clip"
+watched = "2026-12-22: 24 frames over 4-180 s, in the built-in browser"
+mirror = false
+
+[[beat]]
+src = "4"
+pose = "A small black shape against one cold light in the fog."
+[[beat]]
+src = "12"
+pose = "A fist clamped to the chest, the shoulders up."
+[[beat]]
+src = "90-100"
+pose = "Tiny in the lane, lit from behind."
+[[beat]]
+src = "120-132"
+pose = "Bent, slower."
+[[beat]]
+src = "150-162"
+pose = "A hand out in front, the head bowed."
+[[beat]]
+src = "180"
+pose = "Hard cut: white morning, the frozen face."
+
+[r6]
+notes = "The footprints, the boot that fits and the ring from above are ours; the walk, the light behind and the cut to morning are the film's."

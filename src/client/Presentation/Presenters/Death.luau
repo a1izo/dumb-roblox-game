@@ -172,6 +172,7 @@ return function(cue)
 			end,
 		})
 		if SceneDeaths.closes(scene) then
+			Cinema.homeInBlack() -- (the meeting's room is lit again from nothing: never seen half lit)
 			Mixer.duck("death", false)
 			return
 		end
