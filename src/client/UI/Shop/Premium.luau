@@ -30,7 +30,9 @@ local Premium = {}
 export type Section = (title: string?, order: number, line: string?) -> Frame
 export type Built = { first: GuiButton?, note: string }
 
-local PACK_TEXT = 92 -- a pack's height over its button
+local PACK_TEXT = 88 -- a pack's height round its picture and button
+local PACK_PICTURE = 112 -- a pack's picture, over its words
+local GIFT_PICTURE = 26
 local PASS_PAD = 26 -- a pass's height round its two buttons
 local BUTTONS = 0.44 -- the share of a pass's row its buttons take, on the right
 local GAP = 6
@@ -103,15 +105,44 @@ local function cells(grid: Frame, across: number, height: number)
 	end
 end
 
--- `width` is the share of the card its words may take.
-local function card(grid: Frame, order: number, title: string, lines: { string }, width: number): Frame
+-- A picture of what is sold (Shared/Products `picture`).
+local function picture(id: string, size: number, props: { [string]: any }): ImageLabel
+	local image = Instance.new("ImageLabel")
+	image.Name = "Picture"
+	image.BackgroundTransparency = 1
+	image.Image = "rbxassetid://" .. id
+	image.ScaleType = Enum.ScaleType.Fit
+	image.Size = UDim2.fromOffset(size, size)
+	for key, value in pairs(props) do
+		(image :: any)[key] = value
+	end
+	return image
+end
+
+-- `width` is the share of the card its words may take, `x` and `y` where they start (clear of the picture).
+local function card(
+	grid: Frame,
+	order: number,
+	title: string,
+	lines: { string },
+	width: number,
+	x: number,
+	y: number
+): Frame
 	local holder = Kit.card({ Size = UDim2.fromScale(1, 1), LayoutOrder = order, Parent = grid })
-	Kit.text({ face = "Head", text = title, size = 22, color = C.bone, Parent = holder })
+	Kit.text({
+		face = "Head",
+		text = title,
+		size = 22,
+		color = C.bone,
+		Position = UDim2.fromOffset(x, y),
+		Parent = holder,
+	})
 	Kit.label({
 		Text = table.concat(lines, "\n"),
 		color = C.dim,
-		Position = UDim2.fromOffset(0, 32),
-		Size = UDim2.fromScale(width, 0),
+		Position = UDim2.fromOffset(x, y + 32),
+		Size = UDim2.new(width, -x, 0, 0),
 		Parent = holder,
 	})
 	return holder
@@ -141,13 +172,28 @@ local function foot(
 	return button
 end
 
+-- The wrapped box at the left of a Gift button.
+local function wrapped(button: GuiButton)
+	picture(Products.GIFT_PICTURE, GIFT_PICTURE, {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 10, 0.5, 0),
+		ZIndex = button.ZIndex + 1,
+		Parent = button,
+	})
+end
+
 local function buildPacks(section: Section, order: number): GuiButton?
 	local first: GuiButton? = nil
 	local grid = section("Reál", order, "Roblox Premium members get 10% more.")
-	cells(grid, 2, PACK_TEXT + T.touch)
+	cells(grid, 2, PACK_PICTURE + PACK_TEXT + T.touch)
 	for index, pack in ipairs(Products.COIN_PACKS) do
 		if shows(pack.id) then
-			local holder = card(grid, index, pack.label, { string.format("%d Reál", pack.coins) }, 1)
+			local holder = card(grid, index, pack.label, { string.format("%d Reál", pack.coins) }, 1, 0, PACK_PICTURE)
+			picture(pack.picture, PACK_PICTURE - GAP, {
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.fromScale(0.5, 0),
+				Parent = holder,
+			})
 			if pack.id == 0 then
 				foot(holder, 0, 1, "Not on sale yet", "secondary", nil)
 			else
@@ -170,11 +216,13 @@ end
 local function buildPasses(section: Section, order: number, profile: any, rebuild: () -> ()): GuiButton?
 	local first: GuiButton? = nil
 	local grid = section("Passes", order, "Bought once, yours for good.")
-	cells(grid, 1, PASS_PAD + 2 * T.touch + GAP)
+	local tall = 2 * T.touch + GAP -- (its picture is as tall as its two buttons)
+	cells(grid, 1, PASS_PAD + tall)
 	for index, pass in ipairs(Products.PASSES) do
 		local mine = owns(profile, pass.key)
 		if shows(pass.id) or mine then
-			local holder = card(grid, index, pass.name, pass.perks, 1 - BUTTONS - 0.03)
+			local holder = card(grid, index, pass.name, pass.perks, 1 - BUTTONS - 0.03, tall + T.space.m, 0)
+			picture(pass.picture, tall, { Parent = holder })
 			local gift = Products.gift(pass.key)
 			local waiting = if gift then tonumber((profile.giftsWaiting or {})[gift.key]) or 0 else 0
 			if mine then
@@ -206,9 +254,10 @@ local function buildPasses(section: Section, order: number, profile: any, rebuil
 					giving = pass.key
 					rebuild()
 				end)
+				wrapped(button)
 				first = first or button
 			elseif gift and RunService:IsStudio() then
-				foot(holder, 0, BUTTONS, "Gift", "secondary", nil)
+				wrapped(foot(holder, 0, BUTTONS, "Gift", "secondary", nil))
 			end
 		end
 	end

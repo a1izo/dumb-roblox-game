@@ -4,16 +4,18 @@
 
 local Products = {}
 
-export type CoinPack = { key: string, id: number, coins: number, label: string }
-export type Pass = { key: string, id: number, name: string, perks: { string } }
+-- (`picture`: its image on the Premium tab, art/scripts/shop_pictures.py)
+
+export type CoinPack = { key: string, id: number, picture: string, coins: number, label: string }
+export type Pass = { key: string, id: number, picture: string, name: string, perks: { string } }
 export type Gift = { key: string, id: number, pass: string, name: string }
 
 -- Developer products: coin packs (bought any number of times).
 Products.COIN_PACKS = {
-	{ key = "coins_500", id = 0, coins = 500, label = "Pocket of Reál" },
-	{ key = "coins_1200", id = 0, coins = 1200, label = "Case budget" },
-	{ key = "coins_3000", id = 0, coins = 3000, label = "Bureau grant" },
-	{ key = "coins_8000", id = 0, coins = 8000, label = "Black budget" },
+	{ key = "coins_500", id = 0, picture = "91525186542340", coins = 500, label = "Pocket of Reál" },
+	{ key = "coins_1200", id = 0, picture = "130121305380816", coins = 1200, label = "Case budget" },
+	{ key = "coins_3000", id = 0, picture = "109412973093619", coins = 3000, label = "Bureau grant" },
+	{ key = "coins_8000", id = 0, picture = "94075592198820", coins = 8000, label = "Black budget" },
 } :: { CoinPack }
 
 -- Game passes (bought once). What each does: VIP in Shared/VipBonus and the items whose source is "vip"; More Emotes in
@@ -22,11 +24,18 @@ Products.PASSES = {
 	{
 		key = "vip",
 		id = 0,
+		picture = "112330780191563",
 		name = "VIP",
 		perks = { "1.5x XP and Reál", "Death's Favorite title", "VIP tag and cosmetics" },
 	},
-	{ key = "more_emotes", id = 0, name = "More Emotes", perks = { "12 emote wheel slots" } },
-	{ key = "mass_murderer", id = 0, name = "Mass Murderer", perks = { "8 death slots" } },
+	{
+		key = "more_emotes",
+		id = 0,
+		picture = "90048246908187",
+		name = "More Emotes",
+		perks = { "12 emote wheel slots" },
+	},
+	{ key = "mass_murderer", id = 0, picture = "121301359522239", name = "Mass Murderer", perks = { "8 death slots" } },
 } :: { Pass }
 
 -- Gifts: a game pass cannot be moved to another account, so each pass that can be given to a friend has a developer
@@ -36,6 +45,9 @@ Products.GIFTS = {
 	{ key = "gift_more_emotes", id = 0, pass = "more_emotes", name = "Gift More Emotes" },
 	{ key = "gift_mass_murderer", id = 0, pass = "mass_murderer", name = "Gift Mass Murderer" },
 } :: { Gift }
+
+-- The wrapped box beside a Gift button.
+Products.GIFT_PICTURE = "109023356285843"
 
 -- Premium members get this much more from coin packs.
 Products.PREMIUM_BONUS = 0.1
