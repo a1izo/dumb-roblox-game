@@ -319,7 +319,7 @@ local function burningEye(actor: Model, left: boolean)
 		Massless = true,
 		Transparency = 1,
 		-- (its own left is the head's -x)
-		CFrame = head.CFrame * CFrame.new(if left then -0.2 else 0.2, 0.14, -head.Size.Z / 2 - 0.05),
+		CFrame = head.CFrame * CFrame.new(if left then -0.24 else 0.24, 0.04, -head.Size.Z / 2 - 0.05),
 		Parent = actor,
 	})
 	Create("WeldConstraint", { Part0 = head, Part1 = spot, Parent = spot })

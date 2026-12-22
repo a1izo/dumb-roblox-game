@@ -1,0 +1,38 @@
+# The Oculus deal (shot EyesDeal). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "EyesDeal"
+name = "The deal for the eyes"
+status = "first piece, 2026-12-22 (plans 08 and 11; the owner's mark: Redo)"
+
+[scene]
+sentence = "Something huge waits in a bare hall, and the small one walks up and puts their face in it."
+action = "One step, both hands on it, the face goes in; it comes back up with one eye red."
+mood = "Flat and quiet. They never flinch, which is what is wrong with it."
+
+[source]
+url = "https://www.youtube.com/watch?v=6E5BG4zlo7U"
+title = "Chainsaw Man, episode 11: the contract with the Future Devil"
+kind = "anime, a clip"
+watched = "2026-12-22: 30 frames over 4-158 s, in the built-in browser"
+mirror = false
+
+[[beat]]
+src = "46-52"
+pose = "Dead centre, the door behind him, arms down. The face does nothing."
+[[beat]]
+src = "57"
+pose = "Black, and one eye open in it."
+[[beat]]
+src = "89-94"
+pose = "Side on, the whole height of both: twice his size, he does not step back."
+[[beat]]
+src = "110-121"
+pose = "One step in, a hand on its fur, the face pushed into its belly."
+[[beat]]
+src = "131-147"
+pose = "The face alone, bowed, then up; closer; one eye."
+[[beat]]
+src = "152-158"
+pose = "The first picture again, nobody else in it."
+
+[r6]
+notes = "The Deathsinger cannot bend: it stands, leans a little and turns its head. The acting is the player's."

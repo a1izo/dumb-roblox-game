@@ -130,6 +130,9 @@ def make():
     # the lamp that finds both of them
     shot.light("spot", w(1.4, 16.0, 1.6), w(0, 3.0, -0.4), color=(226, 234, 255), brightness=6.5, range=26, angle=48, show=(WIDE, OUT))
     shot.light("spot", w(7.0, 9.0, 3.4), w(0, 5.0, -1.6), color=(200, 216, 255), brightness=2.4, range=18, angle=62, shadows=False, show=(WIDE, OUT))
+    # the walls behind it, red, so its black shape stands against something: the west one for the wide, the north for the side
+    shot.light("spot", w(-3.4, 13.0, -2.6), w(-10.8, 7.0, -2.8), color=(255, 44, 40), brightness=5.5, range=20, angle=84, shadows=False, show=(WIDE, NEAR))
+    shot.light("spot", w(-2.6, 11.0, -6.6), w(-3.4, 7.0, -15.4), color=(255, 44, 40), brightness=5.5, range=20, angle=96, shadows=False, show=(NEAR, OUT))
     # the face
     shot.light("spot", w(-3.6, 6.4, STAND - 3.0), w(0, 4.4, STAND), color=(196, 214, 255), brightness=1.3, range=10, angle=46, shadows=False, show=(FACE, LAST))
 
