@@ -77,7 +77,7 @@ def muerto():
 
 
 def singer(shot):
-    s = shot.prop("Specter", scale=SCALE, show=(SEES + 0.35, OUT + 0.1))
+    s = shot.prop("Specter", scale=SCALE, show=(SEES + 0.25, OUT + 0.1))
 
     def at(t, lean=0.0, turn=0.0, roll=0.0, z=0.0, rise=0.0, ease="sine"):
         rest, spin = euler_rotation(0, 180, 0), euler_rotation(lean, 180 + turn, roll)
@@ -121,7 +121,9 @@ def make():
 
     shot.grade = (0.16, -0.18, 0.0, (232, 238, 250))
     # the way in behind them: a cold shaft through the doorway along the floor, their edge
-    shot.light("spot", w(0, 8.6, 13.0), w(0, 1.0, 2.0), color=(180, 206, 255), brightness=5.0, range=22, angle=52, shadows=False)
+    shot.light("spot", w(0, 8.6, 13.0), w(0, 1.0, 2.0), color=(180, 206, 255), brightness=5.0, range=22, angle=52, shadows=False, show=(0.0, SEES))
+    # (off while its eyes open in the dark; then its face is there)
+    shot.light("spot", w(0, 8.6, 13.0), w(0, 1.0, 2.0), color=(180, 206, 255), brightness=5.0, range=22, angle=52, shadows=False, show=(SEES + 0.78, LENGTH))
     # their face, from up in the dark (a little warm: the candles)
     shot.light("spot", w(2.6, 8.4, -3.4), w(0, 4.2, STAND), color=(255, 226, 200), brightness=2.0, range=14, angle=40, shadows=False, show=(0.0, SEES))
     shot.light("spot", w(2.6, 8.4, -3.4), w(0, 4.2, STAND), color=(255, 226, 200), brightness=2.0, range=14, angle=40, shadows=False, show=(LAST, LENGTH))
@@ -129,11 +131,11 @@ def make():
     shot.light("spot", w(1.4, 16.0, 1.6), w(0, 3.0, -0.4), color=(226, 234, 255), brightness=6.5, range=26, angle=48, show=(WIDE, OUT))
     shot.light("spot", w(7.0, 9.0, 3.4), w(0, 5.0, -1.6), color=(200, 216, 255), brightness=2.4, range=18, angle=62, shadows=False, show=(WIDE, OUT))
     # the face
-    shot.light("spot", w(-3.6, 6.4, STAND - 3.0), w(0, 4.4, STAND), color=(196, 214, 255), brightness=2.4, range=10, angle=46, shadows=False, show=(FACE, LAST))
+    shot.light("spot", w(-3.6, 6.4, STAND - 3.0), w(0, 4.4, STAND), color=(196, 214, 255), brightness=1.3, range=10, angle=46, shadows=False, show=(FACE, LAST))
 
     shot.event(0.2, "sfx", slot="heartbeat")
     shot.event(1.2, "sfx", slot="heartbeat")
-    shot.event(SEES + 0.35, "sfx", slot="hauntWhisper")
+    shot.event(SEES + 0.25, "sfx", slot="hauntWhisper")
     shot.event(WIDE, "sfx", slot="eyesOpen")
     for t in (WIDE + 0.9, NEAR + 0.1, NEAR + 0.9, IN - 0.25):
         shot.event(t, "sfx", slot="heartbeat")

@@ -55,6 +55,7 @@ return function(cue)
 			})
 		end,
 	})
+	Cinema.homeInBlack()
 	LightingController.hold(nil)
 	Mixer.duck("eyes", false)
 end

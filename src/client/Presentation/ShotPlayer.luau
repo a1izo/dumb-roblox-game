@@ -325,39 +325,41 @@ local function burningEye(actor: Model, left: boolean)
 	Create("WeldConstraint", { Part0 = head, Part1 = spot, Parent = spot })
 	local light = Create("PointLight", {
 		Color = Color3.fromRGB(255, 34, 34),
-		Range = 7,
+		Range = 4.5,
 		Brightness = 0,
 		Shadows = false,
 		Parent = spot,
 	})
 	-- (it catches in two frames, over-bright, and settles)
-	light.Brightness = 9
-	Motion.tween(light, { Brightness = 3.2 }, 0.7)
+	light.Brightness = 5
+	Motion.tween(light, { Brightness = 1.8 }, 0.7)
 	Vfx.Emit.burst(spot.Position, {
 		tex = "VfxFlare",
-		color = Color3.fromRGB(255, 130, 118),
-		size = { { 0, 0.2 }, { 0.12, 2.1 }, { 1, 0 } },
+		color = Color3.fromRGB(255, 18, 22),
+		size = { { 0, 0.2 }, { 0.12, 1.9 }, { 1, 0 } },
 		life = 0.55,
 		rot = { 0, 20 },
-		bright = 2.2,
+		light = 0.15,
+		bright = 1.6,
 		z = 1.2,
 	}, 1)
+	-- (painted over the face, hardly added to it: light added to pale skin only turns it white)
 	Vfx.Emit.make(spot, {
 		tex = "VfxGlow",
-		color = Color3.fromRGB(255, 26, 26),
-		size = { { 0, 0.75 }, { 0.5, 0.95 }, { 1, 0.75 } },
-		alpha = { { 0, 1 }, { 0.1, 0.25 }, { 0.9, 0.25 }, { 1, 1 } },
+		color = Color3.fromRGB(235, 6, 12),
+		size = { { 0, 0.8 }, { 0.5, 0.95 }, { 1, 0.8 } },
+		alpha = { { 0, 1 }, { 0.1, 0 }, { 0.9, 0 }, { 1, 1 } },
 		life = 0.8,
-		rate = 4,
+		rate = 7,
 		locked = true,
-		light = 1,
-		bright = 1.8,
+		light = 0.1,
+		bright = 1.4,
 		z = 1,
 	})
 	Vfx.Emit.make(spot, {
 		tex = "VfxFlare",
-		color = Color3.fromRGB(255, 150, 138),
-		size = { { 0, 0.4 }, { 0.5, 0.52 }, { 1, 0.4 } },
+		color = Color3.fromRGB(255, 176, 160),
+		size = { { 0, 0.2 }, { 0.5, 0.27 }, { 1, 0.2 } },
 		alpha = { { 0, 1 }, { 0.1, 0.05 }, { 0.5, 0.3 }, { 0.6, 0.05 }, { 0.9, 0.2 }, { 1, 1 } },
 		life = 0.45,
 		rate = 6,

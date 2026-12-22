@@ -591,6 +591,25 @@ end
 -- comes up at home once the light there is built (CameraDirector.warm): the glide used to fly through the empty sky.
 local HOME_FAR, HOME_FRAMES, HOME_SECONDS = 400, 72, 1.6
 
+-- Black from now until the light round the camera is built, then up; `before` runs just before it lifts. (For a scene that
+-- gives the camera back by itself from a far-off set: call it as the scene ends.)
+function Cinema.homeInBlack(before: (() -> ())?)
+	local uncover = Cinema.black()
+	task.spawn(function()
+		local from = os.clock()
+		for _ = 1, HOME_FRAMES do
+			RunService.RenderStepped:Wait()
+			if os.clock() - from > HOME_SECONDS then
+				break
+			end
+		end
+		if before then
+			before()
+		end
+		uncover(0.3)
+	end)
+end
+
 function Cinema.comeHome(token: number, home: CFrame, fov: number)
 	local view = workspace.CurrentCamera
 	if not view or (view.CFrame.Position - home.Position).Magnitude < HOME_FAR then
@@ -600,18 +619,9 @@ function Cinema.comeHome(token: number, home: CFrame, fov: number)
 		end)
 		return
 	end
-	local uncover = Cinema.black()
 	CameraDirector.cut(token, home, fov)
-	task.spawn(function()
-		local from = os.clock()
-		for _ = 1, HOME_FRAMES do
-			RunService.RenderStepped:Wait()
-			if os.clock() - from > HOME_SECONDS then
-				break
-			end
-		end
+	Cinema.homeInBlack(function()
 		CameraDirector.release(token)
-		uncover(0.3)
 	end)
 end
 

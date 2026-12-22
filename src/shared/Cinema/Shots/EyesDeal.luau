@@ -10,12 +10,13 @@ return {
 	skippable = false,
 	grade = { contrast = 0.16, saturation = -0.18, brightness = 0, tint = { 232, 238, 250 } },
 	lights = {
-		{ kind = "spot", p = { 120, 8.6, 13 }, aim = { 120, 1, 2 }, color = { 180, 206, 255 }, brightness = 5, range = 22, angle = 52, shadows = false, show = { 0, 10.4 } },
+		{ kind = "spot", p = { 120, 8.6, 13 }, aim = { 120, 1, 2 }, color = { 180, 206, 255 }, brightness = 5, range = 22, angle = 52, shadows = false, show = { 0, 1.7 } },
+		{ kind = "spot", p = { 120, 8.6, 13 }, aim = { 120, 1, 2 }, color = { 180, 206, 255 }, brightness = 5, range = 22, angle = 52, shadows = false, show = { 2.48, 10.4 } },
 		{ kind = "spot", p = { 122.6, 8.4, -3.4 }, aim = { 120, 4.2, 3.4 }, color = { 255, 226, 200 }, brightness = 2, range = 14, angle = 40, shadows = false, show = { 0, 1.7 } },
 		{ kind = "spot", p = { 122.6, 8.4, -3.4 }, aim = { 120, 4.2, 3.4 }, color = { 255, 226, 200 }, brightness = 2, range = 14, angle = 40, shadows = false, show = { 8.6, 10.4 } },
 		{ kind = "spot", p = { 121.4, 16, 1.6 }, aim = { 120, 3, -0.4 }, color = { 226, 234, 255 }, brightness = 6.5, range = 26, angle = 48, shadows = true, show = { 2.9, 6.8 } },
 		{ kind = "spot", p = { 127, 9, 3.4 }, aim = { 120, 5, -1.6 }, color = { 200, 216, 255 }, brightness = 2.4, range = 18, angle = 62, shadows = false, show = { 2.9, 6.8 } },
-		{ kind = "spot", p = { 116.4, 6.4, 0.4 }, aim = { 120, 4.4, 3.4 }, color = { 196, 214, 255 }, brightness = 2.4, range = 10, angle = 46, shadows = false, show = { 7, 8.6 } },
+		{ kind = "spot", p = { 116.4, 6.4, 0.4 }, aim = { 120, 4.4, 3.4 }, color = { 196, 214, 255 }, brightness = 1.3, range = 10, angle = 46, shadows = false, show = { 7, 8.6 } },
 	},
 	camera = {
 		t = { 0, 0.1, 0.2, 0.367, 0.467, 0.6, 1.067, 1.167, 1.3, 1.4, 1.5, 1.6, 1.699, 1.7, 1.833, 1.967, 2.567, 2.767, 2.899, 2.9, 3.1, 3.367, 4.4, 4.6, 4.799, 4.8, 5, 5.133, 5.267, 5.4, 5.6, 6.2, 6.467, 6.6, 6.733, 6.867, 6.999, 7, 7.2, 7.4, 7.6, 8.067, 8.267, 8.467, 8.599, 8.6, 8.8, 9, 9.2, 9.733, 9.933, 10.2, 10.4 },
@@ -37,7 +38,7 @@ return {
 	props = {
 		{
 			model = "Specter",
-			show = { 2.05, 6.9 },
+			show = { 1.95, 6.9 },
 			scale = 1.1,
 			t = { 0, 3.433, 3.533, 3.633, 4, 4.167, 4.733, 5.133, 5.933, 6.333, 6.467, 6.767, 6.9, 10.4 },
 			p = { 120, 0.05, -2.2, 120, 0.05, -2.201, 120, 0.051, -2.22, 120, 0.053, -2.259, 120, 0.062, -2.481, 120, 0.065, -2.554, 120, 0.069, -2.609, 120, 0.067, -2.596, 120, 0.057, -2.497, 120, 0.055, -2.474, 120, 0.056, -2.49, 120, 0.064, -2.603, 120, 0.066, -2.624, 120, 0.066, -2.624 },
@@ -51,7 +52,7 @@ return {
 	events = {
 		{ t = 0.2, kind = "sfx", slot = "heartbeat" },
 		{ t = 1.2, kind = "sfx", slot = "heartbeat" },
-		{ t = 2.05, kind = "sfx", slot = "hauntWhisper" },
+		{ t = 1.95, kind = "sfx", slot = "hauntWhisper" },
 		{ t = 2.9, kind = "sfx", slot = "eyesOpen" },
 		{ t = 3.8, kind = "sfx", slot = "heartbeat" },
 		{ t = 4.9, kind = "sfx", slot = "heartbeat" },
