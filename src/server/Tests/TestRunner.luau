@@ -86,6 +86,7 @@ function TestRunner.run(folder: Instance): boolean
 	local passed, failed = 0, 0
 	local failures = {}
 	local path = {}
+	local breathed = os.clock()
 
 	local function describe(name: string, body: () -> ())
 		table.insert(path, name)
@@ -100,6 +101,11 @@ function TestRunner.run(folder: Instance): boolean
 		else
 			failed += 1
 			table.insert(failures, table.concat(path, " > ") .. " > " .. name .. ": " .. tostring(err))
+		end
+		-- (and a breath inside a long file: CrowdSim's five-minute walks took 13 s in one go, 2026-12-22)
+		if os.clock() - breathed > 1 then
+			task.wait()
+			breathed = os.clock()
 		end
 	end
 
@@ -120,6 +126,7 @@ function TestRunner.run(folder: Instance): boolean
 			-- (a breath between spec files: run without one, the whole suite in the full place outlasted Studio's
 			-- script timeout, 2026-11-15; the runner has its own thread)
 			task.wait()
+			breathed = os.clock()
 		end
 	end
 
