@@ -540,7 +540,7 @@ function SceneDeaths.play(name: string, options: Options?): () -> ()
 	local zero = opts.at or workspace:GetServerTimeNow()
 	local camera = workspace.CurrentCamera
 	local home, homeFov = camera.CFrame, camera.FieldOfView
-	local token = CameraDirector.take(length + 3)
+	local token = CameraDirector.take(length + 3, true)
 	local gui = Instance.new("Frame")
 	gui.Name = "SceneDeath"
 	gui.BackgroundTransparency = 1

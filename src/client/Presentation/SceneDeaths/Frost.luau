@@ -1,15 +1,17 @@
--- Frozen where they stood (14.4 s, its last 2.4 the name over it, which the case waits for after every scene: SCENE_AFTER; rebuilt 2026-12-22, the owner's mark: redo). They follow somebody's footprints out of the
--- snow, and the footprints are their own; one breath later it is morning, and they are still standing there. The acting,
+-- Frozen where they stood (14.4 s, its last 2.4 the name over it, which the case waits for after every scene:
+-- SCENE_AFTER; rebuilt 2026-12-22, the owner's mark: redo). They follow somebody's footprints out of the snow, and the footprints are their own; one breath later it is morning, and they are still standing there. The acting,
 -- the cameras and the lamps are the shot DeathFrost (art/scripts/cinema/shots/death_frost.py), played here over the
 -- scene's own set (maps/venues/scenes/remade.py frost), with the snow, the prints and the two skies.
 
 local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local Assets = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Assets"))
 
 local SceneDeaths = require(script.Parent)
 local ShotPlayer = require(script.Parent.Parent.ShotPlayer)
+local Screens = require(script.Parent.Parent.Parent.UI.Screens)
 local LightingController = require(script.Parent.Parent.Parent.World.LightingController)
 
 local SHOT = "DeathFrost"
@@ -34,7 +36,7 @@ local function ground(ctx)
 		name = "Snowfield",
 		cast = false,
 	})
-	-- the ring of prints: a boot's square pressed in the snow, a low rim pushed up round it
+	-- the ring of prints: a boot pressed in the snow every STEP
 	local prints = {}
 	local count = math.floor(2 * math.pi * RING / STEP + 0.5)
 	local rng = Random.new(5)
@@ -44,17 +46,18 @@ local function ground(ctx)
 		local r = RING + side
 		local at = Vector3.new(-RING + r * math.cos(a), 0, r * math.sin(a))
 		local yaw = -math.deg(a) + rng:NextNumber(-5, 5)
+		-- (its sole and its heel, with the snow standing between them: a boot's print, never a tile)
 		for _, piece in ipairs({
-			{ Vector3.new(1.34, 0.1, 1.42), 0.105, Color3.fromRGB(236, 242, 251) },
-			{ Vector3.new(1.04, 0.1, 1.12), 0.112, Color3.fromRGB(92, 112, 146) },
+			{ Vector3.new(0.98, 0.1, 0.66), -0.2 },
+			{ Vector3.new(0.86, 0.1, 0.32), 0.4 },
 		}) do
 			table.insert(
 				prints,
 				ctx:part({
 					size = piece[1],
-					at = at + Vector3.new(0, piece[2], 0),
+					at = at + CFrame.Angles(0, math.rad(yaw), 0) * Vector3.new(0, 0.112, piece[2]),
 					rot = Vector3.new(0, yaw, 0),
-					color = piece[3],
+					color = Color3.fromRGB(104, 124, 158),
 					material = Enum.Material.Snow,
 					name = "Print",
 					alpha = 1,
@@ -190,6 +193,28 @@ local function build(ctx)
 	end)
 	ctx:at(NAMED, function()
 		if ctx.closing then
+			-- (white letters on a white morning: the picture darkens under them)
+			local shade = Instance.new("Frame")
+			shade.Name = "Shade"
+			shade.BackgroundColor3 = Color3.new()
+			shade.BackgroundTransparency = 1
+			shade.BorderSizePixel = 0
+			shade.Position = UDim2.fromScale(0, 0.45)
+			shade.Size = UDim2.fromScale(1, 0.55)
+			shade.ZIndex = 0
+			local fall = Instance.new("UIGradient")
+			fall.Rotation = 90
+			fall.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.4, 0.3),
+				NumberSequenceKeypoint.new(1, 0.1),
+			})
+			fall.Parent = shade
+			shade.Parent = Screens.cinematic
+			TweenService:Create(shade, TweenInfo.new(0.4), { BackgroundTransparency = 0 }):Play()
+			table.insert(ctx.cleanups, function()
+				shade:Destroy()
+			end)
 			table.insert(ctx.cleanups, ctx.closing())
 		end
 	end)

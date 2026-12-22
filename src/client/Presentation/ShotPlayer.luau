@@ -988,7 +988,7 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 	if late > 0.25 then
 		warn(string.format("[DeathsGambit] Shot %s started %.2f s late (its opening is skipped)", name, late))
 	end
-	local token = CameraDirector.take(length / rate + 2)
+	local token = CameraDirector.take(length / rate + 2, true)
 	if shot.letterbox then
 		Cinema.letterbox(true)
 	end

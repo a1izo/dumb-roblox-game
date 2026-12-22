@@ -251,7 +251,7 @@ def make():
     shot.cam(HIGH, eye1, look1, fov=29, ease="linear")
     # H: the ring
     mid = (-RING, 0.0)
-    framing.dolly(shot, HIGH, LENGTH, w(mid[0] + 9, 37.0, 17.0), w(mid[0] + 8.0, 54.0, 21.0), w(mid[0] + 2.6, 0, 0.4), w(mid[0] + 1.6, 0, 0.2), fov0=44, fov1=44,
+    framing.dolly(shot, HIGH, LENGTH, w(mid[0] + 9, 37.0, 17.0), w(mid[0] + 7.0, 64.0, 25.0), w(mid[0] + 2.6, 0, 1.5), w(mid[0] + 1.0, 0, 7.5), fov0=44, fov1=44,
                   shake=0.2, seed=7, ease_move=False)
 
     shot.grade = (0.0, -0.3, 0.0, (244, 247, 255))

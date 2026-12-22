@@ -19,6 +19,7 @@ type Saved = { cameraType: Enum.CameraType, subject: Instance?, fov: number }
 local token = 0
 local saved: Saved? = nil
 local tween: Tween? = nil
+local keeps = false -- the cutscene holding the camera keeps it when this player's body is loaded again (their ghost)
 
 local function camera(): Camera
 	return workspace.CurrentCamera
@@ -74,9 +75,11 @@ function CameraDirector.busy(): boolean
 	return saved ~= nil
 end
 
--- Takes the camera for at most maxSeconds. Returns a token for the other calls.
-function CameraDirector.take(maxSeconds: number): number
+-- Takes the camera for at most maxSeconds. Returns a token for the other calls. throughRespawn: a scene the victim
+-- watches to its end, though their ghost stands up meanwhile (before 2026-12-22 that ended their own death's scene).
+function CameraDirector.take(maxSeconds: number, throughRespawn: boolean?): number
 	token += 1
+	keeps = throughRespawn == true
 	local myToken = token
 	local cam = camera()
 	if not saved then
@@ -108,6 +111,9 @@ function CameraDirector.cut(myToken: number, cframe: CFrame, fov: number?)
 		tween = nil
 	end
 	local cam = camera()
+	if cam.CameraType ~= Enum.CameraType.Scriptable then
+		cam.CameraType = Enum.CameraType.Scriptable -- (a new body hands the camera back to the player by itself)
+	end
 	cam.CFrame = cframe
 	if fov then
 		cam.FieldOfView = fov
@@ -161,6 +167,10 @@ end
 
 function CameraDirector.init()
 	LocalPlayer.CharacterAdded:Connect(function()
+		if saved and keeps then
+			saved.subject = nil -- (given back to the new body: restore)
+			return
+		end
 		if saved then
 			token += 1
 			restore()

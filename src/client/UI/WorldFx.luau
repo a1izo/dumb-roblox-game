@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Causes = require(Shared:WaitForChild("Anim"):WaitForChild("Causes"))
 local Create = require(Shared:WaitForChild("Create"))
 local Net = require(Shared:WaitForChild("Net"))
 local Terms = require(Shared:WaitForChild("Terms"))
@@ -220,7 +221,9 @@ local function onElimination(payload)
 	local myToken = overlayToken
 	local kind = payload.kind
 	local title, subtitle
-	if kind == "dead" then
+	if kind == "dead" and (Causes.shot(payload.cause) or Causes.scene(payload.cause)) then
+		return -- (they watch their own death, and it ends on their name and the cause: this covered all of it)
+	elseif kind == "dead" then
 		title = "You died"
 		subtitle = Terms.f("Cause of death: {cause}.", { cause = tostring(payload.cause) })
 	elseif kind == "voted" then
