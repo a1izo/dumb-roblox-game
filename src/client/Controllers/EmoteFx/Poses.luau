@@ -243,7 +243,41 @@ local function menace(kind: Menace): Fx
 	end
 end
 
-FX.menacingPose = menace(MENACES.menacingPose)
+local menaceOld = menace(MENACES.menacingPose)
+
+-- Menacing Pose on its own effect, no aura under it (plan 02, 2026-12-01; Pilot.on.menacingLetters = false brings the old fog bank,
+-- the small signs and the level-2 aura back). One sentence: the sound of menace made visible, heavy ゴ letters that slam in round
+-- you one at a time, three to a round, each landing with a thud (motif: the weight of a pose, JoJo's ゴゴゴ). The five moments:
+--   gather    0.0 to 0.55 s  specks drawn in to the chest (Fresh.menace)
+--   hit       0.55 s          the release: a violet-white star, a flat ring, sparks, one light (Fresh.menace); every letter after it
+--                              lands with its own star, ring and sparks and a narrowing of your own lens (Fresh.letters)
+--   body      from 0.6 s      a violet bank of fog off the floor with a dark bank under it (Fresh.menace), the letters hanging 1.9 s
+--   break-up  each letter swells and goes out in 0.28 s, throwing ash; the bank thins away when the pose ends
+--   residue   the ash drifting down for a second or two
+-- Low graphics (the rung is capped at 1) keeps the letters alone; Reduce motion has the letters fade in, no flashes and no punch.
+local function menacingLetters(character: Model, preview: boolean, _phase: number?): () -> ()
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if preview or not root or not root:IsA("BasePart") then
+		return nothing
+	end
+	local ramp = Palette.emote("menacingPose") :: Palette.Ramp
+	local quiet = Vfx.quiet()
+	local bank: { stop: () -> (), destroy: () -> () }? = nil
+	if not quiet then
+		bank = Fresh.menace(root.Position + Vector3.new(0, 0.6, 0), { ramp = ramp, floor = 3.4, motes = false })
+	end
+	local letters = Fresh.letters(root, { ramp = ramp, own = mine(character), particles = not quiet, first = 0.6 })
+	return function()
+		letters.stop()
+		if bank then
+			bank.stop()
+		end
+	end
+end
+
+FX.menacingPose = function(character, preview, phase)
+	return (if Pilot.on.menacingLetters then menacingLetters else menaceOld)(character, preview, phase)
+end
 
 -- Low Battery: a battery over the head, running down from green to red, then blinking empty.
 -- The battery over the head (its case, its tip and its fill, full and green).
