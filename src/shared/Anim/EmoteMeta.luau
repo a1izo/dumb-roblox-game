@@ -171,6 +171,8 @@ return {
 	},
 	-- the VIP's emote: Diavolo's own throne rises out of the floor (and sinks into it at the end), he springs onto it
 	takeTheThrone = {
+		lowBody = true,
+		fx = 3,
 		camera = { move = "hero", at = 3.0 },
 		props = {
 			{
@@ -866,7 +868,6 @@ return {
 	hairTwirl = { lowBody = true },
 	goalCelebration = { lowBody = true },
 	aceCrouch = { lowBody = true, camera = { move = "high", at = 1.6 } },
-	takeTheThrone = { lowBody = true, fx = 3 },
 	takeTheL = { lowBody = true },
 	-- New World (the owner's Q23): out of white, the figure resolving close on the bowed head; from the front-left as
 	-- the arms rise, tilting up after them; the flash as they are thrown wide open (spread out as in the anime, the

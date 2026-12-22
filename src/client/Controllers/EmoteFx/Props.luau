@@ -1159,9 +1159,6 @@ FX.takeTheThrone = function(character, preview, phase)
 		return nothing
 	end
 	local gone = false
-	local function over(): boolean
-		return gone
-	end
 	local began = phase or 0
 	local made: { () -> () } = {}
 	local function at(seconds: number, fn: () -> ())
@@ -1193,7 +1190,13 @@ FX.takeTheThrone = function(character, preview, phase)
 	-- he lands on the seat
 	at(2.95, function()
 		local seat = floorAt + Vector3.new(0, 2.6, 0)
-		table.insert(made, Fresh.impact(CFrame.new(seat), { style = "soft", ramp = THRONE, scale = 0.9, ground = false, shake = false }))
+		table.insert(
+			made,
+			Fresh.impact(
+				CFrame.new(seat),
+				{ style = "soft", ramp = THRONE, scale = 0.9, ground = false, shake = false }
+			)
+		)
 	end)
 	-- embers lifting off the stone while he sits
 	if not quiet then

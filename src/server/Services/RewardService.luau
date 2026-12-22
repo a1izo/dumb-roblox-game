@@ -78,8 +78,6 @@ function RewardService.payout(winner: string?)
 		if ps.stats.arrestedKira then
 			add(Terms.f("Arrested {hand}"), R.ARREST_COINS, R.ARREST_XP)
 		end
-		local duties = ps.stats.duties or 0
-		add(Terms.f("{Specter} duties x{n}", { n = duties }), duties * R.SPECTER_DUTY_COINS, duties * R.SPECTER_DUTY_XP)
 		if inParty[ps.userId] and xp > 0 and not custom then
 			local bonus = math.floor(xp * 0.1 + 0.5)
 			add("Party bonus", 0, bonus)

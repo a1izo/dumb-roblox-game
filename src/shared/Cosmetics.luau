@@ -1475,7 +1475,7 @@ Cosmetics.KIND_NAMES = {
 
 -- The shop's suits ("Death's hand": the shop is a table of cards dealt by Death), in order, each with
 -- its icon and the kinds it deals. Today's hand is the day's rotation (dealt face down, turned by
--- the player); Sets are the matching sets; Robux shows only once a product is on sale.
+-- the player); Premium shows only once a product is on sale.
 export type Suit = { id: string, name: string, icon: string, kinds: { string }? }
 Cosmetics.SUITS = {
 	{ id = "today", name = "Today's hand", icon = "cards" },
@@ -1487,9 +1487,8 @@ Cosmetics.SUITS = {
 	{ id = "titles", name = "Titles", icon = "trophy", kinds = { "title" } },
 	-- (no Sets suit: taken out of the shop 2026-11-10, the user's call; a set's pieces stay on sale in their own
 	-- suits and a full set still earns its title, Shared/Sets)
-	{ id = "robux", name = "Robux", icon = "coin" },
-	-- (2026-11-16, the user: "add a premium shop tab where you can buy things with robux, but leave it empty for now";
-	-- Fate, the Ledger, the Wishlist and The dead were taken out of the shop the same day)
+	-- (everything bought with Robux, UI/Shop/Premium. Fate, the Ledger, the Wishlist and The dead were taken out of the shop on
+	-- 2026-11-16)
 	{ id = "premium", name = "Premium", icon = "coin" },
 } :: { Suit }
 
