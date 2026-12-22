@@ -8,11 +8,11 @@ return {
 	length = 5.6,
 	letterbox = true,
 	skippable = false,
-	grade = { contrast = 0.26, saturation = -0.18, brightness = -0.06, tint = { 236, 238, 250 } },
+	grade = { contrast = 0.12, saturation = -0.15, brightness = -0.03, tint = { 232, 236, 250 } },
 	lights = {
-		{ kind = "point", p = { 118.8, 4.3, 66.8 }, color = { 255, 205, 140 }, brightness = 2, range = 12, angle = 45, shadows = true, show = { 0, 5.6 } },
-		{ kind = "spot", p = { 112.6, 7.6, 65.8 }, aim = { 120, 3.6, 69 }, color = { 176, 200, 255 }, brightness = 1.2, range = 13, angle = 40, shadows = true, show = { 0, 5.6 } },
-		{ kind = "spot", p = { 124.2, 8, 73.6 }, aim = { 120, 4.2, 70 }, color = { 150, 185, 255 }, brightness = 2, range = 14, angle = 60, shadows = false, show = { 0, 5.6 } },
+		{ kind = "point", p = { 118.8, 4.3, 66.8 }, color = { 255, 205, 140 }, brightness = 2.6, range = 12, angle = 45, shadows = true, show = { 0, 5.6 } },
+		{ kind = "spot", p = { 112.6, 7.6, 65.8 }, aim = { 120, 3.6, 69 }, color = { 176, 200, 255 }, brightness = 3.2, range = 13, angle = 40, shadows = true, show = { 0, 5.6 } },
+		{ kind = "spot", p = { 124.2, 8, 73.6 }, aim = { 120, 4.2, 70 }, color = { 150, 185, 255 }, brightness = 6, range = 14, angle = 60, shadows = false, show = { 0, 5.6 } },
 	},
 	camera = {
 		t = { 0, 0.133, 0.233, 0.333, 0.533, 0.933, 1.133, 1.3, 1.433, 1.499, 1.5, 1.633, 1.833, 2.433, 2.6, 2.749, 2.767, 2.9, 3.067, 3.7, 3.949, 3.967, 4.167, 4.367, 4.567, 5.033, 5.267, 5.467, 5.6 },

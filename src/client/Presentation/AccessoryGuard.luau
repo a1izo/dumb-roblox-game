@@ -141,7 +141,7 @@ end
 
 -- The shot ---------------------------------------------------------------------------------------
 
-type Target = { frame: CFrame, size: Vector3, owner: Model? }
+type Target = { frame: CFrame, size: Vector3, owner: Model?, off: number }
 
 local BODY = { "Head", "Torso", "Left Arm", "Right Arm" }
 
@@ -168,6 +168,12 @@ local function central(camera: Camera, point: Vector3): boolean
 	return math.abs(at.X / view.X - 0.5) < MIDDLE and math.abs(at.Y / view.Y - 0.5) < MIDDLE
 end
 
+-- How far from the middle of the frame, 0 to about 0.7.
+local function offMiddle(camera: Camera, point: Vector3): number
+	local at, view = camera:WorldToViewportPoint(point), camera.ViewportSize
+	return Vector2.new(at.X / view.X - 0.5, at.Y / view.Y - 0.5).Magnitude
+end
+
 local function targets(self: Guard, camera: Camera): { Target }
 	local list: { Target } = {}
 	for _, actor in ipairs(self.actors) do
@@ -176,7 +182,15 @@ local function targets(self: Guard, camera: Camera): { Target }
 			-- (a face is only there to be seen from its front)
 			local toLens = (camera.CFrame.Position - head.Position).Unit
 			if head.CFrame.LookVector:Dot(toLens) > 0.1 then
-				table.insert(list, { frame = head.CFrame, size = Vector3.new(1.2, 1.2, 1.2), owner = actor })
+				table.insert(
+					list,
+					{
+						frame = head.CFrame,
+						size = Vector3.new(1.2, 1.2, 1.2),
+						owner = actor,
+						off = offMiddle(camera, head.Position),
+					}
+				)
 			end
 		end
 	end
@@ -190,7 +204,7 @@ local function targets(self: Guard, camera: Camera): { Target }
 				and tall / frameAt(camera, frame.Position) > INSERT
 				and central(camera, frame.Position)
 			then
-				table.insert(list, { frame = frame, size = size, owner = nil })
+				table.insert(list, { frame = frame, size = size, owner = nil, off = offMiddle(camera, frame.Position) })
 			end
 		end
 	end
@@ -299,19 +313,23 @@ function AccessoryGuard.step(self: Guard)
 
 	local eye = here.Position
 	local look = cut or now - self.looked >= LOOK
-	local seen: { { owner: Model?, points: { Vector3 } } } = {}
+	local seen: { { owner: Model?, points: { Vector3 }, off: number } } = {}
+	local faces: { [Model]: number } = {}
 	local around: OverlapParams? = nil
 	if look then
 		self.looked = now
 		for _, target in ipairs(targets(self, camera)) do
 			local clear = {}
+			if target.owner then
+				faces[target.owner] = target.off
+			end
 			for _, point in ipairs(points(camera, target, if cut and not target.owner then WIDER else 1)) do
 				if not behindBody(self, eye, point, target.owner) then
 					table.insert(clear, point)
 				end
 			end
 			if #clear >= 3 then
-				table.insert(seen, { owner = target.owner, points = clear })
+				table.insert(seen, { owner = target.owner, points = clear, off = target.off })
 			end
 		end
 		local params = OverlapParams.new()
@@ -338,7 +356,11 @@ function AccessoryGuard.step(self: Guard)
 			end
 			if not worn.hidden and look then
 				for _, target in ipairs(seen) do
-					if target.owner ~= worn.owner and not (worn.hair and target.owner) then
+					-- (the shot is of the wearer's own face, not of the thing beside it: a face gone bald is worse than a pen
+					-- half hidden; the heart attack's head on the desk, 2026-12-22)
+					local mine = faces[worn.owner]
+					local about = target.owner == nil and mine ~= nil and mine < target.off
+					if target.owner ~= worn.owner and not about and not (worn.hair and target.owner) then
 						local hit = 0
 						for _, point in ipairs(target.points) do
 							if covers(worn, eye, point, if target.owner or worn.hair then TIGHT else 1) then
