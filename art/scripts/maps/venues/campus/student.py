@@ -161,6 +161,78 @@ def locker_room(s):
 TABLES = [(-68.0, 66.0), (-68.0, 74.0), (-68.0, 82.0), (-68.0, 90.0), (-52.0, 66.0), (-52.0, 74.0)]
 
 
+# The canteen kitchen's steel: the plain metal of the map's pipes. The scanned "Steel" is a scratched plate that reads as
+# marble on anything near the eye (the owner's "bugged" University props, found on the walk of 2026-12-22).
+STEEL = "PipeSteel"
+
+
+def pot(s, x, y, z, r, h, lid=True):
+    """A stock pot: rolled rim, two loop handles, a lid with its knob."""
+    s.cylinder(STEEL, (x, y, z), r, h, 16, caps=(False, False))
+    s.lathe(STEEL, (x, y, z), [(r, h - 0.08), (r + 0.06, h - 0.08), (r + 0.06, h), (r - 0.08, h), (r - 0.08, h * 0.55)], 16,
+            caps=(False, False))  # the rolled rim, and the inside of an open one down to what is in it
+    for side in (-1, 1):
+        hx = x + side * (r + 0.16)
+        s.tube("BlackMetal", (hx, y + h * 0.72, z - 0.3), (hx, y + h * 0.72, z + 0.3), 0.06, 5)
+        for dz in (-0.3, 0.3):
+            s.tube("BlackMetal", (x + side * (r - 0.08), y + h * 0.72, z + dz), (hx, y + h * 0.72, z + dz), 0.05, 4, caps=False)
+    if lid:
+        s.cylinder(STEEL, (x, y + h, z), r - 0.02, 0.14, 16, caps=(False, True), radius_top=r * 0.55)
+        s.cylinder("BlackMetal", (x, y + h + 0.14, z), 0.14, 0.16, 8, caps=(False, True))
+
+
+def cooker(s, x, z, kind):
+    """A canteen cooker 8 wide and 4 deep, its front to the counter (-z), and the hood over it: two ovens with their
+    windows and bars, a row of knobs, four burners under iron grates and a splashback; on it what this one cooks."""
+    front = z - 2.0
+    s.box("BlackMetal", (x, 0.2, z + 0.15), (7.6, 0.4, 3.5), skip=("+y", "-y"))  # the kick, set back
+    s.box(STEEL, (x, 1.85, z), (8.0, 2.9, 4.0), skip=("-y",))
+    s.collider((x, 1.7, z), (8.0, 3.4, 4.0), 0.0, True, STEEL)
+    for side in (-1, 1):
+        ox = x + side * 1.95
+        s.box(STEEL, (ox, 1.45, front - 0.05), (3.6, 1.9, 0.1), skip=("+z",))
+        s.box("BlackMetal", (ox, 1.35, front - 0.11), (2.6, 1.0, 0.03), skip=("+z",))
+        s.tube(STEEL, (ox - 1.5, 2.2, front - 0.3), (ox + 1.5, 2.2, front - 0.3), 0.07, 6)
+        for hx in (-1.4, 1.4):
+            s.tube(STEEL, (ox + hx, 2.2, front - 0.1), (ox + hx, 2.2, front - 0.3), 0.05, 4, caps=False)
+    s.box("DarkMetal", (x, 2.85, front - 0.04), (7.8, 0.56, 0.08), skip=("+z",))
+    for k in range(6):
+        kx = x - 3.0 + k * 1.2
+        s.tube(STEEL, (kx, 2.85, front - 0.08), (kx, 2.85, front - 0.26), 0.17, 8)
+    s.box("DarkMetal", (x, 3.34, z - 0.1), (7.7, 0.08, 3.6), skip=("-y",))  # the well under the grates
+    s.box(STEEL, (x, 4.0, z + 1.92), (8.0, 1.4, 0.16), skip=("-y",))  # the splashback
+    for bx in (-2.7, -0.9, 0.9, 2.7):
+        for dx in (-0.6, 0.0, 0.6):
+            s.box("BlackMetal", (x + bx + dx, 3.48, z - 0.1), (0.12, 0.1, 3.4), skip=("-y", "+z"))
+        for dz in (-1.2, 1.2):
+            s.box("BlackMetal", (x + bx, 3.47, z - 0.1 + dz), (1.5, 0.08, 0.12), skip=("-y", "-x", "+x"))
+    top = 3.53
+    if kind == "stock":
+        pot(s, x - 1.9, top, z + 0.3, 1.1, 1.6)
+        pot(s, x + 0.9, top, z + 0.4, 0.85, 1.2, lid=False)
+        s.cylinder("Coffee", (x + 0.9, top + 0.85, z + 0.4), 0.8, 0.02, 16, caps=(False, True))  # the curry in it
+        s.tube(STEEL, (x + 1.2, top + 0.9, z + 0.4), (x + 1.9, top + 2.1, z - 0.1), 0.05, 6)  # its ladle
+    elif kind == "wok":
+        for bx, lean in ((-1.8, -0.5), (1.8, 0.5)):
+            s.lathe("BlackMetal", (x + bx, top, z + 0.2), [(0.35, 0.0), (0.85, 0.22), (1.15, 0.55)], 16, caps=(True, False))
+            s.lathe("DarkMetal", (x + bx, top, z + 0.2), [(1.13, 0.55), (0.83, 0.25), (0.3, 0.05)], 16, caps=(False, True))
+            s.tube("Wood", (x + bx, top + 0.5, z - 0.9), (x + bx + lean, top + 0.95, z - 2.3), 0.09, 6)
+    else:
+        s.cylinder("WhiteTrim", (x - 1.7, top, z + 0.2), 1.15, 1.3, 18, caps=(False, False))  # the big rice cooker
+        s.cylinder(STEEL, (x - 1.7, top + 1.3, z + 0.2), 1.18, 0.1, 18)
+        s.cylinder("WhiteTrim", (x - 1.7, top + 1.4, z + 0.2), 1.12, 0.3, 18, caps=(False, True), radius_top=0.7)
+        s.box("BlackMetal", (x - 1.7, top + 1.76, z + 0.2), (0.9, 0.12, 0.24))
+        s.box("BlackMetal", (x - 1.7, top + 0.55, z - 0.93), (0.6, 0.5, 0.12))
+        pot(s, x + 1.8, top, z + 0.3, 0.95, 1.0)
+    # The hood: a deep steel rim and a canopy drawn in to its duct at the ceiling.
+    s.box(STEEL, (x, 10.55, z), (8.4, 0.5, 4.4), skip=("+y",))
+    low = [(x - 4.2, z - 2.2), (x + 4.2, z - 2.2), (x + 4.2, z + 2.2), (x - 4.2, z + 2.2)]
+    high = [(x - 1.6, z - 0.4), (x + 1.6, z - 0.4), (x + 1.6, z + 2.0), (x - 1.6, z + 2.0)]
+    for k in range(4):
+        a, b, c, d = low[k], low[(k + 1) % 4], high[(k + 1) % 4], high[k]
+        s.quad(STEEL, (b[0], 10.8, b[1]), (a[0], 10.8, a[1]), (d[0], C, d[1]), (c[0], C, c[1]))
+
+
 def cafeteria(s):
     masonry.shell(s, CAF, P.EAVES["cafeteria"], P.DOORS["cafeteria"], brick="FacadeTile", inside="PlasterLight",
                   storeys=[0.0], arch=None, window_w=6.0, spacing=8.0, trim="ConcreteDark", cornice=False, seed=13)
@@ -173,7 +245,7 @@ def cafeteria(s):
     s.zone("interior", P.rect_of(P.DINING), 0.0, name="the cafeteria")
     s.look_zone("UniversityCampus_Inside", (FX0, 0.0, FZ0), (FX1, C, FZ1))
     # The serving counter closes off the kitchen.
-    fit.counter(s, (FX0 + FX1) / 2, 97.2, 0, FX1 - FX0, d=2.4, h=3.5, top="Steel", body="WhiteTrim")
+    fit.counter(s, (FX0 + FX1) / 2, 97.2, 0, FX1 - FX0, d=2.4, h=3.5, top=STEEL, body="WhiteTrim")
     s.prop("TrayReturn", -73.0, 94.8, 0)
     s.prop("RecycleBins", -62.0, 95.2, 0)
     s.prop("MealTicketMachine", -68.0, 60.5, 180)
@@ -187,9 +259,7 @@ def cafeteria(s):
     s.sheet(-66.0, 2.8, 82.0)
     # The kitchen, seen over the counter: ranges, pots, the rice cooker, the menu.
     for x in (-72.0, -60.0, -48.0):
-        s.box("BlackMetal", (x, 1.7, 104.0), (8.0, 3.4, 4.0), collide=True, mats={"+y": "Steel"})
-        s.cylinder("Steel", (x - 1.5, 3.4, 104.0), 1.1, 1.6, 12)
-        s.box("Steel", (x, 11.0, 104.0), (8.4, 1.4, 4.4))
+        cooker(s, x, 104.0, {-72.0: "stock", -60.0: "wok", -48.0: "rice"}[x])
         # A cool strip light under each extractor hood over its range (graphics plan phase 11 step 4: the kitchen has hoods, not
         # wall cabinets): lit from its work surface, with the ceiling panels over it turned down. A plain small light (range 7,
         # a ceiling fitting's pool would be 28), TO BE TUNED LIVE.

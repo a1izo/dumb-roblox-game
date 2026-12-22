@@ -242,13 +242,14 @@ def science_rooms(s, g):
 def forensic(s):
     s.station("Forensics", "Forensic Medicine Lab", 88.0, 56.0, 0, prop="StationAutopsy")
     # The morgue fridge on the east wall: two rows of three steel doors.
-    s.box("Steel", (106.4, 4.2, 44.0), (2.6, 8.4, 11.0), collide=True)
+    # (the plain steel, not the scanned one: that is a scratched plate that read as marble)
+    s.box("DarkMetal", (106.4, 4.2, 44.0), (2.6, 8.4, 11.0), collide=True)
     for row in range(2):
         for col in range(3):
             z = 40.4 + col * 3.6
             y = 2.4 + row * 3.8
-            s.box("DarkMetal", (105.05, y, z), (0.06, 3.2, 3.2))
-            s.box("Steel", (104.95, y, z + 1.2), (0.12, 0.8, 0.2))
+            s.box("PipeSteel", (105.03, y, z), (0.14, 3.2, 3.2))
+            s.box("BlackMetal", (104.9, y, z + 1.2), (0.16, 0.8, 0.2))
     s.box("BlackMetal", (100.0, 7.6, 71.6), (6.0, 3.6, 0.3))
     s.box("NeonCool", (100.0, 7.6, 71.42), (5.6, 3.2, 0.04))
     s.light("point", (100.0, 7.6, 70.6), fit.COOL, 10, 0.5)
