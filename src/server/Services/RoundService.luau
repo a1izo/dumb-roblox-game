@@ -48,7 +48,6 @@ local ProgressService = require(script.Parent.ProgressService)
 local RewardService = require(script.Parent.RewardService)
 local RoleService = require(script.Parent.RoleService)
 local SabotageService = require(script.Parent.SabotageService)
-local Staging = require(script.Parent.Staging)
 local CosmeticsService = require(script.Parent.CosmeticsService)
 local DataService = require(script.Parent.DataService)
 local ClipLengths = require(script.Parent.ClipLengths)
@@ -126,9 +125,6 @@ local function runPhase(name: string, onStart: (() -> ())?, onEnd: (() -> ())?, 
 	Mechanics.onPhaseEnd(name)
 end
 
--- The intro cutscene: every player's avatar somewhere on the map doing something (Staging picks
--- the marks and activities), the camera visiting a few of them, and the Grimoire landing in
--- the middle of the map. Cameras are worked out on each client (Presentation/ShotSolver).
 -- The intro shot made in Blender for each map (art/scripts/cinema/shots).
 local INTRO_SHOTS = { UniversityCampus = "IntroCampus", TokyoDistrict = "IntroTokyo", TaskForceHQ = "IntroAgency" }
 
@@ -148,31 +144,23 @@ local function introShot(): (string?, any)
 	return if shot then name else nil, shot
 end
 
-local function introData(map)
+-- What the intro cue carries; nil for a map with no intro of its own (none today).
+local function introData(map): any
+	local shotName, shot = introShot()
+	if not shot then
+		return nil
+	end
 	local userIds = {}
 	for _, ps in ipairs(Match.living()) do
 		table.insert(userIds, ps.userId)
 	end
-	local shotName, shot = introShot()
-	if shot then
-		-- Every named part (the one who sees the book...) goes to a random player, never by role.
-		return {
-			shot = shotName,
-			cast = Casting.cast(shot, userIds, Match.rng),
-			mapName = map.name or Match.mapName,
-			playerCount = #Match.list,
-			caseNumber = Match.rng:NextInteger(100, 999),
-			duration = math.max(Match.phaseLength("Intro"), 8),
-		}
-	end
-	local cast, vignettes = Staging.cast(map, userIds, Match.rng)
+	-- Every named part (the one who sees the book...) goes to a random player, never by role.
 	return {
+		shot = shotName,
+		cast = Casting.cast(shot, userIds, Match.rng),
 		mapName = map.name or Match.mapName,
 		playerCount = #Match.list,
 		caseNumber = Match.rng:NextInteger(100, 999),
-		cast = cast,
-		vignettes = vignettes,
-		landmark = Staging.landmark(map),
 		duration = math.max(Match.phaseLength("Intro"), 8),
 	}
 end
@@ -196,6 +184,9 @@ end
 
 local function startIntro()
 	local data = introData(Match.map)
+	if not data then
+		return
+	end
 	data.duration = introLength() or Match.phaseLength("Intro")
 	Mechanics.stageMarks(data.cast)
 	Cues.fire("intro", data, { lead = 0.2 })
