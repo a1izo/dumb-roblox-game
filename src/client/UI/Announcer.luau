@@ -24,6 +24,7 @@ local T = Kit.Tokens
 local Announcer = {}
 
 local MAX_AGE = 6
+local MAX_AGE_SCENE = 16 -- (one that waited for a cutscene to end: a death's or a vote's, never the ending's)
 
 -- tone -> bar colour, lettering colour
 local TONES = {
@@ -44,11 +45,15 @@ local probe: Frame
 local function run()
 	running = true
 	while #queue > 0 do
-		while Router.isBlocking() do
+		local oldest = MAX_AGE
+		while Router.isBlocking() or Screens.hud:GetAttribute("Cinematic") == true do
+			if Screens.hud:GetAttribute("Cinematic") == true then
+				oldest = MAX_AGE_SCENE
+			end
 			task.wait(0.2)
 		end
 		local item = table.remove(queue, 1)
-		if os.clock() - item.at <= MAX_AGE then
+		if os.clock() - item.at <= oldest then
 			local tone = TONES[item.tone] or TONES.neutral
 			Kit.clear(titleHolder)
 			-- Under the HUD's phase banner when it is up (12 px below it), else in the upper middle.
@@ -143,6 +148,12 @@ function Announcer.init()
 	group.Parent = Screens.overlay
 	probe = Kit.frame({ Name = "AnnouncerProbe", Size = UDim2.fromOffset(0, 0), Parent = Screens.overlay })
 	glitch = Glitch.attach(group, { loop = false, enter = false })
+	-- (never across a cutscene: the one on screen goes, and the next waits or grows too old)
+	Screens.hud:GetAttributeChangedSignal("Cinematic"):Connect(function()
+		if Screens.hud:GetAttribute("Cinematic") == true then
+			group.Visible = false
+		end
+	end)
 	Net.event("Announce").OnClientEvent:Connect(function(payload)
 		if type(payload) == "table" and type(payload.title) == "string" then
 			Announcer.show(payload.title, payload.subtitle, payload.tone, payload.hand == true)

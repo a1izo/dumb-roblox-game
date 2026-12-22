@@ -272,13 +272,17 @@ def make():
     # ---- light: the board's lamp, the screen's cold behind the walk, four lamps that go out one by one, the door's red ----
     shot.grade = (0.2, -0.02, 0.0, (240, 238, 248))
     shot.light("spot", (23.6, 12.5, 6.2), (26.5, 4.4, 2.6), color=(255, 226, 186), brightness=4.5, range=26, angle=66, show=(0.0, TURN))
-    shot.light("spot", (28.6, 6.6, 0.6), (24.6, 4.4, 3.2), color=(255, 232, 204), brightness=2.2, range=15, angle=70, shadows=False, show=(FACE, FLOOR))
+    shot.light("spot", (28.6, 6.6, 0.6), (24.6, 4.4, 3.2), color=(255, 232, 204), brightness=3.2, range=15, angle=70, shadows=False, show=(FACE, FLOOR))
     shot.light("spot", (0.0, 9.0, -28.8), (0.0, 0.6, -20.0), color=(170, 200, 255), brightness=3.6, range=28, angle=130, shadows=False, show=(0.0, AHEAD))
     shot.light("spot", (6.0, 7.0, -17.0), (3.0, 0.6, WAY), color=(255, 226, 190), brightness=1.2, range=22, angle=95, shadows=False, show=(FEET, FACE))
     shot.light("spot", (-9.0, 5.5, -19.6), (-10.5, 0.6, WAY), color=(255, 232, 206), brightness=1.7, range=18, angle=120, shadows=False, show=(FEET, FACE))
     shot.light("spot", (20.0, 12.5, -21.5), (21.0, 2.0, WAY), color=(214, 222, 255), brightness=3.6, range=26, angle=90, shadows=False, show=(0.0, FEET))
     shot.light("spot", (19.5, 12.5, -22.5), (20.0, 1.0, WAY), color=(255, 214, 170), brightness=3.0, range=22, angle=80, shadows=False, show=(FLOOR, AHEAD))
     shot.light("spot", (21.5, 6.0, 8.6), (23.6, 0.0, 3.4), color=(255, 226, 186), brightness=1.3, range=14, angle=80, shadows=False, show=(FLOOR, AHEAD))
+    # (the detective's edges, cold, from the far side: a dark head on a dark room was only a hole in it)
+    shot.light("spot", (17.6, 8.2, -3.0), (24.8, 4.4, 3.2), color=(176, 202, 255), brightness=5.0, range=18, angle=46, shadows=False, show=(0.0, FEET))
+    shot.light("spot", (20.4, 7.4, 6.4), (24.6, 4.4, 3.2), color=(176, 202, 255), brightness=4.0, range=12, angle=52, shadows=False, show=(FACE, FLOOR))
+    shot.light("spot", (17.6, 8.2, -3.0), (24.8, 4.4, 3.2), color=(176, 202, 255), brightness=5.0, range=18, angle=46, shadows=False, show=(TURN, NAME))
     for lx, off in ((-8.0, 8.1), (0.0, 8.6), (7.0, 9.1), (14.5, 9.8)):
         shot.light("spot", (lx, 13.0, WAY + 0.4), (lx, 0.0, WAY), color=(255, 214, 170), brightness=4.6, range=22, angle=60, show=(AHEAD, off))
     shot.light("spot", (22.0, 5.4, -21.0), (12.0, 3.8, WAY), color=(255, 74, 62), brightness=2.0, range=26, angle=60, shadows=False, show=(AHEAD, TURN))
