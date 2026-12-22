@@ -157,8 +157,9 @@ class Cycle:
     max_sink = MAX_SINK  # (a cycle of its own may fold a swinging leg deeper: the Long Climb's high knees)
 
     def __init__(self, name, period, stance, lift, heading=0.0, torso=0.0, lead=1, width=0.0, note="",
-                 upper=None, samples=64):
+                 upper=None, samples=64, kick=0.0):
         self.name = name
+        self.kick = kick  # studs the leg is thrown up behind after it pushes off (Bite by Night's run)
         self.period = period
         self.stance = stance
         self.stride = TRAVEL / stance
@@ -207,6 +208,9 @@ class Cycle:
         swing_travel = self.travel_dir * self.stride * (1 - s)  # the body moves on meanwhile
         world_move = land - start + swing_travel
         point = start + world_move * smoothstep(u) - swing_travel * u + UP * self.lift_at(u)
+        if self.kick and u < 0.75:
+            thrown = self.kick * math.sin(math.pi * (u / 0.75) ** 0.8) ** 1.2
+            point = point + UP * thrown - self.travel_dir * 0.4 * thrown
         k = smoothstep(u)
         return point, edge(side, 0.0) + off * (1 - k) + on * k
 
@@ -359,14 +363,16 @@ def arms(phase, swing, base, out, arc, lift, forward, lag, across=0.0, rest_slid
 
 
 def run_forward(phase):
+    """The run after Bite by Night's (docs/agent-memory/bite-by-night-movement.md, the owner's ask of 2026-12-22): the whole
+    torso pitched forward, short quick steps, each leg thrown out behind, the arms low and trailing, the head up."""
     bob = twice(phase, 0.33)  # +1 high in the air between steps, -1 just after a foot lands
-    yaw = -6.0 * cyc(phase, 0.02)  # the shoulders turn against the leading leg
+    yaw = -9.0 * cyc(phase, 0.02)  # the shoulders turn against the leading leg
     body = dict(
-        root=(-9.5 - 1.0 * bob, yaw, 1.2 * cyc(phase, 0.12)),
-        neck_world=(-3.0, 0.25 * yaw, 0.0),
-        offset=(0.035 * cyc(phase, 0.1), -0.1 + 0.06 * bob, 0.0),
+        root=(-31.0 - 2.0 * bob, yaw, 3.0 * cyc(phase, 0.12)),
+        neck_world=(-9.0, 0.25 * yaw, 0.0),
+        offset=(0.05 * cyc(phase, 0.1), -0.12 + 0.07 * bob, -0.25),
     )
-    body.update(arms(phase, swing=32, base=12, out=6, arc=7, lift=0.06, forward=0.14, lag=0.05, across=6))
+    body.update(arms(phase, swing=30, base=2, out=7, arc=6, lift=0.05, forward=0.1, lag=0.07, across=6))
     return body
 
 
@@ -445,14 +451,14 @@ def walk_side(sign):
 
 SIDE_RUN_TURN = 60.0  # how far a body running sideways turns into it (degrees)
 SIDE_WALK_TURN = 40.0
-RUN_PERIOD = 0.64  # 16 studs/s: the speed every body runs at in the game
+RUN_PERIOD = 0.56  # 16 studs/s: the speed every body runs at in the game
 RUN_STANCE = TRAVEL / (16.0 * RUN_PERIOD)
 WALK_PERIOD = 1.05
 WALK_STANCE = 0.6
 
 RUNS = [
-    Cycle("run", RUN_PERIOD, RUN_STANCE, 0.5, upper=run_forward,
-          note="Run, 16 studs/s: leaning in, compact arms arcing out a little, the head steady; heel to toe."),
+    Cycle("run", RUN_PERIOD, RUN_STANCE, 0.35, upper=run_forward, kick=1.0,
+          note="Run, 16 studs/s: pitched well forward, short quick steps, the legs thrown out behind, the arms low."),
     Cycle("runBack", RUN_PERIOD, RUN_STANCE, 0.42, heading=180.0, lead=-1, upper=run_back,
           note="Backpedal at full speed: upright, short quick steps landing on the toe edge."),
     Cycle("runLeft", RUN_PERIOD, RUN_STANCE, 0.46, heading=90.0, torso=SIDE_RUN_TURN, upper=run_side(1),
