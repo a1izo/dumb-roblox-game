@@ -60,6 +60,7 @@ EmoteController.Refused = Signal.new()
 -- How long a one-shot emote holds its last pose before easing back.
 local HOLD = 0.6
 local COLOUR = 0.48 -- how much colour is left on this screen while a showpiece plays (Vfx/Screen.colour; 1 all of it)
+local vivid: string? = nil -- the last clip of this player's that was given its colour
 
 export type Session = {
 	character: Model,
@@ -921,8 +922,10 @@ function EmoteController.start(character: Model, clip: string, options: StartOpt
 		and character == Players.LocalPlayer.Character
 		and not ClientState.isParticipant()
 		and not ClientState.isWatching()
-		and Rarity.rank(EmoteInfo.of(clip).rarity) >= 3
+		-- (a press-to-do branch keeps the colour of the emote it came from: it has no tier of its own)
+		and (Rarity.rank(EmoteInfo.of(clip).rarity) >= 3 or (opts.from ~= nil and opts.from == vivid))
 	then
+		vivid = clip
 		table.insert(session.cleanups, Vfx.Screen.colour(COLOUR))
 	end
 	-- This player's own showpiece: a Godhood emote's private cutscene, timed to the clip (Presentation/
