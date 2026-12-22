@@ -715,12 +715,55 @@ FX.reapersCackle = accent(1.6, { 0.0, 0.4, 0.8, 1.2 }, function(character)
 	end
 end)
 
--- Menacing Pose's other five poses (NEXT POSE): their own signs (MENACES above).
-FX.menacingPose2 = menace(MENACES.menacingPose2)
-FX.menacingPose3 = menace(MENACES.menacingPose3)
-FX.menacingPose4 = menace(MENACES.menacingPose4)
-FX.menacingPose5 = menace(MENACES.menacingPose5)
-FX.menacingPose6 = menace(MENACES.menacingPose6)
+-- Menacing Pose's other five poses (NEXT POSE), each with an effect of its own and no aura (plan 02; each behind its Pilot
+-- flag, false = the old build: the same smoke and signs in five colours, MENACES above, under the level-2 aura).
+--   2  Giorno: gold shoots, flowers and butterflies (Fresh/Bloom)
+--   3  Jotaro's stance: your own see-through double behind you (Fresh/Stand)
+--   4  DIO thrown back: knives hanging in stopped time (Fresh/Knives)
+--   5  Jotaro's point: a flurry of fists along the arm (Fresh/Fists)
+--   6  Kira: a coin, a click, a small soft explosion (Fresh/Coin)
+type OwnOptions = { ramp: Palette.Ramp, particles: boolean, own: boolean }
+type OwnHandle = { stop: () -> (), destroy: () -> () }
+
+local function ownPose(
+	clip: string,
+	flagName: string,
+	build: (character: Model, root: BasePart, options: OwnOptions) -> OwnHandle
+): Fx
+	local old = menace(MENACES[clip])
+	return function(character, preview, phase)
+		if not (Pilot.on :: any)[flagName] then
+			return old(character, preview, phase)
+		end
+		local root = character:FindFirstChild("HumanoidRootPart")
+		if preview or not root or not root:IsA("BasePart") then
+			return nothing
+		end
+		local handle = build(character, root, {
+			ramp = Palette.emote(clip) :: Palette.Ramp,
+			particles = not Vfx.quiet(),
+			own = mine(character),
+		})
+		return handle.stop
+	end
+end
+
+FX.menacingPose2 = ownPose("menacingPose2", "menacingBloom", function(character, root, options)
+	local floor = root.Position.Y - Common.floorUnder(root.Position, character).Y
+	return Fresh.bloom(root, { ramp = options.ramp, particles = options.particles, floor = floor })
+end)
+FX.menacingPose3 = ownPose("menacingPose3", "menacingStand", function(character, root, options)
+	return Fresh.stand(character, root, options)
+end)
+FX.menacingPose4 = ownPose("menacingPose4", "menacingKnives", function(_, root, options)
+	return Fresh.knives(root, options)
+end)
+FX.menacingPose5 = ownPose("menacingPose5", "menacingFists", function(character, root, options)
+	return Fresh.fists(character, root, options)
+end)
+FX.menacingPose6 = ownPose("menacingPose6", "menacingCoin", function(character, root, options)
+	return Fresh.coin(character, root, options)
+end)
 
 -- The fourth batch, on the new kit (stage 4b): the Penned poses below keep their idea, colour and beat, each behind its own flag in
 -- Vfx/Pilot (false = the old build above, which stays as it was). Penned is an accent: 60 particles, 2 big sprites, 6 emitters, 1 light.

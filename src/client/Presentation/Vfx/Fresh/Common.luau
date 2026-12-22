@@ -97,6 +97,37 @@ function Common.position(at: CFrame | Vector3): Vector3
 	return if typeof(at) == "CFrame" then at.Position else at
 end
 
+-- A solid piece of an effect (a knife, a ghost limb, a stem, a coin): anchored, never touched or hit, no shadow, in the kit's folder
+-- (this client only). `shape` is Block by default; the caller destroys it.
+export type PartSpec = {
+	name: string?,
+	size: Vector3,
+	cframe: CFrame,
+	colour: Color3,
+	transparency: number?,
+	material: Enum.Material?,
+	shape: Enum.PartType?,
+}
+
+function Common.part(spec: PartSpec): Part
+	local p = Instance.new("Part")
+	p.Name = spec.name or "DGVfxPiece"
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Massless = true
+	p.Shape = spec.shape or Enum.PartType.Block
+	p.Material = spec.material or Enum.Material.Neon
+	p.Color = spec.colour
+	p.Transparency = spec.transparency or 0
+	p.Size = spec.size
+	p.CFrame = spec.cframe
+	p.Parent = Emit.folder()
+	return p
+end
+
 -- A CFrame at a point or CFrame (a point is upright).
 function Common.frame(at: CFrame | Vector3): CFrame
 	return if typeof(at) == "CFrame" then at else CFrame.new(at)
