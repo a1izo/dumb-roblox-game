@@ -176,7 +176,7 @@ function Gaze.play(character: Model, options: Options): () -> ()
 				return false
 			end
 			local camera = workspace.CurrentCamera
-			local brow = head.Position + head.CFrame.LookVector * 0.55 + head.CFrame.UpVector * 0.1
+			local brow = head.Position + head.CFrame.LookVector * 0.55 + head.CFrame.UpVector * -0.04
 			local way = camera.CFrame.Position - brow
 			-- (in front of any fringe: up to a stud toward the viewer, and smaller by as much, so it looks as big as on the face)
 			local far = way.Magnitude

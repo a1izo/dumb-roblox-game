@@ -32,6 +32,7 @@ local ManualBook = require(Shared:WaitForChild("ManualBook"))
 local ModelLibrary = require(Shared:WaitForChild("ModelLibrary"))
 local Models = require(Shared:WaitForChild("Models"))
 local Net = require(Shared:WaitForChild("Net"))
+local Rarity = require(Shared:WaitForChild("Rarity"))
 local Signal = require(Shared:WaitForChild("Signal"))
 
 local LocomotionController = require(script.Parent.Parent.Anim.LocomotionController)
@@ -58,6 +59,7 @@ EmoteController.Refused = Signal.new()
 
 -- How long a one-shot emote holds its last pose before easing back.
 local HOLD = 0.6
+local COLOUR = 0.48 -- how much colour is left on this screen while a showpiece plays (Vfx/Screen.colour; 1 all of it)
 
 export type Session = {
 	character: Model,
@@ -910,6 +912,18 @@ function EmoteController.start(character: Model, clip: string, options: StartOpt
 	if not opts.silent then
 		session.wisp = true
 		EmoteFx.wisp(character)
+	end
+	-- This player's own showpiece in full colour, for as long as it lasts (outside a case: a place's grade drains the lobby to
+	-- near grey, and the effect with it).
+	if
+		opts.own
+		and not opts.silent
+		and character == Players.LocalPlayer.Character
+		and not ClientState.isParticipant()
+		and not ClientState.isWatching()
+		and Rarity.rank(EmoteInfo.of(clip).rarity) >= 3
+	then
+		table.insert(session.cleanups, Vfx.Screen.colour(COLOUR))
 	end
 	-- This player's own showpiece: a Godhood emote's private cutscene, timed to the clip (Presentation/
 	-- EmoteCinema), or else the camera turning round them (Presentation/EmoteCamera).
