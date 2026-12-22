@@ -1,7 +1,7 @@
 -- The verdict, on a dark page that glitches in: every candidate is a name on a row and the ballots are
--- counted in as tally marks (the totals are public). At the climax the gavel falls, the name voted out
--- turns red, and the camera and a spotlight find them while the others react. When nobody is removed
--- the page gets a stamp instead.
+-- counted in as tally marks (the totals are public). At the climax the gavel falls. Someone voted out: their name turns
+-- red and the scene goes on without the page (the shot VoteOut, art/scripts/cinema/shots/vote_out.py: a lamp finds them, the
+-- table points, the lamp takes them); the page stands at the side while the table reads it. Nobody: the page gets a stamp.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -14,10 +14,8 @@ local Glitch = require(script.Parent.Parent.Parent.UI.Core.Glitch)
 local Motion = require(script.Parent.Parent.Parent.UI.Core.Motion)
 local Screens = require(script.Parent.Parent.Parent.UI.Screens)
 local Sfx = require(script.Parent.Parent.Parent.Audio.Sfx)
-local CameraDirector = require(script.Parent.Parent.CameraDirector)
 local Cinema = require(script.Parent.Parent.Cinema)
-local ShotSolver = require(script.Parent.Parent.ShotSolver)
-local StageLight = require(script.Parent.Parent.StageLight)
+local ShotPlayer = require(script.Parent.Parent.ShotPlayer)
 
 local C = Kit.color
 local T = Kit.Tokens
@@ -39,12 +37,12 @@ local function tally(count: number): string
 	return table.concat(groups, " ")
 end
 
-local function buildPage(rows: { Row }): (CanvasGroup, { [number]: any }, () -> ())
+local function buildPage(rows: { Row }, aside: boolean): (CanvasGroup, { [number]: any }, () -> ())
 	local group = Instance.new("CanvasGroup")
 	group.Name = "VerdictPage"
 	group.BackgroundTransparency = 1
 	group.AnchorPoint = Vector2.new(0.5, 0.5)
-	group.Position = UDim2.fromScale(0.5, 0.47)
+	group.Position = UDim2.fromScale(if aside then 0.27 else 0.5, 0.47)
 	group.Size = UDim2.fromOffset(560, 110 + math.max(math.min(#rows, MAX_ROWS), 1) * ROW_HEIGHT)
 	group.Parent = Screens.cinematic
 	local _, content = Kit.page({ tone = "black", margin = true, Parent = group })
@@ -104,6 +102,24 @@ local function buildPage(rows: { Row }): (CanvasGroup, { [number]: any }, () -> 
 	return group, lines, animate
 end
 
+-- The stamp over the empty chair: what they were is not told.
+local function secret(): () -> ()
+	local stamp = Kit.stamp({
+		text = "Their role stays secret",
+		color = C.white,
+		width = 420,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.78),
+		ZIndex = 5,
+		Parent = Screens.cinematic,
+	})
+	Motion.pop(stamp)
+	Sfx.play("stamp")
+	return function()
+		stamp:Destroy()
+	end
+end
+
 return function(cue)
 	-- Players in the case and spectators watching it (the cues carry only public things).
 	if not (ClientState.isParticipant() or ClientState.isWatching()) then
@@ -128,61 +144,46 @@ return function(cue)
 		return a.count > b.count
 	end)
 
+	local removedId = tonumber(data.removedUserId)
+	local staged = removedId ~= nil and type(data.shot) == "string" and ShotPlayer.exists(data.shot)
+	local over = false
+	if staged then
+		task.spawn(function()
+			ShotPlayer.play(data.shot, {
+				at = cue.at,
+				cast = if type(data.cast) == "table" then data.cast else {},
+				onCard = function(key)
+					return if key == "result" then secret() else nil
+				end,
+			})
+			over = true
+		end)
+	end
+
 	Cinema.waitUntil(cue.at)
-	local group, lines, animate = buildPage(rows)
+	local group, lines, animate = buildPage(rows, staged)
 	local glitch = Glitch.attach(group, { loop = false })
 	animate()
 
 	Cinema.waitUntil(cue.at + climax)
-	Sfx.play("gavel")
-	local removedId = tonumber(data.removedUserId)
+	if not staged then
+		Sfx.play("gavel")
+	end
 	if removedId then
 		local line = lines[removedId]
 		if line then
 			line.setMarked(true)
 			line.name:setColor(C.red)
 		end
-		Cinema.flash(C.bone, 0.4, 0.35)
-		task.wait(0.6)
-		local tween = Motion.fade(group, false, 0.3)
+		task.wait(0.45)
+		local tween = Motion.fade(group, false, 0.15)
 		if tween then
 			tween.Completed:Wait()
 		end
 		glitch:destroy()
 		group:Destroy()
-		local character = Cinema.character(removedId)
-		if character then
-			local token = CameraDirector.take(2.8)
-			Cinema.letterbox(true)
-			local removeLight = Cinema.spotlight(character)
-			local removeOutline = Cinema.outline(character, C.bone)
-			-- (the room's lamps falter and sink round them, a cold light from behind lines them against the dark)
-			local wide = ShotSolver.frame(character, { distance = 8, height = 2, angle = -22 })
-			local root = character:FindFirstChild("HumanoidRootPart")
-			local undip = if root and root:IsA("BasePart") then StageLight.dip(root.Position, 45, 0.3, 2.6) else nil
-			local unrim = StageLight.rim(character, wide.Position, Color3.fromRGB(200, 214, 255), 2.6)
-			CameraDirector.cut(token, wide, 55)
-			CameraDirector.move(token, ShotSolver.frame(character, { distance = 5, height = 1, angle = -8 }), 1.8, 42)
-			local stamp = Kit.stamp({
-				text = "Their role stays secret",
-				color = C.white,
-				width = 420,
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.76),
-				ZIndex = 5,
-				Parent = Screens.cinematic,
-			})
-			Motion.pop(stamp)
-			task.wait(1.9)
-			stamp:Destroy()
-			removeOutline()
-			removeLight()
-			unrim()
-			if undip then
-				undip()
-			end
-			Cinema.letterbox(false)
-			CameraDirector.release(token)
+		while staged and not over do
+			task.wait(0.1)
 		end
 	else
 		local stamp = Kit.stamp({

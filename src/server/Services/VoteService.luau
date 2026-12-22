@@ -126,6 +126,41 @@ end
 -- Seconds into the verdict at which the result lands.
 VoteService.CLIMAX = 3.2
 
+-- The scene of someone voted out (art/scripts/cinema/shots/vote_out.py), or nil when it is not there.
+local LEAD = 0.3
+local function scene(): any
+	local shots = Shared:WaitForChild("Cinema"):FindFirstChild("Shots")
+	local module = if shots then shots:FindFirstChild("VoteOut") else nil
+	return if module and module:IsA("ModuleScript") then require(module) else nil
+end
+
+-- What the verdict's cue carries for the scene: the one voted out in its lit chair, the others round the table in the order
+-- they sit. Everybody at the table points, so the scene says nothing about who voted for whom.
+function VoteService.staging(removed): { shot: string?, cast: { [string]: number }?, climax: number, length: number }
+	local shot = scene()
+	if not removed or not shot then
+		return { climax = VoteService.CLIMAX, length = VoteService.CLIMAX }
+	end
+	local cast: { [string]: number } = { suspect = removed.userId }
+	local k = 0
+	for _, ps in ipairs(Match.list) do
+		if ps.alive and ps ~= removed then
+			k += 1
+			cast["everyone:" .. k] = ps.userId
+		end
+	end
+	return { shot = shot.name, cast = cast, climax = VoteService.SCENE_CLIMAX, length = shot.length }
+end
+
+-- (the gavel in the scene: CLIMAX in vote_out.py)
+VoteService.SCENE_CLIMAX = 2.9
+
+-- How long the verdict of this result runs, its lead and a moment after it included.
+function VoteService.length(result: Result): number?
+	local staging = VoteService.staging(result.removed)
+	return if staging.shot then LEAD + staging.length + 1.2 else nil
+end
+
 -- Plays the verdict: every client animates the tally, then the player voted out (if any) is
 -- removed at the climax.
 function VoteService.present(result: Result)
@@ -137,7 +172,9 @@ function VoteService.present(result: Result)
 		tie = result.tie,
 		total = result.total,
 	})
-	local climax = if Match.phaseLength("Verdict") > 0 then VoteService.CLIMAX else 0
+	local staging = VoteService.staging(removed)
+	local plays = Match.phaseLength("Verdict") > 0
+	local climax = if plays then staging.climax else 0
 	Cues.fire("verdict", {
 		counts = result.counts,
 		removedUserId = if removed then removed.userId else nil,
@@ -145,10 +182,14 @@ function VoteService.present(result: Result)
 		tie = result.tie,
 		total = result.total,
 		climax = climax,
-	}, { lead = 0.2 })
+		shot = if plays then staging.shot else nil,
+		cast = if plays then staging.cast else nil,
+	}, { lead = LEAD })
 
 	local matchId = Match.id
-	task.delay(climax + 0.2, function()
+	-- (they leave the match once their scene is over: the announcement would stand over it)
+	local settles = if plays and staging.shot then staging.length else climax
+	task.delay(settles + LEAD, function()
 		if Match.id ~= matchId or not Match.active then
 			return
 		end

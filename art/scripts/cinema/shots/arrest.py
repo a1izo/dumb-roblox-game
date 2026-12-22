@@ -211,7 +211,7 @@ def witness(kind, i, k, length):
     """Someone at the table, sitting: they look, they start at the slam, and they do not get up."""
     m = Motion(f"Arrest{kind}_seat{i + 1}", length, note="The arrest: someone at the table.")
     legs = dict(rHip=J((52, 0, 6)), lHip=J((50, 0, -6)))
-    to = 1 if k < 3 else -1  # which way the suspect is from their chair
+    to = -1 if k < 3 else 1  # which way the suspect is from their chair (+ is left; it was the wrong way round until 2026-12-22)
     gap = abs(k - 3)
     look = to * max(20, 78 - 14 * gap)
     late = 0.09 * ((i * 5) % 4)

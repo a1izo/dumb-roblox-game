@@ -526,6 +526,7 @@ function RoundService.debugCue(kind: string, player: Player, target, extra: stri
 			to
 		)
 	elseif kind == "verdict" then
+		local staging = VoteService.staging(target)
 		Cues.fire("verdict", {
 			counts = {
 				{ name = target.publicName, count = 3, userId = target.userId },
@@ -535,7 +536,9 @@ function RoundService.debugCue(kind: string, player: Player, target, extra: stri
 			removedPublicName = target.publicName,
 			tie = false,
 			total = 4,
-			climax = VoteService.CLIMAX,
+			climax = staging.climax,
+			shot = staging.shot,
+			cast = staging.cast,
 		}, to)
 	elseif kind == "arrest" then
 		ArrestService.play(target, if extra == "innocent" then "innocent" else "hand", { player })
@@ -796,14 +799,14 @@ local function runMatch(players: { Player })
 		if result then
 			-- The verdict plays in full, even when voting out the Hand ends the match.
 			runPhase("Verdict", function()
-				-- (the one voted out gets up out of their chair before the verdict lands)
-				if result.removed then
+				-- (with no scene to play, the one voted out gets up out of their chair before the verdict lands)
+				if result.removed and not VoteService.length(result) then
 					MeetingService.standUp(result.removed)
 				end
 				VoteService.present(result)
 			end, function()
 				ChatService.setMeetingOpen(false)
-			end, { length = if result.removed then nil else 4, uncuttable = true })
+			end, { length = if result.removed then VoteService.length(result) else 4, uncuttable = true })
 		else
 			ChatService.setMeetingOpen(false)
 		end

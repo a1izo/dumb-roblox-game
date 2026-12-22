@@ -234,6 +234,18 @@ local function propModel(name: string): Instance?
 	return model
 end
 
+-- The war room's chair standing at a point (the war chair, or the skin its owner wears: MeetingService), or nil.
+local function standingAt(at: Vector3): Model?
+	for _, tag in ipairs({ "WarChair", "ChairSkin" }) do
+		for _, item in ipairs(workspace:QueryDescendants("Model#" .. tag)) do
+			if item:IsA("Model") and (item:GetPivot().Position - at).Magnitude < 1.5 then
+				return item
+			end
+		end
+	end
+	return nil
+end
+
 -- Welds a prop to the end of an arm (offset and rotation from the arm's middle).
 local function hold(actor: Model, spec: any): Instance?
 	local arm = actor:FindFirstChild(spec.arm)
@@ -478,7 +490,11 @@ local function runEvent(event: any, base: Vector3, token: number, options: Optio
 		elseif name == "still" then
 			Cinema.still(Color3.fromRGB(event.r or 255, event.g or 40, event.b or 50), event.dur or 0.3)
 		elseif name == "black" then
-			table.insert(closers, Cinema.black())
+			local uncover = Cinema.black()
+			table.insert(closers, uncover)
+			if event.dur then -- (a lamp going out and coming back; else black to the end)
+				task.delay(event.dur, uncover)
+			end
 			if event.hush then -- (and silence: every sound the shot started stops on the cut)
 				for _, playing in ipairs(showing.sounds) do
 					playing:Stop()
@@ -664,7 +680,25 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 	local props = {}
 	for _, data in ipairs(shot.props or {}) do
 		-- Death's Manual comes rigged (its board and leaves turn), imported or part-built.
+		local standing = if data.swap then standingAt(base + Vector3.new(data.p[1], data.p[2], data.p[3])) else nil
 		local model: Instance? = if data.model == ManualBook.KEY then Models.grimoire() else propModel(data.model)
+		if standing then
+			-- (the one in the room, whichever chair its owner wears, steps aside for a copy of it that can move)
+			local copy = standing:Clone()
+			stage:hide(standing)
+			for _, item in ipairs(copy:GetDescendants()) do
+				if item:IsA("BasePart") then
+					item.CanCollide = false
+					item.CanQuery = false
+					item.CanTouch = false
+					item.LocalTransparencyModifier = 0
+				end
+			end
+			if model then
+				model:Destroy()
+			end
+			model = copy
+		end
 		if model then
 			for _, item in ipairs(model:GetDescendants()) do
 				if item:IsA("BasePart") then
@@ -680,7 +714,7 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 					local open = if type(data.open) == "table" then data.open[1][2] else data.open
 					ManualBook.pose(model, open, open)
 				end
-				if type(data.scale) == "number" and math.abs(data.scale - 1) > 1e-3 then
+				if not standing and type(data.scale) == "number" and math.abs(data.scale - 1) > 1e-3 then
 					model:ScaleTo(model:GetScale() * data.scale)
 				end
 				-- the lamps it carries (the map builder lights a placed prop; a shot's must light its own: the

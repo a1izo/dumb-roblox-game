@@ -187,9 +187,10 @@ class Actor:
 
 
 class Prop:
-    def __init__(self, shot, model, show=(0.0, None), scale=1.0, open=None):
+    def __init__(self, shot, model, show=(0.0, None), scale=1.0, open=None, swap=False):
         self.shot = shot
         self.model = model  # a ModelLibrary / Props.blend name
+        self.swap = bool(swap)  # takes the place of the one standing there in the set (a chair that turns): ShotPlayer
         self.scale = float(scale)  # the prop's size, times the catalog's
         # Death's Manual (Grimoire): 0 closed .. 1 lying open, or [(t, open)] keys to open or shut it over the shot;
         # None for every other prop
@@ -276,8 +277,8 @@ class Shot:
                                 show=(float(show[0]), float(show[1] if show[1] is not None else self.length))))
         return self
 
-    def prop(self, model, show=(0.0, None), scale=1.0, open=None):
-        p = Prop(self, model, show, scale, open)
+    def prop(self, model, show=(0.0, None), scale=1.0, open=None, swap=False):
+        p = Prop(self, model, show, scale, open, swap)
         self.props.append(p)
         return p
 
@@ -869,6 +870,8 @@ def export(shot):
         lines.append("\t\t{")
         lines.append(f"\t\t\tmodel = {lua_string(p.model)},")
         lines.append(f"\t\t\tshow = {lua_value(list(p.show))},")
+        if p.swap:
+            lines.append("\t\t\tswap = true,")
         if abs(p.scale - 1.0) > 1e-6:
             lines.append(f"\t\t\tscale = {num(p.scale)},")
         if isinstance(p.open, tuple):
