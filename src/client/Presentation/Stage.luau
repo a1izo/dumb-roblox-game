@@ -212,7 +212,7 @@ local R6_JOINTS = {
 function Stage.figure(): Model
 	local model = Instance.new("Model")
 	model.Name = "Figure"
-	local suit, skin = Suit.JACKET, Color3.fromRGB(28, 26, 26)
+	local skin = Color3.fromRGB(28, 26, 26)
 	local sizes = {
 		HumanoidRootPart = Vector3.new(2, 2, 1),
 		Torso = Vector3.new(2, 2, 1),
@@ -227,7 +227,7 @@ function Stage.figure(): Model
 		parts[name] = Create("Part", {
 			Name = name,
 			Size = size,
-			Color = if name == "Head" then skin else suit,
+			Color = skin,
 			Material = Enum.Material.SmoothPlastic,
 			Transparency = if name == "HumanoidRootPart" then 1 else 0,
 			CanCollide = false,
@@ -247,34 +247,22 @@ function Stage.figure(): Model
 			Parent = parts[joint[2]],
 		})
 	end
-	-- and the match suit over the body, as the players wear it (Shared/Suit): the tailored cloth (none before the
-	-- import), the cuffs and hands, the shirt and tie
-	for name, body in pairs(parts) do
-		if name ~= "Head" and name ~= "HumanoidRootPart" then
-			local worn = Suit.cloth(body)
-			if name == "Left Arm" or name == "Right Arm" then
-				for _, item in ipairs(Suit.hand(body, skin)) do
-					table.insert(worn, item)
-				end
-			elseif name == "Torso" then
-				for _, item in ipairs(Suit.tie(body, nil)) do
-					table.insert(worn, item)
-				end
-			end
-			for _, cloth in ipairs(worn) do
-				cloth.Anchored = false
-				cloth.CanCollide = false
-				cloth.CanQuery = false
-				cloth.CanTouch = false
-				cloth.Massless = true
-				cloth.CastShadow = false
-				Create(
-					"Weld",
-					{ Part0 = body, Part1 = cloth, C0 = body.CFrame:ToObjectSpace(cloth.CFrame), Parent = cloth }
-				)
-				cloth.Parent = model
-			end
-		end
+	-- and the match suit over the body, as the players wear it (Shared/Suit), and its tie
+	Suit.wear(model, skin)
+	for _, cloth in ipairs(Suit.tie(parts.Torso, nil)) do
+		cloth.Anchored = false
+		cloth.CanCollide = false
+		cloth.CanQuery = false
+		cloth.CanTouch = false
+		cloth.Massless = true
+		cloth.CastShadow = false
+		Create("Weld", {
+			Part0 = parts.Torso,
+			Part1 = cloth,
+			C0 = parts.Torso.CFrame:ToObjectSpace(cloth.CFrame),
+			Parent = cloth,
+		})
+		cloth.Parent = model
 	end
 	Create("Humanoid", { RigType = Enum.HumanoidRigType.R6, Parent = model })
 	model.PrimaryPart = parts.HumanoidRootPart

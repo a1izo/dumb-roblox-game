@@ -29,9 +29,9 @@ Every shop emote has a rarity (`src/shared/Rarity.luau`), the same five tiers as
 
 ## How an emote plays
 
-1. **The wheel** (`src/client/UI/Wheel`, Q): four emotes in a revolver's cylinder, twelve with the More Emotes
-   pass (a drawn cylinder, the name in the line under it); point and click, tap, or the slot's key (1 to 4, and 5 to
-   9, 0, - and = for the rest). It says what an emote is (walks, press-to-do, for two, a group, a cutscene, lobby only) or why it cannot
+1. **The wheel** (`src/client/UI/Wheel`, Q): four emotes in a revolver's cylinder, eight with the More Emotes
+   pass (one in every chamber, the name in the line under it); point and click, tap, or the slot's key (1 to 4, and 5 to
+   8 with the pass). It says what an emote is (walks, press-to-do, for two, a group, a cutscene, lobby only) or why it cannot
    play here.
 2. **The server** (`src/server/Services/EmoteService.luau`) checks the player may use it (owned, everyone's, or
    from a pass), a rate of one request every 0.8 s, and the rules below (`src/shared/EmotePolicy.luau`); a refusal

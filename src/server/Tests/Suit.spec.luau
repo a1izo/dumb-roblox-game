@@ -59,7 +59,7 @@ return function(t)
 		end)
 
 		it("takes off the avatar's clothing and colours, never the suit's own pieces", function()
-			for _, class in ipairs({ "Shirt", "Pants", "ShirtGraphic", "BodyColors" }) do
+			for _, class in ipairs({ "Shirt", "Pants", "ShirtGraphic", "BodyColors", "CharacterMesh" }) do
 				expect(Suit.offBody(Instance.new(class))).to.equal(true)
 			end
 			local own = Instance.new("Shirt")
@@ -89,58 +89,37 @@ return function(t)
 			model:Destroy()
 		end)
 
-		it("keeps every shell clear of the body's edges and of the shells it touches", function()
-			-- (props_gameplay.CLOTH_BEVEL: the base box's rounded edges cut into the margin; a body edge must stay 0.02 off)
-			local bevel = 0.02
-			for name, pad in pairs(Suit.PAD) do
-				local side = pad / 2
-				expect(side >= 0.02).to.equal(true)
-				expect((2 * side - bevel) / math.sqrt(2) >= 0.02 - 1e-6).to.equal(true)
-				expect(name ~= "" and pad > 0).to.equal(true)
-			end
-			-- shells that touch never share a face's plane
-			expect(Suit.PAD.Torso ~= Suit.PAD["Left Arm"]).to.equal(true)
-			expect(Suit.PAD.Torso ~= Suit.PAD["Right Arm"]).to.equal(true)
-			expect(Suit.PAD.Torso ~= Suit.PAD["Left Leg"]).to.equal(true)
-			expect(Suit.PAD.Torso ~= Suit.PAD["Right Leg"]).to.equal(true)
-			expect(Suit.PAD["Left Leg"] ~= Suit.PAD["Right Leg"]).to.equal(true)
-		end)
-
-		it("ends each sleeve in a white cuff and a classic hand in the player's skin, the arm's own end", function()
-			local arm = Instance.new("Part")
-			arm.Name = "Right Arm"
-			arm.Size = Vector3.new(1, 2, 1)
-			arm.CFrame = CFrame.new(10, 5, 0)
-			local skin = Color3.fromRGB(120, 80, 50)
-			local cuff, hand
-			for _, item in ipairs(Suit.hand(arm, skin)) do
-				if item.Name == "Cuff" then
-					cuff = item
-				elseif item.Name == "Hand" then
-					hand = item
+		it("paints the suit on the body and leaves the hands in the player's skin", function()
+			local model = body()
+			local head = model:FindFirstChild("Head") :: BasePart
+			head.Color = Color3.fromRGB(120, 80, 50)
+			local shape = Instance.new("CharacterMesh")
+			shape.Parent = model
+			CharacterService.dressNoir(model, nil)
+			local shirts, pants = 0, 0
+			for _, item in ipairs(model:GetChildren()) do
+				if item:IsA("Shirt") then
+					shirts += 1
+					expect(item.ShirtTemplate).to.equal(Suit.CLOTHES.shirt)
+					expect(item:GetAttribute(Suit.OWN)).to.equal(true)
+				elseif item:IsA("Pants") then
+					pants += 1
+					expect(item.PantsTemplate).to.equal(Suit.CLOTHES.pants)
 				end
 			end
-			expect(cuff ~= nil and hand ~= nil).to.equal(true)
-			expect(cuff.Color == Suit.SHIRT).to.equal(true)
-			expect(hand.Color == skin).to.equal(true)
-			-- the arm's last Suit.HAND, a hair over its faces, never hanging below it; the cuff round its top
-			expect(hand.Size.X > arm.Size.X and hand.Size.Z > arm.Size.Z).to.equal(true)
-			local armEnd = arm.Position.Y - 1
-			local handBottom = hand.Position.Y - hand.Size.Y / 2
-			local handTop = hand.Position.Y + hand.Size.Y / 2
-			expect(handBottom >= armEnd - 0.02).to.equal(true)
-			expect(math.abs(handTop - (armEnd + Suit.HAND)) < 0.03).to.equal(true)
-			expect(cuff.Size.X > hand.Size.X).to.equal(true)
-			expect(math.abs(cuff.Position.Y - (armEnd + Suit.HAND)) < 0.06).to.equal(true)
-			-- a late skin repaints the hand, never the cuff
-			local holder = Instance.new("Model")
-			cuff.Parent = holder
-			hand.Parent = holder
-			Suit.reskin(holder, Color3.fromRGB(240, 200, 170))
-			expect(hand.Color == Color3.fromRGB(240, 200, 170)).to.equal(true)
-			expect(cuff.Color == Suit.SHIRT).to.equal(true)
-			holder:Destroy()
-			arm:Destroy()
+			expect(shirts).to.equal(1)
+			expect(pants).to.equal(1)
+			expect(shape.Parent == nil).to.equal(true) -- (its own body shape stuck out under the hands)
+			for _, name in ipairs({ "Left Arm", "Right Arm" }) do
+				expect((model:FindFirstChild(name) :: BasePart).Color == head.Color).to.equal(true)
+			end
+			-- a skin that arrives late repaints them
+			local late = Instance.new("BodyColors")
+			late.HeadColor3 = Color3.fromRGB(240, 200, 170)
+			late.Parent = model
+			task.wait()
+			expect((model:FindFirstChild("Left Arm") :: BasePart).Color == late.HeadColor3).to.equal(true)
+			model:Destroy()
 		end)
 
 		it("dyes the tie in the look's colour and lays it on the front of the torso", function()

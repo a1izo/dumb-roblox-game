@@ -1,6 +1,6 @@
 -- The emote wheel (Q, anywhere; quick chat's phrases are gone since typed proximity chat came back, 2026-10-31).
 -- The emotes are the wheel (UI/Wheel: the four
--- slots of Shared/EmoteWheel (twelve with More Emotes) round a ring, pointed at with the mouse, a stick or a finger, played with a click, a
+-- slots of Shared/EmoteWheel (eight with More Emotes) round a ring, pointed at with the mouse, a stick or a finger, played with a click, a
 -- tap, A, letting go of Q, or the slot's key, 1 to 4 and on); the rest wait on the inventory's Emotes page until put on it. An
 -- emote that cannot be played where you are (one made for the lobby only, in a case) is locked, with the reason.
 
@@ -40,7 +40,7 @@ end
 -- screen, where the height is short (a phone's wheel ran off the top of the screen, 2026-11-13).
 local BOTTOM = 150 -- (was 96: the wheel sat low on a desktop screen, the user's word 2026-11-19)
 local BOTTOM_TOUCH = T.space.l
--- The slot a key plays: the wheel's slot keys (1 to 4, 5 to 12 with More Emotes, unless the player set their own,
+-- The slot a key plays: the wheel's slot keys (1 to 4, 5 to 8 with More Emotes, unless the player set their own,
 -- Shared/Bindings).
 local function slotFor(key: Enum.KeyCode): number?
 	local profile = ClientState.profile

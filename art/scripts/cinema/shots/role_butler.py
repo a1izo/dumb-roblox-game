@@ -30,7 +30,7 @@ import numpy as np
 import posekit
 from animlib import J
 from cinema import footwork
-from cinema.acting import beat, body_reach, facing, keep_arm, soft, walking
+from cinema.acting import beat, body_reach, facing, keep_arm, local_of, soft, walking
 from cinema.shot import Shot
 from emotes.kit import reach
 from motion import Motion
@@ -38,7 +38,7 @@ from motion import Motion
 NAME = "RoleButler"
 PX = 258.0
 TOP = 3.5
-COUNTER = (PX + 0.5, -1.9)  # where he stands at the counter, 1.6 from its front edge (at 1.1 his arms went into the cupboards)
+COUNTER = (PX + 0.5, -2.3)  # where he stands at the counter: his chest 0.6 from its edge, so his arms come down on it from above
 TRAY_AT = (PX + 0.5, TOP, -4.1)  # the tray on the counter: its bottom middle
 STOP = (246.0, 0.9)  # where he stops in the dark room, a respectful way from the chair
 ACE = (238.0, 2.0, -1.6)  # the crouched shape in the chair (the root, on the cushion)
@@ -48,7 +48,7 @@ LEFT_COUNTER = 3.3  # he sets off from the counter
 
 # The way: out along the counter, across the pantry and through the doorway, then a curve to the stop (never a pivot
 # on the spot after it): the pantry's gap and Ace's door are 4 wide, he is 2.
-IN_WAY = [COUNTER, (PX - 0.7, -2.0), (PX - 2.8, -1.0), (PX - 5.2, 0.1), (PX - 7.4, 0.0), (PX - 9.8, 0.0), STOP]
+IN_WAY = [COUNTER, (PX - 0.5, -1.6), (PX - 2.7, -0.7), (PX - 5.0, 0.0), (PX - 7.4, 0.0), (PX - 9.8, 0.0), STOP]
 DOOR_X = PX - 7.0  # the pantry's gap is the line the question starts at
 
 
@@ -118,9 +118,18 @@ def time_at(walk, x):
 WALK, WALK_END, _ = travel(IN_WAY, LEFT_COUNTER, SPEED, yaw_start=0.0, turn_start=1.5, yaw_end=facing(STOP, ACE[::2]), turn_end=1.8)
 T_DOOR = time_at(WALK, DOOR_X)  # in the doorway
 SAID = round(T_DOOR - 0.3, 2)  # the line starts as he reaches it
-HAND_UP = round(SAID + 2.75, 2)  # "What's wrong?": the left hand goes flat to his chest
+HAND_UP = round(SAID + 2.75, 2)  # "What's wrong?": he bows over the tray, his head to one side
 LINE_END = SAID + 3.65
-LENGTH = round(LINE_END + 2.4, 1)
+OLD_END = round(LINE_END + 2.4, 1)  # where the scene of 2026-11-17 went to black
+# The end (longer: the owner's yes of 2026-12-22; its arms done again the same day): nothing answers, so he crosses to the low
+# table, goes down on one knee and holds the tray out over it with both hands, his head bowed, and stays so. Black.
+SPOT = (244.7, -2.05)  # where he kneels, at the table's corner
+SPOT_YAW = facing((0.0, 0.0), (-0.766, -0.643))
+WALK2, WALK2_END, _ = travel([STOP, (245.6, -0.5), SPOT], LINE_END + 1.7, 3.0, accel=0.5, decel=0.6, yaw_start=facing(STOP, ACE[::2]),
+                             turn_start=0.8, yaw_end=SPOT_YAW, turn_end=0.8)
+KNEEL = round(WALK2_END + 0.6, 2)  # down on one knee
+OFFER = round(KNEEL + 0.7, 2)  # the tray held out
+LENGTH = round(OFFER + 2.0, 1)
 
 # Acting ---------------------------------------------------------------------------------------------
 
@@ -134,87 +143,88 @@ def put(t, side, joints, off, target, direction=None):
     return arm
 
 
+# The tray is held the one way an R6 body holds a tray: both arms straight out in front, a hand at each end of it, the tray
+# level between them at the belt. (Done again 2026-12-22, the owner: "fix the butler's arms". The old marks were behind and
+# above the tray, so the hands hung over it, went up beside his head as he turned, and the tray rode on one forearm that
+# pointed at the ceiling.) The tray is a prop
+# of its own that goes where the two hands go, always level (TRAY below), so the arms may lower it from the counter to the belt.
 UPRIGHT = dict(root=(-1, 0, 0))
 TRAY_LOCAL = (0.0, TOP, TRAY_AT[2] - COUNTER[1])  # the tray's bottom middle at the counter, in his frame (z negative: in front of him)
-TRAY_GRIP = 0.78  # how far from the tray's middle each fist takes it (the tray is 2.45 across)
-BENT = dict(root=(-14, 0, 0))  # over the counter
+BENT = dict(root=(-11, 0, 0))  # over the counter
+SIDES = (("rShoulder", 1), ("lShoulder", -1))
+GRIP_X, GRIP_Y, GRIP_Z = 1.36, 0.54, -0.12  # each fist from the tray's bottom middle: round its end, its underside on the marble
 
 
-def tray_marks(joints, lift=(0.0, 0.0, 0.0)):
-    """The two fists' marks on the tray at the counter (over its rim, never under it)."""
-    return [(side, (TRAY_LOCAL[0] + side * TRAY_GRIP + lift[0], TRAY_LOCAL[1] + 0.86 + lift[1], TRAY_LOCAL[2] + 0.5 + lift[2]))
-            for side in (1, -1)]
+def on_tray(what, body, up=0.0, out=0.0):
+    return {key: put(what, side, body, (0, 0, 0), (side * (GRIP_X + out), TOP + GRIP_Y + up, TRAY_LOCAL[2] + GRIP_Z),
+                     direction=(0.0, -0.22, -1.0)) for key, side in SIDES}
 
 
-GRAB = {key: put(2.7, side, BENT, (0, 0, 0), target)
-        for key, (side, target) in zip(("rShoulder", "lShoulder"), tray_marks(BENT))}
-OVER = {key: put("over", side, BENT, (0, 0, 0), (side * TRAY_GRIP, TOP + 1.2, TRAY_LOCAL[2] + 0.55))
-        for key, side in (("rShoulder", 1), ("lShoulder", -1))}
-# Lifted level: both arms keep their turn in the room as the body straightens, the tray drawn 0.35 in and down to the collar
-# (a rigid arm turning with the torso would tip it): carried at the belt, flat.
-LIFT = (0.0, -0.55, 0.35)  # (the tray carried at the collar: higher hid his chin from a camera in front)
-CARRY = {key: keep_arm(side, BENT, GRAB[key], UPRIGHT, LIFT) for key, side in (("rShoulder", 1), ("lShoulder", -1))}
-INCLINED = dict(root=(-9, 0, 0))  # the small bow for the question
-BOW = {key: keep_arm(side, UPRIGHT, CARRY[key], INCLINED, with_shoulder=True)
-       for key, side in (("rShoulder", 1), ("lShoulder", -1))}
-BOW2 = {key: keep_arm(side, UPRIGHT, CARRY[key], dict(root=(-4, 0, 0)), with_shoulder=True)
-        for key, side in (("rShoulder", 1), ("lShoulder", -1))}
+GRAB = on_tray("grab", BENT)
+OVER = on_tray("over", BENT, up=0.3, out=0.2)
 
-# Once he is walking the tray rides on his right hand alone and the left arm is let go (hanging a little forward, as a
-# butler carries it); the two arms were mirror images through the whole carry (motion report: symmetry).
-LEFT_FREE = J((12, 0, 1), (0.0, 0.0, 0.0))
-# (raised a hand's breadth first, off the counter, and lowered to the belt once he is away from it: carried low from the start the
-# tray and the arm went 0.8 into the counter as it came up)
-HIGH = {key: keep_arm(side, BENT, GRAB[key], dict(root=(-3, 0, 0)), (0.0, 0.4, 0.3)) for key, side in (("rShoulder", 1), ("lShoulder", -1))}  # (the left lets go with the lift, not through the counter)
-CARRY = {"rShoulder": CARRY["rShoulder"], "lShoulder": LEFT_FREE}
-BOW2 = {"rShoulder": BOW2["rShoulder"], "lShoulder": LEFT_FREE}
 
-# The tray welded to the right forearm where it lies on the counter at the moment the hands close on it (no jump).
-_arm = posekit.fk({**BENT, "rShoulder": GRAB["rShoulder"]})["Right Arm"]
-_tray = np.identity(4)
-_tray[:3, 3] = TRAY_LOCAL
-_local = np.linalg.inv(_arm) @ _tray
-TRAY_HELD = (tuple(round(float(v), 3) for v in _local[:3, 3]), tuple(round(float(v), 2) for v in posekit.euler(_local[:3, :3])))
+def held(what, body, y, z, offset=(0.0, 0.0, 0.0)):
+    """Both arms with the tray between them: each fist at its end, `y` over the floor, `z` in front of him."""
+    down = 4.5 + offset[1] - y
+    return {key: put(what, side, body, offset, (side * GRIP_X, y, z), direction=(0.0, -down, z)) for key, side in SIDES}
 
-# hands on the body (torso frame): joined low at the belt, the left flat on the chest (a fist on the mark, the forearm across)
-BELT_R = reach(1, (0.3, -0.3, -0.9), direction=(-0.5, 0.2, -0.85))
-BELT_L = reach(-1, (-0.35, -0.38, -0.95), direction=(0.45, 0.2, -0.85))
-UP_R = reach(1, (0.55, 0.75, -0.85), direction=(-0.2, -0.3, -0.9))
-UP_L = reach(-1, (-0.5, 0.7, -0.9), direction=(0.25, -0.3, -0.9))
-CHEST_L = reach(-1, (-0.35, 0.5, -0.8), direction=(0.75, -0.1, -0.65))
-EDGE_L = J((-8, 0, 3), (0.0, 0.0, 0.0))  # the left hangs at his side (resting a fist on the counter's rim was out of reach: it went 0.5 into the cupboards)
-HOVER_R = put("hover", 1, BENT, (0, 0, 0), (TRAY_LOCAL[0] + 1.0, TOP + 0.85, TRAY_LOCAL[2] + 0.4), direction=(-0.3, -0.35, -0.9))
-TOUCH_R = put("touch", 1, BENT, (0, 0, 0), (TRAY_LOCAL[0] + 1.0, TOP + 0.72, TRAY_LOCAL[2] + 0.35), direction=(-0.3, -0.35, -0.9))
-NUDGE_R = put("nudge", 1, BENT, (0, 0, 0), (TRAY_LOCAL[0] + 0.85, TOP + 0.72, TRAY_LOCAL[2] + 0.45), direction=(-0.3, -0.35, -0.9))
+
+LIFTED = held("lifted", dict(root=(-3, 0, 0)), 4.4, -1.4)  # (clear of the marble till he is past it)
+CARRY = held("carry", UPRIGHT, 3.62, -1.3)
+BREATH = held("breath", dict(root=(2, 0, 0)), 3.7, -1.22)
+BOW = held("bow", dict(root=(-11, 0, 0)), 3.5, -1.55)
+
+# At the counter: the left arm hanging straight down by the counter, the right hand on the cup at the tray's end.
+REST_L = J((9, 0, 2), (0.0, 0.0, 0.0))
+WIDE_L = J((-6, 0, -34), (0.0, 0.0, 0.0))  # (out to the side first, clear of the marble's edge)
+ROUND_L = put("round", -1, dict(root=(-4, 0, 0)), (0, 0, 0), (-3.0, 4.35, -0.1), direction=(-0.95, -0.3, -0.05))  # out and up round the marble's edge
+HOVER_R = put("hover", 1, BENT, (0, 0, 0), (0.95, TOP + 1.15, TRAY_LOCAL[2] + 0.1), direction=(-0.25, -0.1, -1.0))
+TOUCH_R = put("touch", 1, BENT, (0, 0, 0), (0.95, TOP + 0.9, TRAY_LOCAL[2] + 0.1), direction=(-0.25, -0.2, -1.0))
+NUDGE_R = put("nudge", 1, BENT, (0, 0, 0), (0.78, TOP + 0.9, TRAY_LOCAL[2] + 0.0), direction=(-0.35, -0.2, -1.0))
+
+# On one knee: the body down by a stud, the right foot flat in front (the leg slid up, the R6 way), the left leg back on its toe.
+KN_OFF = (0.0, -1.0, 0.0)
+_kr = (-8, 0, 0)
+_front, _slide = posekit.planted_slide(1, (0.5, 0.0, -0.5), _kr, KN_OFF)
+KN = dict(root=_kr, rHip=J(_front, _slide), lHip=J((-50, 0, 0), (0.0, 0.1, 0.0)))
+KN_TRAY = held("knee", KN, 2.65, -1.4, KN_OFF)
+KN_OUT = held("offer", KN, 3.0, -1.95, KN_OFF)  # held out to the one in the chair
 
 b = Motion("RoleButler_self", LENGTH, note="The Butler's role cutscene: the tray, the door, the question.")
-# at the counter: bent over the tray, a fist touching the cup straight
-b.key(0.0, root=(-13, 0, 0), neck=(-20, 4, 0), rShoulder=HOVER_R, lShoulder=EDGE_L)
-b.key(0.75, root=(-14, 0, 0), neck=(-22, 6, 0), rShoulder=HOVER_R, lShoulder=EDGE_L)
-b.key(1.1, root=(-14, 0, 0), neck=(-23, 6, 0), rShoulder=TOUCH_R, lShoulder=EDGE_L)  # the fist touches the cup
-b.key(1.35, root=(-14, 0, 0), neck=(-23, 4, 0), rShoulder=NUDGE_R, lShoulder=EDGE_L)  # ... and turns it a little
-b.key(1.7, root=(-13, 0, 0), neck=(-20, 2, 0), rShoulder=HOVER_R, lShoulder=EDGE_L)
-# upright, the hands joined at the belt, a glance to the door; a breath
-b.key(2.1, root=(0, 0, 0), neck=(-3, 34, 0), rShoulder=BELT_R, lShoulder=BELT_L)
-b.key(2.3, root=(0, 0, 0), neck=(-3, 34, 0), rShoulder=BELT_R, lShoulder=BELT_L)
-# both fists to the tray's two ends
-b.key(2.6, root=(-6, 0, 0), neck=(-10, 12, 0), rShoulder=UP_R, lShoulder=UP_L)  # (the hands rise to the chest first: swung low from the belt they went through the counter)
-b.key(2.85, root=(-13, 0, 0), neck=(-14, 0, 0), **OVER)  # (then come down onto the tray from above)
-b.key(3.05, root=(-14, 0, 0), neck=(-18, 0, 0), **GRAB)
-# the tray lifted, level, and carried
-b.key(3.6, root=(-3, 0, 0), neck=(-4, 0, 0), **HIGH)
-b.key(4.9, root=(-2, 0, 0), neck=(-3, 0, 0), **HIGH)  # (held up till he is past the counter's end: it runs along his way)
-b.key(5.7, root=(-1, 0, 0), neck=(-3, 0, 0), **CARRY)
-b.key(HAND_UP - 0.6, root=(-1, 0, 0), neck=(-3, 0, 0), **CARRY)
-b.key(HAND_UP - 0.2, root=(-6, 0, 0), neck=(-3, 0, 0), **BOW2)  # a breath drawn
-b.key(HAND_UP + 0.3, root=(-9, 0, 0), neck=(0, 0, 0), rShoulder=BOW["rShoulder"], lShoulder=CHEST_L)  # on "What's wrong?"
-b.key(LINE_END + 0.2, root=(-9, 0, 0), neck=(0, 0, 0), rShoulder=BOW["rShoulder"], lShoulder=CHEST_L)
-b.key(LINE_END + 0.9, root=(-8, 0, 0), neck=(2, -48, 0), rShoulder=BOW["rShoulder"], lShoulder=CHEST_L)  # his eyes go to the screens
-b.key(LENGTH, root=(-8, 0, 0), neck=(2, -52, 0), rShoulder=BOW["rShoulder"], lShoulder=CHEST_L)
-# the big moves acted: the lift taking the tray's weight low first, the bow dipping past and settling
-beat(b, 3.6, 0.55, antic=0.03, over=0.05, root=(-3, 0, 0), neck=(-4, 0, 0), **HIGH)
-soft(b, arms=2.6).plant(None, LEFT_COUNTER - 0.1, stance=0.04).plant(WALK_END + 0.1, None, stance=0.04)
-walking(b, LEFT_COUNTER, WALK_END, speed=SPEED, arms=0.3)  # (the tray carried: a small swing)
+# at the counter: bent over the tray, one arm at his side, the other setting a cup straight
+b.key(0.0, root=(-10, 0, 0), neck=(-18, 4, 0), rShoulder=HOVER_R, lShoulder=REST_L)
+b.key(0.7, root=(-11, 0, 0), neck=(-22, 6, 0), rShoulder=HOVER_R, lShoulder=REST_L)
+b.key(1.05, root=(-11, 0, 0), neck=(-23, 6, 0), rShoulder=TOUCH_R, lShoulder=REST_L)  # the hand comes down on the cup
+b.key(1.35, root=(-11, 0, 0), neck=(-23, 4, 0), rShoulder=NUDGE_R, lShoulder=REST_L)  # ... and turns it a little
+b.key(1.45, root=(-10, 0, 0), neck=(-22, 4, 0), rShoulder=NUDGE_R, lShoulder=REST_L)
+b.key(1.55, root=(-7, 0, 0), neck=(-20, 3, 0), rShoulder=HOVER_R, lShoulder=WIDE_L)
+b.key(1.8, root=(-4, 0, 0), neck=(-18, 2, 0), rShoulder=HOVER_R, lShoulder=ROUND_L)
+# a hand to each end of the tray, a look to the door while they lie there, then down to it again
+b.key(2.05, root=(-9, 0, 0), neck=(-12, 8, 0), **OVER)
+b.key(2.3, root=(-11, 0, 0), neck=(-6, 30, 0), **GRAB)
+b.key(2.7, root=(-11, 0, 0), neck=(-6, 32, 0), **GRAB)
+b.key(3.05, root=(-11, 0, 0), neck=(-16, 0, 0), **GRAB)
+# the tray lifted, level, and carried in both hands
+b.key(3.55, root=(-3, 0, 0), neck=(-5, 0, 0), **LIFTED)
+b.key(4.8, root=(-2, 0, 0), neck=(-4, 0, 0), **LIFTED)
+b.key(5.6, root=(-1, 0, 0), neck=(-4, 0, 0), **CARRY)
+b.key(HAND_UP - 0.7, root=(-1, 0, 0), neck=(-3, 0, 0), **CARRY)
+b.key(HAND_UP - 0.25, root=(2, 0, 0), neck=(2, 0, 0), **BREATH)  # a breath drawn
+b.key(HAND_UP + 0.35, root=(-11, 0, 0), neck=(4, 0, 13), **BOW)  # on "What's wrong?": a bow over the tray, the head to one side
+b.key(LINE_END + 0.2, root=(-11, 0, 0), neck=(4, 0, 13), **BOW)
+b.key(LINE_END + 0.9, root=(-11, 0, 0), neck=(2, -46, 4), **BOW)  # his eyes go to the screens
+b.key(LINE_END + 1.6, root=(-10, 0, 0), neck=(2, -49, 4), **BOW)
+# the end: across to the table and down on one knee, the tray held out
+b.key(LINE_END + 2.3, root=(-1, 0, 0), neck=(-4, -8, 0), **CARRY)
+b.key(WALK2_END, root=(-1, 0, 0), neck=(-8, 6, 0), offset=(0, 0, 0), **CARRY)
+b.key(KNEEL, "smooth", neck=(-6, 4, 0), offset=KN_OFF, **KN_TRAY, **KN)
+b.key(OFFER, "smooth", neck=(-8, 4, 0), offset=KN_OFF, **KN_OUT, **KN)
+b.key(OFFER + 0.6, "smooth", neck=(-30, 3, 0), offset=KN_OFF, **KN_OUT, **KN)  # the head bowed
+b.key(LENGTH, "sine", neck=(-31, 2, 0), offset=KN_OFF, **KN_OUT, **KN)
+soft(b, arms=2.6).plant(None, LEFT_COUNTER - 0.1, stance=0.04).plant(WALK_END + 0.1, WALK2[0][0] - 0.1, stance=0.04).plant(WALK2_END + 0.1, WALK2_END + 0.15, stance=0.04)
+walking(b, LEFT_COUNTER, WALK_END, speed=SPEED, arms=0.0)  # (both hands on the tray: no swing)
+walking(b, WALK2[0][0], WALK2_END, speed=2.8, arms=0.0)
 b.build()
 
 # The faceless one, crouched in the chair as in Ace's own scene (art/scripts/cinema/shots/role_ace.py): the R6 way, the
@@ -252,7 +262,10 @@ def ace_key(t, ease, lean, turn=0.0, neck=(0.0, 0.0, 0.0)):
 ace_key(0.0, "smooth", -16, neck=(8, 0, 0))
 ace_key(HAND_UP - 0.3, "sine", -16, neck=(8, 2, 3))
 ace_key(HAND_UP + 1.1, "sine", -16, turn=-3, neck=(8, -18, 4))  # the head turns a little to the voice, the answer never comes
-ace_key(LENGTH, "sine", -16, turn=-3, neck=(8, -18, 4))
+ace_key(OLD_END, "sine", -16, turn=-3, neck=(8, -18, 4))
+ace_key(KNEEL, "sine", -16, turn=-3, neck=(8, -18, 4))
+ace_key(OFFER + 0.9, "sine", -16, turn=-5, neck=(0, -44, 2))  # he looks at the tray
+ace_key(LENGTH, "sine", -16, turn=-5, neck=(0, -46, 2))
 soft(shape, head=4.2, arms=5.0, head_damp=0.55, arm_damp=0.55)
 shape.build()
 
@@ -266,15 +279,44 @@ me.mark(0.0, (COUNTER[0], 0.0, COUNTER[1]), 0.0)
 me.mark(LEFT_COUNTER, (COUNTER[0], 0.0, COUNTER[1]), 0.0, "linear")
 for t, x, z, yaw in WALK[1:]:
     me.mark(t, (x, 0.0, z), yaw, "linear")
-me.hold("TeaTray", "Right Arm", TRAY_HELD[0], TRAY_HELD[1], t0=3.05)
-
-tray = shot.prop("TeaTray", show=(0.0, 3.05))
-tray.at(0.0, TRAY_AT, (0, 0, 0))
-tray.at(3.05, TRAY_AT, (0, 0, 0))
-
+for t, x, z, yaw in WALK2:
+    me.mark(t, (x, 0.0, z), yaw, "linear")
+me.mark(LENGTH, (SPOT[0], 0.0, SPOT[1]), SPOT_YAW, "linear")
 ace = shot.actor("ace", shape, extra=True, silhouette=(0.0, LENGTH))
 ace.mark(0.0, ACE, 0.0)
+
+
+def sampled(m, t0, t1, step=1 / 30):
+    """(t, {part: matrix}) every frame as the baked clip plays (the springs run, the feet planned)."""
+    n = int(round((t1 - t0) / step))
+    times = [t0 + i * step for i in range(n + 1)]
+    sprung = m._sprung(times) if m.springs else None
+    for i, t in enumerate(times):
+        pose, off = m.sample(t, sprung, i)
+        joints = {j: J(v[:3], v[3:]) if np.any(np.abs(v[3:]) > 1e-4) else tuple(v[:3]) for j, v in pose.items()}
+        yield t, posekit.fk(joints, off)
+
+
 footwork.apply(shot)  # (the feet planted where they come down, stepping after the body: cinema/footwork.py)
+
+# The tray: on the marble till the hands have it, then between the two hands, level, wherever they take it.
+LIFT0 = 3.05
+tray = shot.prop("TeaTray", show=(0.0, LENGTH))
+tray.at(0.0, TRAY_AT, (0, 0, 0))
+tray.at(LIFT0, TRAY_AT, (0, 0, 0))
+_first = None
+for t, parts in sampled(b, LIFT0, LENGTH, 1 / 20):
+    right, left = ((parts[p] @ np.array([0.0, -1.0, 0.0, 1.0]))[:3] for p in ("Right Arm", "Left Arm"))
+    mid = (right + left) / 2
+    x, _, z, yaw = (float(v) for v in me.path.value(t))
+    a = math.radians(yaw)
+    at = np.array([x + math.cos(a) * mid[0] + math.sin(a) * mid[2], mid[1], z - math.sin(a) * mid[0] + math.cos(a) * mid[2]])
+    if _first is None:
+        _first = np.array(TRAY_AT) - at  # how it lies to the hands on the marble
+    u = max(0.0, min(1.0, (t - LIFT0) / 0.6))
+    u = u * u * (3 - 2 * u)
+    at = at + _first * (1 - u) + np.array([0.0, -0.14, 0.0]) * u  # its ends come into the middle of the hands
+    tray.at(round(t, 4), tuple(round(float(v), 3) for v in at), (0, yaw, 0), "linear")
 
 # The cameras ------------------------------------------------------------------------------------------------
 CUT_A2, CUT_B = 1.7, 3.3  # the hands: an insert on the tray, then the walk
@@ -295,8 +337,13 @@ shot.pan(T_DOOR, HAND_UP - 0.25, "self", (ACE[0] - 3.0, 3.4, ACE[2] + 4.2), aim=
 shot.pan(HAND_UP - 0.25, LINE_END + 0.55, "self", (STOP[0] - 6.4, 4.5, STOP[1] + 3.6), aim="Torso", dy=0.85, fov=40, cut=True,
          drift=(0.5, 0.1, 0.3), operator=True, seed=4, shake=0.4, fov_to=36, ease_move=True)
 # E: from the pantry through its two doorways: him small and still in the dark room, the faceless one beyond; then black.
-shot.pan(LINE_END + 0.55, LENGTH, "self", (PX - 0.5, 4.8, 0.6), aim="Torso", dy=0.5, fov=44, cut=True, back=True,
+CUT_F = round(WALK2_END - 0.35, 2)
+shot.pan(LINE_END + 0.55, CUT_F, "self", (PX - 0.5, 4.8, 0.6), aim="Torso", dy=0.5, fov=44, cut=True, back=True,
          drift=(-0.4, 0.0, 0.1), operator=True, seed=5, shake=0.35, ease_move=True)
+# F: low, from behind the armchair's far side: the faceless one's back at the frame's edge, and across the table he comes down on one
+# knee, the cup, the bowed head; he rises and steps back out of the light, and the cup stays.
+shot.pan(CUT_F, LENGTH, "self", (ACE[0] - 2.4, 3.5, ACE[2] + 5.2), aim="Torso", dy=0.35, fov=44, cut=True, drift=(0.5, -0.1, -0.2),
+         operator=True, seed=7, shake=0.35, fov_to=40, ease_move=True)
 
 # The light: the pantry's own warm pendant for A and B (a key from the counter's side), the screens' cold glow for the
 # room, a key on the old man's face from the screens' side and a warm rim from the door behind him.
@@ -308,18 +355,27 @@ shot.light("point", (PX - 7.5, 5.2, 0.4), color=(255, 196, 130), brightness=1.5,
 shot.light("spot", (ACE[0] + 2.0, 8.2, ACE[2] + 5.4), (ACE[0], 3.6, ACE[2]), color=(140, 180, 255), brightness=2.0, range=14, angle=60,
            show=(T_DOOR - 0.5, LENGTH))
 
+# (the end: his black suit against the dark, drawn by the pantry's warm light from behind and the screens' cold one in front)
+AT_TABLE = (SPOT[0], 2.6, SPOT[1])
+shot.light("spot", (SPOT[0] + 3.6, 8.2, SPOT[1] + 1.4), (SPOT[0] + 0.9, 0.0, SPOT[1] - 0.9), color=(255, 190, 120), brightness=9.0, range=16,
+           angle=85, shadows=False, show=(CUT_F - 0.1, LENGTH))
+shot.light("spot", (SPOT[0] - 3.6, 6.4, SPOT[1] + 3.6), AT_TABLE, color=(150, 195, 255), brightness=6.0, range=14, angle=70, shadows=False,
+           show=(CUT_F - 0.1, LENGTH))
+
 # Sound and effects on the beats: a soft focus that goes where the eye should (the fist on the cup, the tray, his face, the
-# hand on his chest), the cup's tick, the room's hum as he comes in, a heartbeat as nothing answers, the colour draining a
+# bow), the cup's tick, the room's hum as he comes in, a heartbeat as nothing answers, the colour draining a
 # little on the silence, and out to black (the role card comes up on the dark).
 shot.event(0.9, "sfx", slot="clockTick")
 shot.event(T_DOOR - 0.2, "sfx", slot="mapServerHum")
 for t, slot, part, radius, rack in ((0.0, "self", "Torso", 7.0, 0.0), (0.85, "self", "Right Arm", 3.0, 0.5),
                                     (2.6, "self", "Torso", 6.0, 0.0), (T_DOOR, "self", "Torso", 9.0, 0.0),
-                                    (HAND_UP - 0.25, "self", "Head", 3.2, 0.0), (HAND_UP + 0.2, "self", "Left Arm", 3.0, 0.5),
-                                    (LINE_END + 0.55, "self", "Torso", 8.0, 0.0)):
+                                    (HAND_UP - 0.25, "self", "Head", 3.2, 0.0), (HAND_UP + 0.2, "self", "Head", 3.2, 0.5),
+                                    (LINE_END + 0.55, "self", "Torso", 8.0, 0.0), (CUT_F, "self", "Torso", 5.0, 0.0),
+                                    (OFFER, "self", "Head", 4.0, 0.5)):
     shot.event(t, "fx", name="focus", slot=slot, part=part, radius=radius, far=0.12, near=0.06, rack=rack)
 shot.event(LINE_END + 0.2, "sfx", slot="heartbeat")
 shot.event(LINE_END + 0.3, "fx", name="drain", strength=0.3, dur=2.0)
+shot.event(KNEEL, "sfx", slot="clockTick")
 shot.event(LENGTH - 0.35, "fx", name="black")
 
 shot.audio(voice="voiceButler", voice_at=SAID, bed="bedButler")

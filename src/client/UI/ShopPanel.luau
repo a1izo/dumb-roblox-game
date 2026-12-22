@@ -16,7 +16,7 @@
 -- Picking a card lifts it and shows it on you in Your look (Shop/YourLook), on the right; under it, what
 -- you can do: hold "Buy · 300" for half a second (a bought thing is worn at once; a bought emote goes on
 -- the emote wheel's first empty slot), "N more Reál" when you are short, or wear / take off what you
--- own. An emote you own shows the wheel's slots instead (four, twelve with More Emotes): pick one to put it there (Shop/WheelSlots);
+-- own. An emote you own shows the wheel's slots instead (four, eight with More Emotes): pick one to put it there (Shop/WheelSlots);
 -- under them, whether it is your stance (stand still a while and you settle into it; only some can be) and
 -- your win scene (what you play in "The end" when you win, instead of a cheer).
 -- On a phone the cards fill the window and Your look rises as a sheet from the bottom when a card is

@@ -83,15 +83,11 @@ Bindings.ACTIONS = {
 	action("slot2", "Wheel slot 2", "wheel", { "Two" }, {}),
 	action("slot3", "Wheel slot 3", "wheel", { "Three" }, {}),
 	action("slot4", "Wheel slot 4", "wheel", { "Four" }, {}),
-	-- (slots 5 to 12 are the More Emotes pass's: the rest of the number row, in order)
+	-- (slots 5 to 8 are the More Emotes pass's)
 	action("slot5", "Wheel slot 5", "wheel", { "Five" }, {}),
 	action("slot6", "Wheel slot 6", "wheel", { "Six" }, {}),
 	action("slot7", "Wheel slot 7", "wheel", { "Seven" }, {}),
 	action("slot8", "Wheel slot 8", "wheel", { "Eight" }, {}),
-	action("slot9", "Wheel slot 9", "wheel", { "Nine" }, {}),
-	action("slot10", "Wheel slot 10", "wheel", { "Zero" }, {}),
-	action("slot11", "Wheel slot 11", "wheel", { "Minus" }, {}),
-	action("slot12", "Wheel slot 12", "wheel", { "Equals" }, {}),
 	action("flyUp", "Fly up", "ghost", { "Space" }, { "ButtonA" }),
 	action("flyDown", "Fly down", "ghost", { "LeftControl" }, { "ButtonL2" }),
 	action("noteOffer", "Take note", "offer", { "X" }, { "ButtonL1" }),
@@ -131,10 +127,6 @@ Bindings.SECTIONS = {
 			"slot6",
 			"slot7",
 			"slot8",
-			"slot9",
-			"slot10",
-			"slot11",
-			"slot12",
 		},
 	},
 	{

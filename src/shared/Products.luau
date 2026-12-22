@@ -31,9 +31,9 @@ Products.PASSES = {
 	{
 		key = "more_emotes",
 		id = 0,
-		picture = "90048246908187",
+		picture = "109700642666011",
 		name = "More Emotes",
-		perks = { "12 emote wheel slots" },
+		perks = { "8 emote wheel slots" },
 	},
 	{ key = "mass_murderer", id = 0, picture = "121301359522239", name = "Mass Murderer", perks = { "8 death slots" } },
 } :: { Pass }

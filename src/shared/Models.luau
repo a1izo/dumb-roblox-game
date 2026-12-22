@@ -70,11 +70,6 @@ function Models.pen(): Model?
 	return custom("Pen")
 end
 
--- The match suit's cloth for one body part ("SuitTorso" or "SuitLimb"), or nil before the import.
-function Models.suit(key: string): Model?
-	return custom(key)
-end
-
 -- Death's Manual, closed and lying flat, centred on its pivot, ready to open (ManualBook). Before the
 -- import, a part-built book in the same pieces at the same places: black boards, amber pages, three
 -- loose leaves on top, nothing that glows.

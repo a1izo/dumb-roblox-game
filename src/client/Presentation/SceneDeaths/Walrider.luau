@@ -163,38 +163,24 @@ local function ownArm(ctx, side: number, character: Model?, skin: Color3): (Mode
 	local model = Instance.new("Model")
 	model.Name = "OwnArm" .. name
 	arm.Parent = model
-	local bloody = {}
-	local suited = character ~= nil and character:FindFirstChild("LHandRight", true) ~= nil
-	if suited or not character then
-		for _, list in ipairs({ Suit.cloth(arm), Suit.hand(arm, skin) }) do
-			for _, piece in ipairs(list) do
-				piece.Anchored = true
-				piece.CanCollide = false
-				piece.CanQuery = false
-				piece.CastShadow = false
-				piece.Parent = model
-				if piece.Name == "Hand" or piece.Name == "Cuff" then
-					table.insert(bloody, piece)
-				end
-			end
-		end
-	else
-		-- their own avatar: the shirt and the body colours drawn on the arm by a Humanoid in the holder
-		local humanoid = Instance.new("Humanoid")
-		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-		humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
-		humanoid.RigType = Enum.HumanoidRigType.R6
-		humanoid.Parent = model
+	-- the sleeve and the body colours drawn on the arm by a Humanoid in the holder: their own shirt, or the suit's
+	local humanoid = Instance.new("Humanoid")
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	humanoid.RigType = Enum.HumanoidRigType.R6
+	humanoid.Parent = model
+	if character then
 		for _, item in ipairs(character:GetChildren()) do
 			if item:IsA("Shirt") or item:IsA("BodyColors") then
 				item:Clone().Parent = model
 			end
 		end
-		table.insert(bloody, arm)
+	else
+		Suit.wear(model, skin)
 	end
 	model.PrimaryPart = arm
 	model.Parent = ctx.stage.folder
-	return model, bloody
+	return model, { arm } -- (what the blood colours: the bare hand)
 end
 
 local function build(ctx)
