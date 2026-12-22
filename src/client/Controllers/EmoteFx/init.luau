@@ -187,6 +187,16 @@ local OWN_EFFECT: { [string]: string } = {
 	writeAir = "writeScript",
 }
 
+-- Showpieces that are their effect: thinned on low graphics (Vfx/Emit's share), never dropped, or New World has no sun and the
+-- throne is a black shape in the dark (seen 2026-12-22).
+local THINNED: { [string]: boolean } = {
+	newWorld = true,
+	reapersEyes = true,
+	justAsPlanned = true,
+	finalBreakdown = true,
+	takeTheThrone = true,
+}
+
 local function hasOwn(clip: string): boolean
 	local flag = OWN_EFFECT[clip]
 	return flag ~= nil and (Pilot.on :: any)[flag] == true
@@ -218,7 +228,7 @@ function EmoteFx.play(character: Model, clip: string, preview: boolean?, phase: 
 	local owner = Players:GetPlayerFromCharacter(character)
 	local other = not preview and owner ~= nil and owner ~= Players.LocalPlayer
 	-- (an effect of its own is cut down on low graphics, not dropped: it has no aura to fall back on)
-	local needs = if hasOwn(clip) then 1 else (RUNG[clip] or 1)
+	local needs = if hasOwn(clip) or THINNED[clip] then 1 else (RUNG[clip] or 1)
 	if fx and (preview or rung >= needs) and not (other and Settings.get("otherEmoteFx") == false) then
 		table.insert(stops, fx(character, preview == true, phase))
 	end
