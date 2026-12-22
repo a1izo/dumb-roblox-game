@@ -1044,6 +1044,9 @@ def crowd_and_traffic(data, world, zones, problems):
     for post in crowd.get("posts") or []:
         if world.floor_under(post["x"], post["y"], post["z"], reach=1.0) is None or world.inside(post["x"], post["y"], post["z"]):
             problems.append(f"crowd post at {post['x']:.0f}, {post['z']:.0f}: not standing free on a floor")
+    for slot in crowd.get("slots") or []:  # (the places people wait at a kerb)
+        if world.floor_under(slot["x"], 0.0, slot["z"], reach=1.0) is None or world.inside(slot["x"], 0.0, slot["z"]):
+            problems.append(f"crowd slot at {slot['x']:.0f}, {slot['z']:.0f}: not standing free on a floor")
     for k, lane in enumerate((data.get("traffic") or {}).get("lanes") or []):
         pts = lane["points"]
         for x, z in pts:

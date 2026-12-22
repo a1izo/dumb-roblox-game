@@ -23,8 +23,10 @@ local Crowd = {}
 -- Walking (over the whole district since 2026-10-27; 90 since 2026-11-13, measured: with 50 two or more were within 5 studs of
 -- the scramble's middle for 39% of the walk lamp, with 90 for 55%; the sim costs 0.34 ms a step and the snapshot is 588 of
 -- the 900 bytes an unreliable event carries; the client draws at most the device's cap of the nearest, however many). The
--- map's posts add those who stand.
-Crowd.WALKERS = 90
+-- map's posts add those who stand. 64 since 2026-12-22 (the owner: "fix the tokyo npcs so that they dont phase through each
+-- other"): with their whole bodies kept apart there is no room on these pavements for 90; the middle is still covered for
+-- 47% of the walk lamp.
+Crowd.WALKERS = 64
 Crowd.DRAWN_BEHIND = 0.3 -- seconds late the clients draw the crowd (they glide between snapshots)
 Crowd.LEVEL = 4 -- studs above or below a walker's feet a player's still count as beside it
 

@@ -44,7 +44,8 @@ SPAWN_CLEAR = 4.5
 ROADWAY = {"road", "crossing", "water", "track"}
 SHOULDER = 0.75  # how far either side of a walk's line must be free of anything solid
 WAITING = 1.5  # ...and all round a node where walkers wait in a group (a zebra's end, a corner)
-WIDEST = 1.25  # half the widest a walk is (walkers keep to its left, two abreast with those coming)
+WIDEST = 3.0  # half the widest a walk is (walkers keep to its left; two bodies, arms and all, pass 4 studs apart)
+BODY = (1.95, 0.5)  # half a body's width across its arms, and half its depth
 STOP_SHORT = 2.5  # how far before the scramble's own asphalt a lane's stop line is
 
 
@@ -128,10 +129,22 @@ class Street:
         return not any(self.roadway(a[0] + (b[0] - a[0]) * k / steps, a[1] + (b[1] - a[1]) * k / steps)
                        for k in range(1, steps))
 
+    def _pavement(self, x, z):
+        return (not self.roadway(x, z) and self.world.floor_under(x, 0.0, z, reach=1.0) is not None
+                and all(math.dist((x, z), (kx, kz)) >= r - 2.5 for kx, kz, r in self.keep))
+
     def half(self, a, b, most=WIDEST):
         """Half the width a walk from a to b can have (its walkers spread that far from its line)."""
-        for h in (1.25, 1.0, 0.75, 0.5, 0.25):
-            if h <= most and self.open(a, b, h + 0.5):
+        length = math.dist(a, b)
+        nx, nz = (b[1] - a[1]) / max(length, 1e-6), -(b[0] - a[0]) / max(length, 1e-6)
+        steps = max(4, int(length / 1.5))
+        for h in (3.0, 2.75, 2.5, 2.25, 2.0, 1.75, 1.5, 1.25, 1.0, 0.75, 0.5, 0.25):
+            if h > most or not self.open(a, b, h + 0.5):
+                continue
+            # (wider than a shoulder it must also stay on the pavement, and off the stations and the spawns)
+            if h <= 1.25 or all(self._pavement(a[0] + (b[0] - a[0]) * k / steps + nx * side * h,
+                                               a[1] + (b[1] - a[1]) * k / steps + nz * side * h)
+                                for k in range(steps + 1) for side in (-1, 1)):
                 return h
         return 0.25
 
@@ -179,6 +192,29 @@ class Walks:
         return False
 
 
+ONE_WAY_CORNER = (-5.5, -45.6)  # the scramble's south-east corner
+
+
+def one_way(w):
+    """The two strips of pavement that leave the scramble's south-east corner, between a tower and the kerb, are half a
+    stud to two wide: too narrow for two bodies, and the busiest crossing ends there. One takes people out, the other
+    brings them in (a link with `oneway` is walked from a to b only)."""
+    links = w.s.crowd["links"]
+    corner = min(range(1, len(w.s.crowd["nodes"]) + 1), key=lambda i: math.dist(w.at(i), ONE_WAY_CORNER))
+    walks_at = lambda i: [lk for lk in links if lk["kind"] == "walk" and i in (lk["a"], lk["b"])]  # noqa: E731
+    laid = 0
+    for turn, link in enumerate(sorted(walks_at(corner), key=lambda lk: w.at(lk["b"] if lk["a"] == corner else lk["a"])[1])):
+        node = corner
+        while link is not None and link["width"] < 3.0 and "oneway" not in link:
+            far = link["b"] if link["a"] == node else link["a"]
+            link["a"], link["b"] = (node, far) if turn == 0 else (far, node)
+            link["oneway"] = True
+            laid += 1
+            onward = [lk for lk in walks_at(far) if lk is not link]
+            node, link = far, (onward[0] if len(onward) == 1 else None)
+    print(f"[crowd] one way: {laid} walks")
+
+
 def walks(s):
     w = Walks(s)
     street = w.street
@@ -217,7 +253,7 @@ def walks(s):
                 pair.append(s.crowd_node(end[0], end[1], kind="kerb"))
             else:
                 pair.append(min(own, key=lambda m: math.dist(w.at(m), end)))
-        s.crowd_link(pair[0], pair[1], "crossing", 5.0)
+        s.crowd_link(pair[0], pair[1], "crossing", 6.0)  # (as wide as it is painted: ground.zebra_band)
         kerb_nodes.append(pair)
         # Out along both sidewalks (the station plaza beside the drive), every 10 studs or so. A node
         # moves along the street or across the pavement to keep clear of what stands there; when no
@@ -264,8 +300,8 @@ def walks(s):
             nearest = min(kerb_nodes[k], key=lambda m: math.dist(w.at(m), w.at(node)))
             if nearest != node and not w.join(node, nearest):
                 w.missing.append(f"corner {i}-{j} to the zebra of approach {k}")
-    s.crowd_link(corners[(3, 0)], corners[(1, 2)], "crossing", 4.0)
-    s.crowd_link(corners[(0, 1)], corners[(2, 3)], "crossing", 4.0)
+    s.crowd_link(corners[(3, 0)], corners[(1, 2)], "crossing", 6.0)
+    s.crowd_link(corners[(0, 1)], corners[(2, 3)], "crossing", 6.0)
     # Into the station hall through its two side doors, from the nearest of the plaza's walks.
     nodes = s.crowd["nodes"]
     plaza = [k + 1 for k, nd in enumerate(nodes) if nd["kind"] == "walk"]
@@ -284,8 +320,10 @@ def walks(s):
     shops(w)
     widen(w)
     single_file(w)
+    one_way(w)
     ends(w)
     spots(w)
+    slots(w)
     if w.missing:
         print("[crowd] no walk found for: " + "; ".join(w.missing))
 
@@ -661,6 +699,7 @@ def spots(w):
     print("[crowd] pause spots: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
 
 
+PASSING = 4.0  # studs: two bodies pass each other on a walk this wide without turning their shoulders
 NARROW = 1.5  # studs: a walk narrower than this is single file (two walkers cannot pass or keep left on it)
 NUDGE = (0.5, 1.0, 1.5, 2.0, 2.5)  # how far a node may be moved to widen the walks it ends
 APART = 3.0  # ...and how close it may come to another node while it moves
@@ -696,23 +735,28 @@ def widen(w):
             if not street.walk(spot, far):
                 return None
             width = 2 * street.half(spot, far)
-            narrow += width < NARROW
+            narrow += (width < NARROW) * 10 + (width < PASSING)
             total += width
         return narrow, -total
 
     moved = 0
-    for _ in range(3):
+    for turn in range(3):
         changed = False
         for i in range(1, count + 1):
-            if not movable(i) or all(lk["width"] >= NARROW for lk in walks_at(i)):
+            if not movable(i) or all(lk["width"] >= PASSING for lk in walks_at(i)):
                 continue
             nd = nodes[i - 1]
             here = (nd["x"], nd["z"])
             best, best_spot = trial(i, here) or (math.inf, 0.0), None
             gaps = {j: min(APART, math.dist(here, w.at(j))) for j in range(1, count + 1) if j != i}
-            for reach in NUDGE:
-                for k in range(16):
-                    a = 2 * math.pi * k / 16
+            # (a walk that is only short of room for two bodies is tried in fewer places than one that is truly narrow)
+            narrow = any(lk["width"] < NARROW for lk in walks_at(i))
+            if not narrow and turn > 0:
+                continue
+            ways = 16 if narrow else 6
+            for reach in (NUDGE if narrow else NUDGE[-1:]):
+                for k in range(ways):
+                    a = 2 * math.pi * k / ways
                     spot = (round(here[0] + reach * math.cos(a), 2), round(here[1] + reach * math.sin(a), 2))
                     if any(math.dist(spot, w.at(j)) < gap for j, gap in gaps.items()) or not street.stand(*spot):
                         continue
@@ -763,6 +807,95 @@ def _one_network(s):
     s.crowd["links"] = [dict(link, a=number[link["a"]], b=number[link["b"]]) for link in links
                         if link["a"] in number and link["b"] in number]
     return len(nodes) - len(keep)
+
+
+SLOT_ROWS = (1.2, 0.0, -2.1, -4.2, -6.3, -8.4)  # studs before the kerb node's line each row of people waiting stands
+SLOT_ACROSS = 4.15  # studs between two standing side by side (a body is 3.9 across its arms)
+SLOTS_MOST = 14  # at each end of a crossing
+SLOT_REACH = 14.0
+
+
+def _boxes_apart(p, q):
+    """Two standing bodies (x, z, facing as a unit vector) are clear of each other, arms and all."""
+    for ux, uz in ((p[2], p[3]), (p[3], -p[2]), (q[2], q[3]), (q[3], -q[2])):
+        reach = sum(BODY[1] * abs(b[2] * ux + b[3] * uz) + BODY[0] * abs(b[3] * ux - b[2] * uz) for b in (p, q))
+        if abs((q[0] - p[0]) * ux + (q[1] - p[1]) * uz) >= reach + 0.1:
+            return True
+    return False
+
+
+LANE_CLEAR = 1.6  # studs either side of a walk's line that nobody waiting stands in
+
+
+def _on_line(spot, face, a, b):
+    """A body standing at spot, facing `face`, reaches into the lane along the walk a -> b."""
+    length = math.dist(a, b)
+    steps = max(1, int(length / 0.4))
+    for i in range(steps + 1):
+        dx = a[0] + (b[0] - a[0]) * i / steps - spot[0]
+        dz = a[1] + (b[1] - a[1]) * i / steps - spot[1]
+        if abs(dx) + abs(dz) > 6.0:
+            continue
+        if abs(dx * face[1] - dz * face[0]) < BODY[0] + LANE_CLEAR and abs(dx * face[0] + dz * face[1]) < BODY[1] + LANE_CLEAR:
+            return True
+    return False
+
+
+def slots(w):
+    """Where people stand waiting for the lamp: rows behind each end of each crossing, all facing it, nobody in
+    anybody. Each: the crossing (1-based link), the node it is waited for at, x, z and rot (as a post's). In the order
+    they fill: the front row from the middle out, then the next. Never on a pavement's own line: whoever only passes by
+    (or has just come over the crossing) has a way through between them."""
+    street, nodes, links = w.street, w.s.crowd["nodes"], w.s.crowd["links"]
+    lines = [(w.at(lk["a"]), w.at(lk["b"]), lk) for lk in links if lk["kind"] == "walk"]
+    # (a kerb only one walk leads to has nobody passing by: the lamp is red for everyone at once, so while people wait
+    # nobody comes over either)
+    ways = {}
+    for _, _, lk in lines:
+        for end in (lk["a"], lk["b"]):
+            ways[end] = ways.get(end, 0) + 1
+    asked = []
+    for number, lk in enumerate(links, 1):
+        if lk["kind"] != "crossing":
+            continue
+        for node, far in ((lk["a"], lk["b"]), (lk["b"], lk["a"])):
+            (x, z), (fx, fz) = w.at(node), w.at(far)
+            d = math.dist((x, z), (fx, fz))
+            fx, fz = (fx - x) / d, (fz - z) / d
+            found = []
+            for r, back in enumerate(SLOT_ROWS):
+                for k in range(-13, 14):
+                    col = k * 1.0
+                    spot = (x + fx * back + fz * col, z + fz * back - fx * col)
+                    arms = [(spot[0] + fz * e, spot[1] - fx * e) for e in (-1.7, 1.7)]
+                    if math.dist(spot, (x, z)) > SLOT_REACH or not street.stand(*spot):
+                        continue
+                    if any(street.solid(*arm) for arm in arms) or not street.open((x, z), spot, 0.4):
+                        continue
+                    steps = max(2, int(math.dist((x, z), spot)))
+                    if any(street.roadway(x + (spot[0] - x) * i / steps, z + (spot[1] - z) * i / steps)
+                           for i in range(steps + 1)):
+                        continue
+                    if any(_on_line(spot, (fx, fz), a, b) for a, b, lk in lines
+                           if not (ways.get(node, 0) == 1 and node in (lk["a"], lk["b"]))):
+                        continue
+                    found.append((r * 1.5 + abs(col) * 0.35, (spot[0], spot[1], fx, fz)))
+            found.sort(key=lambda e: e[0])
+            asked.append((number, node, found, []))
+    # Turn by turn, so that two crossings waited for at one corner share it.
+    taken = []
+    for _ in range(SLOTS_MOST):
+        for number, node, found, mine in asked:
+            while found:
+                _, body = found.pop(0)
+                if all(_boxes_apart(body, other) for other in taken if math.dist(body[:2], other[:2]) < 4.5):
+                    taken.append(body)
+                    mine.append(body)
+                    break
+    w.s.crowd["slots"] = [
+        {"link": number, "node": node, "x": round(x, 2), "z": round(z, 2), "rot": round(math.degrees(math.atan2(-fx, -fz)), 1)}
+        for number, node, _, mine in asked for x, z, fx, fz in mine]
+    print("[crowd] places at the kerbs: " + ", ".join(f"{node}>{number}: {len(mine)}" for number, node, _, mine in asked))
 
 
 def posts(s):

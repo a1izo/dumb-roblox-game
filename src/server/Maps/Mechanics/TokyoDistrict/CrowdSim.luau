@@ -8,6 +8,10 @@
 -- it may stop at a free spot beside the walk (a shop sign to look up at, a vending machine, the river's rail, an
 -- awning): it steps off to it, turns to face it, stands a few seconds and steps back on, one walker to a spot. A few
 -- stand at posts all match (clerks).
+-- Nobody walks through anybody (2026-12-22, the owner: "fix the tokyo npcs so that they dont phase through each other"):
+-- a body is BODY_ACROSS studs across its arms, and everything here is measured against that. People wait for the lamp
+-- each in a place of their own at the kerb (layout.crowd.slots), keep a body's width apart, let whoever gets to a corner
+-- first go first, and turn their shoulders to slip past someone where there is no room for two.
 -- Positions are in the map's own coordinates (the server adds nothing: clients add the map's origin).
 -- Everything here is deterministic for a given Random, so the specs can step it by hand.
 
@@ -50,41 +54,65 @@ CrowdSim.AWAY = { 2, 8 } -- seconds a walker is out of the world at the end of a
 -- A player's name tag hides inside the crowd: COVER_COUNT walkers within COVER_IN studs; it shows
 -- again once fewer are within COVER_OUT for COVER_HOLD seconds.
 CrowdSim.COVER_COUNT = 2
-CrowdSim.COVER_IN = 5
-CrowdSim.COVER_OUT = 6
+CrowdSim.COVER_IN = 6
+CrowdSim.COVER_OUT = 7
 CrowdSim.COVER_HOLD = 0.5
 
 -- What a way costs a trip, in studs of walking: a crossing adds the wait for the lamp, and stepping straight from one
 -- crossing onto another (waiting on the roadway) a good deal more, so a trip takes the pavement unless it is far
 -- longer.
 local CROSSING_COST = 15
-local DOUBLE_COST = 60
+local DOUBLE_COST = 100
 
--- How walkers mind each other (all in studs): each looks LOOK ahead for someone in its way, keeps GAP behind them and
--- is held back by anyone within CAP_ZONE of its line; two side by side steer apart to SEP (inside ZONE), and someone
--- still BEHIND it by that much counts as alongside (a walker passing). BRAKE: how fast the speed it may keep falls
--- with the gap. A walker steps out to pass only if nobody is coming the other way within ONCOMING. MIN_SIDE: the least
--- a walker keeps to its left, so two coming from opposite ends are never closer than twice that. ARRIVE_CLEAR: a walker
--- does not come in (or start) at an end that somebody is standing within this much of.
+-- How walkers mind each other (all in studs). A body is ACROSS wide (each side of its middle, arms and all) and DEEP
+-- deep (before and behind it). Each looks LOOK ahead for someone in its way, keeps GAP behind them and is held back by
+-- anyone within CAP_ZONE of its line; two side by side steer apart to SEP, and someone still BEHIND it by
+-- that much counts as alongside (a walker passing). BRAKE: how fast the speed it may keep falls with the gap. A walker
+-- steps out to pass only if nobody is coming the other way within ONCOMING. LANE: how far to its left of the walk's
+-- middle a walker keeps where there is room, so two coming from opposite ends pass clear of each other; where there is
+-- not they turn their shoulders (up to SLIP_MOST) from SLIP_AHEAD studs apart. ARRIVE_CLEAR: a walker does not come in
+-- (or start) at an end that somebody is standing within this much of.
+local ACROSS, DEEP = 1.95, 0.5
 local CELL = 10
 local LOOK = 9
-local BEHIND = 2.2
-local BEFORE = 3 -- studs before the start of a walk that a walker entering it may still be standing
-local BESIDE = 2 -- studs ahead of it within which someone is alongside
-local GAP = 1.8
-local CAP_ZONE = 1.5
-local SEP = 1.8
-local ZONE = 2.2
+local BEHIND = 1.6
+local BEFORE = 4 -- studs before the start of a walk that a walker entering it may still be standing
+local BESIDE = 1.4 -- studs ahead of it within which someone is alongside
+local GAP = 1.9
+local CAP_ZONE = 3.8
+local SEP = 4.0
 local BRAKE = 5
 local BRAKING = 20 -- studs a second, every second: how hard a walker brakes to stop behind someone or at a kerb
 local VISIT_SPEED = 4.5 -- studs a second, stepping off a walk to a spot and back
 local TURN_AHEAD = 1 -- studs before the end of a walk that a walker starts turning for the next
 local ONCOMING = 14
-local MIN_SIDE = 0.65
+local LANE = 2.05
+local SLIP_AHEAD = 7
+local SLIP_MOST = math.rad(80)
+local SLIM = 0.8 -- how wide a body is either side of its middle with its shoulders turned
+local CROSS_TIME = 1.4 -- seconds ahead a walker minds someone whose way crosses its own...
+local CROSS_CLEAR = 2.9 -- ...if they would come this near
 local SAME = 0.6 -- the cosine of the turn between two headings within which walkers hold each other back (about 53 degrees)
 local STUCK = 3 -- seconds held back for no good reason before a walker squeezes by...
 local SQUEEZE = 1.5 -- ...for this long
-local ARRIVE_CLEAR = 2.2
+local ARRIVE_CLEAR = 4.2
+local KERB_BACK = 5.5 -- studs before the kerb that one who finds no place there stops
+local KERB_REACH = 14 -- studs before a kerb that a walker who will have to wait there picks its place
+
+-- How far a body reaches either side of a line it stands `off` radians round from facing along.
+local function reachAcross(off: number): number
+	return ACROSS * math.abs(math.cos(off)) + DEEP * math.abs(math.sin(off))
+end
+
+-- How far round to turn the shoulders so that a body reaches no further than `room` either side.
+local LEAN = math.atan2(DEEP, ACROSS)
+local FULL = math.sqrt(ACROSS * ACROSS + DEEP * DEEP)
+local function slipFor(room: number): number
+	if room >= ACROSS then
+		return 0
+	end
+	return math.min(SLIP_MOST, LEAN + math.acos(math.clamp(room / FULL, 0, 1)))
+end
 
 export type Env = {
 	clearFor: number, -- seconds until the cars go, while the walk lamp lets people start (0 otherwise)
@@ -92,6 +120,17 @@ export type Env = {
 	players: { { x: number, z: number } }, -- living players, in the map's coordinates
 	marks: { { x: number, z: number } }?, -- spots nobody walks through (the intro's cast)
 }
+
+-- (a walk where two bodies cannot pass clear of each other counts for more, and a single-file one for a lot more: the
+-- crowd takes the wide pavements when it can)
+local function wayCost(link): number
+	return if link.kind == "crossing"
+		then 1
+		elseif link.oneway then 1.3
+		elseif link.single then 4
+		elseif link.half < 1.75 then 1.6
+		else 1
+end
 
 -- A min-heap of { priority, value } pairs (for the routes below).
 local function heapPush(heap, priority: number, value: number)
@@ -147,8 +186,10 @@ local function routesTo(graph, target: number): { first: { [number]: number }, n
 	-- Coming to the target by any walk ends the trip.
 	for _, index in ipairs(nodes[target].out) do
 		local key = index * 2 + (if links[index].a == target then 1 else 0)
-		best[key] = 0
-		heapPush(heap, 0, key)
+		if not (links[index].oneway and key % 2 == 1) then
+			best[key] = 0
+			heapPush(heap, 0, key)
+		end
 	end
 	while #heap > 0 do
 		local distance, key = heapPop(heap)
@@ -160,12 +201,13 @@ local function routesTo(graph, target: number): { first: { [number]: number }, n
 			for _, before in ipairs(nodes[from].out) do
 				if before ~= index then
 					local arrivedBy = links[before]
-					local cost = link.length
+					local cost = link.length * wayCost(link)
 					if link.kind == "crossing" then
 						cost += CROSSING_COST + (if arrivedBy.kind == "crossing" then DOUBLE_COST else 0)
 					end
 					local beforeKey = before * 2 + (if arrivedBy.a == from then 1 else 0)
-					if distance + cost < (best[beforeKey] or math.huge) then
+					local against = arrivedBy.oneway and beforeKey % 2 == 1
+					if not against and distance + cost < (best[beforeKey] or math.huge) then
 						best[beforeKey] = distance + cost
 						nextOf[beforeKey] = index
 						heapPush(heap, distance + cost, beforeKey)
@@ -173,7 +215,9 @@ local function routesTo(graph, target: number): { first: { [number]: number }, n
 				end
 			end
 			-- And a trip that starts at `from` can take it first.
-			local start = distance + link.length + (if link.kind == "crossing" then CROSSING_COST else 0)
+			local start = distance
+				+ link.length * wayCost(link)
+				+ (if link.kind == "crossing" then CROSSING_COST else 0)
 			if start < (firstCost[from] or math.huge) then
 				firstCost[from] = start
 				first[from] = index
@@ -199,6 +243,7 @@ function CrowdSim.graph(data)
 				b = link.b,
 				kind = link.kind or "walk",
 				half = (link.width or 2) / 2,
+				oneway = link.oneway == true, -- walked from a to b only
 				single = link.single == true, -- too narrow for two to pass: one way at a time
 				length = math.sqrt((b.x - a.x) ^ 2 + (b.z - a.z) ^ 2),
 			}
@@ -218,7 +263,14 @@ function CrowdSim.graph(data)
 		through = {}, -- through[a][b]: a trip from end a to end b passes the hub
 		spots = {}, -- where a walker may stop on the way, each: x, z, heading, kind, link, s (along the link), taken (by whom)
 		spotsAt = {}, -- per link
+		slotsAt = {}, -- where people stand waiting for the lamp: slotsAt[node][crossing], in the order they fill
 	}
+	for _, slot in ipairs(data.slots or {}) do
+		local at = graph.slotsAt[slot.node] or {}
+		graph.slotsAt[slot.node] = at
+		at[slot.link] = at[slot.link] or {}
+		table.insert(at[slot.link], { x = slot.x, z = slot.z, heading = math.rad(slot.rot or 0), taken = nil })
+	end
 	for _, spot in ipairs(data.spots or {}) do
 		local link = links[spot.link]
 		if link then
@@ -341,6 +393,7 @@ function CrowdSim.new(data, rng: Random?)
 	self.visible = true -- false between rounds (setShown): nobody is in the world, whatever else they are doing
 	self.trips = 0 -- trips finished since the sim began
 	self.grid = {} -- where everyone is at the start of a step (see _grid)
+	self.was = {} -- where the walker being stepped stood before it (see _hold)
 	return self
 end
 
@@ -399,7 +452,9 @@ function CrowdSim:_enter(walker, link: number, from: number)
 	-- Waiting for the lamp, each stands a little short of the kerb, so a group forms (on the
 	-- pavement: never short of a kerb it reaches over the roadway).
 	walker.short = if onward and onward.kind == "crossing" and entry.kind ~= "crossing" then 0.5 else 0
-	walker.side = math.min(entry.half, MIN_SIDE + self.rng:NextNumber() * math.max(0, entry.half - MIN_SIDE))
+	walker.side = if entry.single
+		then entry.half * self.rng:NextNumber()
+		else math.min(entry.half, LANE + self.rng:NextNumber() * math.max(0, entry.half - LANE))
 	walker.linger = 0
 	-- Maybe a stop on this walk: the nearest free spot ahead, taken with the walker's own chance (never on a crossing).
 	walker.plan, walker.planAt = nil, nil
@@ -428,7 +483,7 @@ function CrowdSim:_depart(walker, origin: number): boolean
 			walker.lateral = walker.side
 			walker.wait, walker.pinned, walker.speed = 0, 0, 0
 			walker.stuck, walker.squeeze, walker.yielding, walker.behind = 0, 0, false, nil
-			walker.heading = nil
+			walker.heading, walker.way = nil, nil
 			walker.visit = nil
 			walker.passing, walker.waiting, walker.held = false, false, false
 			return true
@@ -463,6 +518,8 @@ function CrowdSim:_grid()
 				speed = walker.speed,
 				-- standing for the lamp or for a pause, which nobody else's moving decides: an obstacle from any side
 				fixed = walker.waiting or walker.wait > 0 or walker.visit ~= nil,
+				heading = walker.heading or 0,
+				id = walker.id,
 			})
 		end
 	end
@@ -483,7 +540,7 @@ function CrowdSim:_oncoming(walker, offset: number): boolean
 					if o.walker ~= walker and o.dx * dx + o.dz * dz < -0.3 then
 						local rx, rz = o.x - px, o.z - pz
 						local ahead = rx * dx + rz * dz
-						if ahead > 0 and ahead < ONCOMING and math.abs(rx * nx + rz * nz - offset) < SEP - 0.2 then
+						if ahead > 0 and ahead < ONCOMING and math.abs(rx * nx + rz * nz - offset) < SEP - 0.4 then
 							return true
 						end
 					end
@@ -496,11 +553,11 @@ end
 
 -- The way a walker is looking: along its walk, or, within LOOK_BEND of the end of it, towards where the path goes on
 -- round the corner (so it sees whoever stands there, and is not walked into by whoever turns in front of it).
-local LOOK_BEND = 3
+local LOOK_BEND = 5.5
 
 function CrowdSim:_lookAhead(walker, entry, bend: number?): (number, number)
 	local reach = walker.s + (bend or LOOK_BEND) - entry.length
-	if reach > 0 and walker.next then
+	if reach > 0 and walker.next and not walker.kerb then
 		local graph = self.graph
 		local onward = graph.links[walker.next]
 		local from = graph.nodes[walker.to]
@@ -523,13 +580,18 @@ end
 -- the sideways place (studs to the left of the walk's line) it should make for, or nil when nobody is near. Anyone
 -- ahead within CAP_ZONE of its line, standing or walking the same way, holds it back so that it keeps GAP behind them;
 -- it steers away from anyone alongside, round a slower walker or a standing one if the walk is wide enough, to the
--- right (where those coming the other way keep to) only when none of them is near.
+-- right (where those coming the other way keep to) only when none of them is near. Somebody coming the other way sends
+-- it further to its left; somebody whose way crosses its own and who will be there first has it wait. Sets walker.slip:
+-- how far it turns its shoulders to pass whoever is too near its side.
 function CrowdSim:_social(walker, entry): (number, number?, any)
 	local px, pz = walker.x, walker.z
 	local cx, cz = math.floor(px / CELL), math.floor(pz / CELL)
 	local cap, blocker = math.huge, nil
 	local needRight, needLeft, near = 0, 0, false
 	local besideRight, besideLeft = 0, 0 -- what only those alongside ask (they are asked first, see below)
+	local coming = 0 -- how much further left somebody coming the other way asks it to be
+	local room = ACROSS -- the room its nearest side has
+	walker.cornered = false -- it is somebody standing round the corner that bars its way
 	-- It looks along its walk (holding back and steering by what it sees), and, near the end of it, also towards where
 	-- the path goes on round the corner (holding back only): whoever stands at the kerb it is turning towards is seen
 	-- from the first, and whoever has turned in front of it from the second.
@@ -547,39 +609,92 @@ function CrowdSim:_social(walker, entry): (number, number?, any)
 				if bucket then
 					for _, o in ipairs(bucket) do
 						local same = o.dx * dx + o.dz * dz
-						if o.walker ~= walker and (same > SAME or o.fixed) then
+						if o.walker ~= walker then
 							local rx, rz = o.x - px, o.z - pz
 							local ahead = rx * dx + rz * dz
 							local left = rx * nx + rz * nz
 							local reach = math.abs(left)
-							if ahead > -BEHIND and ahead < LOOK and reach < ZONE then
-								if pass == 1 then
-									near = true
-									if reach < SEP then
-										-- (someone dead ahead: it steps to the side with more room)
-										local awayRight = if reach < 0.3 then walker.lateral >= 0 else left >= 0
-										local beside = ahead < BESIDE
-										if awayRight then
-											needRight = math.max(needRight, SEP - reach)
-											if beside then
-												besideRight = math.max(besideRight, SEP - reach)
+							if o.fixed or same > SAME then
+								-- (someone standing may be turned any way: how far they reach across its line, and along it)
+								local off = if o.fixed then o.heading - math.atan2(-dx, -dz) else 0
+								local wide = reachAcross(off)
+								local long = reachAcross(off + math.pi / 2)
+								local clear = wide + ACROSS
+								if ahead > -BEHIND - long + DEEP and ahead < LOOK and reach < clear + 0.15 then
+									if pass == 1 then
+										near = true
+										if reach < clear + 0.1 then
+											-- (someone dead ahead: it steps to the side with more room)
+											local awayRight = if reach < 0.3 then walker.lateral >= 0 else left >= 0
+											local beside = ahead < BESIDE + long - DEEP
+											local need = clear + 0.1 - reach
+											if awayRight then
+												needRight = math.max(needRight, need)
+												if beside then
+													besideRight = math.max(besideRight, need)
+												end
+											else
+												needLeft = math.max(needLeft, need)
+												if beside then
+													besideLeft = math.max(besideLeft, need)
+												end
 											end
-										else
-											needLeft = math.max(needLeft, SEP - reach)
-											if beside then
-												besideLeft = math.max(besideLeft, SEP - reach)
-											end
+										end
+										if
+											o.fixed
+											and walker.speed > 0.5
+											and ahead < 4
+											and reach >= wide + SLIM * 0.8
+										then
+											room = math.min(room, reach - wide)
+										end
+									end
+									-- (one who stands is passed with the shoulders turned; one who walks is followed)
+									local bars = if o.fixed then wide + SLIM * 0.8 else CAP_ZONE
+									if ahead > 0 and reach < bars then
+										local along = math.max(0, o.speed * same)
+										local free = ahead - (GAP + long - DEEP)
+										local limit = if free >= 0
+											then math.sqrt(2 * BRAKING * (free + along * along / (2 * CrowdSim.DECEL)))
+											else math.max(0, along + free * BRAKE)
+										if limit < cap then
+											cap, blocker = limit, o.walker
+											walker.cornered = pass == 2 and o.fixed
 										end
 									end
 								end
-								if ahead > 0 and reach < CAP_ZONE then
-									local along = math.max(0, o.speed * same)
-									local room = ahead - GAP
-									local limit = if room >= 0
-										then math.sqrt(2 * BRAKING * (room + along * along / (2 * CrowdSim.DECEL)))
-										else math.max(0, along + room * BRAKE)
-									if limit < cap then
-										cap, blocker = limit, o.walker
+							elseif pass == 1 and same < -SAME then
+								-- somebody coming: both a little further to their left, and shoulders turned if that is not enough
+								if ahead > -2 and ahead < LOOK and reach < SEP then
+									near = true
+									if left < 1.2 then
+										coming = math.max(coming, SEP - reach)
+									end
+									if ahead < SLIP_AHEAD and (o.speed > 0.5 or walker.speed > 0.5) then
+										room = math.min(room, reach / 2)
+									end
+								end
+							elseif pass == 1 and walker.speed > 0.5 then
+								-- somebody whose way crosses this one's: whoever is there first goes first
+								local vx, vz = o.dx * o.speed - dx * walker.speed, o.dz * o.speed - dz * walker.speed
+								local speed2 = vx * vx + vz * vz
+								if speed2 > 1 and ahead > -0.5 then
+									local when = -(rx * vx + rz * vz) / speed2
+									if when > 0 and when < CROSS_TIME then
+										local mx, mz = rx + vx * when, rz + vz * when
+										if mx * mx + mz * mz < CROSS_CLEAR * CROSS_CLEAR then
+											-- where the two lines meet, from each of them
+											local turn = dx * o.dz - dz * o.dx
+											local mine = (rx * o.dz - rz * o.dx) / turn
+											local theirs = (rx * dz - rz * dx) / turn
+											local first = theirs / math.max(o.speed, 1) - mine / walker.speed
+											if first < -0.05 or (first <= 0.05 and o.id < walker.id) then
+												local limit = math.max(1.5, walker.speed * 0.5)
+												if limit < cap then
+													cap, blocker = limit, o.walker
+												end
+											end
+										end
 									end
 								end
 							end
@@ -589,6 +704,7 @@ function CrowdSim:_social(walker, entry): (number, number?, any)
 			end
 		end
 	end
+	walker.slip = slipFor(room)
 	if not near then
 		return cap, nil, blocker
 	end
@@ -599,12 +715,17 @@ function CrowdSim:_social(walker, entry): (number, number?, any)
 		needRight, needLeft = besideRight, besideLeft
 	end
 	local shift = 0
-	if needRight > 0 and needLeft == 0 then
+	if coming > 0 and besideRight == 0 then
+		shift = coming
+	elseif needRight > 0 and needLeft == 0 then
 		shift = -needRight
 	elseif needLeft > 0 and needRight == 0 then
 		shift = needLeft
 	end
 	local target = math.clamp(walker.lateral + shift, -entry.half, entry.half)
+	if shift < 0 and besideRight == 0 and target > walker.lateral + shift + 0.3 then
+		return cap, nil, blocker -- (not enough room to pass on that side: it stays behind them, in its own place)
+	end
 	if target < walker.lateral and target < 0.3 and self:_oncoming(walker, target - walker.lateral) then
 		target = walker.lateral -- (somebody is coming along the side it would step out to: it holds back instead)
 	end
@@ -795,6 +916,95 @@ function CrowdSim:_visit(walker, dt: number)
 	self:_face(walker, dt, forced)
 end
 
+-- A place to wait for the lamp at the far end of a walker's walk: free, near the front and near the walker, with nobody
+-- standing on the way to it. nil when the crossing has none left.
+function CrowdSim:_slot(walker)
+	local at = self.graph.slotsAt[walker.to]
+	local list = at and at[walker.next]
+	if not list then
+		return nil
+	end
+	local best, least = nil, math.huge
+	for order, slot in ipairs(list) do
+		if slot.taken == nil then
+			local vx, vz = slot.x - walker.x, slot.z - walker.z
+			local far = math.max(math.sqrt(vx * vx + vz * vz), 1e-3)
+			local cost = order + far * 0.35
+			for _, others in pairs(at) do
+				for _, o in ipairs(others) do
+					if o.taken then
+						local rx, rz = o.x - walker.x, o.z - walker.z
+						local along = (rx * vx + rz * vz) / far
+						if along > 0 and along < far and math.abs(rx * vz - rz * vx) / far < 2.6 then
+							cost += 6
+						end
+					end
+				end
+			end
+			if cost < least then
+				best, least = slot, cost
+			end
+		end
+	end
+	return best
+end
+
+-- A walker with a place at the kerb: walks to it, stands there facing the crossing, and steps off when the lamp gives
+-- it time enough to get across, from where it stands.
+function CrowdSim:_kerb(walker, dt: number, env: Env)
+	local graph = self.graph
+	local entry, onward = graph.links[walker.link], graph.links[walker.next]
+	local slot = walker.kerb
+	walker.waiting = false
+	if env.clearFor >= (onward.length + 3) / walker.pace + 0.5 then
+		walker.kerbWait -= dt
+		if walker.kerbWait <= 0 then
+			slot.taken, walker.kerb = nil, nil
+			local node = graph.nodes[walker.to]
+			local ox, oz = walker.x - node.x, walker.z - node.z
+			self:_enter(walker, walker.next, walker.to)
+			local far = graph.nodes[walker.to]
+			local dx, dz = (far.x - node.x) / onward.length, (far.z - node.z) / onward.length
+			walker.s = math.min(ox * dx + oz * dz, onward.length)
+			walker.lateral = ox * dz - oz * dx
+			place(self, walker)
+			return
+		end
+	end
+	local vx, vz = slot.x - walker.x, slot.z - walker.z
+	local dist = math.sqrt(vx * vx + vz * vz)
+	local want, forced = 0, nil
+	if dist > 0.05 then
+		walker.dx, walker.dz = vx / dist, vz / dist
+		local cap, _, blocker = self:_social(walker, entry)
+		walker.behind = blocker
+		want = math.min(walker.pace * self.scale, math.sqrt(2 * 12 * dist) + 0.3)
+		if walker.squeeze > 0 then
+			walker.squeeze -= dt
+		else
+			walker.stuck = if cap < 1 or walker.blocked then walker.stuck + dt else math.max(0, walker.stuck - dt * 2)
+			if walker.stuck >= STUCK then
+				walker.stuck, walker.squeeze = 0, SQUEEZE
+			end
+			want = math.min(want, cap)
+		end
+		forced = if dist > 1.5 then math.atan2(-walker.dx, -walker.dz) + (walker.slip or 0) else slot.heading
+	else
+		walker.waiting = true
+		forced = slot.heading
+	end
+	walker.speed += math.clamp(want - walker.speed, -CrowdSim.DECEL * dt, CrowdSim.ACCEL * dt)
+	local step = walker.speed * dt
+	if dist <= math.max(step, 0.05) then
+		walker.x, walker.z = slot.x, slot.z
+		walker.speed = 0
+	else
+		walker.x += walker.dx * step
+		walker.z += walker.dz * step
+	end
+	self:_face(walker, dt, forced)
+end
+
 -- Turns a walker towards the way it is going, by at most TURN radians a second: along its walk, and from TURN_AHEAD
 -- before the end of it towards the next, so it is already turning as it reaches the corner. Waiting at the kerb, or
 -- standing close behind those who are, it faces the crossing. A body that stands still anywhere else keeps its heading.
@@ -802,7 +1012,7 @@ end
 function CrowdSim:_face(walker, dt: number, forced: number?)
 	local graph = self.graph
 	local entry = graph.links[walker.link]
-	local target = walker.heading
+	local target = walker.way or walker.heading -- (the way it was going, whichever way its shoulders are turned)
 	if walker.heading == nil or walker.speed > 0.5 then
 		local lookX, lookZ = self:_lookAhead(walker, entry, TURN_AHEAD)
 		target = math.atan2(-lookX, -lookZ)
@@ -810,9 +1020,19 @@ function CrowdSim:_face(walker, dt: number, forced: number?)
 	local onward = walker.next and graph.links[walker.next]
 	if forced then
 		target = forced
-	elseif onward and onward.kind == "crossing" and walker.speed < 1 and walker.s > entry.length - 8 then
+	elseif
+		onward
+		and onward.kind == "crossing"
+		and walker.speed < 1
+		and walker.s > entry.length - 8
+		and not graph.slotsAt[walker.to] -- (with places at the kerb, whoever found none queues facing the way they walk)
+	then
 		local node, far = graph.nodes[walker.to], graph.nodes[other(onward, walker.to)]
 		target = math.atan2(node.x - far.x, node.z - far.z)
+	end
+	walker.way = target
+	if walker.heading ~= nil and not forced then
+		target += walker.slip or 0
 	end
 	if walker.heading == nil then
 		walker.heading = target
@@ -858,7 +1078,7 @@ function CrowdSim:_seedOnTrip(walker): boolean
 						walker.lateral = walker.side
 						place(self, walker)
 						self:_face(walker, 0)
-						local free = not self:_crowded(walker.x, walker.z, 2.4, walker)
+						local free = not self:_crowded(walker.x, walker.z, ARRIVE_CLEAR, walker)
 						if free and link.single and self:_comingThrough(walker, step.index, step.from) then
 							free = false
 						end
@@ -883,6 +1103,13 @@ function CrowdSim:seed(count: number)
 	for _, spot in ipairs(graph.spots) do
 		spot.taken = nil
 	end
+	for _, at in pairs(graph.slotsAt) do
+		for _, list in pairs(at) do
+			for _, slot in ipairs(list) do
+				slot.taken = nil
+			end
+		end
+	end
 	self.visible = true
 	for _ = 1, if #graph.ends >= 2 then count else 0 do
 		local roll, kind = self.rng:NextNumber(), CrowdSim.KINDS[#CrowdSim.KINDS]
@@ -894,6 +1121,8 @@ function CrowdSim:seed(count: number)
 			end
 		end
 		local walker = {
+			id = #self.walkers + 1,
+			slip = 0, -- how far its shoulders are turned to slip past someone
 			kind = kind.name,
 			pace = kind.pace[1] + self.rng:NextNumber() * (kind.pace[2] - kind.pace[1]),
 			speed = 0,
@@ -968,12 +1197,123 @@ local function mind(walker, players): (number, number, boolean)
 	return pace, step, close
 end
 
+-- Onto the next walk from where it stands: its place beside the old walk's line, measured along and across the new one,
+-- so it turns the corner without a sideways jump and drifts over to its own side again as it goes.
+function CrowdSim:_onto(walker)
+	local graph = self.graph
+	local node = graph.nodes[walker.to]
+	local ox, oz = walker.x - node.x, walker.z - node.z
+	self:_enter(walker, walker.next, walker.to)
+	local onto = graph.links[walker.link]
+	local far = graph.nodes[walker.to]
+	local length = math.max(onto.length, 1e-3)
+	local dx, dz = (far.x - node.x) / length, (far.z - node.z) / length
+	walker.s = math.clamp(ox * dx + oz * dz, -BEFORE, length)
+	-- (never pulled in at once: it eases onto a narrower walk)
+	walker.lateral = ox * dz - oz * dx
+end
+
+-- How far two bodies are in each other, arms and all (0 when they are apart): the least their boxes overlap along any of
+-- the boxes' sides.
+function CrowdSim.inside(a, b): number
+	local x, z = b.x - a.x, b.z - a.z
+	local ha, hb = a.heading or 0, b.heading or 0
+	local least = math.huge
+	for turn = 0, 3 do
+		local axis = (if turn < 2 then ha else hb) + (turn % 2) * math.pi / 2
+		local over = reachAcross(ha - axis) + reachAcross(hb - axis) - math.abs(x * math.cos(axis) - z * math.sin(axis))
+		if over <= 0 then
+			return 0
+		end
+		least = math.min(least, over)
+	end
+	return least
+end
+
+-- How far a walker is in those it must not step into, together: whoever is ahead of it, going its way or standing
+-- (somebody coming the other way is slipped past; whoever is behind minds it).
+function CrowdSim:_inside(walker): number
+	local sum = 0
+	local cx, cz = math.floor(walker.x / CELL), math.floor(walker.z / CELL)
+	for gx = cx - 1, cx + 1 do
+		for gz = cz - 1, cz + 1 do
+			for _, o in ipairs(self.grid[cellKey(gx, gz)] or {}) do
+				local who = o.walker
+				local rx, rz = who.x - walker.x, who.z - walker.z
+				if who ~= walker and who.shown and math.abs(rx) < 4.1 and math.abs(rz) < 4.1 then
+					if rx * walker.dx + rz * walker.dz > 0.2 then
+						if o.fixed or o.dx * walker.dx + o.dz * walker.dz > SAME then
+							sum += CrowdSim.inside(walker, who)
+						end
+					end
+				end
+			end
+		end
+	end
+	return sum
+end
+
+-- Nobody takes a step, or a turn, that puts it further into somebody ahead: what of the step can be kept is kept (on along its
+-- walk, or only sideways), the rest is not taken. `was` is where it stood before the step.
+function CrowdSim:_hold(walker, was)
+	walker.blocked = false
+	local brake = math.max(0, was.speed - CrowdSim.DECEL * was.dt) -- (held up it slows as fast as anyone can, never at once)
+	if walker.squeeze > 0 or walker.passing or not walker.shown or (walker.away or 0) > 0 then
+		return
+	end
+	local after = self:_inside(walker)
+	if after <= 0.02 then
+		return
+	end
+	local x, z, heading = walker.x, walker.z, walker.heading
+	walker.x, walker.z, walker.heading = was.x, was.z, was.heading
+	local before = self:_inside(walker) + 0.005
+	if after <= before then
+		walker.x, walker.z, walker.heading = x, z, heading
+		return
+	end
+	-- (the turn alone may be what does not fit)
+	walker.x, walker.z = x, z
+	if self:_inside(walker) <= before then
+		return
+	end
+	walker.heading = heading
+	if walker.link == was.link and not walker.kerb and not walker.visit then
+		local lateral = walker.lateral
+		walker.lateral = was.lateral
+		place(self, walker)
+		if self:_inside(walker) <= before then
+			return
+		end
+		walker.s, walker.lateral = was.s, lateral
+		place(self, walker)
+		if self:_inside(walker) <= before then
+			walker.speed, walker.blocked = brake, true
+			return
+		end
+		walker.s, walker.lateral = was.s, was.lateral
+		place(self, walker)
+	elseif walker.link == was.link then
+		walker.x, walker.z = was.x, was.z
+	else
+		return -- (it has just turned onto its next walk: it sorts itself out from there)
+	end
+	walker.speed, walker.blocked = brake, true
+	if self:_inside(walker) > before then
+		walker.heading = was.heading
+	end
+end
+
 function CrowdSim:step(dt: number, env: Env)
+	local was = self.was
 	local graph = self.graph
 	local ease = dt / CrowdSim.STOP_TIME
 	self.scale += math.clamp(self.target - self.scale, -ease, ease)
 	self:_grid()
 	for _, walker in ipairs(self.walkers) do
+		was.x, was.z, was.heading = walker.x, walker.z, walker.heading
+		was.s, was.lateral, was.link = walker.s, walker.lateral, walker.link
+		was.speed, was.dt = walker.speed, dt
 		if (walker.away or 0) > 0 then
 			walker.away -= dt
 			if walker.away <= 0 then
@@ -992,6 +1332,12 @@ function CrowdSim:step(dt: number, env: Env)
 		end
 		if walker.visit then
 			self:_visit(walker, dt)
+			self:_hold(walker, was)
+			continue
+		end
+		if walker.kerb then
+			self:_kerb(walker, dt, env)
+			self:_hold(walker, was)
 			continue
 		end
 		local entry = graph.links[walker.link]
@@ -1002,14 +1348,38 @@ function CrowdSim:step(dt: number, env: Env)
 			if walker.s >= walker.planAt - 0.2 and walker.s < walker.planAt + 1.5 then
 				local spot = walker.plan
 				walker.plan = nil
-				if spot.taken == nil and not walker.waiting then
+				if
+					spot.taken == nil
+					and not walker.waiting
+					and not self:_crowded(spot.x, spot.z, ARRIVE_CLEAR, walker)
+				then
 					spot.taken = walker
 					walker.visit = { spot = spot, phase = "to", leftX = walker.x, leftZ = walker.z }
 					self:_visit(walker, dt)
+					self:_hold(walker, was)
 					continue
 				end
 			elseif walker.s >= walker.planAt + 1.5 then
 				walker.plan = nil
+			end
+		end
+		-- The lamp will have it wait: it makes for a place of its own at the kerb.
+		local ahead = walker.next and graph.links[walker.next]
+		if ahead and ahead.kind == "crossing" and entry.kind ~= "crossing" and entry.length - walker.s < KERB_REACH then
+			local far = math.max(entry.length - walker.s, 0) + ahead.length
+			if env.clearFor < far / walker.pace + 0.5 then
+				local slot = self:_slot(walker)
+				if slot then
+					slot.taken, walker.kerb = walker, slot
+					walker.kerbWait = self.rng:NextNumber() * 0.6
+					walker.plan = nil
+					self:_kerb(walker, dt, env)
+					continue
+				end
+				-- (none left: it stands back from the kerb, out of the way of whoever comes over or goes by)
+				if graph.slotsAt[walker.to] then
+					walker.short = math.min(KERB_BACK, entry.length)
+				end
 			end
 		end
 		-- The others about it: held back behind someone in its way, steering round or away from them.
@@ -1049,7 +1419,9 @@ function CrowdSim:step(dt: number, env: Env)
 			end
 		end
 		if stopIn then
-			cap = math.min(cap, math.sqrt(2 * BRAKING * stopIn))
+			local slow = math.sqrt(2 * BRAKING * stopIn)
+			cap = math.min(cap, slow)
+			want = math.min(want, slow) -- (squeezing by someone, it still stops at the kerb)
 		end
 		-- A mark in the way (someone staged for the intro): stop short of it, for as long as it is there.
 		if env.marks then
@@ -1088,7 +1460,8 @@ function CrowdSim:step(dt: number, env: Env)
 		if walker.squeeze > 0 then
 			walker.squeeze -= dt
 		else
-			if want > 2 and cap < 1 and not idle and not self:_queued(walker) then
+			if want > 2 and (cap < 1 or walker.blocked) and not idle and not stopIn and not self:_queued(walker) then
+				-- (nobody pushes past those in front only to stand at the same red lamp)
 				walker.stuck += dt
 				if walker.stuck >= STUCK then
 					walker.stuck = 0
@@ -1102,12 +1475,38 @@ function CrowdSim:step(dt: number, env: Env)
 		if walker.wait > 0 then
 			walker.wait -= dt
 		end
+		-- Somebody waiting at the kerb stands in the way round the corner: it leaves its line for the next one here
+		-- and finds its way past them from there.
+		if
+			walker.cornered
+			and cap < 1
+			and not idle
+			and walker.speed < 2
+			and toEnd < BEFORE
+			and ahead
+			and ahead.kind ~= "crossing"
+			and not ahead.single
+		then
+			self:_onto(walker)
+			place(self, walker)
+			self:_face(walker, dt)
+			continue
+		end
 		if idle then
 			want = 0
 		end
 		walker.speed += math.clamp(want - walker.speed, -CrowdSim.DECEL * dt, CrowdSim.ACCEL * dt)
 		walker.s += walker.speed * dt
 		-- (Held back behind someone and steering round them, it shuffles sideways as it edges on.)
+		-- (a narrower walk ahead: it draws in before it gets there)
+		-- (and between the people waiting at a kerb, down the lane they leave open)
+		if ahead and toEnd < 7 then
+			local narrow = math.max(ahead.half, 0.5)
+			if graph.slotsAt[walker.to] and ahead.kind ~= "crossing" then
+				narrow = math.min(narrow, 0.8)
+			end
+			goal = math.clamp(goal, -narrow, narrow)
+		end
 		local steering = if around and math.abs(around - walker.lateral) > 0.05 then 3 else 0
 		local slide = dt * CrowdSim.SIDESTEP * math.clamp(math.max(walker.speed, steering) / 6, 0, 1)
 		walker.lateral += math.clamp(goal - walker.lateral, -slide, slide)
@@ -1132,21 +1531,15 @@ function CrowdSim:step(dt: number, env: Env)
 				walker.speed = 0 -- a narrow walk takes one way at a time: it waits here for those coming along it
 				walker.yielding = true
 			elseif walker.wait <= 0 then
-				-- Onto the next walk from where it stands: its place beside the old walk's line,
-				-- measured along and across the new one, so it turns the corner without a sideways
-				-- jump and drifts over to its own side again as it goes.
-				local ox, oz = walker.dz * walker.lateral, -walker.dx * walker.lateral
-				self:_enter(walker, walker.next, walker.to)
-				local onto = graph.links[walker.link]
-				local a, b = graph.nodes[walker.from], graph.nodes[walker.to]
-				local length = math.max(onto.length, 1e-3)
-				local dx, dz = (b.x - a.x) / length, (b.z - a.z) / length
-				walker.s = math.clamp(ox * dx + oz * dz, -BEFORE, length)
-				walker.lateral = math.clamp(ox * dz - oz * dx, -onto.half, onto.half)
+				self:_onto(walker)
 			end
+		end
+		if walker.waiting then
+			walker.s = math.min(walker.s, entry.length) -- (braking for the lamp never takes it past the kerb)
 		end
 		place(self, walker)
 		self:_face(walker, dt)
+		self:_hold(walker, was)
 	end
 end
 

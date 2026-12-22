@@ -146,6 +146,21 @@ that needs the owner's Rojo sync of the scripts (the place's are older than main
 groups at the kerbs in rows facing the road, crossing together and thinning out, people of different speeds passing,
 people leaving at the map's edges and others arriving, clerks turning to you within 8 studs.
 
+**Bodies kept apart (2026-12-22; the owner: "fix the tokyo npcs so that they dont phase through each other").** The old
+numbers counted middles closer than 1.2 studs; an R6 body is 3.9 across and 1 deep, so people walked through each other
+all the time and the count said 0.05%. `scripts/crowd/bodies.luau` measures the real thing (two turned boxes touching, by
+kind and by place): 23.3 pairs at any moment before, 15.1 of them deep. After, over four seeds: 2.0 pairs, 0.9 deep, with
+64 walkers (was 90: there is no room for 90 whole bodies on these pavements). What did it: walks up to 3 to each side where
+the ground allows and an extra pass that widens to 4 (`crowd.py` WIDEST, PASSING); places to wait at each kerb
+(`crowd.slots`: link, node, x, z, rot, checked by `MapContract` and `check_v2`) so a red lamp makes a group in rows with a
+lane left open past it; two one-way strips at the south-east corner beside the tower (`oneway`); and in `CrowdSim` a body
+that turns its shoulders to slip past somebody coming the other way (`walker.slip`; `walker.way` keeps the way it is
+going) and `_hold`, which takes back any part of a step that would go further into somebody ahead. Traps: refusing every
+step into anybody froze a dozen people for good (only people ahead going the same way or standing count); turned shoulders
+in a queue make bodies 4 long along it; a squeezing walker ignored the red lamp and ran past the kerb. What is left are
+brushes at the kerbs near (-16,-72), (-80,-80) and (-56,-32). Iterate without a commit: bundle the working tree, 120 s of
+crowd takes 1.5 s in Studio's Edit mode.
+
 **How to iterate.** The Tokyo scene builds in 7 s in Blender with no export: a scratch script that does
 `module.build(mesher.Scene("Tokyo", prefix="Map", chunk=128.0))` and prints `scene.crowd` shows a change to
 `crowd.py` at once (the full `run_maps.py -- Tokyo --export` takes 100 s). Everything Luau goes through the bundle in

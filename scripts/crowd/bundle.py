@@ -52,7 +52,7 @@ def project():
         tests[name] = {"$path": path("src/server/Tests", name + ".luau")}
     shared = {"$className": "Folder", "ScrambleCycle": {"$path": path("src/shared/ScrambleCycle.luau")}}
     tools = {"$className": "Folder"}
-    for name in ("run", "watch"):
+    for name in ("run", "watch", "bodies"):
         tools[name] = {"$path": path("scripts/crowd", name + ".luau")}
     # (the client's crowd drawer, for a play test through a copy parented beside the game's own: see
     # docs/agent-memory/tokyo-crowd-2026-11.md)
