@@ -15,6 +15,9 @@ metadata:
   `LightingController.hold("RoomScene")` before, `hold(nil)` after. The big screen goes off with `fx "screen"`.
 - **Turning a head:** plus is the body's left. Work it out with `local_of` (`atan2(-lx, -lz)`), never by eye: the arrest's
   witnesses looked away from the suspect for a day.
+- **A scene after a win cutscene starts black for 3 seconds** unless the room's light is built first: 1.6 s behind
+  `Cinema.black()` with `CameraDirector.warm(Venues.MEETING)` (Presenters/Outro does it).
+- An announcement never crosses a cutscene now (UI/Announcer waits for the `Cinematic` attribute, then drops what is old).
 - Bots stood in scenes in their own clothes, with the real body showing behind: the copy kept for the map intros
   (`LOwnLooks`) still carried the bot's tag. Copies of a body lose their tags now.
 
