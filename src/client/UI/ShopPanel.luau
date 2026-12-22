@@ -114,6 +114,10 @@ local function owns(profile, item): boolean
 	if item.source == "vip" then
 		return table.find(profile.passes or {}, "vip") ~= nil
 	end
+	-- (an item that comes with a pass)
+	if item.pass and table.find(profile.passes or {}, item.pass) then
+		return true
+	end
 	if item.kind == "title" then
 		local key = string.gsub(item.id, "^title_", "")
 		if profile.titles and profile.titles[key] then

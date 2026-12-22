@@ -486,21 +486,21 @@ grip.build()
 
 
 # Take the Throne (clip takeTheThrone, item emote_take_the_throne, the VIP's emote) ------------------------------
-# The owner (2026-12-01): "a black throne rises from red smoke and you sit looking down on the room". Standing 2.5
+# The owner (2026-12-01): "a black throne rises from red smoke and you sit looking down on the room". Standing three
 # studs in front of the spot, he watches the smoke boil up and the throne (Diavolo's own ChairThrone) rise out of it
 # (the game raises it, 0.3 to 1.8 s), flinches back, looks up at it, crouches and springs onto the seat, and lands
 # sat: the right arm along the rest, the left fist at the cheek, the chin up, looking down the length of the room, a
 # slow tilt of the head; then he hops off, and the throne sinks. One shot, 8.4 s.
 THRONE_SEAT = 2.56  # the cushion's top (art/scripts/props_seats.py SEAT_TOP)
-THRONE_FRONT = -2.5  # where he stands, in front of the throne (z: forward is negative)
+THRONE_FRONT = -3.0  # where he stands, in front of the throne (z: forward is negative)
 SIT_LEG_RT, SIT_LEG_LT = J((84, 0, 3), (0, 0.05, 0)), J((84, 0, -3), (0, 0.05, 0))
 ARM_REST = reach(1, (1.5, 0.1, -1.8), direction=(0.0, -0.45, -1.0))  # the forearm along the right rest
 FIST_CHEEK = reach(-1, (-0.4, 1.15, -0.8), direction=(0.45, 0.8, -0.5))  # the left fist propped at the cheek
 LEFT_REST = reach(-1, (-1.5, 0.1, -1.8), direction=(0.0, -0.45, -1.0))
 
 
-def _throne_sit(root, z=0.0, rise=0.0):
-    """A seated key's offset: the hips on the cushion, z studs back from the seat's middle."""
+def _throne_sit(root, z=-0.4, rise=0.0):
+    """A seated key's offset: the hips on the cushion, z studs back from the seat's middle (forward of it, so the tipped head clears the back)."""
     pose = {"root": J(root), "rHip": SIT_LEG_RT, "lHip": SIT_LEG_LT}
     ox, oy, oz = posekit.on_seat(pose, (0.0, 0.0, z), seat=THRONE_SEAT)
     return (ox, oy + rise, oz)
@@ -520,7 +520,7 @@ throne.key(1.95, "sine", offset=(0, 0, THRONE_FRONT), root=(0, 0, 0), neck=(18, 
 throne.key(2.35, "sine", offset=(0, -0.32, THRONE_FRONT + 0.1), root=(-14, 0, 0), neck=(6, 0, 0), rShoulder=J((-22, 0, 8)),
            lShoulder=J((-22, 0, -8)), rHip=J((54, 0, 3), (0, 0.03, 0)), lHip=J((54, 0, -3), (0, 0.03, 0)))  # the crouch
 sy = _throne_sit((-4, 0, 0))
-throne.key(2.62, "out", offset=(0, sy[1] + 0.75, -1.0), root=(-6, 0, 0), neck=(2, 0, 0), rShoulder=J((26, 0, 8)),
+throne.key(2.62, "out", offset=(0, sy[1] + 0.75, -1.4), root=(-6, 0, 0), neck=(2, 0, 0), rShoulder=J((26, 0, 8)),
            lShoulder=J((26, 0, -8)), rHip=J((70, 0, 3), (0, 0.04, 0)), lHip=J((70, 0, -3), (0, 0.04, 0)))  # the spring
 throne.key(2.95, "snap", offset=_throne_sit((-4, 0, 0)), root=(-4, 0, 0), neck=(0, 0, 0), rShoulder=ARM_REST,
            lShoulder=LEFT_REST, rHip=SIT_LEG_RT, lHip=SIT_LEG_LT)  # landed
@@ -534,7 +534,7 @@ throne.key(5.8, "sine", offset=_throne_sit((0, 0, 0)), root=(0, 0, 0), neck=(16,
            lShoulder=FIST_CHEEK, rHip=SIT_LEG_RT, lHip=SIT_LEG_LT)  # a slow look the other way
 throne.key(6.5, "sine", offset=_throne_sit((-3, 0, 0)), root=(-3, 0, 0), neck=(12, 0, 0), rShoulder=ARM_REST,
            lShoulder=LEFT_REST, rHip=SIT_LEG_RT, lHip=SIT_LEG_LT)  # done with them
-throne.key(6.95, "sine", offset=(0, sy[1] + 0.35, -0.7), root=(-12, 0, 0), neck=(-6, 0, 0), rShoulder=J((20, 0, 8)),
+throne.key(6.95, "sine", offset=(0, sy[1] + 0.6, -1.5), root=(-12, 0, 0), neck=(-6, 0, 0), rShoulder=J((20, 0, 8)),
            lShoulder=J((20, 0, -8)), rHip=J((70, 0, 3), (0, 0.04, 0)), lHip=J((70, 0, -3), (0, 0.04, 0)))  # forward off the seat
 throne.key(7.4, "snap", offset=(0, -0.28, THRONE_FRONT + 0.1), root=(-10, 0, 0), neck=(-8, 0, 0), rShoulder=J((16, 0, 6)),
            lShoulder=J((16, 0, -6)), rHip=J((52, 0, 3), (0, 0.03, 0)), lHip=J((52, 0, -3), (0, 0.03, 0)))  # landed, knees bent
