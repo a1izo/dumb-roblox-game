@@ -331,10 +331,10 @@ def make():
     shot.light("spot", w(-4.6, 6.4, -6.6), w(-0.8, 3.4, -0.8), color=(214, 206, 220), brightness=1.3, range=13, angle=80, shadows=False, show=(F, G))
     # D, E: the opera: red from both sides and under, white on the chip
     red = (255, 34, 44)
-    shot.light("spot", w(3.4, 5.4, 2.6), w(0, 4.4, 0), color=red, brightness=7.0, range=14, angle=70, shadows=False, show=(D, F))
-    shot.light("spot", w(-4.2, 4.6, 1.8), w(0, 4.4, 0), color=red, brightness=7.0, range=14, angle=70, shadows=False, show=(D, F))
-    shot.light("spot", w(1.6, 2.9, -3.2), w(0, 5.0, 0), color=(255, 226, 190), brightness=3.0, range=10, angle=60, shadows=False, show=(D, F))
-    shot.light("spot", w(-4.4, 6.6, -5.6), w(-1.0, 4.4, -0.6), color=(255, 120, 110), brightness=3.0, range=12, angle=70, shadows=False, show=(D, E))
+    shot.light("spot", w(3.4, 5.4, 2.6), w(0, 4.4, 0), color=red, brightness=1.8, range=14, angle=70, shadows=False, show=(D, F))
+    shot.light("spot", w(-4.2, 4.6, 1.8), w(0, 4.4, 0), color=red, brightness=1.8, range=14, angle=70, shadows=False, show=(D, F))
+    shot.light("spot", w(1.6, 2.9, -3.2), w(0, 5.0, 0), color=(255, 226, 190), brightness=4.2, range=11, angle=70, shadows=False, show=(D, F))
+    shot.light("spot", w(-4.4, 6.6, -5.6), w(-1.0, 4.4, -0.6), color=(255, 206, 176), brightness=2.6, range=12, angle=70, shadows=False, show=(D, F))
     # F, G: a room at night, its lamp
     shot.light("spot", w(1.9, 4.75, -2.5), w(-0.2, 3.4, -0.2), color=warm, brightness=3.0, range=13, angle=95, show=(F, H))
     shot.light("point", w(1.5, 4.3, -2.6), color=warm, brightness=1.2, range=11, shadows=False, show=(F, I))
@@ -343,8 +343,8 @@ def make():
     # H: what a cheap camera's own little lamp shows
     shot.light("spot", w(-7.5, 5.3, -4.3), w(-5.4, 4.5, -3.5), color=(255, 255, 255), brightness=2.0, range=7, angle=90, shadows=False, show=(H, I))
     # I: along the floor
-    shot.light("spot", w(-3.4, 3.2, -6.0), w(-5.3, 0.6, -2.6), color=warm, brightness=4.0, range=10, angle=85, show=(I, LENGTH))
-    shot.light("spot", w(-7.0, 3.0, -5.8), w(-5.3, 0.7, -2.2), color=cold, brightness=2.2, range=9, angle=70, shadows=False, show=(I, LENGTH))
+    shot.light("spot", w(-3.4, 3.2, -6.0), w(-5.3, 0.6, -2.6), color=warm, brightness=9.0, range=12, angle=95, show=(I, LENGTH))
+    shot.light("spot", w(-7.0, 3.0, -5.8), w(-5.3, 0.7, -2.2), color=cold, brightness=4.5, range=11, angle=80, shadows=False, show=(I, LENGTH))
 
     times = [0.0, 0.3, 0.62, 0.8, 1.2, 7.95 - SAID, 8.2 - SAID, BITE - SAID]
     shot.line(SAID, "I'll take a potato chip... and EAT IT!", times=times, hold=0.4)

@@ -108,7 +108,7 @@ local function build(ctx)
 	end)
 
 	-- The opera: the room goes red, lines rush in from the edges, gold off the chip all the way round.
-	ctx:grade(UP, PLAIN - 0.02, { TintColor = Color3.fromRGB(255, 150, 144), Contrast = 0.16, Saturation = 0.1 }, 0.06)
+	ctx:grade(UP, PLAIN - 0.02, { TintColor = Color3.fromRGB(255, 176, 166), Contrast = 0.12, Saturation = 0 }, 0.06)
 	ctx:at(UP, function()
 		local layer = ctx:layer(3)
 		local picture = Instance.new("Frame") -- (between the black bars)
@@ -125,8 +125,8 @@ local function build(ctx)
 		square.SizeConstraint = Enum.SizeConstraint.RelativeXX
 		square.Parent = picture
 		local lines = {}
-		for k = 1, 44 do
-			local a = k / 44 * math.pi * 2 + math.random() * 0.1
+		for k = 1, 60 do
+			local a = k / 60 * math.pi * 2 + math.random() * 0.1
 			local line = Instance.new("Frame")
 			line.AnchorPoint = Vector2.new(0.5, 0.5)
 			line.BorderSizePixel = 0
@@ -149,8 +149,8 @@ local function build(ctx)
 				local u = if still then 0.5 else (t * 3.4 + line.off) % 1
 				local r = near + 0.3 * (1 - u)
 				line.frame.Position = UDim2.fromScale(0.5 + math.cos(line.a) * r, 0.5 + math.sin(line.a) * r)
-				line.frame.Size = UDim2.new(line.long, 0, 0, if line.k % 5 == 0 then 4 else 2)
-				line.frame.BackgroundTransparency = 0.25 + 0.5 * (1 - u)
+				line.frame.Size = UDim2.fromScale(line.long, if line.k % 5 == 0 then 0.0046 else 0.0022)
+				line.frame.BackgroundTransparency = 0.05 + 0.4 * (1 - u)
 			end
 		end)
 		ctx:atNow(HELD, function()
@@ -183,7 +183,7 @@ local function build(ctx)
 	ctx:at(BITE, function()
 		local at = mouth()
 		crumbs(at * CFrame.Angles(math.rad(-80), 0, 0), 46, 15, 62)
-		Vfx.Light.flash(at.Position, GOLD, 9, 5, 0.4)
+		Vfx.Light.flash(at.Position, GOLD, 9, 1.6, 0.35)
 		Vfx.Screen.punch(-3, 0.35)
 	end)
 	-- a room again; chewing; not chewing
