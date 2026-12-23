@@ -23,6 +23,7 @@ function Elimination.eliminate(ps, kind: string, cause: string?, text: string, c
 	ps.status = kind
 	ps.cause = cause
 	ps.eliminatedRound = Match.round
+	ps.diedAt = os.clock() -- (the last to die stands nearest in the Bureau's ending)
 	ps.taskStation = nil
 
 	EliminationRemote:FireAllClients({

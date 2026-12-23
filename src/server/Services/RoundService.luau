@@ -425,7 +425,7 @@ end
 -- How the ending goes (Presenters/Outro): the opening is the lead's win cutscene for everyone when they wear one (else
 -- the sweep round the table), then the page of names, then Ace's spotlight (the Bureau's default), then Diavolo
 -- under the lights. Every other winner who wears a win cutscene sees theirs on their own screen as the results come.
--- The scene each side's ending plays (art/scripts/cinema/shots), when there is one; the Bureau's still goes the old way.
+-- The scene each side's ending plays (art/scripts/cinema/shots); a side without one goes the old way.
 local OUTRO_SCENES: { [string]: string } = { Kira = "OutroDiavolo", Team = "OutroBureau" }
 
 local function outroScene(winner: string): any
@@ -435,8 +435,10 @@ local function outroScene(winner: string): any
 end
 
 -- Who plays whom in it: Diavolo, the detective ("witness": Ace when Ace still stands, else whoever of the Bureau does,
--- else the Ace who fell), and the rest of those still standing round the table.
-local function outroCast(): { [string]: number }
+-- else the Ace who fell), and the crowd: for the Coven those still standing round the table; for the Bureau those it was
+-- for, everyone who died and was not of the Coven, an Ace who fell first and then the last to die (with nobody dead, the rest
+-- of the Bureau).
+local function outroCast(winner: string): { [string]: number }
 	local cast: { [string]: number } = {}
 	local hand = Match.findRole("Kira")
 	if hand then
@@ -453,12 +455,33 @@ local function outroCast(): { [string]: number }
 	if witness then
 		cast.witness = witness.userId
 	end
-	local k = 0
+	local crowd = {}
 	for _, ps in ipairs(Match.list) do
-		if ps.alive and ps ~= hand and ps ~= witness then
-			k += 1
-			cast["everyone:" .. k] = ps.userId
+		if winner == "Team" then
+			if not ps.alive and ps ~= witness and not Match.isKiraSide(ps) then
+				table.insert(crowd, ps)
+			end
+		elseif ps.alive and ps ~= hand and ps ~= witness then
+			table.insert(crowd, ps)
 		end
+	end
+	if winner == "Team" then
+		if #crowd == 0 then
+			for _, ps in ipairs(Match.list) do
+				if ps.alive and ps ~= witness and not Match.isKiraSide(ps) then
+					table.insert(crowd, ps)
+				end
+			end
+		end
+		table.sort(crowd, function(a, b)
+			if (a == ace) ~= (b == ace) then
+				return a == ace
+			end
+			return (a.diedAt or 0) > (b.diedAt or 0)
+		end)
+	end
+	for k, ps in ipairs(crowd) do
+		cast["everyone:" .. k] = ps.userId
 	end
 	return cast
 end
@@ -477,8 +500,9 @@ local function outroPlan(winner: string)
 	local ace = if winner == "Team" and cutLength == 0 and base > 0 and lead and lead.alive then ACE_SHOT else 0
 	-- (its own scene: the lead's win cutscene, the scene, the page of names)
 	local scene = if base > 0 then outroScene(winner) else nil
-	-- (after a win cutscene, black while the war room's light is built again: CameraDirector.warm)
-	local dark = if scene and cutLength > 0 then Config.SCENE_LEAD else 0
+	-- (black while its room is lit: after a win cutscene, and when it plays on a set of its own: CameraDirector.warm)
+	local dark = if scene and (cutLength > 0 or scene.venue ~= "Meeting") then Config.SCENE_LEAD else 0
+	local before = (if cutLength > 0 then opening else 0) + dark
 	local private = {}
 	for _, ps in ipairs(Match.list) do
 		if ps ~= lead and ps.player and (winner == "Team") ~= Match.isKiraSide(ps) then
@@ -494,20 +518,17 @@ local function outroPlan(winner: string)
 		centrepiece = if cutLength > 0 then cut else nil,
 		timing = if scene
 			then {
-				opening = if cutLength > 0 then opening + dark else 0,
+				opening = before,
 				dark = dark,
 				book = book,
 				scene = scene.length,
 			}
 			else { opening = opening, book = book, ace = ace, hand = half },
 		shot = if scene then scene.name else nil,
-		cast = if scene then outroCast() else nil,
+		cast = if scene then outroCast(winner) else nil,
 		aceUserId = if ace > 0 and lead then lead.userId else nil,
 		private = private,
-		length = if base <= 0
-			then 0
-			elseif scene then (if cutLength > 0 then opening + dark else 0) + scene.length + book
-			else opening + book + ace + half,
+		length = if base <= 0 then 0 elseif scene then before + scene.length + book else opening + book + ace + half,
 	}
 end
 

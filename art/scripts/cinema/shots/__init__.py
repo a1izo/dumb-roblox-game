@@ -12,6 +12,7 @@ from cinema.shots import meeting_arrival  # noqa: F401  (meeting_intro.py is the
 from cinema.shots import arrest  # noqa: F401
 from cinema.shots import vote_out  # noqa: F401
 from cinema.shots import outro_diavolo  # noqa: F401
+from cinema.shots import outro_bureau  # noqa: F401
 from cinema.shots import death_heart  # noqa: F401
 from cinema.shots import eyes_deal  # noqa: F401
 from cinema.shots import death_frost  # noqa: F401

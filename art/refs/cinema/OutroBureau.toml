@@ -1,0 +1,35 @@
+# The Bureau's ending (shot OutroBureau). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "OutroBureau"
+name = "The Bureau wins"
+status = "first piece, waits for the owner (plan 09)"
+
+[scene]
+sentence = "The case is put on its shelf, and the ones it was for come to see it closed."
+action = "The Manual pushed home; then a head that turns round."
+mood = "First light. Tired, then not alone."
+
+[source]
+url = "https://www.youtube.com/watch?v=lcd62sf1MxE"
+title = "Cold Case, 1x13 The Letter, the ending (and 5x10 Justice: https://www.youtube.com/watch?v=Z3MHFCMg3pY)"
+kind = "a television scene, a recording"
+watched = "2026-12-23: 16 frames over 5-125 s, 20 over 88-127 s, 20 over the whole of the second, in the built-in browser"
+mirror = false
+
+[[beat]]
+src = "90-93"
+pose = "Seen from among the files: two hands part them and slide the last one in."
+[[beat]]
+src = "94-109"
+pose = "The long view: one dark figure walks off between the shelves. Nothing else moves."
+[[beat]]
+src = "117-119"
+pose = "The face in profile, already leaving; it stops, and the head comes round."
+[[beat]]
+src = "121-123"
+pose = "The victim stands there, whole, in colour, looking back. No smoke, no glow: only the light on them."
+[[beat]]
+src = "125-127"
+pose = "The same place, empty. The face turns away again."
+
+[r6]
+notes = "No fingers: the push is the whole body leaning after the two fists. The look back is the neck first, the chest late."

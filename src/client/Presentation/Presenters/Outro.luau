@@ -1,5 +1,5 @@
--- The ending. A side with its own scene (data.shot: Diavolo's is art/scripts/cinema/shots/outro_diavolo.py) plays the lead's
--- win cutscene when they wear one, the scene, with who won written over its first seconds and who Diavolo was at its end,
+-- The ending. A side with its own scene (data.shot: art/scripts/cinema/shots/outro_diavolo.py and outro_bureau.py) plays the
+-- lead's win cutscene when they wear one, the scene, with who won written over its first seconds and who Diavolo was in it,
 -- then Death's Manual open on every name written in it. The rest is the older way, for a side without one:
 -- everyone still standing is gathered round the table, each celebrating or
 -- despairing in their own way (ActingController). It opens on the winning side's lead's win cutscene when
@@ -79,6 +79,16 @@ local function handCard(data: any): (() -> ())?
 	})
 end
 
+-- Where a scene's first picture is taken from (its room is lit while the screen is still black).
+local function opensAt(name: string): Vector3
+	local shot = ShotPlayer.get(name)
+	if not shot or shot.venue == "Meeting" then
+		return Venues.MEETING
+	end
+	local p = shot.camera.p
+	return Venues.SETS + Vector3.new(p[1], p[2], p[3])
+end
+
 -- The ending as a scene of its own. `title` puts up who won, and takes it down.
 local function staged(cue, title: () -> () -> ())
 	local data = cue.data
@@ -90,7 +100,7 @@ local function staged(cue, title: () -> () -> ())
 		Cinema.waitUntil(at - (tonumber(timing.dark) or 0) - 0.05)
 		local uncover = Cinema.black()
 		stop()
-		local cool = CameraDirector.warm(Venues.MEETING)
+		local cool = CameraDirector.warm(opensAt(data.shot))
 		task.spawn(function()
 			Cinema.waitUntil(at + 0.05)
 			cool()
