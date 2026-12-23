@@ -1,0 +1,15 @@
+# Taken by the Dark (shot DeathDark). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "DeathDark"
+name = "Taken by the Dark"
+status = "put in on the owner's word of 2026-12-23: go on without waiting (plan 06)"
+
+[scene]
+sentence = "It is only there when the light is off, so they hold the light on with both hands, and a long black hand politely turns it off for them."
+action = "An old hall at night. Light off, to bed; somebody stands at the window. Light on: a coat stand. Off: two of them. On: one. Off: one, and one halfway here. On: one. Off: nobody down there; it is bent over them from behind. On: gone. Both hands on the switch. A long black hand lays itself over theirs and presses. Off their feet, down the hall; the torch off the table shows what has their ankles; the torch flies, spins on the boards, and is picked up and clicked off. The window: the coat stand, and the other one, in the hat."
+mood = "A game of peekaboo with something that is better at it."
+
+[source]
+kind = "The figure in the hall of Lights Out (David F. Sandberg, 2013). The staging is ours (art/refs/deaths/dark.md)"
+
+[r6]
+notes = "The switch hand does not leave the switch until F. Nothing they wear is hidden."

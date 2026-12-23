@@ -807,11 +807,11 @@ LightingPresets.scenes = {
 		sky = "SceneNight",
 	}),
 	dark = scene({
-		ambient = rgb(10, 10, 12),
-		outdoorAmbient = rgb(8, 8, 10),
-		saturation = -0.2,
-		contrast = 0.24,
-		tint = rgb(255, 238, 220),
+		ambient = rgb(26, 27, 34),
+		outdoorAmbient = rgb(20, 21, 28),
+		saturation = -0.06,
+		contrast = 0.12,
+		tint = rgb(255, 248, 238),
 		bloom = 0.5,
 	}),
 	-- Death's Manual alone in the dark (Presentation/BookStage, set while its shot plays): the page and the ink lit, the

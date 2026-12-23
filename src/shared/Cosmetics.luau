@@ -346,7 +346,7 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 1500,
 		style = "dark",
-		scene = 11, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
+		scene = 17.2, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
 		color = Color3.fromRGB(150, 20, 34),
 	},
 	-- The second batch (2026-11-08): each re-acts a famous scene, named as the user named it (art/scripts/

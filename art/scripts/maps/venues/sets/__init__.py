@@ -28,13 +28,14 @@ and each paid one told for the other side (the user, 2026-10-27: every shop win 
     bistro      the death A broken heart: a small restaurant at closing time, chairs up, one table still laid
     bedroom     the death Choked on a potato chip: a student's bedroom at night, a desk under the window, a hidden camera
     tower       the death Their time ran out: a lit clock face high over a street at night, the ledge under it
+    hallway     the death Taken by the dark: the upstairs hall of an old house at night, a window with the moon in it
     golf        the death Struck by lightning: a golf green on a hill, a storm just gone (the one set under an open sky by day)
     roofrain    Checkmate for the Coven: an old hotel's roof in the rain over a neon street, its tall red sign
 """
 
 import os
 
-from maps.venues.sets import (ace, archive, bedroom, bistro, clinic, den, flat, golf, hall, laundry, locker, office, roofrain, rooftop, shrine, steps, study, tower,
+from maps.venues.sets import (ace, archive, bedroom, bistro, clinic, den, flat, golf, hall, hallway, laundry, locker, office, roofrain, rooftop, shrine, steps, study, tower,
                                warehouse, writer)
 from maps.venues.sets import plan as P
 
@@ -64,6 +65,7 @@ VIEWS = [
     ((846.6, 4.6, 60.4), (836.0, 3.0, 61.0), 20),  # the restaurant, across the table to the street window
     ((472.4, 6.4, 144.0), (481.5, 2.6, 151.5), 20),  # the bedroom, from over the bookcase to the desk and the bed
     ((1014.0, 6.0, 345.0), (1000.0, 14.0, 300.0), 20),  # the clock tower, from out over the street
+    ((602.4, 6.0, 156.0), (600.0, 4.2, 126.0), 20),  # the upstairs hall, down to its window
     ((703.0, 2.4, 752.0), (699.0, 3.0, 768.0), 20),  # the green, over the hole to the oak
     ((1302.0, 3.2, 7.0), (1300.0, 0.5, -5.0), 20),  # the rain roof, over the crate to the edge
 ]
@@ -100,6 +102,7 @@ def build(s):
     bistro.build(s)
     bedroom.build(s)
     tower.build(s)
+    hallway.build(s)
     golf.build(s)
     s.set_bounds(*P.BOUNDS)
     s.checks = CHECKS

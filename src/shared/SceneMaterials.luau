@@ -236,6 +236,7 @@ return {
 	WindowDark = { material = "Glass", color = { 22, 26, 34 }, transparency = 0, reflectance = 0.35 },
 	WindowGlass = { material = "Glass", color = { 70, 80, 96 }, transparency = 0.55, reflectance = 0.3 },
 	WindowLit = { material = "Neon", color = { 255, 208, 140 }, transparency = 0, reflectance = 0 },
+	WindowMoon = { material = "Neon", color = { 92, 112, 158 }, transparency = 0, reflectance = 0 },
 	Wood = { textured = true, fallback = { material = "WoodPlanks", color = { 82, 58, 43 } } },
 	WoodFloor = { textured = true, fallback = { material = "WoodPlanks", color = { 114, 82, 60 } } },
 	WoodFloorDark = { textured = true, fallback = { material = "WoodPlanks", color = { 67, 47, 36 } } },

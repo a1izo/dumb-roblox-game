@@ -21,6 +21,7 @@ CLINIC = (600.0, 70.0)  # the clinic at night (the death Disease): x -2.8..10, z
 LAUNDRY = (720.0, 60.0)  # the coin laundry (the death Accident): x -8.6..11, z -4.4..17.4, 10.4 high; the shop window south
 BISTRO = (840.0, 60.0)  # the restaurant at closing time (the death A broken heart): x -9..8, z -7..9.6, 10 high; the window west
 BEDROOM = (480.0, 150.0)  # the student's bedroom (the death Choked on a Potato Chip): x -9.5..4.6, z -9..7.6, 9.6 high; the window east
+HALLWAY = (600.0, 150.0)  # the upstairs hall (the death Taken by the Dark): x -4..4, z -33..11, 10 high; the window north
 TOWER = (1000.0, 300.0)  # the clock tower (the death Their Time Ran Out): the ledge under its dial, looking +z; the street 80 below
 
 GOLF = (700.0, 760.0)  # the golf green on its hill (the death Struck by Lightning): the hole; 128 studs of hill and wood round it
