@@ -685,7 +685,7 @@ LightingPresets.scenes = {
 	}),
 	-- The six custom deaths remade as scene deaths (2026-11-11): a restaurant at closing time (A broken heart), a
 	-- frozen lake under the stars (Frozen where they stood), a storm on a hilltop (Struck by lightning), a dark study
-	-- (Choked on a potato chip), a grey void round a great clock (Their time ran out), a dark hallway (Taken by the
+	-- (Choked on a potato chip), a clock tower over a town at night (Their time ran out), a dark hallway (Taken by the
 	-- dark). The scenes' own lamps do most of the lighting.
 	-- (2026-12-23: a restaurant at closing time, one candle; the scene's own lamps light it)
 	heart = scene({
@@ -787,22 +787,24 @@ LightingPresets.scenes = {
 		bloomThreshold = 1.8,
 		sky = "SceneStorm",
 	}),
+	-- The clock tower over the town at night (2026-12-23): the lit dial is the light, the town below stays dark.
 	clock = scene({
-		clockTime = 14,
-		ambient = rgb(120, 120, 126),
-		outdoorAmbient = rgb(140, 140, 146),
-		envDiffuse = 0.6,
-		-- (the clock's brass is polished metal: where the void sky had not loaded, seen in the place 2026-11-15, it
-		-- mirrored Roblox's blue default sky and read as blue; only a little sky in its shine)
-		envSpecular = 0.08,
-		density = 0.36,
-		haze = 2.0,
-		atmosphereColor = rgb(150, 150, 156),
-		decay = rgb(110, 110, 116),
-		saturation = -0.4,
+		clockTime = 0,
+		brightness = 0.3,
+		ambient = rgb(38, 41, 56),
+		outdoorAmbient = rgb(30, 34, 50),
+		envDiffuse = 0.35,
+		envSpecular = 0.3,
+		density = 0.12,
+		haze = 0.6,
+		atmosphereColor = rgb(44, 50, 72),
+		decay = rgb(24, 27, 42),
+		saturation = 0.02,
 		contrast = 0.12,
+		tint = rgb(255, 250, 242),
 		bloom = 0.3,
-		sky = "SceneVoid",
+		bloomThreshold = 1.9,
+		sky = "SceneNight",
 	}),
 	dark = scene({
 		ambient = rgb(10, 10, 12),

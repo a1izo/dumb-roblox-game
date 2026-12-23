@@ -63,7 +63,8 @@ def posters(s):
     """Over the bed: a film poster, a map, photographs and notes on a cork board."""
     z = OZ + Z1 - 0.5
     kit.picture(s, OX + 1.9, 6.3, z, 0, w=2.3, h=3.2, frame="BlackTrim", inner="LacquerRed", border=0.07)
-    s.sign((OX + 1.9, 6.9, z - 0.21), 0, 2.0, 1.3, "DEATH\nMATCH", "Bangers", (250, 236, 206), None)
+    for y, word in ((7.15, "DEATH"), (6.35, "MATCH")):
+        s.sign((OX + 1.9, y, z - 0.21), 0, 2.0, 0.8, word, "Bangers", (250, 236, 206), None)
     s.sign((OX + 1.9, 5.15, z - 0.21), 0, 1.9, 0.34, "ONE NIGHT ONLY", "GothamBold", (250, 236, 206), None)
     s.box("TimberBoards", (OX - 1.9, 6.4, z - 0.06), (3.6, 2.5, 0.12))
     rng = random.Random(3)

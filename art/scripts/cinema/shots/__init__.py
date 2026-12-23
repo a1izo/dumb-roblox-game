@@ -26,3 +26,4 @@ from cinema.shots import death_snap  # noqa: F401
 from cinema.shots import death_selection  # noqa: F401
 from cinema.shots import death_lightning  # noqa: F401
 from cinema.shots import death_chip  # noqa: F401
+from cinema.shots import death_clock  # noqa: F401

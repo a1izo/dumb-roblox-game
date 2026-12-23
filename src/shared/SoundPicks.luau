@@ -171,6 +171,22 @@ SoundPicks.sfx = {
 	stumble = { id = "9120880067", volume = 2.6 }, -- Wood Grab Muted Thuds 15 (ProSoundEffects)
 	choked = { id = "9113800060", volume = 0.9 }, -- Choking Vocal 15 (ProSoundEffects)
 	stabbed = { id = "9114487369", volume = 1 }, -- Flesh Stab 11 (ProSoundEffects)
+	-- (Their Time Ran Out, 2026-12-23)
+	towerTick = { id = "9116673678", volume = 1 }, -- Metal Impact Heavy Clunking Hits Scraping 1 (ProSoundEffects)
+	watchTick = { id = "9114212934", volume = 1 }, -- Dvd Player Button 14 (ProSoundEffects)
+	clockGroan = { id = "9116636395", volume = 1 }, -- Metal Groan Grinding 6 (ProSoundEffects)
+	clockGrind = { id = "9116493799", volume = 1 }, -- Mechanical Sweeteners Gear Grinds 3 (ProSoundEffects)
+	clockStop = { id = "9125925375", volume = 1 }, -- Servo Shut Off Giant Machine Mechanical Quick (ProSoundEffects)
+	clockStrain = { id = "9116457545", volume = 1 }, -- Male Vocal Grunts Coughs Panting 3 (ProSoundEffects)
+	clockGrunt = { id = "9116453436", volume = 1 }, -- Male Reaction 3 (ProSoundEffects)
+	clockLeap = { id = "9116453647", volume = 1 }, -- Male Reaction 4 (ProSoundEffects)
+	clockYell = { id = "9116452494", volume = 1 }, -- Male Laugh 2 (ProSoundEffects)
+	clockPant = { id = "9125572953", volume = 1 }, -- Gasps Male Deep Breaths Fast Pants Frightened (ProSoundEffects)
+	clockGrab = { id = "9125681841", volume = 1 }, -- Metal Pole Grabs Big Single Smacking Thunks (ProSoundEffects)
+	clockSwing = { id = "9113842150", volume = 1 }, -- Cloth Whooshes Soft Whooshing Pass Bys 1 (ProSoundEffects)
+	clockBell = { id = "9113804436", volume = 1 }, -- Church Bell Tolling 1 (ProSoundEffects)
+	clockWind = { id = "9114057104", volume = 1 }, -- Desert Wind Whistley Light Gusts 1 (ProSoundEffects)
+	clockTown = { id = "9112772101", volume = 1 }, -- Distant Traffic 2 (ProSoundEffects)
 } :: { [string]: Pick }
 
 -- The clip a slot plays, when it is the pick that plays and not the owner's own.
