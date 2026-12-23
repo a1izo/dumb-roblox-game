@@ -4,11 +4,8 @@
 -- battlefield of the scene deaths' sets (maps/venues/scenes/ironman.py). The stones, the light they throw, the army and the
 -- ash it turns to, the burnt arm, the light in the chest and the sounds are here. Reference: art/refs/cinema/DeathSnap.toml.
 
-local ContentProvider = game:GetService("ContentProvider")
-
 local Cast = require(script.Parent.Cast)
 local Cinema = require(script.Parent.Parent.Cinema)
-local ModelLibrary = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("ModelLibrary"))
 local Motion = require(script.Parent.Parent.Parent.UI.Core.Motion)
 local Sfx = require(script.Parent.Parent.Parent.Audio.Sfx)
 local ShotPlayer = require(script.Parent.Parent.ShotPlayer)
@@ -109,32 +106,6 @@ local function toAsh(ctx, model: Model, seconds: number, flakes: number)
 end
 
 local function build(ctx)
-	-- (the gloves' pictures are asked for while the book is still being written in, or the first of them comes up bare)
-	task.spawn(function()
-		local gloves = {}
-		for _, key in ipairs({ "WarGlove", "WarGloveDone", "SnapGlove", "SnapGloveDone", "SnapGloveBurnt" }) do
-			local glove = ModelLibrary.get(key)
-			if glove then
-				table.insert(gloves, glove)
-			end
-		end
-		-- (a picture is only fetched in full for something in the view: a set of them lies under the ground he stands on)
-		local pictures: { any } = {}
-		for k, glove in ipairs(gloves) do
-			for _, piece in ipairs(glove:GetDescendants()) do
-				if piece:IsA("BasePart") then
-					piece.Anchored = true
-					piece.CanCollide, piece.CanQuery, piece.CanTouch = false, false, false
-				end
-				if piece:IsA("MeshPart") and piece.TextureID ~= "" then
-					table.insert(pictures, piece.TextureID)
-				end
-			end
-			glove:PivotTo(ctx:frame(CFrame.new(k * 2 - 6, -4, -8)))
-			glove.Parent = ctx.stage.folder
-		end
-		pcall(ContentProvider.PreloadAsync, ContentProvider, pictures)
-	end)
 	if ctx:set() == nil then
 		-- (the import that holds the battlefield is missing: bare ground and a wall)
 		ctx:part({
@@ -460,7 +431,7 @@ local function build(ctx)
 		Vfx.Screen.shake(1.6, 0.8)
 		-- (the arm and the stones have given all they had)
 		for i, gem in ipairs(stones) do
-			gem.light.Brightness = 0
+			gem.light.Enabled = false
 			gem.part.Material = Enum.Material.Slate
 			gem.part.Color = STONES[i]:Lerp(Color3.fromRGB(14, 12, 12), 0.86)
 		end

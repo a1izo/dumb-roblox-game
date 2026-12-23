@@ -251,7 +251,14 @@ function ShotPlayer.warm(name: string, seconds: number)
 	local folder = Create("Folder", { Name = "ShotWarm" })
 	local specks: { Model } = {}
 	local seen: { [string]: boolean } = {}
-	for _, data in ipairs(shot.props or {}) do
+	local wanted: { any } = table.clone(shot.props or {})
+	-- (what somebody holds or wears as well as what stands about: the warlord's first glove was black, 2026-12-23)
+	for _, actor in ipairs(shot.actors or {}) do
+		for _, held in ipairs(actor.props or {}) do
+			table.insert(wanted, held)
+		end
+	end
+	for _, data in ipairs(wanted) do
 		if seen[data.model] or data.model == ManualBook.KEY then
 			continue
 		end
