@@ -253,18 +253,18 @@ def make():
     dolly(shot, I, LENGTH, w(4.4, 2.7, 4.4), w(4.8, 2.9, 5.4), w(0.1, 3.9, -2.4), w(0.0, 4.2, -2.6), fov0=50, fov1=48, shake=0.25, seed=9)
 
     shot.grade = (0.0, 0.0, 0.0, (255, 253, 250))
-    fire, red, cool, lamp = (255, 168, 92), (255, 60, 34), (150, 178, 232), (255, 220, 178)
+    fire, red, cool, lamp = (255, 168, 92), (255, 60, 34), (150, 178, 232), (255, 234, 212)
     # the fire: out of the mouth, and in the box itself
     for t0, t1, c, k in ((0.0, ROAR, fire, 1.0), (ROAR, HUSH, red, 1.15), (HUSH, CLANG, fire, 0.5), (CLANG, LENGTH, fire, 0.16)):
-        shot.light("spot", w(0, 3.3, -7.2), w(0, 2.7, 3.0), color=c, brightness=2.4 * k, range=22, angle=88, show=(t0, t1), flicker=0.18)
-        shot.light("point", w(0, 3.9, -8.2), color=c, brightness=1.4 * k, range=9, shadows=False, show=(t0, t1), flicker=0.2)
+        shot.light("spot", w(0, 3.3, -7.2), w(0, 2.7, 3.0), color=c, brightness=1.5 * k, range=22, angle=88, show=(t0, t1), flicker=0.18)
+        shot.light("point", w(0, 3.9, -8.2), color=c, brightness=1.0 * k, range=9, shadows=False, show=(t0, t1), flicker=0.2)
         shot.light("point", w(0, 3.6, -4.6), color=c, brightness=0.3 * k, range=12, shadows=False, show=(t0, t1), flicker=0.18)
     # the lamp over the table, the lamp by the wall, a cool edge from the door
-    shot.light("spot", w(-0.6, 8.6, 4.6), w(0.0, 3.2, 2.6), color=lamp, brightness=1.1, range=13, angle=70)
-    shot.light("point", w(-4.9, 8.0, 0.4), color=lamp, brightness=0.7, range=18, shadows=False)
-    shot.light("point", w(4.9, 8.0, 4.6), color=lamp, brightness=0.6, range=18, shadows=False)
-    shot.light("spot", w(-5.0, 6.8, 9.4), w(0.0, 3.4, 0.0), color=cool, brightness=1.2, range=22, angle=60, shadows=False)
-    shot.light("spot", w(5.6, 6.4, -4.2), w(0.0, 3.8, 1.0), color=cool, brightness=0.9, range=14, angle=60, shadows=False)
+    shot.light("spot", w(-0.6, 8.6, 4.6), w(0.0, 3.2, 2.6), color=lamp, brightness=0.5, range=13, angle=70)
+    shot.light("point", w(-4.9, 8.0, 0.4), color=lamp, brightness=0.35, range=16, shadows=False)
+    shot.light("point", w(4.9, 8.0, 4.6), color=lamp, brightness=0.3, range=16, shadows=False)
+    shot.light("spot", w(-5.0, 6.8, 9.4), w(0.0, 3.4, 0.0), color=cool, brightness=0.8, range=22, angle=60, shadows=False)
+    shot.light("spot", w(5.6, 6.4, -4.2), w(0.0, 3.8, 1.0), color=cool, brightness=0.6, range=14, angle=60, shadows=False)
     for k, t in enumerate(KNOCKS):
         shot.event(t, "fx", name="shake", strength=0.18 + 0.08 * k, dur=0.2)
     shot.event(BURST, "fx", name="shake", strength=0.5, dur=0.3)
