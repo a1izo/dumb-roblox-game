@@ -13,7 +13,7 @@ more than 24 hours with no push from its holder may be questioned through the hu
 
 | Shared file | Held by (who, since when, plan) |
 |---|---|
-| The place (imports, script syncs, saves) | a1izo coordinator, 2026-12-23, until the old map copies (ServerStorage.DGOld_...) are deleted |
+| The place (imports, script syncs, saves) | |
 | `art/blend/Animations.blend` (clip builds, `run_anims.py`) | |
 | Scenes venue export (death sets) | |
 | Sets venue export (win rooms) | |
@@ -34,7 +34,7 @@ then a play test and a save (never a publish). Anyone may add a line; the keeper
 
 | Asked by | When (UTC) | What (commit on main, files to import, why) | Done (place version, date) |
 |---|---|---|---|
-| a1izo coordinator | 2026-12-23 | Script sync of main at ba61aeb7 and six imports: Models Agency v19 (124160972346987), Models Campus v17 (106871750004481), Maps Agency v46 (134182798421078), Maps Campus v44 (76502531847982), Maps Tokyo v51 A (73683460557619) and B (131097627500370). The new office desk, the Bureau's ending, the placement fixes. | In: place v697, 2026-12-23 (all three maps started, 632 specs 0 failed, saved not published). NOT yet looked at: Studio was minimised, so no 3D was drawn. The old copies wait in ServerStorage as DGOld_... until it has been seen |
+| a1izo coordinator | 2026-12-23 | Script sync of main at ba61aeb7 and six imports: Models Agency v19 (124160972346987), Models Campus v17 (106871750004481), Maps Agency v46 (134182798421078), Maps Campus v44 (76502531847982), Maps Tokyo v51 A (73683460557619) and B (131097627500370). The new office desk, the Bureau's ending, the placement fixes. | Done: place v699, 2026-12-23 (all three maps looked at in a match, 632 specs 0 failed, saved not published, old copies deleted). Five new props (BureauReception, BustStatue, HallBust, HallBins, HallSignStand) wear their plain picture; their SurfaceAppearances wait in ServerStorage.DG_PackWaiting until Roblox has built the texture packs |
 | a1izo coordinator | 2026-12-23 | Script sync of main at cbf6f941 with the four Campus scripts, and the import of Maps Campus v43 (asset 110563474821391): Voted out, Diavolo's ending, Eyes deal, Frozen Where They Stood, Let's dance!, the University kitchen, morgue doors and lights. | Done: place v694, 2026-12-23 (HQ and University matches played, 636 specs 0 failed, saved not published; the map's surfaces are the v41 import's, see import-surfaces-white) |
 | a1izo coordinator | 2026-12-22 | Script sync of main at 9acfd4ec, no imports: the arrest, heart attack, God of the New World, The Pin, longer Ace, the new run, Walk It Off; walk emotes give the speed back; tips hide during scenes. | Done: place v688, 2026-12-22 (an HQ match played to a real arrest, 636 specs 0 failed on the code before the last two small fixes, saved not published; the four Campus scripts still wait for the map upload) |
 | a1izo coordinator | 2026-12-22 | Script sync of main at 8acde148, no imports: the painted match suit, the emote wheel with eight slots, Tokyo's crowd keeping apart, the Butler's arms. | Done: place v686, 2026-12-22 (Tokyo match played, 636 specs 0 failed, saved not published; the four Campus scripts still wait for the map upload) |

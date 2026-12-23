@@ -20,4 +20,13 @@ After an Open Cloud import Studio packs each SurfaceAppearance's pictures online
 - Keep the old import until the new one has been seen in a match. The version check says "Several imports of the same
   file" while both are there; the newest is used.
 
+- **A new prop has no old surface (2026-12-23, the office desk):** it drew white because its new pack was still 406 "being
+  generated" (the curl check in [[stuck-texture-packs]]). `MeshPart.TextureID` = the ColorMap, with no SurfaceAppearance, drew
+  at once. The five SurfaceAppearances wait in `ServerStorage.DG_PackWaiting` in holders named `<model>/<prop>`. When all five
+  packs answer 401, restart Studio, put each back under its mesh, empty that mesh's TextureID, look, save, delete the folder.
+  Packs: 139796578112334 desk, 140553046807601 BustStatue, 102008474019984 HallBust, 78208670929225 HallBins,
+  100998086509246 HallSignStand.
+- **A view set by script must set `Camera.Focus` too:** lamps are only drawn round the focus, so with CFrame alone a far room
+  looks pitch black with every lamp on.
+
 Related: [[imports-by-open-cloud]], [[studio-mcp]].
