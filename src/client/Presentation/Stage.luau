@@ -139,6 +139,11 @@ local function copyOf(source: Model): Model?
 		end
 	end
 	for _, item in ipairs(clone:GetDescendants()) do
+		-- (a body the dark has taken is already gone from the world when its scene begins: its copy is whole)
+		local seen = item:GetAttribute("LWasSeen")
+		if type(seen) == "number" and (item:IsA("BasePart") or item:IsA("Decal")) then
+			(item :: any).Transparency = seen
+		end
 		if
 			item:IsA("LuaSourceContainer")
 			or item:IsA("Sound")

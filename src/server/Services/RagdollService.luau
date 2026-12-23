@@ -146,6 +146,8 @@ function RagdollService.collapse(player: Player, publicName: string, respawn: (P
 	if Causes.vanishes(cause) then
 		for _, item in ipairs(character:GetDescendants()) do
 			if item:IsA("BasePart") or item:IsA("Decal") then
+				-- (how it was, for the copy that acts in their scene: Client/Presentation/Stage)
+				item:SetAttribute("LWasSeen", (item :: any).Transparency);
 				(item :: any).Transparency = 1
 			end
 		end
