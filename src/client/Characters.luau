@@ -20,7 +20,14 @@ function Characters.byUserId(userId: number?): Model?
 	end
 	if userId < 0 then
 		for _, model in ipairs(CollectionService:GetTagged(Characters.BOT_TAG)) do
-			if model:IsA("Model") and model:GetAttribute("BotUserId") == userId and model:IsDescendantOf(workspace) then
+			-- (never a scene's copy of the bot, which keeps its tag: a second copy would be made from the first and
+			-- hide it, 2026-12-23)
+			if
+				model:IsA("Model")
+				and model:GetAttribute("BotUserId") == userId
+				and not model:GetAttribute("StageCopy")
+				and model:IsDescendantOf(workspace)
+			then
 				return model
 			end
 		end

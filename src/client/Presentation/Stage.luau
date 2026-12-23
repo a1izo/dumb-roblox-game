@@ -171,6 +171,7 @@ local function copyOf(source: Model): Model?
 		clone.PrimaryPart = root
 	end
 	clone:SetAttribute("Specter", nil)
+	clone:SetAttribute("StageCopy", true) -- (Characters.byUserId passes it over)
 	return clone
 end
 Stage.copyOf = copyOf
