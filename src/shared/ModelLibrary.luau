@@ -657,13 +657,13 @@ local FLAT: { [string]: { color: Color3, material: Enum.Material, transparency: 
 		reflectance = 0,
 	},
 	LeafMid = {
-		color = Color3.fromRGB(68, 100, 42),
+		color = Color3.fromRGB(64, 90, 44),
 		material = Enum.Material.SmoothPlastic,
 		transparency = 0,
 		reflectance = 0,
 	},
 	LeafSun = {
-		color = Color3.fromRGB(106, 138, 58),
+		color = Color3.fromRGB(98, 122, 60),
 		material = Enum.Material.SmoothPlastic,
 		transparency = 0,
 		reflectance = 0,

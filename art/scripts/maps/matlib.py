@@ -60,8 +60,8 @@ FLAT = {
     # The golf green's sand (cutscene sets)
     # (and the wood round it: leaves by how much sky they see. ModelLibrary.FLAT paints the prop pieces that wear these)
     "LeafDeep": ("SmoothPlastic", (38, 62, 30), 0, 0),
-    "LeafMid": ("SmoothPlastic", (68, 100, 42), 0, 0),
-    "LeafSun": ("SmoothPlastic", (106, 138, 58), 0, 0),
+    "LeafMid": ("SmoothPlastic", (64, 90, 44), 0, 0),
+    "LeafSun": ("SmoothPlastic", (98, 122, 60), 0, 0),
     "PineDeep": ("SmoothPlastic", (30, 54, 40), 0, 0),
     "PineMid": ("SmoothPlastic", (54, 84, 54), 0, 0),
     "BunkerSand": ("Sand", (214, 194, 148), 0, 0),

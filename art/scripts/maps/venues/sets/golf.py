@@ -45,8 +45,8 @@ def ground(x, z):
     if r > 17:
         d = r - 17
         y -= 0.011 * d * d if d < 26 else 7.4 + 0.3 * (d - 26) if d < 60 else 17.6
-    if r > 88:  # the wood's own ground, risen again
-        y += min(13.0, 0.42 * (r - 88))
+    if r > 84:  # wooded hills all round, high enough that nothing past them shows (the venue's other sets stand not far off)
+        y += min(42.0, 0.78 * (r - 84) + 5.0 * parts.noise2(x, z, 81, 2, 40) * min(1.0, (r - 84) / 20))
     y += 0.5 * parts.noise2(x, z, 77, 3, 26) * min(1.0, max(0.0, (r - 17) / 12))
     if math.hypot(x, z) < 6:
         y = min(y, -1.8)

@@ -249,20 +249,21 @@ def clear(d, size):
     def heap(way):
         """Heaped cloud: round lumps with dark creases between them, smaller ones on the big ones."""
         out = 0.55 * fbm(way * squash, 101, octaves=2, base=2.2)
-        for k, (f, a) in enumerate(((5.0, 0.42), (10.5, 0.24), (21.0, 0.13), (43.0, 0.06))):
+        for k, (f, a) in enumerate(((4.2, 0.42), (9.0, 0.2), (18.0, 0.07))):
             out = out + a * (1.9 * np.abs(fbm(way * squash, 103 + k, octaves=1, waves=9, base=f)) - 0.55)
         return out
 
     lumps = heap(d)
     level = np.stack([d[..., 0], np.full_like(elev, 0.12), d[..., 2]], axis=-1)
     level /= np.linalg.norm(level, axis=-1, keepdims=True)
-    top = 0.04 + (0.3 + 0.3 * fbm(level, 109, octaves=3, base=2.6) + 0.05 * fbm(level, 127, octaves=1, base=7.0)) * round_ + 0.028 * lumps
-    body = np.clip((top - elev) / 0.02, 0, 1) * np.clip(round_ * 4, 0, 1)
-    e = 0.022
-    lit = np.clip((lumps - heap(d + np.array([0.0, e, 0.0]) + 0.7 * e * flat)) * 2.5 + 0.5, 0, 1)
+    top = 0.04 + (0.24 + 0.26 * fbm(level, 109, octaves=2, base=2.6)) * round_ + 0.05 * lumps
+    body = np.clip((top - elev) / 0.045, 0, 1) * np.clip(round_ * 4, 0, 1)
+    e = 0.05
+    lit = np.clip((lumps - heap(d + np.array([0.0, e, 0.0]) + 0.7 * e * flat)) * 0.95 + 0.5, 0, 1)
+    lit = lit * lit * (3 - 2 * lit)
     high = np.clip((elev - 0.02) / np.maximum(top, 0.05), 0, 1)
     shade = np.clip(0.15 + 0.85 * lit * high ** 0.8, 0, 1)[..., None]
-    bank = rgb((74, 86, 106)) * (1 - shade) + rgb((250, 236, 212)) * shade
+    bank = rgb((104, 118, 140)) * (1 - shade) + rgb((246, 234, 214)) * shade
     rain = np.clip(1 - elev / 0.09, 0, 1)[..., None] * 0.7
     bank = bank * (1 - rain) + rgb((112, 126, 142)) * rain
     a = (body * np.clip(elev * 40 + 1, 0, 1))[..., None]

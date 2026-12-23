@@ -68,42 +68,78 @@ local function build(ctx)
 		return FEET + Vector3.new(1.2, 8.4, 0)
 	end
 
-	-- The bolt: down out of nothing into the head of the club. On a bright sky light added to light does not show, so its
-	-- white is laid on solid over a blue glow, and the day goes dark round it for as long as it stands.
+	-- The bolt: down out of nothing into the head of the club, a thin white crack with its branches, there twice.
 	ctx:at(STRUCK, function()
 		local hit = tip()
-		local top = hit + Vector3.new(9, 95, 26)
-		local function bolt(from: Vector3, to: Vector3, seconds: number, width: number, jag: number, pieces: number)
-			Vfx.Beams.bolt(from, to, seconds, {
-				color = BLUE,
-				width = width * 3.4,
-				jag = jag * 0.4,
-				pieces = pieces,
-				bright = 2,
-				light = 0.6,
-				alpha = NumberSequence.new(0.45),
-				rate = 14,
-			})
-			Vfx.Beams.bolt(from, to, seconds, {
-				color = WHITE,
-				width = width,
-				jag = jag,
-				pieces = pieces,
-				bright = 4,
-				light = 0.15,
-				rate = 14,
-				z = 1,
-			})
+		local top = hit + Vector3.new(10, 95, 26)
+		local pieces: { BasePart } = {}
+		local function crack(from: Vector3, to: Vector3, width: number, rounds: number, bend: number)
+			local path = { from, to }
+			local off = (to - from).Magnitude * bend
+			for _ = 1, rounds do
+				local finer = {}
+				for k = 1, #path - 1 do
+					local a, b = path[k], path[k + 1]
+					local way = (b - a).Unit
+					local side = way:Cross(Vector3.zAxis).Unit
+					local out = side * (math.random() * 2 - 1) + way:Cross(side) * (math.random() - 0.5)
+					table.insert(finer, a)
+					table.insert(finer, a:Lerp(b, 0.4 + 0.2 * math.random()) + out * off)
+				end
+				table.insert(finer, to)
+				path = finer
+				off *= 0.52
+			end
+			for k = 1, #path - 1 do
+				local a, b = path[k], path[k + 1]
+				local thin = width * (1 - 0.55 * (k / #path))
+				for _, layer in ipairs({ { thin, WHITE, 0 }, { thin * 3.2, BLUE, 0.82 } }) do
+					local piece = Vfx.Emit.point(
+						CFrame.lookAt(a:Lerp(b, 0.5), b) * CFrame.Angles(0, math.rad(90), 0),
+						Vector3.new((b - a).Magnitude + thin * 0.6, layer[1], layer[1])
+					)
+					piece.Shape = Enum.PartType.Cylinder
+					piece.Material = Enum.Material.Neon
+					piece.Color = layer[2]
+					piece.Transparency = layer[3]
+					piece:SetAttribute("Solid", layer[3])
+					table.insert(pieces, piece)
+				end
+			end
+			return path
 		end
-		bolt(top, hit, 0.42, 1.5, 3.2, 18)
+		local trunk = crack(top, hit, 0.62, 5, 0.085)
 		for _, spec in ipairs({
-			{ 0.72, Vector3.new(-17, -16, 6), 0.7 },
-			{ 0.5, Vector3.new(15, -13, 3), 0.6 },
-			{ 0.3, Vector3.new(-9, -9, 2), 0.45 },
+			{ 0.4, Vector3.new(-16, -17, 4), 0.3 },
+			{ 0.55, Vector3.new(15, -15, 3), 0.27 },
+			{ 0.7, Vector3.new(-11, -11, 2), 0.22 },
+			{ 0.8, Vector3.new(7, -6, 1), 0.16 },
 		}) do
-			local from = hit:Lerp(top, spec[1])
-			bolt(from, from + spec[2], 0.3, spec[3], 1.6, 6)
+			local from = trunk[math.floor(#trunk * spec[1])]
+			crack(from, from + spec[2], spec[3], 3, 0.14)
 		end
+		local function show(alpha: number)
+			for _, piece in ipairs(pieces) do
+				local solid = piece:GetAttribute("Solid") :: number
+				piece.Transparency = solid + (1 - solid) * alpha
+			end
+		end
+		table.insert(ctx.cleanups, function()
+			for _, piece in ipairs(pieces) do
+				piece:Destroy()
+			end
+		end)
+		if not Motion.flashesOff() then
+			ctx:atNow(STRUCK + 0.12, function()
+				show(0.75)
+			end)
+			ctx:atNow(STRUCK + 0.17, function()
+				show(0)
+			end)
+		end
+		ctx:during(STRUCK + 0.3, STRUCK + 0.52, function(t)
+			show(math.clamp((t - STRUCK - 0.3) / 0.2, 0, 1))
+		end)
 		Vfx.Light.flash(hit, Color3.fromRGB(214, 228, 255), 46, 9, 0.5)
 		Vfx.Emit.burst(hit, {
 			tex = "Spark",
@@ -172,7 +208,7 @@ local function build(ctx)
 			startRandom = true,
 			color = SMOKE,
 			size = { { 0, 0.35 * size }, { 0.4, 1.1 * size }, { 1, 2.3 * size } },
-			alpha = { { 0, 1 }, { 0.12, 0.42 }, { 0.5, 0.66 }, { 1, 1 } },
+			alpha = { { 0, 1 }, { 0.12, 0.25 }, { 0.5, 0.55 }, { 1, 1 } },
 			life = { 1.5, 2.4 },
 			speed = { 0.9, 1.8 },
 			spread = 16,

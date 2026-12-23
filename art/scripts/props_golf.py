@@ -18,11 +18,11 @@ SHAFT = 2.75  # from the sole to the grip's end
 LIE = 24.0  # degrees the shaft leans from upright while the sole is flat
 
 
-@prop("GolfPutter", pivot="center", material="Metal", collide=False, texture=512, set="Meeting", anchor=(0, 0))
+@prop("GolfPutter", pivot="center", material="Metal", collide=False, texture=512, set="Meeting", anchor=(0, 0), exact=True)
 def golf_putter():
     """A blade putter stood on its sole: head along x, its face to -x; the grip black with a white band, the shaft stepped."""
-    steel = pk.metal("Pt_Steel", (176, 180, 186), (206, 210, 216), rough=0.18, metallic=1.0, scale=5)
-    brass = pk.metal("Pt_Brass", (168, 128, 62), (204, 162, 88), rough=0.3, metallic=1.0, scale=7)
+    steel = pk.metal("Pt_Steel", (168, 172, 180), (206, 210, 216), rough=0.3, metallic=0.0, scale=5)
+    brass = pk.metal("Pt_Brass", (172, 130, 62), (206, 164, 90), rough=0.35, metallic=0.0, scale=7)
     grip = pk.plastic("Pt_Grip", (24, 24, 28), 0.85)
     band = pk.plastic("Pt_Band", (226, 224, 216), 0.6)
     top = SHAFT
