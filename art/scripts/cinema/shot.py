@@ -197,10 +197,17 @@ class Prop:
         self.open = tuple((float(t), float(v)) for t, v in open) if isinstance(open, (list, tuple)) else open
         self.show = (show[0], show[1] if show[1] is not None else shot.length)
         self.path = Track(shot.length, full_rotation=True)
+        self.label = None  # words printed on it (print())
         self.head = None  # the Deathsinger's head, turned on its own: a Track of (pitch, yaw, roll) degrees (look())
 
     def at(self, t, pos, rot=(0, 0, 0), ease="smooth"):
         self.path.key(t, pos, rot, ease)
+        return self
+
+    def print(self, text, w, h, y=0.0, color=(24, 26, 28), font="RobotoMono"):
+        """Words printed on the top of a flat prop (a ticket): a box w wide (x) and h long (z, its top edge at -z), y over
+        the prop's pivot."""
+        self.label = dict(text=text, w=float(w), h=float(h), y=float(y), color=list(color), font=font)
         return self
 
     def look(self, t, pitch=0.0, yaw=0.0, roll=0.0, ease="sine"):
@@ -231,6 +238,7 @@ class Shot:
         self.events = []
         self.sound = None  # (audio(): the voiced line, its bed, the scene's music)
         self.lights = []  # the shot's own lamps (light()): its cinematography, on top of the set's
+        self.labels = []  # words standing in the set that change with the shot (label())
         self.grade = None  # (contrast, saturation, brightness, tint (r, g, b)): the shot's colour grade
         SHOTS[name] = self
 
@@ -275,6 +283,13 @@ class Shot:
                                 brightness=float(brightness), range=float(range), angle=float(angle),
                                 shadows=bool(shadows), flicker=float(flicker),
                                 show=(float(show[0]), float(show[1] if show[1] is not None else self.length))))
+        return self
+
+    def label(self, pos, yaw, w, h, keys, color=(255, 120, 60), font="Arcade", glow=1.0):
+        """Words on a surface of the set, changing with the shot (a waiting room's number board): w by h studs round
+        `pos`, read from the side `yaw` faces (0: from -z), `keys` = [(t, text)...]. glow 1: lit from inside, 0: paint."""
+        self.labels.append(dict(p=list(pos), yaw=float(yaw), w=float(w), h=float(h), color=list(color), font=font,
+                                glow=float(glow), keys=[[float(t), str(text)] for t, text in keys]))
         return self
 
     def prop(self, model, show=(0.0, None), scale=1.0, open=None, swap=False):
@@ -828,6 +843,10 @@ def export(shot):
                 f"shadows = {lua_value(light['shadows'])}, show = {lua_value(list(light['show']))}"
                 + (f", flicker = {num(light['flicker'])}" if light.get("flicker") else "") + " },")
         lines.append("\t},")
+    if shot.labels:
+        lines.append("\tlabels = {")
+        lines += [f"\t\t{lua_value(label)}," for label in shot.labels]
+        lines.append("\t},")
     if shot.sound:
         lines.append(f"\tsound = {lua_value(shot.sound)},")
     lines += [
@@ -881,6 +900,8 @@ def export(shot):
             lines.append(f"\t\t\topen = {lua_value([list(k) for k in p.open])},")
         elif p.open is not None:
             lines.append(f"\t\t\topen = {num(p.open)},")
+        if p.label is not None:
+            lines.append(f"\t\t\tlabel = {lua_value(p.label)},")
         lines += _path_lines(p.path, shot.length, "\t\t\t")
         if p.head is not None:
             lines.append("\t\t\thead = {")

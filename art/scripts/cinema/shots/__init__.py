@@ -16,4 +16,5 @@ from cinema.shots import outro_bureau  # noqa: F401
 from cinema.shots import death_heart  # noqa: F401
 from cinema.shots import eyes_deal  # noqa: F401
 from cinema.shots import death_frost  # noqa: F401
+from cinema.shots import death_disease  # noqa: F401
 from cinema.shots import death_sam  # noqa: F401

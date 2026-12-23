@@ -428,9 +428,45 @@ def add_shot_lights(shot):
         constant_keys(obj)
 
 
+def _words(text, w, h, color, glow):
+    """A flat text object about w by h, for the previews (the game draws its own: ShotPlayer.plate)."""
+    data = bpy.data.curves.new("Label", "FONT")
+    data.body, data.align_x, data.align_y = text, "CENTER", "CENTER"
+    lines = text.split("\n")
+    data.size = min(h / len(lines) * 1.15, w / max(1, max(len(k) for k in lines)) * 1.7)
+    mat = bpy.data.materials.new("Label")
+    mat.use_nodes = True
+    node = mat.node_tree.nodes["Principled BSDF"]
+    rgb = [(c / 255) ** 2.2 for c in color] + [1]
+    node.inputs["Base Color"].default_value = rgb
+    if glow:
+        node.inputs["Emission Color"].default_value = rgb
+        node.inputs["Emission Strength"].default_value = 2.0
+    data.materials.append(mat)
+    obj = bpy.data.objects.new("Label", data)
+    common.collection("Actors").objects.link(obj)
+    return obj
+
+
+def add_labels(shot):
+    """The words standing in the set: one object a key, shown while it is the last that has come."""
+    for spec in shot.labels:
+        for k, (t, text) in enumerate(spec["keys"]):
+            obj = _words(text, spec["w"], spec["h"], spec["color"], spec["glow"])
+            r = shotlib.yaw_rotation(spec["yaw"])  # (read from its -z side: the reader's right is its -x)
+            axes = [b_pos(-r[:, 0]), b_pos(r[:, 1]), b_pos(-r[:, 2])]
+            obj.matrix_world = Matrix.Translation(b_pos(spec["p"])) @ Matrix([list(a) for a in axes]).transposed().to_4x4()
+            until = spec["keys"][k + 1][0] if k + 1 < len(spec["keys"]) else shot.length + 1
+            for at, hide in ((-1, True), (t, False), (until, True)):
+                obj.hide_render = obj.hide_viewport = hide
+                obj.keyframe_insert("hide_render", frame=round(at * FPS))
+
+
 def add_props(shot, library):
     """Each prop with its glowing parts and the lamps it carries, following its path."""
     import json
+
+    add_labels(shot)
 
     for p in shot.props:
         src = library.get(p.model)
@@ -439,6 +475,12 @@ def add_props(shot, library):
             continue
         obj = src.copy()
         common.collection("Actors").objects.link(obj)
+        if p.label:  # (Blender's x runs against the prop's, its y along the prop's -z)
+            words = _words(p.label["text"], p.label["w"], p.label["h"], p.label["color"], 0)
+            words.parent = obj
+            words.matrix_parent_inverse = Matrix.Identity(4)
+            words.matrix_basis = (Matrix.Translation((0, 0, (p.label["y"] + 0.01) / p.scale)) @ Matrix.Rotation(math.pi, 4, "Z")
+                                  @ Matrix.Scale(1 / p.scale, 4))
         # The pieces that move by themselves (Death's Manual's board and leaves), turned open as the game
         # does (ManualBook.pose: about the catalog's hinge line, by its turn about -Y here).
         hinges = json.loads(src["hinge"]) if src.get("hinge") else {}

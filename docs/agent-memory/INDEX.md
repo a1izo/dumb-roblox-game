@@ -197,3 +197,4 @@
 - [Placement pass 2026-12-23](placement-pass-2026-12-23.md): what stood wrong on the three maps, the new finder, one map render at a time
 - [Prop textures packed](prop-textures-packed.md): why props of many parts were blurry, and what a rebuild does and does not fix
 - [Studio minimised, no 3D](studio-minimised-no-3d.md): flat dark captures mean the window is minimised
+- [Look at a room without an upload](look-at-a-room-without-upload.md) - a new room drawn from thin wedges in a play test (2026-12-23, the clinic)

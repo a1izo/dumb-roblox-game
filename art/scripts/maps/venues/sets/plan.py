@@ -17,5 +17,6 @@ ARCHIVE = (240.0, 70.0)  # The Final Page for the Bureau (finalPageBureau): x -1
 DEN = (480.0, 70.0)  # Case Closed for the Coven (caseClosedCoven): x -9..9, z -8.5..8, 11 high; the fireplace north
 STEPS = (1100.0, 0.0)  # New World for the Bureau (newWorldBureau): the landing x -19..19, z 0..10; the square 6 below
 ROOFRAIN = (1300.0, 0.0)  # Checkmate for the Coven (checkmateCoven): the roof x -14..14, z -4.2..14; the street 80 below
+CLINIC = (600.0, 70.0)  # the clinic at night (the death Disease): x -2.8..10, z -13..1.65, 9.6 high; the bench south
 
 BOUNDS = ((-70.0, -90.0, -100.0), (1380.0, 80.0, 90.0))

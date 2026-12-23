@@ -30,6 +30,7 @@ end
 -- after the book, instead of cuts round the body. The others still get the cuts.
 Causes.SHOT = {
 	["Heart attack"] = "DeathHeart",
+	Disease = "DeathDisease",
 } :: { [string]: string }
 
 function Causes.shot(cause: string?): string?

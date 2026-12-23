@@ -607,6 +607,39 @@ local function runEvent(event: any, base: Vector3, token: number, options: Optio
 	end
 end
 
+-- Words on a thin see-through plate, read from its front (-Z) side: a number board's digits, a ticket's print.
+local function plate(spec: any, text: string): (BasePart, TextLabel)
+	local part = Create("Part", {
+		Name = "ShotLabel",
+		Anchored = true,
+		CanCollide = false,
+		CanQuery = false,
+		CanTouch = false,
+		CastShadow = false,
+		Transparency = 1,
+		Size = Vector3.new(spec.w, spec.h, 0.02),
+	}) :: Part
+	local gui = Create("SurfaceGui", {
+		Face = Enum.NormalId.Front,
+		SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
+		PixelsPerStud = 120,
+		LightInfluence = 1 - (spec.glow or 0),
+		Brightness = 1 + 0.6 * (spec.glow or 0),
+		Parent = part,
+	})
+	local color = spec.color or { 255, 255, 255 }
+	local label = Create("TextLabel", {
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		Font = (Enum.Font :: any)[spec.font or "RobotoMono"],
+		Text = text,
+		TextColor3 = Color3.fromRGB(color[1], color[2], color[3]),
+		TextScaled = true,
+		Parent = gui,
+	}) :: TextLabel
+	return part, label
+end
+
 -- Plays the shot `name`; returns when it is over. Returns false if there is no such shot.
 function ShotPlayer.play(name: string, options: Options?): boolean
 	local shot = ShotPlayer.get(name)
@@ -840,15 +873,31 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 					end
 				end
 			end
+			local printed: BasePart? = nil
+			if data.label then
+				printed = plate(data.label, data.label.text)
+				stage:add(printed)
+			end
 			table.insert(props, {
 				model = model,
 				data = data,
+				label = printed, -- (what is printed on it, laid on its top each frame)
 				times = data.t,
 				frames = pathFrames(data),
 				open = nil :: number?, -- (a Manual opened over the shot: how open it was posed last)
 				pose = nil :: any, -- (the Deathsinger's head, mane and gear: Presentation/SpecterPose; false when it has none)
 			})
 		end
+	end
+
+	-- The words standing in the set (a number board), each showing the last of its keys that has come.
+	local labels: { { text: TextLabel, keys: { any } } } = {}
+	for _, spec in ipairs(shot.labels or {}) do
+		local part, text = plate(spec, "")
+		part.CFrame = CFrame.new(base + Vector3.new(spec.p[1], spec.p[2], spec.p[3]))
+			* CFrame.Angles(0, math.rad(spec.yaw or 0), 0)
+		stage:add(part)
+		table.insert(labels, { text = text, keys = spec.keys })
 	end
 
 	-- The shot's own lamps (its cinematography: a key on a face, a rim behind a head, a spill through a door),
@@ -1273,10 +1322,27 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 				lamp.light.Brightness = lamp.base * (1 - lamp.flicker * (0.5 + 0.5 * n))
 			end
 		end
+		for _, label in ipairs(labels) do
+			local now = ""
+			for _, key in ipairs(label.keys) do
+				if key[1] <= tt then
+					now = key[2]
+				end
+			end
+			if label.text.Text ~= now then
+				label.text.Text = now
+			end
+		end
 		-- props
 		for _, prop in ipairs(props) do
 			if shown(prop.data.show, tt) then
-				placeModel(prop.model, CFrame.new(base) * samplePath(prop.times, prop.frames, tt))
+				local placed = CFrame.new(base) * samplePath(prop.times, prop.frames, tt)
+				placeModel(prop.model, placed)
+				if prop.label then
+					prop.label.CFrame = placed
+						* CFrame.new(0, prop.data.label.y, 0)
+						* CFrame.fromMatrix(Vector3.zero, -Vector3.xAxis, -Vector3.zAxis, -Vector3.yAxis)
+				end
 				if type(prop.data.open) == "table" and prop.model:IsA("Model") then
 					local open = openAt(prop.data.open, tt)
 					if open ~= prop.open then

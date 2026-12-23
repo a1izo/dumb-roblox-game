@@ -127,6 +127,7 @@ FLAT = {
     # The scene deaths' sets (maps/venues/scenes): grass blades, painted signs, cars, blood, the board's screen.
     "GrassBlade": ("SmoothPlastic", (98, 106, 66), 0, 0),
     "GrassBladeDry": ("SmoothPlastic", (146, 136, 92), 0, 0),
+    "VinylGreen": ("SmoothPlastic", (58, 98, 84), 0, 0.05),  # the clinic's padded bench (the cutscene sets)
     "PaintTeal": ("SmoothPlastic", (34, 132, 140), 0, 0.05),
     "PaintWhite": ("SmoothPlastic", (196, 196, 188), 0, 0.05),
     "CarBlue": ("SmoothPlastic", (30, 70, 160), 0, 0.22),

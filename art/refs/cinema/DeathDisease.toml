@@ -1,0 +1,42 @@
+# The disease (shot DeathDisease). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "DeathDisease"
+name = "Disease"
+status = "first piece, waits for the owner (plan 04)"
+
+[scene]
+sentence = "They are next at the clinic, and the cough takes them one number too early."
+action = "Folded up and shivering; the ticket held up beside the board; three coughs, each worse; the head goes to the wall as if asleep."
+mood = "Sick green light, an empty room. The board does its job; nobody gets up."
+
+[source]
+url = "https://www.youtube.com/watch?v=8pYRBvj1yn0"
+title = "Contagion (2011): the infection montage"
+kind = "film, a clip"
+watched = "2026-12-23: 16 frames over 2-155 s, then 38-62 s and 98-121 s closely, in the built-in browser"
+mirror = false
+
+[[beat]]
+src = "38-40"
+pose = "Seated, the head hung, then up to look at something across the room. Everything green."
+[[beat]]
+src = "42-46"
+pose = "A long empty waiting room, white chairs, green floor; a hand to the face."
+[[beat]]
+src = "55.5"
+pose = "Slumped against the car's side, the head tipped over, a hand at the collar: asleep, or not."
+[[beat]]
+src = "104-110"
+pose = "Close on the face, sweating, the mouth open; the head sinks and comes up."
+[[beat]]
+src = "116-118"
+pose = "Bent over on the arms, nothing left."
+
+[source2]
+url = "https://www.youtube.com/watch?v=mddeohdTtFQ"
+title = "Beetlejuice (1988): the waiting room"
+kind = "film, a clip"
+watched = "2026-12-23: 16 frames over 1-75 s, in the built-in browser"
+use = "The number called over a speaker (1 s), the slip with its number held up in close-up (35.5 s)."
+
+[r6]
+notes = "The ticket number, the board and the ending are ours. 42 read as four, two is 'shi ni', to death, in Japanese."

@@ -92,6 +92,10 @@ SoundPicks.sfx = {
 	loadAppleFall = { id = "9125806038", volume = 2.1 }, -- Rising Whoosh Hissing Build Up Ascending Swo (ProSoundEffects)
 	loadAppleCatch = { id = "9113730389", volume = 0.97 }, -- Catch Ball 2 (ProSoundEffects)
 	realmDrone = { id = "9112795571", volume = 0.26 }, -- Hollow Rumble 2 (ProSoundEffects)
+	-- (slots of their own: Assets.luau does not name them, an id written there would win)
+	ticketDing = { id = "9114302200", volume = 1.5 }, -- Elevator Bell Synth Chimes 4 (ProSoundEffects)
+	cough = { id = "9113948416", volume = 0.85 }, -- Cough Dry 3 (ProSoundEffects)
+	coughHard = { id = "9113948412", volume = 1, start = 0.1 }, -- Cough Dry 2 (ProSoundEffects)
 } :: { [string]: Pick }
 
 -- The clip a slot plays, when it is the pick that plays and not the owner's own.
@@ -105,7 +109,9 @@ end
 
 for slot, pick in pairs(SoundPicks.sfx) do
 	local entry = Assets.sfx[slot]
-	if entry and entry.fallbackId == "" then
+	if not entry then
+		(Assets.sfx :: any)[slot] = { id = "", ref = slot, fallbackId = pick.id, volume = pick.volume }
+	elseif entry.fallbackId == "" then
 		entry.fallbackId = pick.id
 		if entry.id == "" then
 			entry.volume = pick.volume

@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Assets = require(Shared:WaitForChild("Assets"))
+require(Shared:WaitForChild("SoundPicks")) -- (adds the slots Assets does not name)
 local CutLength = require(Shared:WaitForChild("Cinema"):WaitForChild("CutLength"))
 
 local function shots(): { [string]: any }

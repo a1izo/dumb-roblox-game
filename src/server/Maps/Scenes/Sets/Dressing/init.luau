@@ -92,6 +92,9 @@ return {
 		{ "Barricade", 1104.6, -6, -14.6, 0, 1 },
 		{ "Barricade", 1109.2, -6, -14.6, 0, 1 },
 		{ "Barricade", 1113.8, -6, -14.6, 0, 1 },
+		{ "Plant", 608, 0, 70.2, 20, 1.1 },
+		{ "UmbrellaStand", 606.7, 0, 70.3, 0, 1 },
+		{ "WaterServer", 598.8, 0, 58.4, 180, 1 },
 	},
 	lights = {
 		{ kind = "spot", at = { 0, 13, -16 }, color = { 150, 170, 220 }, range = 30, brightness = 1.2, shadows = true, face = "Back", angle = 50, flicker = false },
@@ -165,10 +168,19 @@ return {
 		{ kind = "spot", at = { 1130, 3.4, -30 }, color = { 255, 214, 170 }, range = 24, brightness = 2.6, shadows = false, face = "Bottom", angle = 80, flicker = false },
 		{ kind = "spot", at = { 1092, 10, -70 }, color = { 255, 214, 168 }, range = 90, brightness = 2.6, shadows = true, face = "Back", angle = 50, flicker = false },
 		{ kind = "point", at = { 1312, 4, -4.8 }, color = { 255, 52, 66 }, range = 26, brightness = 1.3, shadows = true, face = "Bottom", angle = 90, flicker = false },
+		{ kind = "spot", at = { 601.4, 8.9, 68.4 }, color = { 206, 236, 204 }, range = 9.9, brightness = 4.33, shadows = false, face = "Bottom", angle = 80, flicker = false, clear = true },
+		{ kind = "spot", at = { 605.6, 8.9, 60.4 }, color = { 206, 236, 204 }, range = 9.9, brightness = 2.31, shadows = false, face = "Bottom", angle = 80, flicker = true, clear = true },
 	},
 	signs = {
 		{ at = { 349.6, 7.2, 0 }, rot = -90, w = 6, h = 1.2, text = "BUREAU", font = "GothamBlack", color = { 220, 222, 226 }, bg = { 24, 26, 32 }, glow = nil, align = "Center" },
 		{ at = { 484.6, 14, 0 }, rot = -90, w = 10, h = 3, text = "倉庫 B", font = "GothamBlack", color = { 40, 40, 36 }, bg = { 200, 170, 30 }, glow = nil, align = "Center" },
+		{ at = { 609.27, 8.4, 64 }, rot = 90, w = 1.3, h = 0.4, text = "EXIT", font = "GothamBlack", color = { 235, 255, 235 }, bg = nil, glow = nil, align = "Center" },
+		{ at = { 599.8, 6.65, 65 }, rot = 0, w = 2.6, h = 0.36, text = "受付番号  NOW SERVING", font = "GothamBold", color = { 190, 196, 190 }, bg = nil, glow = nil, align = "Center" },
+		{ at = { 599.8, 6.65, 65.4 }, rot = 180, w = 2.6, h = 0.36, text = "受付番号  NOW SERVING", font = "GothamBold", color = { 190, 196, 190 }, bg = nil, glow = nil, align = "Center" },
+		{ at = { 606.2, 8.35, 57.56 }, rot = 180, w = 2.6, h = 0.8, text = "受付", font = "GothamBold", color = { 40, 74, 60 }, bg = { 214, 222, 210 }, glow = nil, align = "Center" },
+		{ at = { 597.915, 6.98, 65.6 }, rot = -90, w = 1.6, h = 0.4, text = "手洗い・うがい", font = "GothamBold", color = { 238, 240, 234 }, bg = nil, glow = nil, align = "Center" },
+		{ at = { 597.915, 6.43, 62.8 }, rot = -90, w = 2, h = 0.4, text = "お静かに", font = "GothamBold", color = { 238, 240, 234 }, bg = nil, glow = nil, align = "Center" },
+		{ at = { 603.4, 7.18, 70.935 }, rot = 0, w = 1.6, h = 0.4, text = "咳エチケット", font = "GothamBold", color = { 238, 240, 234 }, bg = nil, glow = nil, align = "Center" },
 	},
 	emitters = {
 		{ kind = "windowrain", at = { 0, 8.9, -10.4 }, rot = 0, size = { 6, 7, 0.3 } },
@@ -205,5 +217,14 @@ return {
 	-- the searchlight helicopter's flight for the client: its path, where its light points, how often
 	helicopter = nil,
 	-- clock faces whose hands the client turns: the middle of the dial, facing rot, its radius
-	clocks = {},
+	clocks = {
+		{ at = { 11.48, 9.5, -7 }, rot = 90, radius = 0.7, wall = true },
+		{ at = { 7.98, 9, 75.6 }, rot = 90, radius = 0.6, wall = true },
+		{ at = { 116.5, 9.6, 77.48 }, rot = 0, radius = 0.65, wall = true },
+		{ at = { 240, 11.2, 61.72 }, rot = 180, radius = 0.45, wall = true },
+		{ at = { 486, 9, 62.22 }, rot = 180, radius = 0.5, wall = true },
+		{ at = { 606.8, 7.3, 70.93 }, rot = 0, radius = 0.65, wall = true },
+	},
+	-- roller blinds the game makes and the client sways: the middle of the top edge, facing rot, width, how far it hangs
+	blinds = {},
 }

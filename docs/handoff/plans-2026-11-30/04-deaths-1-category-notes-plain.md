@@ -70,3 +70,8 @@ Animations.blend and the Fx file.
 |---|---|---|
 | 2026-12-22 | a1izo coordinator | Step 1 done: one Deaths group in the shop, the inventory and the debug panel (3 plain + 15 scene deaths, an All deaths button). All 18 watched in the game. What is wrong, before building: the plain three share one red wash and tell no story; requiem holds one row of clones from 3.7 to 16 s; chip opens on unreadable close-ups; Blackwall is one camera for 23 s; lightning, heart, frost, dark and selection are too dark to read; dark goes bald and has a black gap; sam is flat red and blue frames; sans shows one frame until 25 s; patriot and walrider barely move the camera; god ends on a blank white. Clock and Iron Man are the best. Previews now come home through black (Cinema.comeHome), no grey frame. Gate 1: waits for the owner's keep / fix / redo marks. |
 - 2026-12-22 (a1izo): the owner's yes to the new Heart attack (a scene of its own). On main. Disease and Accident next.
+- 2026-12-23, a1izo coordinator: **Disease, first piece, waits for the owner** (branch `claude/partner-plans` only). Shot `DeathDisease`, 9.9 s, a new
+  room in the Sets venue (`sets/clinic.py`, Sets v22, not imported). They wait for number 42, the board says 41; the cough takes them; the board
+  turns 42 and nobody gets up. New for every shot: `shot.label` (text that changes in the scene) and `prop.print` (words on a prop). Seen in a play
+  test with Bot5 and with the owner's own character as the victim; 632 specs pass. The room was drawn from thin wedges in plain colours, so its
+  real surfaces have not been seen in the game.
