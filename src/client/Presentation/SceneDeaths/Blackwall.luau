@@ -241,7 +241,7 @@ local function build(ctx)
 			BackgroundTransparency = 0.25,
 			BorderSizePixel = 0,
 			AnchorPoint = Vector2.new(0.5, 1),
-			Size = UDim2.fromScale(0.13, 0.13),
+			Size = UDim2.fromScale(0.15, 0.15),
 			SizeConstraint = Enum.SizeConstraint.RelativeYY,
 		})
 		ui(sign, "UIStroke", { Color = RED, Thickness = 2 })
@@ -487,9 +487,9 @@ local function build(ctx)
 		local chest = torso("victim")
 		local at = if chest then ctx.origin:PointToObjectSpace(chest.Position) else Vector3.new(3.4, 3, 27.4)
 		-- (it stands behind them from where it is seen: they are the dark shape in the light)
-		local away = workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)
-		local foot = CFrame.new(ctx:world(Vector3.new(at.X, 0.05, at.Z)) + away.Unit * 1.7)
-		Fresh.pillar(foot, { ramp = Palette.DANGER, height = 11.9, radius = 1.5, seconds = 1.05, lead = 0.06 })
+		local away = ctx.origin:VectorToWorldSpace(Vector3.new(0.635, 0, 0.772))
+		local foot = CFrame.new(ctx:world(Vector3.new(at.X, 0.05, at.Z)) + away * 1.8)
+		Fresh.pillar(foot, { ramp = Palette.DANGER, height = 11.9, radius = 1.5, seconds = 0.7, lead = 0.06 })
 		Vfx.Screen.shake(1.3, 0.7)
 		if ctx.victim == game:GetService("Players").LocalPlayer.UserId then
 			Vfx.Screen.flash(Color3.fromRGB(255, 200, 196), 0.45, 0.35)
