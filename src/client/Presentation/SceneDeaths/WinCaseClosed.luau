@@ -235,6 +235,28 @@ local function build(ctx)
 		lens.Color = if lit then Color3.fromRGB(255, 232, 184) else Color3.fromRGB(92, 84, 68)
 	end)
 
+	-- The room's own lamps nearly out while this plays: on top of the lantern they lit every wall alike (seen 2026-12-23).
+	local function dim(root: Instance, by: number, near: boolean)
+		for _, item in ipairs(root:GetDescendants()) do
+			local holder = item.Parent
+			if item:IsA("Light") and holder and (holder:IsA("BasePart") or holder:IsA("Attachment")) then
+				local at = if holder:IsA("Attachment") then holder.WorldPosition else holder.Position
+				if not near or (at - ROOM).Magnitude < 45 then
+					local was = item.Brightness
+					item.Brightness = was * by
+					table.insert(ctx.cleanups, function()
+						item.Brightness = was
+					end)
+				end
+			end
+		end
+	end
+	for _, item in ipairs(workspace:GetChildren()) do
+		if item ~= folder and not item:IsA("Terrain") and not folder:IsDescendantOf(item) then
+			dim(item, 0.2, true)
+		end
+	end
+
 	-- The photo in the middle of the board: nobody yet.
 	local function question(model: Instance)
 		local body = if model:IsA("BasePart") then model else model:FindFirstChildWhichIsA("BasePart", true)
@@ -291,6 +313,8 @@ local function build(ctx)
 					lantern = model
 				elseif prop == "CasePhoto" then
 					question(model)
+				elseif prop == "BureauFloorLamp" or prop == "BankerLamp" then
+					dim(model, 0.35, false)
 				end
 			end,
 			stop = function()
