@@ -142,6 +142,13 @@ return function(cue)
 			Cinema.letterbox(false)
 		end
 	end
+	-- (the book's frame, for everyone but the victim, comes down only once the scene after it has put up and taken down its
+	-- own: left up, the black bars stayed and the HUD was gone for the rest of the match, 2026-12-23)
+	local function bookFrameDown()
+		if book and data.userId ~= LocalPlayer.UserId then
+			Cinema.letterbox(false)
+		end
+	end
 	-- A plain cause's own scene: everyone watches it, the victim too. Their name and the cause come up at its end.
 	if shot and near then
 		if book then
@@ -154,6 +161,7 @@ return function(cue)
 				return causeCard(data)
 			end,
 		})
+		bookFrameDown()
 		Mixer.duck("death", false)
 		return
 	end
@@ -180,6 +188,7 @@ return function(cue)
 				return causeCard(data)
 			end,
 		})
+		bookFrameDown()
 		if SceneDeaths.closes(scene) then
 			Cinema.homeInBlack() -- (the meeting's room is lit again from nothing: never seen half lit)
 			Mixer.duck("death", false)
