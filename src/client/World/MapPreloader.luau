@@ -22,6 +22,7 @@ local ReadyRemote = Net.event("MapReady")
 local BATCH = 80 -- content ids per PreloadAsync call (each call reports progress when it returns)
 local BATCH_TIMEOUT = 12 -- seconds at most that one batch of downloads is waited for
 local AT_ONCE = 8 -- batches fetched side by side
+local DRAWN_FOR = 5 -- seconds the scenes' props stay drawn behind the loading screen, and its last stretch
 local AT_ONCE_ON_TOUCH = 3 -- (a phone's memory: fewer)
 local PIECES_TIMEOUT = 20 -- the longest to wait for the map's pieces to arrive
 local MAP_NAME = "LGameMap"
@@ -226,6 +227,9 @@ local function onMap(model: Model, quiet: boolean?)
 	mapDone = model
 	busy = nil
 	if loader then
+		while putAway and os.clock() - started < DRAWN_FOR do
+			task.wait()
+		end
 		loader.finish(putAway)
 		Router.setBlocking("loading", false)
 	end
