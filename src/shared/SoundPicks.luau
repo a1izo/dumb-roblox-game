@@ -110,6 +110,12 @@ SoundPicks.sfx = {
 	glassTip = { id = "9114596712", volume = 1.1 }, -- Glass Clinks 22 (ProSoundEffects)
 	wineDrip = { id = "9114175929", volume = 1.6 }, -- Drip Plop Series Of Dribbles 5 (ProSoundEffects)
 	billDown = { id = "9125557068", volume = 1.4 }, -- File Folder Picking Up Setting Down Flapping (ProSoundEffects)
+	carChirp = { id = "9113719092", volume = 1 }, -- Car Alarm Chirp 4 (ProSoundEffects)
+	carKeys = { id = "9116176803", volume = 1 }, -- Keys Jingle 1 (ProSoundEffects)
+	carKeyDrop = { id = "9116172359", volume = 1 }, -- Keys Grab Set Down 32 (ProSoundEffects)
+	dataScan = { id = "9114647751", volume = 1 }, -- Graphic Movement Computer Scrolling Beeps 1 (ProSoundEffects)
+	ghostIn = { id = "9125522066", volume = 1 }, -- Electric Whoosh Bys Singles Low End Synth Bu (ProSoundEffects)
+	gateOpen = { id = "9114314399", volume = 1 }, -- Energy Blasts 4 (ProSoundEffects)
 } :: { [string]: Pick }
 
 -- The clip a slot plays, when it is the pick that plays and not the owner's own.

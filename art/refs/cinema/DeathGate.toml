@@ -1,0 +1,15 @@
+# Blackwall gateway (shot DeathGate). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "DeathGate"
+name = "Blackwall gateway"
+status = "put in on the owner's word of 2026-12-23: go on without waiting (plan 05)"
+
+[scene]
+sentence = "Somebody looks for their car in an empty car park, presses the key, and something else answers."
+action = "Up the aisle with the key swinging; the car blinks, then blinks red by itself; seen through a stranger's eye while the upload runs over their head; the tubes die row by row; red copies of them walk in, one after another, the last one nose to nose; light goes up through them; the key on the floor, and the car says hello."
+mood = "Everyday and a little bored, then wrong, then very fast, then a small joke."
+
+[source]
+kind = "the owner's own notes on the Cyberpunk quickhack: the icon animating over your head, glitchy figures showing up on you and overtaking you (not an aura). The sheet of 2026-11-08 is art/refs/deaths/blackwall.md"
+
+[r6]
+notes = "The three figures are copies of the victim's own body, dark red. The key keeps one grip until the hand opens."

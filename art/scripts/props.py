@@ -571,6 +571,7 @@ import props_realmfire  # noqa: E402,F401
 import props_realmjunk  # noqa: E402,F401
 import props_meeting  # noqa: E402,F401
 import props_dinner  # noqa: E402,F401
+import props_tokens  # noqa: E402,F401
 import props_shop  # noqa: E402,F401
 import props_emotes  # noqa: E402,F401
 import props_scenes  # noqa: E402,F401

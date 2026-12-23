@@ -634,6 +634,15 @@ return {
 		tris = 6826,
 		glow = { { 255, 236, 200 }, { 220, 30, 36 } },
 	},
+	CarKey = {
+		size = { 0.375, 0.831, 0.17 },
+		pivot = "centre",
+		material = "SmoothPlastic",
+		collide = false,
+		color = { 14, 14, 15 },
+		set = "Meeting",
+		tris = 2164,
+	},
 	CardCatalog = {
 		size = { 5.1, 4.7, 2.1 },
 		pivot = "bottom",

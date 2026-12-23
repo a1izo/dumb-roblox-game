@@ -355,14 +355,14 @@ Cosmetics.ITEMS = {
 		id = "reason_blackwall",
 		kind = "reason",
 		name = "Blackwall gateway",
-		blurb = "Scanned, flagged, burned out from the inside.",
+		blurb = "They pressed the car key. Something else unlocked.",
 		cause = "Blackwall gateway",
 		line = "{name} poked the Blackwall gateway, and it poked back.",
 		rarity = "epic",
 		source = "shop",
 		price = 900,
 		style = "blackwall",
-		scene = 23.3, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
+		scene = 12.2, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
 		color = Color3.fromRGB(255, 40, 50),
 	},
 	{
