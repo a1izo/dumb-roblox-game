@@ -241,6 +241,55 @@ local function propModel(name: string): Instance?
 	return model
 end
 
+-- Has the pictures of a shot's props ready before it starts: a picture nothing has shown yet draws black for its first
+-- seconds, however early it was downloaded. A speck of each prop is kept in the view, under the lower bar.
+function ShotPlayer.warm(name: string, seconds: number)
+	local shot = ShotPlayer.get(name)
+	if not shot then
+		return
+	end
+	local folder = Create("Folder", { Name = "ShotWarm" })
+	local specks: { Model } = {}
+	local seen: { [string]: boolean } = {}
+	for _, data in ipairs(shot.props or {}) do
+		if seen[data.model] or data.model == ManualBook.KEY then
+			continue
+		end
+		seen[data.model] = true
+		local model = propModel(data.model)
+		if model and model:IsA("Model") then
+			for _, item in ipairs(model:GetDescendants()) do
+				if item:IsA("BasePart") then
+					item.Anchored = true
+					item.CastShadow = false
+				end
+			end
+			local size = model:GetExtentsSize()
+			model:ScaleTo(model:GetScale() * 0.08 / math.max(size.X, size.Y, size.Z, 0.1))
+			model.Parent = folder
+			table.insert(specks, model)
+		end
+	end
+	folder.Parent = workspace
+	local ends = os.clock() + seconds
+	local conn: RBXScriptConnection? = nil
+	conn = RunService.RenderStepped:Connect(function()
+		local camera = workspace.CurrentCamera
+		if os.clock() > ends or not camera then
+			if conn then
+				conn:Disconnect()
+			end
+			folder:Destroy()
+			return
+		end
+		local half = math.tan(math.rad(camera.FieldOfView) / 2) * 8
+		for index, model in ipairs(specks) do
+			local across = (index - (#specks + 1) / 2) * 0.12
+			model:PivotTo(camera.CFrame * CFrame.new(across, -half * 0.95, -8))
+		end
+	end)
+end
+
 -- The war room's chair standing at a point (the war chair, or the skin its owner wears: MeetingService), or nil.
 local function standingAt(at: Vector3): Model?
 	for _, tag in ipairs({ "WarChair", "ChairSkin" }) do

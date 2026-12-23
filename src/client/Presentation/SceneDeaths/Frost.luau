@@ -220,4 +220,4 @@ local function build(ctx)
 	end)
 end
 
-return { length = 14.4, closes = true, build = build }
+return { length = 14.4, closes = true, build = build, shot = SHOT }

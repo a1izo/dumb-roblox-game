@@ -133,10 +133,11 @@ local function build(ctx)
 						item:Destroy()
 					elseif item:IsA("MeshPart") then
 						item.TextureID = ""
-						item.Material = Enum.Material.Glass
+						-- (not the Glass material: it bends what is behind it into a dark lump)
+						item.Material = Enum.Material.SmoothPlastic
 						item.Color = GLASS
-						item.Transparency = 0.62
-						item.Reflectance = 0.12
+						item.Transparency = 0.68
+						item.Reflectance = 0.25
 						item.CastShadow = false
 					end
 				end
@@ -247,4 +248,4 @@ local function build(ctx)
 	end)
 end
 
-return { length = 12.4, closes = true, build = build }
+return { length = 12.4, closes = true, build = build, shot = SHOT, room = true }

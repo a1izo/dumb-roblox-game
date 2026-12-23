@@ -110,6 +110,13 @@ function SceneDeaths.closes(name: string?): boolean
 	return s ~= nil and s.closes == true
 end
 
+-- The shot a scene plays (`shot` in its module), and whether it stands in a room of the cutscene sets (`room`) and not
+-- at the scenes' own origin.
+function SceneDeaths.shot(name: string?): (string?, boolean)
+	local s = if name then scene(name) else nil
+	return s and s.shot, s ~= nil and s.room == true
+end
+
 function SceneDeaths.names(): { string }
 	return table.clone(NAMES)
 end

@@ -113,12 +113,17 @@ return function(cue)
 	if shot then
 		near = ShotPlayer.opening(shot)
 	elseif scene and SceneDeaths.has(scene) then
-		near = SceneDeaths.ORIGIN.Position
+		local played, room = SceneDeaths.shot(scene)
+		near = if played and room then ShotPlayer.opening(played) else SceneDeaths.ORIGIN.Position
 	end
 	-- The name, written. (The server lets the body fall only when this shot is over.)
 	local book = data.written == true and type(data.realName) == "string"
 	local bookToken = 0
 	if book then
+		local ahead = shot or SceneDeaths.shot(scene)
+		if ahead then
+			ShotPlayer.warm(ahead, ManualTiming.BOOK + 0.8)
+		end
 		bookToken = CameraDirector.take(ManualTiming.BOOK + 0.8)
 		Cinema.letterbox(true)
 		-- (one sentence: the name and how they died, the words scattered as a hand writes: Shared/Presentation/DeathLines)
