@@ -13,3 +13,8 @@ is wrong until it has been drawn, and the last line was cut short.
 A set's room can have more than one user: the archive (sets/archive.py) was made for the old finalPageBureau and is where
 the match ending OutroBureau plays. Before a room is taken out, grep its x and z in art/scripts/cinema/shots, not only its
 name: the shots write the origin as numbers.
+
+Seen on Case Closed (2026-12-23): the set's own lamps and the lamp props (BankerLamp, BureauFloorLamp) light the room on top
+of the shot's lights and every wall comes out the same grey. Turn them down while the scene plays (`dim` in
+SceneDeaths/WinCaseClosed.luau) before touching the shot's own lights. To find which lamp does it, turn on one at a time in a
+running scene and film it. A win with somebody else in it: `pair = true` in WinCuts, and the scene gets them as `ctx.saluter`.

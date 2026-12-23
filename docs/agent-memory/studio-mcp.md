@@ -26,3 +26,7 @@ directly; flip "Enable Studio as MCP server". The tools then arrive in the runni
 "4 clients connected": every Claude window's StudioMCP.exe relays through the first one on port 13469). With the switch
 off, the server still shows "connected" with 0 tools. To bring Studio forward by screen control, do not use
 open_application: it starts a second, empty Studio. Focus the open one with WScript.Shell AppActivate(<pid>).
+
+A flat dark picture with only the interface on it, in every place and in Edit too, means Studio's window is minimised: it
+draws no 3D then. It is not the scene. Bring the window back (behind the others will do). The debug `forceRole` takes the
+code's names: "L" is Ace, "Kira" is Diavolo; an unknown name deals a random role and says nothing.
