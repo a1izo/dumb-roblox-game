@@ -201,3 +201,4 @@
 - [A lamp close to a face](shot-lamp-close-to-a-face.md): level with the face it only grazes it; put it in front at 5 to 6 and tune it live in slow motion; no full-screen flash in DeathVfx
 - [New props black at first](new-props-black-at-first.md): ShotPlayer.warm shows each prop during the book; glass material makes dark lumps; Studio recordings have sound
 - [Legs and held props](legs-and-held-props.md): face the way you walk, fall over the heels, one grip per prop, no jumps (the owner on Accident, 2026-12-23)
+- [One player cast twice in a shot](scene-copies-of-one-player.md): ghosts and doubles; a bot's copy hid the lead (fixed); light column behind a body; where import versions live

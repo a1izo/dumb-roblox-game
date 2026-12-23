@@ -30,6 +30,7 @@ After an Open Cloud import Studio packs each SurfaceAppearance's pictures online
   looks pitch black with every lamp on.
 - Sets v22 (2026-12-23): all 97 surfaces cloned from the v20 import, and one new to the venue (VinylLab) from the Campus map: all drew at once.
 
+- Models Meeting v8 (2026-12-23): CarKey waits there the same way, as `DeathsGambitModels_Meeting/CarKey`.
 - Models Meeting v7 (2026-12-23): its nine new props also went in with TextureID; their SurfaceAppearances wait in the same folder, as
   `DeathsGambitModels_Meeting/<prop>`.
 
