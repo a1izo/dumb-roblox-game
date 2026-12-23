@@ -116,6 +116,19 @@ SoundPicks.sfx = {
 	dataScan = { id = "9114647751", volume = 2.6 }, -- Graphic Movement Computer Scrolling Beeps 1 (ProSoundEffects)
 	ghostIn = { id = "9125522066", volume = 2.2 }, -- Electric Whoosh Bys Singles Low End Synth Bu (ProSoundEffects)
 	gateOpen = { id = "9114314399", volume = 0.45 }, -- Energy Blasts 4 (ProSoundEffects)
+	-- Walrider
+	filmBeep = { id = "9118777239", volume = 7 }, -- Scanner Beeps 5 (ProSoundEffects)
+	filmZoom = { id = "9119015058", volume = 2.6 }, -- Servo Short Bursts Whir Mostly Slow Jerky 1 (ProSoundEffects)
+	filmHiss = { id = "9126160908", volume = 0.5 }, -- Video Static Distortion Buzzy Glitchy (ProSoundEffects)
+	filmStatic = { id = "9120425687", volume = 0.6 }, -- Video Static Distortion Short Bursts Rizzy 2 (ProSoundEffects)
+	filmDrop = { id = "9117507177", volume = 1 }, -- Plastic Drop 6 (ProSoundEffects)
+	filmRoom = { id = "9112775414", volume = 1 }, -- Eerie Ambience 2 (ProSoundEffects)
+	chairRoll = { id = "9120658777", volume = 4.5 }, -- Wheel Squeak Old Squeaky Wheel No Grease 2 (ProSoundEffects)
+	gaspScared = { id = "9125572450", volume = 0.6 }, -- Gasps Male Deep Breaths Fast Pants Frightened (ProSoundEffects)
+	swarmBuzz = { id = "9113752989", volume = 0.6 }, -- Central Core Hive Buzzing Insect Swarm 1 (ProSoundEffects)
+	swarmRush = { id = "9125990638", volume = 1 }, -- Spirit Whooshes Low End Airy Growls Fast Bys (ProSoundEffects)
+	choked = { id = "9113800060", volume = 0.9 }, -- Choking Vocal 15 (ProSoundEffects)
+	stabbed = { id = "9114487369", volume = 1 }, -- Flesh Stab 11 (ProSoundEffects)
 } :: { [string]: Pick }
 
 -- The clip a slot plays, when it is the pick that plays and not the owner's own.

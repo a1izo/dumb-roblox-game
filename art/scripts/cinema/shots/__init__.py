@@ -21,3 +21,4 @@ from cinema.shots import death_accident  # noqa: F401
 from cinema.shots import death_broken  # noqa: F401
 from cinema.shots import death_sam  # noqa: F401
 from cinema.shots import death_gate  # noqa: F401
+from cinema.shots import death_film  # noqa: F401

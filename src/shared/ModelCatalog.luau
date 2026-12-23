@@ -500,6 +500,16 @@ return {
 		set = "Core",
 		tris = 424,
 	},
+	Camcorder = {
+		size = { 1.195, 0.66, 1.542 },
+		pivot = "centre",
+		material = "SmoothPlastic",
+		collide = false,
+		color = { 17, 17, 19 },
+		set = "Meeting",
+		tris = 3736,
+		glow = { { 96, 214, 128 }, { 255, 40, 36 } },
+	},
 	CampusBusSign = {
 		size = { 1.64, 9.125, 1.4 },
 		pivot = "bottom",

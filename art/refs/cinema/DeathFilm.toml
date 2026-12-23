@@ -1,0 +1,15 @@
+# Walrider (shot DeathFilm). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "DeathFilm"
+name = "Walrider"
+status = "put in on the owner's word of 2026-12-23: go on without waiting (plan 05)"
+
+[scene]
+sentence = "Somebody searches a dark lab with a camcorder, and the thing hunting them only shows up in its night vision."
+action = "Up the lab by the light of the little screen; night vision on: the wall, a wheelchair that rolls by itself, the doorway, and it is standing there; lowered: nothing there; raised again: it is at the lens; lifted off the floor by nothing; the camcorder lands on its side and films the rest until the battery dies."
+mood = "Quiet and close, then a jolt, then a camera nobody is holding."
+
+[source]
+kind = "Outlast: the camcorder, the battery, the night vision, the swarm in the shape of a man. No name, no picture of the game's is used"
+
+[r6]
+notes = "The body is a plain R6 figure, pale and half see-through, with the swarm coming off every limb. With their own eyes it is never drawn: only the soot round them."

@@ -369,14 +369,14 @@ Cosmetics.ITEMS = {
 		id = "reason_walrider",
 		kind = "reason",
 		name = "Walrider",
-		blurb = "Shot down, and then the swarm.",
+		blurb = "It only shows up in night vision.",
 		cause = "Walrider",
 		line = "{name} met their fate by Walrider.",
 		rarity = "epic",
 		source = "shop",
 		price = 1000,
 		style = "walrider",
-		scene = 21.5, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
+		scene = 12.75, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
 		color = Color3.fromRGB(120, 120, 128),
 	},
 	{
