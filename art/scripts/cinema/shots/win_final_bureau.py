@@ -53,6 +53,7 @@ def w(x, y, z):
     return (OX + x, y, OZ + z)
 
 
+TAKE = ((0.62, 4.75, -1.6), (0.05, 0.35, -0.93))  # the fingers where it comes down
 SHOW = ((1.3, 4.72, -1.32), (0.0, 0.62, -0.78))  # the scrap held up beside the face
 
 
@@ -64,6 +65,16 @@ def show_hold():
     r = arm.T @ posekit.ry(-14) @ posekit.rz(-7)
     place = np.array([0.0, -1.0, 0.0]) + r @ np.array([-0.2, 0.2, -0.12])
     return tuple(float(v) for v in place), tuple(float(v) for v in posekit.euler(r))
+
+
+def in_hand(root, grip):
+    """Where the scrap is in the room when the hand that holds it has `grip`: position, turn."""
+    joints = dict(root=root, rHip=J((-root[0] + 5, -root[1], 7)), lHip=J((-root[0] - 5, -root[1], -7)))
+    off = tuple(float(v) for v in posekit.on_floor(joints, (0.0, 0.0, 0.0)))
+    arm = posekit.fk(dict(joints, rShoulder=body_reach(1, joints, off, *grip)), off)["Right Arm"]
+    place, rot = show_hold()
+    p = arm @ np.array([*place, 1.0])
+    return w(FIRE[0] + p[0], p[1], FIRE[1] + p[2]), arm[:3, :3] @ posekit.R(*rot)
 
 
 def victim():
@@ -142,8 +153,7 @@ def victim():
     pose(HH, "smooth", -8, 0, 0, (6, 0, 0), step=6, right=J((20, 0, 6)), left=J((12, 0, -8)))
     # H: it comes out on the warm air; two fingers; held up to the light of the fire
     pose(14.2, "smooth", -3, 0, 0, (14, 4, 0), step=5, right=J((30, 0, 8)), left=J((8, 0, -8)))
-    take = local_of(FIRE, 0.0, (0.62, 4.75, -4.35))
-    pose(CATCH, "in", -6, 6, 0, (10, -6, 0), step=5, right=(take, (0.05, 0.35, -0.93)), left=J((6, 0, -9)))
+    pose(CATCH, "in", -6, 6, 0, (10, -6, 0), step=5, right=TAKE, left=J((6, 0, -9)))
     # up beside the face; they look at it; then at whoever is watching
     pose(14.72, "smooth", 0, 0, 0, (2, -26, 0), step=5, right=SHOW, left=J((4, 0, -9)))
     pose(15.15, "smooth", 0, 0, 0, (1, -28, 2), step=5, right=SHOW, left=J((4, 0, -9)))
@@ -210,11 +220,16 @@ def things(shot):
     swing(CLANG + 0.15, 0, "in")
     swing(LENGTH, 0, "linear")
     # what is left of the page: up out of the mouth on the warm air, and down to the hand
-    scrap = shot.prop("BurntScrap", show=(13.75, CATCH), scale=0.8)
-    path = ((13.75, 0.2, 3.6, -5.9, 10, 0, 40), (13.98, 0.55, 4.6, -5.1, -20, 60, 10), (14.16, 1.0, 5.3, -4.7, 30, 130, -20), (14.32, 0.85, 5.35, -4.45, 10, 170, 15),
-            (CATCH, 0.62, 5.0, -4.35, 0, 180, 0))
+    scrap = shot.prop("BurntScrap", show=(13.75, I), scale=0.8)
+    path = ((13.75, 0.2, 3.6, -5.9, 10, 0, 40), (13.98, 0.55, 4.6, -5.1, -20, 120, 10), (14.16, 1.0, 5.3, -4.7, 30, 240, -20), (14.32, 0.85, 5.35, -4.45, 10, 325, 15),
+)
     for t, x, yy, z, a, b, c in path:
         scrap.at(t, w(x, yy, z), (a, b, c), "linear" if t < 14 else "smooth")
+    # (one scrap the whole way: it goes with the hand from here; the one held takes over at the cut)
+    for t, root, grip in ((CATCH, (-6, 6, 0), TAKE), (14.72, (0, 0, 0), SHOW), (I, (1, 0, 0), SHOW)):
+        p, r = in_hand(root, grip)
+        x, y, z = posekit.euler(r)
+        scrap.at(t, p, (x, y + 360, z), "smooth")
 
 
 def make():
@@ -228,7 +243,7 @@ def make():
     me.mark(I - 0.02, w(FIRE[0], 0, FIRE[1]), 0.0, "linear").mark(I, w(FIRE[0], 0, FIRE[1]), 0.0, "smooth")
     me.mark(16.03, w(-0.45, 0, -1.6), -170.0, "linear").mark(16.37, w(AWAY[0], 0, AWAY[1] - 0.4), -178.0, "out").mark(LENGTH, w(AWAY[0], 0, AWAY[1] - 0.4), -178.0, "linear")
     me.hold("Grimoire", "Right Arm", *HELD, t0=6.6, t1=THROW, scale=S, open=[(0.0, 0.0)])
-    me.hold("BurntScrap", "Right Arm", *show_hold(), t0=CATCH, t1=16.3, scale=0.8)
+    me.hold("BurntScrap", "Right Arm", *show_hold(), t0=I, t1=16.3, scale=0.8)
     things(shot)
 
     dolly = framing.dolly
