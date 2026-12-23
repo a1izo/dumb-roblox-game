@@ -50,6 +50,7 @@
 - [Animation bar](animation-bar.md) — 2026-11-09 the measurable "made by a human" bar (snap+hold impacts, uneven spacing, asymmetry, moving holds, overlap, no steady shakes); ClipPlayer now cubic, small life belongs to Anim/Life
 - [Mobile and performance](mobile-and-perf-2026-11.md) - Device module + DGForceDevice phone tests; boil/pencil sliced, emit share, phone layout fixes (2026-11-11)
 - [Imports by Open Cloud](imports-by-open-cloud.md) - no-screen imports + script sync through the Studio MCP: upload, insert, line up, share with the universe; --split for >20 MB
+- [A new import draws white](import-surfaces-white.md) - give it the old import's surfaces before deleting the old one; packed is not the same as drawn
 - [Workflow](workflow.md) - the delivery chain from a big message to the saved place, and the traps hit (2026-11-12)
 - [Graphics references 2026-11](graphics-references-2026-11.md) - the owner's two interior photo references (docs/handoff/refs) and the part-two plan: baked shading, one finished room per map, motion, detail, low quality, the Tokyo crowd's logic
 - [Shadow lamps need ceiling clearance](shadow-lamps-ceiling-clearance.md) - a shadowed spot is dark within ~1 stud of the ceiling and 3x dimmer; lightbook.pool(shadows=), SHADOW_GAIN, keys (2026-11-13)
