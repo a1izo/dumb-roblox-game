@@ -76,3 +76,8 @@ Animations.blend and the Fx file.
   test with Bot5 and with the owner's own character as the victim; 632 specs pass. The room was drawn from thin wedges in plain colours, so its
   real surfaces have not been seen in the game.
 - 2026-12-23 (a1izo): the owner's yes to Disease. On main and in the place (v701). Accident next, to the same standard.
+- 2026-12-23, a1izo coordinator: **Accident, first piece, waits for the owner** (branch `claude/partner-plans` only). Shot `DeathAccident`, 10.3 s, a new
+  set `maps/venues/sets/laundry.py` (a coin laundry at night, Sets v24). A chocolate bar sticks in the snack machine; they rock it, give up, it drops
+  behind them, they run back for it and the machine comes down; one arm stands up with the bar. Seen in a play test with Bot5 as the victim (the room
+  drawn from thin wedges in plain colours); 632 specs pass. Still to see in the game: the round lamps on the face in the first two cuts, the last sound
+  picks, and the owner's own character as the victim (Studio was minimised).

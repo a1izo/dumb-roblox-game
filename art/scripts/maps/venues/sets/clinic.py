@@ -104,8 +104,8 @@ def build(s):
     poster(s, x0 + 0.5, 6.0, OZ - 7.2, -90, 2.4, 1.7, "BookBlue", "お静かに")
     poster(s, OX + 3.4, 6.2, z1 - 0.5, 0, 2.0, 2.8, "BookRed", "咳エチケット")
     kit.wall_clock(s, OX + 6.8, 7.3, z1 - 0.5, 0, 0.75)
-    s.prop("Plant", OX + 8.0, OZ + 0.2, 20, 1.1)
-    s.prop("UmbrellaStand", OX + 6.7, OZ + 0.3, 0)
+    s.prop("Plant", OX + 8.2, OZ - 0.3, 20, 0.9)
+    s.prop("UmbrellaStand", OX + 6.4, OZ + 0.3, 0)
     s.prop("WaterServer", OX - 1.2, OZ + Z0 + 1.4, 180)
     s.box("Wood", (OX + 5.4, 1.2, OZ - 4.2), (2.6, 0.12, 1.5))
     for dx in (-1.1, 1.1):

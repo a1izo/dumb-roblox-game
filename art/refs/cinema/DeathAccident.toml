@@ -1,0 +1,32 @@
+# The accident (shot DeathAccident). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "DeathAccident"
+name = "Accident"
+status = "first piece, waits for the owner's yes (plan 04)"
+
+[scene]
+sentence = "A chocolate bar gets stuck in the machine, and they shake the machine."
+action = "The button, the bar creeps out and hangs there; both hands rock the machine; they give up and walk; it drops behind them; back on their knees for it; the machine comes down."
+mood = "A coin laundry at night, cold machine light and a pink sign. A joke told with a straight face, then quiet."
+
+[source]
+url = "https://www.youtube.com/watch?v=PVyz04e2ltc"
+title = "Final Destination 2 (2003): Tim Carpenter"
+kind = "film, a clip"
+watched = "2026-12-23: 16 frames over 0.5-29 s, then 14.6-22.2 s closely, in the built-in browser"
+mirror = false
+
+[[beat]]
+src = "11.9-13.8"
+pose = "A small silly thing to do, done without looking up."
+[[beat]]
+src = "15.5-16"
+pose = "What is overhead gives way, seen before they know."
+[[beat]]
+src = "19.35"
+pose = "From above, straight down: the face looks up, the shoulders round it."
+[[beat]]
+src = "19.8-20.8"
+pose = "Cut wide and low: it comes down in under half a second, and lies there."
+
+[r6]
+notes = "The snack machine, the bar, the laundry and the arm at the end are ours. Real snack machines do kill people who rock them."

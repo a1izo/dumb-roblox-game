@@ -96,6 +96,13 @@ SoundPicks.sfx = {
 	ticketDing = { id = "9114302200", volume = 1.5 }, -- Elevator Bell Synth Chimes 4 (ProSoundEffects)
 	cough = { id = "9113948416", volume = 0.85 }, -- Cough Dry 3 (ProSoundEffects)
 	coughHard = { id = "9113948412", volume = 1, start = 0.1 }, -- Cough Dry 2 (ProSoundEffects)
+	machineButton = { id = "9117060548", volume = 0.6 }, -- Nasa Transmission Beep 4 (ProSoundEffects)
+	machineTurn = { id = "9113917214", volume = 0.8 }, -- Copy Machine 6 (ProSoundEffects)
+	machineShake = { id = "9116797013", volume = 5 }, -- Metal Rattle Thick Shake 1 (ProSoundEffects)
+	machineDrop = { id = "9113704038", volume = 0.9 }, -- Candy Machine Coin Drops Insert Vending 4 (ProSoundEffects)
+	machineCreak = { id = "9116604318", volume = 4 }, -- Metal Door Creak 3 (ProSoundEffects)
+	machineCrash = { id = "9120257204", volume = 1 }, -- Trash Can Knock Over Metal Garbage Can 1 (ProSoundEffects)
+	laundryDone = { id = "9113084010", volume = 0.9, start = 0.25 }, -- Alarm Beeps 4 (ProSoundEffects)
 } :: { [string]: Pick }
 
 -- The clip a slot plays, when it is the pick that plays and not the owner's own.

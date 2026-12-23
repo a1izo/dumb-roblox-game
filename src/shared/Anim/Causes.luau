@@ -31,6 +31,7 @@ end
 Causes.SHOT = {
 	["Heart attack"] = "DeathHeart",
 	Disease = "DeathDisease",
+	Accident = "DeathAccident",
 } :: { [string]: string }
 
 function Causes.shot(cause: string?): string?
