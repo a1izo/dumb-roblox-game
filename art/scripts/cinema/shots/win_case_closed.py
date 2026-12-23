@@ -508,7 +508,7 @@ def make():
     # them, coming down the string; the two of them at the end of it
     shot.light("point", w(4.2, 5.4, 6.2), color=bulb, brightness=0.45, range=12, shadows=False, show=(C, D))
     shot.light("spot", w(-7.4, 7.4, 1.0), w(-2.6, 3.8, -2.4), color=moon, brightness=0.8, range=14, angle=60, shadows=False, show=(G, LENGTH))
-    shot.light("point", w(-1.4, 4.7, -2.9), color=warm, brightness=0.35, range=7, shadows=False, show=(HH, I))
+    shot.light("point", w(-1.4, 4.7, -2.9), color=warm, brightness=0.35, range=8, shadows=False, show=(HH, LENGTH))
     # what the board throws back at a face
     shot.light("point", w(1.9, 5.2, -7.1), color=warm, brightness=0.45, range=7, shadows=False, show=(0.0, C))
     shot.event(PLUCK, "fx", name="shake", strength=0.12, dur=0.25)
