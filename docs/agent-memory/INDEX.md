@@ -209,3 +209,4 @@
 - [Held props draw late](held-props-draw-late.md): black pictures, a bare hand at a swap, lamps that seem to go out at a cut (2026-12-23)
 - [Screens in the world](screens-in-the-world.md): portraits blank, sideways pages, a grey grade that turns hair green, turning a player to stone (2026-12-23)
 - [New map materials and pivots](new-map-materials-and-pivots.md): looks set by hand after an import, spinning props re-centred, printed numbers as mesh, milk glass (2026-12-23)
+- [A body hidden on the server](a-body-hidden-on-the-server.md): why a lead was invisible in their own scene, pictures hung into the wall, busy wallpaper, chrome as plastic (2026-12-23)
