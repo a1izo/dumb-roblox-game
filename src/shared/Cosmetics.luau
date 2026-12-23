@@ -432,7 +432,7 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 1500,
 		style = "ironMan",
-		scene = 15.85, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
+		scene = 15.8, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
 		color = Color3.fromRGB(255, 200, 110),
 	},
 	{

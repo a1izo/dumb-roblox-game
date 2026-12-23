@@ -4,8 +4,11 @@
 -- battlefield of the scene deaths' sets (maps/venues/scenes/ironman.py). The stones, the light they throw, the army and the
 -- ash it turns to, the burnt arm, the light in the chest and the sounds are here. Reference: art/refs/cinema/DeathSnap.toml.
 
+local ContentProvider = game:GetService("ContentProvider")
+
 local Cast = require(script.Parent.Cast)
 local Cinema = require(script.Parent.Parent.Cinema)
+local ModelLibrary = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("ModelLibrary"))
 local Motion = require(script.Parent.Parent.Parent.UI.Core.Motion)
 local Sfx = require(script.Parent.Parent.Parent.Audio.Sfx)
 local ShotPlayer = require(script.Parent.Parent.ShotPlayer)
@@ -16,7 +19,7 @@ local SHOT = "DeathSnap"
 -- (as in death_snap.py: where the set stands in its import, and the moments)
 local CELL = Vector3.new(4000, 0, 0)
 local SNAP1, GLOW, LIT, SNAP2 = 3.12, 5.1, 6.15, 9.62
-local AFTER, KNEE, SIT, DARK, NAMED = 9.9, 12.55, 13.9, 15.65, 15.85
+local AFTER, KNEE, SIT, DARK, NAMED = 9.9, 11.95, 13.9, 15.6, 15.8
 local EACH = 0.24 -- between two stones
 local LORD_GOES = 12.95
 
@@ -106,6 +109,20 @@ local function toAsh(ctx, model: Model, seconds: number, flakes: number)
 end
 
 local function build(ctx)
+	-- (the gloves' pictures are asked for while the book is still being written in, or the first of them comes up bare)
+	task.spawn(function()
+		local gloves = {}
+		for _, key in ipairs({ "WarGlove", "WarGloveDone", "SnapGlove", "SnapGloveDone", "SnapGloveBurnt" }) do
+			local glove = ModelLibrary.get(key)
+			if glove then
+				table.insert(gloves, glove)
+			end
+		end
+		pcall(ContentProvider.PreloadAsync, ContentProvider, gloves)
+		for _, glove in ipairs(gloves) do
+			glove:Destroy()
+		end
+	end)
 	if ctx:set() == nil then
 		-- (the import that holds the battlefield is missing: bare ground and a wall)
 		ctx:part({
@@ -333,7 +350,7 @@ local function build(ctx)
 			gem.part.Color = STONES[i]
 			gem.part.Material = Enum.Material.Neon
 			gem.light.Brightness = 7
-			ctx:tween(gem.light, 0.5, { Brightness = 1.4 })
+			ctx:tween(gem.light, 0.5, { Brightness = 0.7 })
 			Vfx.Emit.burst(gem.part.Position, {
 				tex = "VfxFlare",
 				color = STONES[i],
@@ -406,7 +423,7 @@ local function build(ctx)
 		local all = math.clamp((t - LIT - 6 * EACH) / 1.5, 0, 1)
 		for _, gem in ipairs(stones) do
 			if all > 0 and gem.light then
-				gem.light.Brightness = 1.4 + 1.8 * all + 0.6 * math.sin(t * 23)
+				gem.light.Brightness = 0.7 + 0.5 * all + 0.3 * math.sin(t * 23)
 			end
 		end
 	end)
@@ -520,7 +537,7 @@ local function build(ctx)
 			lit = 1,
 			rate = 42,
 		})
-		snow:FastForward(110)
+		snow:Emit(60)
 		Sfx.play("bodyFall", { volume = 0.5, pitch = 1.1 })
 	end)
 	sound(14.5, "gaspScared", { volume = 0.35, pitch = 0.75 })
@@ -560,6 +577,12 @@ local function build(ctx)
 		if ctx.closing then
 			table.insert(ctx.cleanups, ctx.closing())
 		end
+	end)
+	-- (the picture goes before the name does: the room's own light is never seen coming back)
+	ctx:at(ctx.length - 0.55, function()
+		local black = ctx:layer(1)
+		black.BackgroundColor3 = Color3.new()
+		ctx:tween(black, 0.45, { BackgroundTransparency = 0 })
 	end)
 end
 
