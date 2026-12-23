@@ -20,7 +20,7 @@ local SHOT = "DeathSelection"
 -- (as in death_selection.py: where the set stands in its import, the grave, and the moments)
 local CELL = Vector3.new(5000, 0, 0)
 local GRAVE = Vector3.new(-2.5, -0.9, 11.8)
-local PLATE = Vector3.new(-2.5, 1.78, 9.255)
+local PLATE = Vector3.new(-2.5, 1.78, 9.2)
 local CHART, SIGH, STARS, PING, BACK, MATCH = 2.9, 5.7, 7.6, 9.75, 10.6, 11.3
 local TRIP, THERE, STONE, DARK, GRAVE_AT = 13.72, 13.86, 14.25, 15.0, 15.25
 local NAMED, OUT = 16.9, 17.9
@@ -31,7 +31,7 @@ local PALE = Color3.fromRGB(232, 236, 246)
 local DIM = Color3.fromRGB(128, 136, 156)
 local RED = Color3.fromRGB(226, 48, 62)
 local SCREEN_LIGHT = Color3.fromRGB(196, 214, 255)
-local ROCK = Color3.fromRGB(172, 171, 166)
+local ROCK = Color3.fromRGB(150, 149, 144)
 -- The falling stars: when, and where from and to, across the frame and up it (studs, 34 up the lens).
 local FALLS = {
 	{ 7.95, Vector2.new(-13, 13), Vector2.new(4, -6) },
@@ -246,6 +246,15 @@ local function toStone(ctx, model: Model, phone: Instance?)
 						ctx:tween(child, 0.24, { Transparency = 0 })
 					end
 				end
+				-- (stone through and through: nothing of the old colour at its edges)
+				task.delay(0.26, function()
+					item.Transparency = 1
+					for _, child in ipairs(item:GetChildren()) do
+						if child:IsA("Decal") then
+							child.Transparency = 1
+						end
+					end
+				end)
 			end)
 		end
 	end
@@ -339,12 +348,12 @@ local function build(ctx)
 		if not arm then
 			return
 		end
-		-- (the model's +Y is its glass and +Z its top)
+		-- (the model's +Y is its glass and +Z its top; a picture on a Top face stands along the part's x)
 		local glass =
-			ctx:part({ size = Vector3.new(0.46, 0.012, 0.92) * k, color = APP, cast = false, name = "Glass" }) :: Part
+			ctx:part({ size = Vector3.new(0.92, 0.012, 0.46) * k, color = APP, cast = false, name = "Glass" }) :: Part
 		glass.Anchored = false
 		glass.Massless = true
-		glass.CFrame = model:GetPivot() * CFrame.new(0, 0.052 * k, 0) * CFrame.Angles(0, math.pi, 0)
+		glass.CFrame = model:GetPivot() * CFrame.new(0, 0.052 * k, 0) * CFrame.Angles(0, math.pi / 2, 0)
 		local weld = Instance.new("WeldConstraint")
 		weld.Part0 = arm
 		weld.Part1 = glass
@@ -419,6 +428,29 @@ local function build(ctx)
 		end)
 	end
 
+	-- Mist, low between the stones.
+	local mist = Vfx.Emit.make(
+		ctx:part({ size = Vector3.new(46, 0.6, 34), at = Vector3.new(-2, 0.7, 12), alpha = 1, cast = false }),
+		{
+			tex = "VfxSmoke",
+			grid = 8,
+			startRandom = true,
+			color = Color3.fromRGB(150, 164, 190),
+			size = { { 0, 5 }, { 1, 9 } },
+			alpha = { { 0, 1 }, { 0.3, 0.86 }, { 0.7, 0.86 }, { 1, 1 } },
+			life = { 7, 10 },
+			speed = { 0.05, 0.2 },
+			spread = 180,
+			accel = Vector3.new(0.12, 0, 0),
+			rot = { 0, 360 },
+			spin = { -5, 5 },
+			light = 0,
+			lit = 0.55,
+			rate = 9,
+		}
+	)
+	mist:Emit(60)
+
 	-- The sky: stars fall, and every one of them passes.
 	ctx:at(STARS, function()
 		if Motion.isReduced() then
@@ -436,7 +468,7 @@ local function build(ctx)
 				local a, b = Instance.new("Attachment"), Instance.new("Attachment")
 				a.Parent, b.Parent = holder, holder
 				local streak =
-					Vfx.Beams.make(a, b, { color = Color3.fromRGB(226, 236, 255), width = 0.3, bright = 4 }, holder)
+					Vfx.Beams.make(a, b, { color = Color3.fromRGB(226, 236, 255), width = 0.9, bright = 9 }, holder)
 				streak.FaceCamera = true
 				streak.LightInfluence = 0
 				streak.Transparency = NumberSequence.new({
@@ -450,7 +482,7 @@ local function build(ctx)
 					local lead = 1 - (1 - u) ^ 1.6
 					a.WorldPosition = from:Lerp(to, lead)
 					b.WorldPosition = from:Lerp(to, math.max(0, lead - 0.4 * math.sin(math.pi * u)))
-					streak.Width0 = 0.3 * math.sin(math.pi * u)
+					streak.Width0 = 0.9 * math.sin(math.pi * u)
 					streak.Width1 = 0
 				end)
 				ctx:atNow(t0 + 0.8, function()

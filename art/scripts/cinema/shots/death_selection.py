@@ -177,15 +177,15 @@ def make():
     dolly(shot, C, D, mine(-3.0, 3.6, -3.9), mine(-2.6, 3.3, -3.4), mine(0.1, 4.45, 0), mine(0, 4.85, 0), fov0=42, fov1=40, shake=0.5, seed=3)
     # D: behind them, the angel over their shoulder; up; and back down
     eye, eye2, eye3 = mine(3.0, 3.0, 5.8), mine(2.8, 2.6, 5.4), mine(4.3, 4.7, 3.9)
-    dolly(shot, D, 8.45, eye, eye2, w(-2.7, 5.4, 11.0), w(-2.0, 44.0, 18.0), fov0=58, fov1=62, shake=0.5, seed=4)
-    dolly(shot, 8.45, 9.95, eye2, eye2, w(-2.0, 44.0, 18.0), w(-1.0, 45.0, 18.0), fov0=62, fov1=62, shake=0.5, seed=4, cut=False)
-    dolly(shot, 9.95, 10.65, eye2, eye3, w(-1.0, 45.0, 18.0), w(-2.9, 4.4, 10.6), fov0=62, fov1=54, shake=0.5, seed=4, cut=False)
+    dolly(shot, D, 8.45, eye, eye2, w(-2.7, 5.4, 11.0), w(-22.0, 40.0, 14.0), fov0=58, fov1=62, shake=0.5, seed=4)
+    dolly(shot, 8.45, 9.95, eye2, eye2, w(-22.0, 40.0, 14.0), w(-21.0, 41.0, 14.0), fov0=62, fov1=62, shake=0.5, seed=4, cut=False)
+    dolly(shot, 9.95, 10.65, eye2, eye3, w(-21.0, 41.0, 14.0), w(-2.9, 4.4, 10.6), fov0=62, fov1=54, shake=0.5, seed=4, cut=False)
     dolly(shot, 10.65, E, eye3, mine(4.1, 4.8, 3.4), w(-2.9, 4.4, 10.6), w(-2.9, 4.4, 10.6), fov0=54, fov1=52, shake=0.5, seed=4, cut=False)
     # E
     p0, p1 = phone + lens * 2.5, phone + lens * 2.2
     dolly(shot, E, F, mine(*p0), mine(*p1), mine(*phone), mine(*phone), fov0=42, fov1=40, shake=0.35, seed=5)
     # F: the face, and room behind it
-    dolly(shot, F, G - 0.0, mine(-3.7, 4.7, -5.2), mine(-3.2, 4.8, -4.6), mine(0, 4.75, 0.2), mine(0, 5.05, 0.4), fov0=48, fov1=46, shake=0.4, seed=6)
+    dolly(shot, F, G - 0.0, mine(-3.7, 4.7, -5.2), mine(-3.2, 4.8, -4.6), mine(0, 5.2, 0.3), mine(0, 5.75, 0.6), fov0=52, fov1=54, shake=0.4, seed=6)
     # G
     # (the name first; then who it is for)
     plate, both = w(M[0], 1.78, M[1] - 2.5), w(M[0], 6.1, M[1] - 0.4)
@@ -196,23 +196,23 @@ def make():
     shot.subjects.append((E, F, None, True))
 
     shot.grade = (0.08, 0.0, 0.0, (232, 238, 255))
-    moon, sky, warm = (176, 196, 236), (120, 140, 190), (255, 178, 112)
+    moon, sky, warm = (176, 196, 236), (120, 140, 190), (255, 150, 74)
     head = framing.part(shot, "victim", 7.2, "Head")
     head = (head[0] - OX, head[1], head[2] - OZ)
     # the moon stands behind the grave, to the left: an edge on her wings and on their shoulders
-    shot.light("spot", w(-13.0, 17.0, 20.0), w(-2.5, 6.0, 12.0), color=moon, brightness=9.0, range=36, angle=60, show=(0.0, LENGTH))
-    shot.light("spot", w(8.0, 9.0, 3.0), w(-2.5, 6.0, 12.4), color=sky, brightness=5.0, range=24, angle=60, shadows=False, show=(0.0, E))
-    shot.light("spot", w(-9.0, 10.0, 8.0), w(-2.5, 3.6, 3.6), color=moon, brightness=6.0, range=20, angle=45, show=(0.0, DARK))
-    shot.light("spot", w(4.6, 6.0, 0.4), w(-2.5, 3.6, 3.6), color=sky, brightness=5.0, range=14, angle=60, shadows=False, show=(0.0, DARK))
+    shot.light("spot", w(-13.0, 17.0, 20.0), w(-2.5, 6.0, 12.0), color=moon, brightness=4.0, range=36, angle=60, show=(0.0, LENGTH))
+    shot.light("spot", w(8.0, 9.0, 3.0), w(-2.5, 6.0, 12.4), color=sky, brightness=1.3, range=24, angle=60, shadows=False, show=(0.0, E))
+    shot.light("spot", w(-9.0, 10.0, 8.0), w(-2.5, 3.6, 3.6), color=moon, brightness=2.6, range=20, angle=45, show=(0.0, DARK))
+    shot.light("spot", w(4.6, 6.0, 0.4), w(-2.5, 3.6, 3.6), color=sky, brightness=1.6, range=14, angle=60, shadows=False, show=(0.0, DARK))
     # the candles' light on the front of the grave
-    shot.light("point", w(M[0] - 2.4, 2.4, M[1] - 3.4), color=warm, brightness=2.6, range=9, shadows=False, show=(0.0, 11.0), flicker=0.25)
-    shot.light("point", w(M[0] + 2.6, 2.4, M[1] - 3.2), color=warm, brightness=2.6, range=9, shadows=False, show=(0.0, 10.9), flicker=0.25)
+    shot.light("point", w(M[0] - 2.4, 2.4, M[1] - 3.4), color=warm, brightness=3.2, range=9, shadows=False, show=(0.0, 11.0), flicker=0.25)
+    shot.light("point", w(M[0] + 2.6, 2.4, M[1] - 3.2), color=warm, brightness=3.2, range=9, shadows=False, show=(0.0, 10.9), flicker=0.25)
     # C, F: a face to read
-    shot.light("spot", mine(-3.4, 6.2, -3.8), w(*head), color=moon, brightness=6.0, range=11, angle=60, shadows=False, show=(C, D))
-    shot.light("spot", mine(3.4, 6.4, -3.4), mine(0, 5.6, 1.2), color=moon, brightness=5.0, range=12, angle=80, shadows=False, show=(THERE, DARK))
+    shot.light("spot", mine(-3.4, 6.2, -3.8), w(*head), color=moon, brightness=1.8, range=11, angle=60, shadows=False, show=(C, D))
+    shot.light("spot", mine(3.4, 6.4, -3.4), mine(0, 5.6, 1.2), color=moon, brightness=1.4, range=14, angle=80, shadows=False, show=(THERE, DARK))
     # G: the moon full on the two of them
-    shot.light("spot", w(M[0] + 7.0, 12.0, M[1] - 9.0), w(M[0], 6.0, M[1]), color=moon, brightness=9.0, range=26, angle=50, show=(G, LENGTH))
-    shot.light("spot", w(M[0] - 7.0, 5.0, M[1] - 7.0), w(M[0], 4.6, M[1]), color=sky, brightness=4.0, range=20, angle=60, shadows=False, show=(G, LENGTH))
+    shot.light("spot", w(M[0] + 7.0, 12.0, M[1] - 9.0), w(M[0], 6.0, M[1]), color=moon, brightness=3.2, range=28, angle=50, show=(G, LENGTH))
+    shot.light("spot", w(M[0] - 7.0, 5.0, M[1] - 7.0), w(M[0], 4.6, M[1]), color=sky, brightness=1.0, range=20, angle=60, shadows=False, show=(G, LENGTH))
 
     shot.event(DARK, "fx", name="black", dur=G - DARK)
     shot.event(NAMED, "card", key="death", dur=2.1)
