@@ -132,7 +132,7 @@ SoundPicks.sfx = {
 	ashFall = { id = "9118769842", volume = 5 }, -- Sand Pour Falling On Cement Shaking Bag 5 (ProSoundEffects)
 	ashRush = { id = "9114157694", volume = 0.8 }, -- Doppler Whooshes Crackly Airy Bursts 1 (ProSoundEffects)
 	coreDown = { id = "9117870559", volume = 0.7 }, -- Power Down 1 (ProSoundEffects)
-	fingerSnap = { id = "9114427347", volume = 2.2 }, -- Finger Snap 12 (ProSoundEffects)
+	fingerSnap = { id = "9114427347", volume = 1.5 }, -- Finger Snap 12 (ProSoundEffects)
 	snapWave = { id = "9119661511", volume = 0.9 }, -- Sub Boom Slapback Element 1 (ProSoundEffects)
 	stoneHum = { id = "9125548386", volume = 0.45 }, -- Energy Pass Bys Slow Buzzing Synth Drone Hum (ProSoundEffects)
 	stoneIn = { id = "9125973984", volume = 0.8 }, -- Spaceship Blast High Pitch Energy Charge Up (ProSoundEffects)
