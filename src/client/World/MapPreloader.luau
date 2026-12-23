@@ -20,6 +20,7 @@ local MapPreloader = {}
 
 local ReadyRemote = Net.event("MapReady")
 local BATCH = 80 -- content ids per PreloadAsync call (each call reports progress when it returns)
+local BATCH_TIMEOUT = 12 -- seconds at most that one batch of downloads is waited for
 local PIECES_TIMEOUT = 20 -- the longest to wait for the map's pieces to arrive
 local MAP_NAME = "LGameMap"
 local LOBBY_NAME = "LGameLobby"
@@ -112,9 +113,18 @@ local function preload(list: { Entry }, onProgress: ((number) -> ())?)
 		for _, entry in ipairs(batch) do
 			table.insert(contents, entry.content)
 		end
-		pcall(function()
-			ContentProvider:PreloadAsync(contents)
+		-- (never waited for longer than BATCH_TIMEOUT: a download that hung held the loading screen up for good,
+		-- 2026-12-23; it goes on by itself meanwhile)
+		local fetched, since = false, os.clock()
+		task.spawn(function()
+			pcall(function()
+				ContentProvider:PreloadAsync(contents)
+			end)
+			fetched = true
 		end)
+		while not fetched and os.clock() - since < BATCH_TIMEOUT do
+			task.wait()
+		end
 		for _, entry in ipairs(batch) do
 			loaded[entry.id] = true
 		end
