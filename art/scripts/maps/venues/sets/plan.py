@@ -8,7 +8,7 @@ LOCKER = (360.0, 0.0)  # the Bureau's locker room: x -11..11, z -7..7, 11 high
 FLAT = (360.0, 60.0)  # the Muerto's flat: x -9..9, z -7..7, 10 high; the wide window in the north wall
 WAREHOUSE = (520.0, 0.0)  # the warehouse: x -36..36, z -26..26, 26 high
 # The win cutscenes' rooms (src/shared/Cinema/WinCuts.luau: each cut's room.at, the star's mark, facing -z):
-WRITER = (0.0, 70.0)  # the Coven's Sealed one (finalPage): x -8.5..8.5, z -6.5..8.2, 13 high; the window north
+WRITER = (0.0, 70.0)  # The Final Page (WinFinalPage): x -8.5..8.5, z -9.8..8.2 and its passage to 19, 12 high; the window north, the door south
 OFFICE = (120.0, 70.0)  # the Bureau's Sealed one (caseClosed): x -8.5..8.5, z -8.4..8, 12 high; the board north
 HALL = (720.0, 0.0)  # the Bureau's Godhood one (checkmate): x -40..40, z -58..36, 48 high; the board in its middle
 ROOFTOP = (900.0, 0.0)  # the Coven's Godhood one (newWorld): the roof x -20..20, z -7.25..17; the street 70 below

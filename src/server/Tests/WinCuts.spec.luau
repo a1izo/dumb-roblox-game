@@ -1,5 +1,5 @@
 -- The paid win cutscenes (Shared/Cinema/WinCuts, shop overhaul 2026-10-21): each one's clip exists and is as long as the
--- cutscene, its shots and beats run in order inside it, every event is one WinCinema knows and names something on
+-- cutscene (one rebuilt as a scene: its shot is), its shots and beats run in order inside it, every event is one WinCinema knows and names something on
 -- the set, every sound is a slot; and the shop sells the free one and two or three paid per side, each pointing at its own,
 -- each paid one told for the other side too (its `cross`).
 
@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Index = require(Shared:WaitForChild("Anim"):WaitForChild("Clips"):WaitForChild("Index")) :: any
 local Assets = require(Shared:WaitForChild("Assets"))
 local Cosmetics = require(Shared:WaitForChild("Cosmetics"))
+local Shots = Shared:WaitForChild("Cinema"):WaitForChild("Shots")
 local WinCuts = require(Shared:WaitForChild("Cinema"):WaitForChild("WinCuts")) :: any
 
 -- (Presentation/WinCinema's ACTS: the client's, so named here)
@@ -97,12 +98,19 @@ return function(t)
 			for name, cut in pairs(WinCuts) do
 				local entry = Index[cut.clip]
 				expect(entry ~= nil).to.equal(true)
+				expect(cut.side == "coven" or cut.side == "bureau").to.equal(true)
+				if cut.scene then
+					-- (rebuilt as a scene: a shot of its own, as long as the server allows for)
+					local module = Shots:FindFirstChild(cut.shot)
+					expect(module ~= nil).to.equal(true)
+					expect(math.abs((require(module) :: any).length - cut.length) < 0.01).to.equal(true)
+					continue
+				end
 				expect(math.abs((entry and entry.length or 0) - cut.length) < 0.01).to.equal(true)
 				for _, extra in ipairs(cut.extras or {}) do
 					local other = Index[extra.clip]
 					expect(other ~= nil and math.abs(other.length - cut.length) < 0.01).to.equal(true)
 				end
-				expect(cut.side == "coven" or cut.side == "bureau").to.equal(true)
 				local last = -1
 				for _, shot in ipairs(cut.shots) do
 					expect(shot.at >= last and shot.at < cut.length).to.equal(true)

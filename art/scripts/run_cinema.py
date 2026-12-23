@@ -504,7 +504,7 @@ def add_props(shot, library):
                 return Matrix.Identity(4)
 
             if isinstance(p.open, tuple):  # (opened or shut over the shot: keyed as the game poses it)
-                fps = bpy.context.scene.render.fps
+                fps = FPS  # (the scene's own rate is not set yet here: 24, and the book shut at 2/5 of its time)
                 t0, t1 = p.open[0][0] - 0.1, p.open[-1][0] + 0.1
                 for f in range(int(t0 * fps), int(t1 * fps) + 2):
                     piece.matrix_basis = swung(open_at(p.open, f / fps))

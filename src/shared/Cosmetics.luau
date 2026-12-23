@@ -1197,7 +1197,7 @@ Cosmetics.ITEMS = {
 		cross = "finalPageBureau",
 		clip = "winFinalPage",
 		card = 3.5, -- (the shop card's moment)
-		blurb = "The Manual snaps shut and the candles go out.",
+		blurb = "The door is coming down. There is one line left.",
 		added = "2026-10-21",
 	},
 	{

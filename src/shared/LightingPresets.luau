@@ -814,6 +814,25 @@ LightingPresets.scenes = {
 		tint = rgb(255, 248, 238),
 		bloom = 0.5,
 	}),
+	-- The Final Page's study: candles, green walls and books, a stormy night in the window (2026-12-23).
+	winFinalPage = scene({
+		clockTime = 0,
+		brightness = 0.2,
+		ambient = rgb(44, 40, 42),
+		outdoorAmbient = rgb(26, 30, 44),
+		envDiffuse = 0.25,
+		envSpecular = 0.35,
+		density = 0.04,
+		haze = 0,
+		atmosphereColor = rgb(30, 34, 48),
+		decay = rgb(18, 20, 30),
+		saturation = 0.04,
+		contrast = 0.12,
+		tint = rgb(255, 249, 240),
+		bloom = 0.35,
+		bloomThreshold = 1.8,
+		sky = "SceneStorm",
+	}),
 	-- Death's Manual alone in the dark (Presentation/BookStage, set while its shot plays): the page and the ink lit, the
 	-- floor and the lid (near-black parts) staying black. The set stands far above the world, which Venues.at counts as the
 	-- lobby, so without this look the shot was lit by whatever look the camera had just left (the meeting's: ambient 0.03,

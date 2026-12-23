@@ -56,6 +56,8 @@ local NAMES = {
 	"chip",
 	"clock",
 	"dark",
+	-- (the shop wins rebuilt as scenes, from 2026-12-23: WinCuts names them, the star is the "victim")
+	"winFinalPage",
 }
 local MODULES = {
 	requiem = "Requiem",
@@ -73,6 +75,7 @@ local MODULES = {
 	chip = "Chip",
 	clock = "Clock",
 	dark = "Dark",
+	winFinalPage = "WinFinalPage",
 }
 local loaded: { [string]: any } = {}
 
@@ -533,6 +536,7 @@ export type Options = {
 	at: number?, -- the server time its first frame stands at (now when nil)
 	wait: boolean?,
 	glideBack: boolean?,
+	lit: boolean?, -- its place is lit already (it comes up out of a black that had the engine light it)
 	closing: (() -> () -> ())?, -- puts the name and the cause up (a scene that `closes`); returns what takes them down
 	onEnd: (() -> ())?,
 }
@@ -624,7 +628,7 @@ function SceneDeaths.play(name: string, options: Options?): () -> ()
 	Cinema.letterbox(true)
 	-- (from black: the engine lights a place the camera has just jumped to over its first few frames, so a scene played
 	-- from its start opens on black for a beat and fades up, never on a half-lit frame)
-	if workspace:GetServerTimeNow() - zero < 0.2 then
+	if workspace:GetServerTimeNow() - zero < 0.2 and not opts.lit then
 		local veil = Instance.new("Frame")
 		veil.Name = "FromBlack"
 		veil.BackgroundColor3 = Color3.new(0, 0, 0)

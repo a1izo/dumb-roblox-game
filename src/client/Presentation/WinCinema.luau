@@ -32,12 +32,14 @@ local Life = require(script.Parent.Parent.Anim.Life)
 local PoseController = require(script.Parent.Parent.Anim.PoseController)
 local Sfx = require(script.Parent.Parent.Audio.Sfx)
 local ClientState = require(script.Parent.Parent.ClientState)
+local LightingController = require(script.Parent.Parent.World.LightingController)
 local EmoteController = require(script.Parent.Parent.Controllers.EmoteController)
 local BookStage = require(script.Parent.BookStage)
 local CameraDirector = require(script.Parent.CameraDirector)
 local Cinema = require(script.Parent.Cinema)
 local CustomDeaths = require(script.Parent.CustomDeaths)
 local DeathVfx = require(script.Parent.DeathVfx)
+local ShotPlayer = require(script.Parent.ShotPlayer)
 local Stage = require(script.Parent.Stage)
 local FxKit = require(script.Parent.FxKit)
 local Vfx = require(script.Parent.Vfx)
@@ -2134,6 +2136,25 @@ local function perform(name: string, options: Options?): () -> ()
 	if not cut then
 		return function() end
 	end
+	if cut.scene then
+		-- (a rebuilt win: a scene like the shop deaths', its star in the victim's place)
+		WinCinema.current = name
+		return SceneDeaths.play(cut.scene, {
+			victim = opts.userId,
+			at = opts.at,
+			wait = opts.wait,
+			glideBack = opts.glideBack,
+			lit = (opts :: any).lit,
+			onEnd = function()
+				if WinCinema.current == name then
+					WinCinema.current = nil
+				end
+				if opts.onEnd then
+					opts.onEnd()
+				end
+			end,
+		})
+	end
 	local length = cut.length or 8
 	local zero = opts.at or workspace:GetServerTimeNow()
 	local camera = workspace.CurrentCamera
@@ -2390,7 +2411,17 @@ function WinCinema.play(name: string, options: Options?): () -> ()
 	local cut = WinCinema.get(name)
 	local opts: Options = options or {}
 	local camera = workspace.CurrentCamera
-	local set = if cut then (roomMark(cut) or WinCinema.ORIGIN).Position else nil
+	local set: Vector3? = nil
+	if cut and cut.scene then
+		local shot, room = SceneDeaths.shot(cut.scene)
+		set = if shot and room then ShotPlayer.opening(shot) else SceneDeaths.ORIGIN.Position
+		if shot then
+			ShotPlayer.warm(shot, Config.SCENE_LEAD + 0.6)
+		end
+		LightingController.warmSky(cut.scene)
+	elseif cut then
+		set = (roomMark(cut) or WinCinema.ORIGIN).Position
+	end
 	if not cut or not set or not camera or (camera.CFrame.Position - set).Magnitude < FAR then
 		return perform(name, options)
 	end
@@ -2406,6 +2437,7 @@ function WinCinema.play(name: string, options: Options?): () -> ()
 	local late = table.clone(opts) :: any
 	late.at = zero
 	late.wait = false
+	late.lit = true
 	late.onEnd = function()
 		over = true
 		if opts.onEnd then
