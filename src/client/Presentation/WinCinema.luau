@@ -2416,7 +2416,7 @@ function WinCinema.play(name: string, options: Options?): () -> ()
 		local shot, room = SceneDeaths.shot(cut.scene)
 		set = if shot and room then ShotPlayer.opening(shot) else SceneDeaths.ORIGIN.Position
 		if shot then
-			ShotPlayer.warm(shot, Config.SCENE_LEAD + 0.6)
+			ShotPlayer.warm(shot, Config.SCENE_LEAD - 0.02, true)
 		end
 		LightingController.warmSky(cut.scene)
 	elseif cut then

@@ -243,7 +243,10 @@ end
 
 -- Has the pictures of a shot's props ready before it starts: a picture nothing has shown yet draws black for its first
 -- seconds, however early it was downloaded. A speck of each prop is kept in the view, under the lower bar.
-function ShotPlayer.warm(name: string, seconds: number)
+-- `covered`: the screen is black meanwhile, so they stand there at a size that brings their full pictures in (specks brought
+-- only the smallest ones: a win's door and desk were black for its first 0.8 s, 2026-12-23).
+function ShotPlayer.warm(name: string, seconds: number, covered: boolean?)
+	local wide = if covered then 3 else 0.08
 	local shot = ShotPlayer.get(name)
 	if not shot then
 		return
@@ -272,7 +275,7 @@ function ShotPlayer.warm(name: string, seconds: number)
 				end
 			end
 			local size = model:GetExtentsSize()
-			model:ScaleTo(model:GetScale() * 0.08 / math.max(size.X, size.Y, size.Z, 0.1))
+			model:ScaleTo(model:GetScale() * wide / math.max(size.X, size.Y, size.Z, 0.1))
 			model.Parent = folder
 			table.insert(specks, model)
 		end
@@ -291,8 +294,8 @@ function ShotPlayer.warm(name: string, seconds: number)
 		end
 		local half = math.tan(math.rad(camera.FieldOfView) / 2) * 8
 		for index, model in ipairs(specks) do
-			local across = (index - (#specks + 1) / 2) * 0.12
-			model:PivotTo(camera.CFrame * CFrame.new(across, -half * 0.95, -8))
+			local across = (index - (#specks + 1) / 2) * (if covered then 1.2 else 0.12)
+			model:PivotTo(camera.CFrame * CFrame.new(across, if covered then -1 else -half * 0.95, -8))
 		end
 	end)
 end

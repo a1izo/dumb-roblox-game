@@ -5,6 +5,7 @@
 -- the sounds are here. The "victim" of the scene is its star: the winner.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextService = game:GetService("TextService")
 
 local Sfx = require(script.Parent.Parent.Parent.Audio.Sfx)
 local Motion = require(script.Parent.Parent.Parent.UI.Core.Motion)
@@ -124,16 +125,23 @@ local function build(ctx)
 		end
 		local clip, label = line(#NAMES, LINE, math.floor(pitch * 0.95))
 		-- (as wide as the pen runs)
-		local bounds = label.TextBounds.X
-		if bounds > 10 then
-			label.TextSize =
-				math.clamp(math.floor(label.TextSize * WIDE * PIXELS / bounds), 10, math.floor(pitch * 1.25))
+		local size = math.floor(pitch * 0.95)
+		local function wide(at: number): number
+			local ask = Instance.new("GetTextBoundsParams")
+			ask.Text = LINE
+			ask.Font = label.FontFace
+			ask.Size = at
+			ask.Width = 4000
+			local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, ask)
+			return if ok then bounds.X else at * 7.6
 		end
-		reach = math.max(label.TextBounds.X, 60) + 4
+		size = math.clamp(math.floor(size * WIDE * PIXELS / wide(size)), 10, math.floor(pitch * 1.3))
+		label.TextSize = size
+		reach = wide(size) + 4
 		clip.Size = UDim2.fromOffset(0, pitch * 1.8)
 		last = clip
 		local full, dotLabel = line(#NAMES, ".", label.TextSize)
-		full.Position += UDim2.fromOffset(reach - 2, 0)
+		full.Position += UDim2.fromOffset(reach - 3, 0)
 		dotLabel.Visible = false
 		stop = dotLabel
 	end
@@ -152,7 +160,7 @@ local function build(ctx)
 				if name == "HallTorch" then
 					table.insert(dropped, model)
 				elseif name == ManualBook.KEY and model:IsA("Model") then
-					page(model)
+					task.spawn(page, model)
 				end
 			end,
 			stop = function()
@@ -200,7 +208,7 @@ local function build(ctx)
 	for k, at in ipairs(CANDLES) do
 		local wick = Vfx.Emit.point(CFrame.new(ROOM + at))
 		wick.Parent = ctx.stage.folder
-		flames[k] = Vfx.Recipes.flame(wick, { kind = "candle", scale = 0.5, light = false })
+		flames[k] = Vfx.Recipes.flame(wick, { kind = "candle", scale = 0.36, light = false })
 	end
 	table.insert(ctx.cleanups, function()
 		for _, flame in ipairs(flames) do

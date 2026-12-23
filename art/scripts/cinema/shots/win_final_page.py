@@ -332,24 +332,24 @@ def make():
     # H: the face and one candle
     dolly(shot, H, LENGTH, w(-2.5, 4.35, -5.5), w(-2.15, 4.3, -4.8), w(-1.0, 4.2, 0.0), w(-1.05, 4.2, 0.0), fov0=42, fov1=40, shake=0.15, seed=8)
 
-    shot.grade = (0.1, 0.02, 0.0, (255, 246, 232))
-    fire, moon, cold = (255, 178, 96), (140, 168, 236), (196, 214, 255)
+    shot.grade = (0.0, 0.0, 0.0, (255, 253, 248))
+    fire, moon, cold = (255, 212, 166), (150, 174, 232), (196, 214, 255)
     lives = CANDLES[2]
     for k, (x, z) in enumerate(CANDLES):
         until = BLOW if k == 2 else FLAT
         shot.light("point", w(x, TOP + 1.75, z), color=fire, brightness=0.55 if k == 2 else 0.5, range=11, shadows=False, show=(0.0, until), flicker=0.12)
     # what of it falls on them and on the page
-    shot.light("spot", w(-2.3, 5.0, -3.6), w(0.1, 3.8, 0.0), color=fire, brightness=1.5, range=12, angle=70, shadows=False, show=(0.0, BLOW), flicker=0.08)
-    shot.light("spot", w(-0.6, 5.0, -3.2), w(0.4, 2.9, -1.7), color=(255, 206, 140), brightness=1.2, range=8, angle=80, shadows=False, show=(0.0, BLOW))
+    shot.light("spot", w(-2.3, 5.0, -3.6), w(0.1, 3.8, 0.0), color=fire, brightness=0.9, range=12, angle=70, shadows=False, show=(0.0, BLOW), flicker=0.08)
+    shot.light("spot", w(-0.6, 5.0, -3.2), w(0.4, 2.9, -1.7), color=(255, 232, 202), brightness=0.8, range=8, angle=80, shadows=False, show=(0.0, BLOW))
     # the books and the door, low, so the room is a room
     for x in (-4.6, 4.6):
-        shot.light("point", w(x, 6.2, 4.4), color=(255, 188, 120), brightness=1.0, range=17, shadows=False, show=(0.0, BLOW))
+        shot.light("point", w(x, 6.2, 4.4), color=(255, 218, 178), brightness=0.7, range=17, shadows=False, show=(0.0, BLOW))
     # the window behind the lens: a cold edge
-    shot.light("spot", w(3.6, 8.8, -9.0), w(0.2, 3.4, 1.0), color=moon, brightness=2.4, range=26, angle=70)
-    shot.light("spot", w(4.6, 7.4, 3.6), w(0.1, 4.2, 0.0), color=moon, brightness=2.6, range=12, angle=50, shadows=False)
+    shot.light("spot", w(3.6, 8.8, -9.0), w(0.2, 3.4, 1.0), color=moon, brightness=1.2, range=26, angle=70)
+    shot.light("spot", w(4.6, 7.4, 3.6), w(0.1, 4.2, 0.0), color=moon, brightness=1.3, range=12, angle=50, shadows=False)
     # behind the door: the light of who is there; under it first, then all of it
-    shot.light("spot", w(0.0, 5.6, 18.4), w(0.0, 2.6, 4.0), color=cold, brightness=6.0, range=34, angle=52, show=(KICK, LENGTH))
-    shot.light("point", w(0.0, 6.8, 13.0), color=cold, brightness=1.6, range=14, shadows=False, show=(KICK, LENGTH))
+    shot.light("spot", w(0.0, 5.6, 18.4), w(0.0, 2.6, 4.0), color=cold, brightness=3.0, range=34, angle=52, show=(KICK, LENGTH))
+    shot.light("point", w(0.0, 6.8, 13.0), color=cold, brightness=0.9, range=14, shadows=False, show=(KICK, LENGTH))
     # (the last seconds: only the window)
     shot.light("spot", w(2.4, 6.4, -6.0), w(0.0, 4.2, 0.0), color=moon, brightness=1.0, range=12, angle=50, shadows=False, show=(BLOW, LENGTH))
     for k, t in enumerate(BANGS):

@@ -628,7 +628,7 @@ function SceneDeaths.play(name: string, options: Options?): () -> ()
 	Cinema.letterbox(true)
 	-- (from black: the engine lights a place the camera has just jumped to over its first few frames, so a scene played
 	-- from its start opens on black for a beat and fades up, never on a half-lit frame)
-	if workspace:GetServerTimeNow() - zero < 0.2 and not opts.lit then
+	if workspace:GetServerTimeNow() - zero < 0.2 then
 		local veil = Instance.new("Frame")
 		veil.Name = "FromBlack"
 		veil.BackgroundColor3 = Color3.new(0, 0, 0)
@@ -636,7 +636,8 @@ function SceneDeaths.play(name: string, options: Options?): () -> ()
 		veil.Size = UDim2.fromScale(1, 1)
 		veil.ZIndex = 50
 		veil.Parent = gui
-		task.delay(0.5, function()
+		-- (a place lit already behind a black of its own needs only a breath of it)
+		task.delay(if opts.lit then 0.12 else 0.5, function()
 			if veil.Parent then
 				TweenService:Create(veil, TweenInfo.new(0.45, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 })
 					:Play()
