@@ -344,6 +344,7 @@ def make():
     shot.light("spot", w(-7.0, 5.0, -4.6), w(-5.3, 4.5, -3.2), color=(255, 255, 255), brightness=8.0, range=10, angle=110, shadows=False, show=(H, I))
     shot.light("spot", w(-6.6, 5.9, -5.2), w(-5.3, 4.5, -3.3), color=(255, 255, 255), brightness=3.0, range=7, angle=90, shadows=False, show=(H, I))
     # I: along the floor
+    shot.light("spot", w(-5.6, 1.5, -6.4), w(-5.3, 0.7, -3.0), color=(255, 236, 214), brightness=4.5, range=8, angle=50, shadows=False, show=(I, LENGTH))
     shot.light("spot", w(-3.4, 3.2, -6.0), w(-5.3, 0.6, -2.6), color=warm, brightness=9.0, range=12, angle=95, show=(I, LENGTH))
     shot.light("spot", w(-7.0, 3.0, -5.8), w(-5.3, 0.7, -2.2), color=cold, brightness=4.5, range=11, angle=80, shadows=False, show=(I, LENGTH))
 
