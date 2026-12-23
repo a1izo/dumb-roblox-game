@@ -96,6 +96,10 @@ local function freezeCopy(character: Model, publicName: string)
 		return
 	end
 	copy.Name = "Body_" .. publicName
+	-- (a test bot's body is no longer the bot: with its tag a scene copied this limp one, joints loose, for the bot)
+	for _, tag in ipairs(copy:GetTags()) do
+		copy:RemoveTag(tag)
+	end
 	for _, item in ipairs(copy:GetDescendants()) do
 		if item:IsA("BasePart") then
 			item.Anchored = true
