@@ -28,5 +28,6 @@ After an Open Cloud import Studio packs each SurfaceAppearance's pictures online
   100998086509246 HallSignStand.
 - **A view set by script must set `Camera.Focus` too:** lamps are only drawn round the focus, so with CFrame alone a far room
   looks pitch black with every lamp on.
+- Sets v22 (2026-12-23): all 97 surfaces cloned from the v20 import, and one new to the venue (VinylLab) from the Campus map: all drew at once.
 
 Related: [[imports-by-open-cloud]], [[studio-mcp]].

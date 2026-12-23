@@ -1,7 +1,7 @@
 # The disease (shot DeathDisease). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
 id = "DeathDisease"
 name = "Disease"
-status = "first piece, waits for the owner (plan 04)"
+status = "approved by the owner 2026-12-23 (plan 04)"
 
 [scene]
 sentence = "They are next at the clinic, and the cough takes them one number too early."

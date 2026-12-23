@@ -75,3 +75,4 @@ Animations.blend and the Fx file.
   turns 42 and nobody gets up. New for every shot: `shot.label` (text that changes in the scene) and `prop.print` (words on a prop). Seen in a play
   test with Bot5 and with the owner's own character as the victim; 632 specs pass. The room was drawn from thin wedges in plain colours, so its
   real surfaces have not been seen in the game.
+- 2026-12-23 (a1izo): the owner's yes to Disease. On main and in the place (v701). Accident next, to the same standard.
