@@ -212,6 +212,7 @@ local function build(ctx)
 	sound(8.6, "caseShout")
 	sound(OPEN, "caseOpen")
 	-- the whole office on its feet
+	until_(9.9, 11.9, "caseRush", nil, 0.9)
 	for k = 0, 21 do
 		local t = 9.7 + 0.13 * k
 		step(t, 0.55 + 0.35 * math.sin(math.pi * k / 21))
