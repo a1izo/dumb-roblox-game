@@ -201,6 +201,9 @@ local function build(ctx)
 		crumbs(ROOM + Vector3.new(-3.9, 0.35, -3), 26, 11, 70)
 	end)
 
+	-- A cheap camera turns its own picture up for a face against the glass (a dark one was a hole in it).
+	ctx:grade(GLASS, FLOOR, { Brightness = 0.1, Contrast = -0.22 }, 0.03)
+
 	-- Its picture breaks up as it goes over the edge.
 	if not Motion.flashesOff() then
 		ctx:at(SLAP, function()

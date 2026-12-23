@@ -339,9 +339,9 @@ def make():
     shot.light("spot", w(1.9, 4.75, -2.5), w(-0.2, 3.4, -0.2), color=warm, brightness=3.0, range=13, angle=95, show=(F, H))
     shot.light("point", w(1.5, 4.3, -2.6), color=warm, brightness=1.2, range=11, shadows=False, show=(F, I))
     shot.light("spot", w(3.7, 7.4, 0.4), w(-1.6, 3.6, 0.2), color=cold, brightness=2.0, range=16, angle=80, shadows=False, show=(F, I))
-    shot.light("spot", w(-7.4, 7.6, -5.6), w(-4.4, 3.9, -1.8), color=(255, 226, 200), brightness=1.6, range=11, angle=80, shadows=False, show=(G, I))
+    shot.light("spot", w(-7.4, 7.6, -5.6), w(-4.4, 3.9, -1.8), color=(255, 226, 200), brightness=3.6, range=12, angle=90, shadows=False, show=(G, I))
     # H: what a cheap camera's own little lamp shows
-    shot.light("spot", w(-7.5, 5.3, -4.3), w(-5.4, 4.5, -3.5), color=(255, 255, 255), brightness=5.5, range=9, angle=110, shadows=False, show=(H, I))
+    shot.light("spot", w(-7.0, 5.0, -4.6), w(-5.3, 4.5, -3.2), color=(255, 255, 255), brightness=8.0, range=10, angle=110, shadows=False, show=(H, I))
     shot.light("spot", w(-6.6, 5.9, -5.2), w(-5.3, 4.5, -3.3), color=(255, 255, 255), brightness=3.0, range=7, angle=90, shadows=False, show=(H, I))
     # I: along the floor
     shot.light("spot", w(-3.4, 3.2, -6.0), w(-5.3, 0.6, -2.6), color=warm, brightness=9.0, range=12, angle=95, show=(I, LENGTH))

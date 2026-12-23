@@ -191,6 +191,13 @@ function MeetingPanel.init()
 	local function inMeeting(view): boolean
 		return view.participant and (view.phase == "Meeting" or view.phase == "Vote")
 	end
+	-- (away with the rest of the HUD while a cutscene's frame is up: a death seen during a meeting had these lines
+	-- lying over it, 2026-12-23)
+	local open = false
+	local function place()
+		panel.Visible = open and Screens.hud:GetAttribute("Cinematic") ~= true
+	end
+	Screens.hud:GetAttributeChangedSignal("Cinematic"):Connect(place)
 	Router.register("meeting", {
 		layer = "panel",
 		window = panel,
@@ -198,10 +205,12 @@ function MeetingPanel.init()
 		allowed = inMeeting,
 		show = function()
 			refresh()
-			panel.Visible = true
+			open = true
+			place()
 		end,
 		hide = function()
-			panel.Visible = false
+			open = false
+			place()
 		end,
 	})
 end
