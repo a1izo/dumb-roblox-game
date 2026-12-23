@@ -235,7 +235,7 @@ local function toStone(ctx, model: Model, phone: Instance?)
 			local far = math.clamp(((item.Position - from).Magnitude - 0.6) / 3.4, 0, 1)
 			task.delay(0.42 * far, function()
 				if skin.Parent then
-					ctx:tween(skin, 0.24, { Transparency = if onHead then 0.45 else 0.3 })
+					ctx:tween(skin, 0.24, { Transparency = if onHead then 0.55 else 0.3 })
 				end
 			end)
 		end
@@ -487,7 +487,8 @@ local function build(ctx)
 			shut:Destroy()
 		end)
 	end)
-	ctx:grade(STONE, nil, { Saturation = -1 }, 0.6)
+	-- (the picture's saturations add up: with the scene's own -0.55 this is just short of grey; past -1 colours turn over)
+	ctx:grade(STONE, nil, { Saturation = -0.43 }, 0.6)
 	ctx:at(STONE, function()
 		if not victim then
 			return

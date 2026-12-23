@@ -185,7 +185,7 @@ def make():
     p0, p1 = phone + lens * 1.85, phone + lens * 1.65
     dolly(shot, E, F, mine(*p0), mine(*p1), mine(*phone), mine(*phone), fov0=42, fov1=40, shake=0.35, seed=5)
     # F: the face, and room behind it
-    dolly(shot, F, G - 0.0, mine(-5.6, 4.6, -3.4), mine(-5.0, 4.7, -3.0), mine(0, 5.2, 0.3), mine(0, 5.75, 0.6), fov0=52, fov1=54, shake=0.4, seed=6)
+    dolly(shot, F, G - 0.0, mine(-5.6, 4.6, -3.4), mine(-5.0, 4.7, -3.0), mine(0.5, 5.2, 0.3), mine(0.9, 5.75, 0.6), fov0=52, fov1=54, shake=0.4, seed=6)
     # G
     # (the name first; then who it is for)
     plate, both = w(M[0], 1.78, M[1] - 2.5), w(M[0], 6.1, M[1] - 0.4)
