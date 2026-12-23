@@ -26,13 +26,14 @@ and each paid one told for the other side (the user, 2026-10-27: every shop win 
     clinic      the death Disease: a waiting room at night, the bench in the corner, the number board
     laundry     the death Accident: a coin laundry at night, washers, dryers, room for its snack machine
     bistro      the death A broken heart: a small restaurant at closing time, chairs up, one table still laid
+    bedroom     the death Choked on a potato chip: a student's bedroom at night, a desk under the window, a hidden camera
     golf        the death Struck by lightning: a golf green on a hill, a storm just gone (the one set under an open sky by day)
     roofrain    Checkmate for the Coven: an old hotel's roof in the rain over a neon street, its tall red sign
 """
 
 import os
 
-from maps.venues.sets import (ace, archive, bistro, clinic, den, flat, golf, hall, laundry, locker, office, roofrain, rooftop, shrine, steps, study,
+from maps.venues.sets import (ace, archive, bedroom, bistro, clinic, den, flat, golf, hall, laundry, locker, office, roofrain, rooftop, shrine, steps, study,
                                warehouse, writer)
 from maps.venues.sets import plan as P
 
@@ -60,6 +61,7 @@ VIEWS = [
     ((603.4, 4.6, 60.6), (600.0, 3.0, 70.0), 20),  # the clinic, from under the board to the bench
     ((726.0, 4.6, 71.5), (717.0, 3.4, 58.0), 20),  # the coin laundry, from the window to the washers and the dryers
     ((846.6, 4.6, 60.4), (836.0, 3.0, 61.0), 20),  # the restaurant, across the table to the street window
+    ((472.4, 6.4, 144.0), (481.5, 2.6, 151.5), 20),  # the bedroom, from over the bookcase to the desk and the bed
     ((703.0, 2.4, 752.0), (699.0, 3.0, 768.0), 20),  # the green, over the hole to the oak
     ((1302.0, 3.2, 7.0), (1300.0, 0.5, -5.0), 20),  # the rain roof, over the crate to the edge
 ]
@@ -94,6 +96,7 @@ def build(s):
     clinic.build(s)
     laundry.build(s)
     bistro.build(s)
+    bedroom.build(s)
     golf.build(s)
     s.set_bounds(*P.BOUNDS)
     s.checks = CHECKS

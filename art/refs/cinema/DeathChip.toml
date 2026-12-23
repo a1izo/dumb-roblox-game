@@ -1,0 +1,15 @@
+# Choked on a Potato Chip (shot DeathChip). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "DeathChip"
+name = "Choked on a Potato Chip"
+status = "put in on the owner's word of 2026-12-23: go on without waiting (plan 06)"
+
+[scene]
+sentence = "To the hidden camera they are only eating a chip, so they make it the grandest one ever eaten; then they need that same camera to notice them."
+action = "A student at a desk at night, seen by the camera hidden on the bookcase: writing, a hand in the bag. A look at it, and back. I'll take a potato chip: up into the lamplight like a chalice, up out of the chair, the longest way round there is, in red, and EAT IT. The red goes. A room, somebody stood up in it with a fist in the air, chewing. They stop. A small cough. Round the desk, the bag over, waving at the camera, a face at its glass, and it goes off the shelf. Down on the boards; out comes the last piece, rolls to the lens, and lies down. The red light is still on."
+mood = "Opera, then a very small room."
+
+[source]
+kind = "Light's potato chip in Death Note, episode 8 (2006): the hidden cameras, the bag, the line. RoleDiavolo plays it straight; here it goes down the wrong way. The staging is ours (art/refs/deaths/chip.md)"
+
+[r6]
+notes = "The camera's picture is black and white with its own marks (the shot's cctv effect). Nothing they wear is hidden. No static and no rushing lines under Reduce motion."

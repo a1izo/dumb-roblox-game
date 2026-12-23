@@ -111,6 +111,9 @@ return {
 		{ "ClosedTable", 845, 0, 55, 96, 0.9 },
 		{ "ClosedTable", 844.9, 0, 63, -6, 0.9 },
 		{ "CoatStand", 836, 0, 54.75, 30, 1 },
+		{ "StudyDesk", 480.75, 0, 147.65, 180, 1 },
+		{ "StudyShelf", 471.75, 0, 147.8, -90, 1 },
+		{ "StudyBed", 479.6, 0, 155, 0, 1 },
 		{ "CourseOak", 776.851, -18.486, 762.39, 280.4, 1 },
 		{ "CourseOak", 769.565, -17.022, 785.474, 236.34, 0.742 },
 		{ "CoursePine", 749.431, -17.412, 818.684, 136.27, 0.764 },
@@ -244,6 +247,7 @@ return {
 		{ kind = "point", at = { 843.6, 6.3, 66.3 }, color = { 255, 190, 118 }, range = 13, brightness = 0.35, shadows = false, face = "Bottom", angle = 90, flicker = false, clear = true },
 		{ kind = "point", at = { 838.2, 7, 54.15 }, color = { 255, 190, 118 }, range = 11, brightness = 0.3, shadows = false, face = "Front", angle = 90, flicker = false, rot = 180 },
 		{ kind = "point", at = { 846.85, 6.8, 65.4 }, color = { 255, 190, 118 }, range = 11, brightness = 0.25, shadows = false, face = "Front", angle = 90, flicker = false, rot = 90 },
+		{ kind = "point", at = { 478, 7.6, 156.2 }, color = { 255, 206, 150 }, range = 9, brightness = 0.35, shadows = false, face = "Bottom", angle = 90, flicker = false },
 	},
 	signs = {
 		{ at = { 349.6, 7.2, 0 }, rot = -90, w = 6, h = 1.2, text = "BUREAU", font = "GothamBlack", color = { 220, 222, 226 }, bg = { 24, 26, 32 }, glow = nil, align = "Center" },
@@ -258,6 +262,8 @@ return {
 		{ at = { 718.4, 7.4, 73.4 }, rot = 0, w = 7.4, h = 1.3, text = "コインランドリー", font = "GothamBold", color = { 255, 96, 168 }, bg = nil, glow = { 255, 96, 168 }, align = "Center" },
 		{ at = { 725.6, 7.4, 73.4 }, rot = 0, w = 3, h = 1.3, text = "24H", font = "GothamBold", color = { 90, 240, 255 }, bg = nil, glow = { 90, 240, 255 }, align = "Center" },
 		{ at = { 725.8, 9.45, 56.16 }, rot = 180, w = 5.4, h = 0.8, text = "乾燥機 DRYERS", font = "GothamBold", color = { 238, 240, 234 }, bg = { 40, 110, 112 }, glow = nil, align = "Center" },
+		{ at = { 481.9, 6.9, 156.89 }, rot = 0, w = 2, h = 1.3, text = "DEATH\nMATCH", font = "Bangers", color = { 250, 236, 206 }, bg = nil, glow = nil, align = "Center" },
+		{ at = { 481.9, 5.15, 156.89 }, rot = 0, w = 1.9, h = 0.34, text = "ONE NIGHT ONLY", font = "GothamBold", color = { 250, 236, 206 }, bg = nil, glow = nil, align = "Center" },
 	},
 	emitters = {
 		{ kind = "windowrain", at = { 0, 8.9, -10.4 }, rot = 0, size = { 6, 7, 0.3 } },
@@ -303,6 +309,7 @@ return {
 		{ at = { 606.8, 7.3, 70.93 }, rot = 0, radius = 0.65, wall = true },
 		{ at = { 714.8, 8, 56.32 }, rot = 180, radius = 0.7, wall = true },
 		{ at = { 847.28, 7, 62.6 }, rot = 90, radius = 0.6, wall = true },
+		{ at = { 471.22, 7.6, 148 }, rot = -90, radius = 0.6, wall = true },
 	},
 	-- roller blinds the game makes and the client sways: the middle of the top edge, facing rot, width, how far it hangs
 	blinds = {},

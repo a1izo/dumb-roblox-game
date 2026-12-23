@@ -318,7 +318,7 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 1100,
 		style = "chip",
-		scene = 11, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
+		scene = 15.6, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
 		color = Color3.fromRGB(240, 196, 90),
 	},
 	{
