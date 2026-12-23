@@ -14,6 +14,6 @@ return {
 	ModelsCore = 43,
 	ModelsFx = 6,
 	ModelsLobby = 24,
-	ModelsMeeting = 7,
+	ModelsMeeting = 8,
 	ModelsTokyo = 24,
 }
