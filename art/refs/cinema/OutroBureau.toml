@@ -1,7 +1,7 @@
 # The Bureau's ending (shot OutroBureau). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
 id = "OutroBureau"
 name = "The Bureau wins"
-status = "first piece, waits for the owner (plan 09)"
+status = "approved by the owner 2026-12-23 (plan 09)"
 
 [scene]
 sentence = "The case is put on its shelf, and the ones it was for come to see it closed."

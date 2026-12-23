@@ -1,6 +1,6 @@
 ---
 name: placement-pass-2026-12-23
-description: What was wrong with where props stood on the three maps, how it was found, and what still has to be exported
+description: What was wrong with where props stood on the three maps, how it was found, and that it is in the place (v697)
 type: project
 ---
 
@@ -21,3 +21,5 @@ Fixed in the scripts:
 science hall west wall: face x 49.4, piers z 37.4 to 44.2, 47.8 to 53.2, 56.8 to 62.2, 83.8 on).
 **How to apply:** one Blender map render at a time beside Studio: four at once ran the graphics card out of memory and hung.
 Two finder runs or prop builds together are fine.
+
+All of it is exported and in the place since v697 (Maps Agency 46, Campus 44, Tokyo 51; Models Agency 19, Campus 17).

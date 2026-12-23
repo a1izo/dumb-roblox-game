@@ -49,3 +49,5 @@ Shares Animations.blend if bodies are acted.
 2026-12-23, a1izo coordinator: Diavolo's ending: the owner said yes to it from its clip out of the game. On main.
 
 2026-12-23, a1izo coordinator: the Bureau's ending, first piece built (shot OutroBureau): the lead shelves the Manual, looks back, the dead stand there and salute. Watched in the game after forced wins: nobody dead, four dead with Ace among them, six dead, light and dark skin. Not seen: a win by votes, several real players. Clip sent; on the branch only, waits for the owner's yes.
+
+2026-12-23, a1izo coordinator: the Bureau's ending: the owner said yes. On main, in the place (v697, not published). It ran there after a forced win with no errors.

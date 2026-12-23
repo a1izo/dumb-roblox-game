@@ -45,3 +45,10 @@ but the props sets must read 0/0/0 in the play test's "Import check" line, or Mo
 with no cubes takes Core's turn). Fix in place: rotate the whole model about its Calib _O so the _X cube lies at
 (+64, 0, 0). Smoke test a scene in a play test with a temporary LocalScript in PlayerScripts (it shares the game's
 module cache; execute_luau's own Client VM does not), then filter LogService:GetLogHistory for its tag.
+
+2026-12-23 (six imports, v697): the props' versions are raised by hand (`VERSION` in maps/export.py) BEFORE the export, the
+maps' go up by themselves. A map export writes its Scenes modules compact: do not stylua them (15,000 lines of noise), except
+Tokyo's Layout, which is kept formatted; ModelCatalog.luau is kept formatted too. Uploads only work from the approved folder:
+run Tokyo's `--split 2` in the main checkout itself, then restore the blend and Layout it rewrote. One upload in six ends in
+"Unknown Error": send it again. After the import look for surfaces with no texture pack (serialize, count the ids: a new one
+hits the 429 limit) and set ColorMap to "" and back on those. `ContentProvider:PreloadAsync` on a stuck picture hangs for good.
