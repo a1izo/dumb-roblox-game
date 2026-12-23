@@ -165,7 +165,7 @@ local function build(ctx)
 	end
 
 	-- a piano somewhere, their own heart over it; both stop at the crack
-	local piano = Sfx.play("mapPianoFar", { group = "Ambience", looped = true, volume = 1.2 })
+	local piano = Sfx.play("mapPianoFar", { group = "Ambience", looped = true, volume = 0.8 })
 	if piano then
 		table.insert(ctx.cleanups, function()
 			piano:Destroy()

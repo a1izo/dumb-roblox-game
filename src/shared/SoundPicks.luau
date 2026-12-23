@@ -104,12 +104,12 @@ SoundPicks.sfx = {
 	machineCrash = { id = "9120257204", volume = 1 }, -- Trash Can Knock Over Metal Garbage Can 1 (ProSoundEffects)
 	laundryDone = { id = "9113084010", volume = 0.9, start = 0.25 }, -- Alarm Beeps 4 (ProSoundEffects)
 	-- A broken heart
-	dishDown = { id = "9114076433", volume = 1 }, -- Dinner Plates 1 (ProSoundEffects)
-	domeLift = { id = "9117852307", volume = 1 }, -- Pot Lid Metal Scrapes 1 (ProSoundEffects)
-	heartCrack = { id = "9114858583", volume = 1 }, -- Ice Crackle Large Block Cracks 1 (ProSoundEffects)
-	glassTip = { id = "9114596712", volume = 1 }, -- Glass Clinks 22 (ProSoundEffects)
-	wineDrip = { id = "9114175929", volume = 1.2 }, -- Drip Plop Series Of Dribbles 5 (ProSoundEffects)
-	billDown = { id = "9125557068", volume = 0.6 }, -- File Folder Picking Up Setting Down Flapping (ProSoundEffects)
+	dishDown = { id = "9117656325", volume = 2.2 }, -- Plates Moving Dishes 4 (ProSoundEffects)
+	domeLift = { id = "9117852733", volume = 1.8 }, -- Pot Lid Metal Scrapes 2 (ProSoundEffects)
+	heartCrack = { id = "9114858583", volume = 0.7 }, -- Ice Crackle Large Block Cracks 1 (ProSoundEffects)
+	glassTip = { id = "9114596712", volume = 1.1 }, -- Glass Clinks 22 (ProSoundEffects)
+	wineDrip = { id = "9114175929", volume = 1.6 }, -- Drip Plop Series Of Dribbles 5 (ProSoundEffects)
+	billDown = { id = "9125557068", volume = 1.4 }, -- File Folder Picking Up Setting Down Flapping (ProSoundEffects)
 } :: { [string]: Pick }
 
 -- The clip a slot plays, when it is the pick that plays and not the owner's own.
