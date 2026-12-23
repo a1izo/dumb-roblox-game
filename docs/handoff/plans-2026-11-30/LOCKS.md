@@ -13,13 +13,14 @@ more than 24 hours with no push from its holder may be questioned through the hu
 
 | Shared file | Held by (who, since when, plan) |
 |---|---|
-| The place (imports, script syncs, saves) | |
+| The place (imports, script syncs, saves) | a1izo coordinator, 2026-12-23, office desk and placement fixes |
 | `art/blend/Animations.blend` (clip builds, `run_anims.py`) | |
 | Scenes venue export (death sets) | |
 | Sets venue export (win rooms) | |
-| Agency venue export | |
-| Campus venue export | |
-| Tokyo venue export | |
+| Agency venue export | a1izo coordinator, 2026-12-23, office desk and placement fixes |
+| Campus venue export | a1izo coordinator, 2026-12-23, office desk and placement fixes |
+| Tokyo venue export | a1izo coordinator, 2026-12-23, office desk and placement fixes |
+| `art/blend/Props.blend`, the Agency and Campus prop sets | a1izo coordinator, 2026-12-23, office desk and placement fixes |
 | Core props export (Ryuk, badge, suits) | |
 | Fx props export (effect textures) | |
 
