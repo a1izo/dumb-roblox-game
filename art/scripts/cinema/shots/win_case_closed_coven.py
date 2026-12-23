@@ -350,18 +350,18 @@ def make():
     warm, moon, bulb = (255, 236, 206), (160, 184, 236), (255, 214, 160)
     # night: the moon, the lamp left on, a breath from the board
     shot.light("spot", w(-7.6, 8.4, -1.0), w(0.4, 3.2, -6.2), color=moon, brightness=1.3, range=22, angle=64)
-    shot.light("point", w(2.6, 6.4, -5.2), color=bulb, brightness=0.55, range=9, shadows=False, show=(0.0, D))
-    shot.light("point", w(-3.6, 4.4, 2.6), color=bulb, brightness=0.4, range=9, shadows=False)
+    shot.light("point", w(2.6, 6.4, -5.2), color=bulb, brightness=0.4, range=9, shadows=False, show=(0.0, D))
+    shot.light("point", w(-3.6, 4.4, 2.6), color=bulb, brightness=0.25, range=9, shadows=False)
     # the light on: two pendants
     for x, z in ((0.0, -3.4), (2.6, 3.6)):
-        shot.light("point", w(x, 9.8, z), color=warm, brightness=0.8, range=19, shadows=x == 0.0, show=(D, CLICK))
+        shot.light("point", w(x, 9.8, z), color=warm, brightness=0.42, range=19, shadows=x == 0.0, show=(D, CLICK))
     # the corridor
-    shot.light("point", w(6.0, 8.0, 10.9), color=warm, brightness=0.9, range=16, shadows=False, show=(OPEN, H + 0.3))
+    shot.light("point", w(6.0, 8.0, 10.9), color=warm, brightness=0.42, range=16, shadows=False, show=(OPEN, H + 0.3))
     # them, at the door
-    shot.light("point", w(1.6, 6.2, 3.6), color=warm, brightness=0.45, range=8, shadows=False, show=(E, F))
-    shot.light("point", w(5.0, 6.0, 9.6), color=warm, brightness=0.45, range=8, shadows=False, show=(F, H))
+    shot.light("point", w(1.6, 6.2, 3.6), color=warm, brightness=0.24, range=8, shadows=False, show=(E, F))
+    shot.light("point", w(5.0, 6.0, 9.6), color=warm, brightness=0.24, range=8, shadows=False, show=(F, H))
     # the face, to the end
-    shot.light("point", w(4.4, 5.2, 3.4), color=warm, brightness=0.3, range=7, shadows=False, show=(H, CLICK))
+    shot.light("point", w(4.4, 5.2, 3.4), color=warm, brightness=0.2, range=7, shadows=False, show=(H, CLICK))
     shot.light("spot", w(-2.4, 7.2, 1.0), w(4.0, 4.3, 6.8), color=moon, brightness=1.5, range=16, angle=40, shadows=False, show=(CLICK, LENGTH))
     shot.event(OPEN + 0.5, "fx", name="shake", strength=0.12, dur=0.25)
     return shot

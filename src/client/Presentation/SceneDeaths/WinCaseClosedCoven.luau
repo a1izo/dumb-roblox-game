@@ -196,7 +196,7 @@ local function build(ctx)
 	local function step(t: number, volume: number)
 		sound(t, "caseStep", { volume = volume, pitch = 0.94 + 0.14 * ((t * 7.3) % 1) })
 	end
-	until_(0, ctx.length - 0.4, "caseRain", nil, 0.35)
+	until_(0, ctx.length - 0.4, "caseRain", { volume = 0.55 }, 0.35)
 	-- (somebody passes outside; nobody comes in)
 	for k, t in ipairs({ 0.62, 0.98, 1.34, 1.72, 2.1 }) do
 		step(t, 0.75 - 0.12 * k)
