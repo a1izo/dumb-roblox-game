@@ -10,7 +10,9 @@ local Fresh = require(script.Parent.Parent.Vfx.Fresh)
 local ShotPlayer = require(script.Parent.Parent.ShotPlayer)
 local Sfx = require(script.Parent.Parent.Parent.Audio.Sfx)
 local Stage = require(script.Parent.Parent.Stage)
-local Venues = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Venues"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Suit = require(Shared:WaitForChild("Suit"))
+local Venues = require(Shared:WaitForChild("Venues"))
 local Vfx = require(script.Parent.Parent.Vfx)
 
 local SHOT = "DeathBroken"
@@ -26,27 +28,41 @@ local WINE = Color3.fromRGB(104, 6, 20)
 local WHITE = Color3.fromRGB(240, 238, 232)
 local GLASS = Color3.fromRGB(226, 236, 240)
 
--- Where the wine goes: { x, z, radius, from, to } on the cloth. Out of the glass, round the plate, under their half, and
--- between the two.
-local RUN = {
-	{ 0.56, 0.4, 0.4, 7.98, 8.7 },
-	{ 0.24, 0.34, 0.34, 8.15, 9.0 },
-	{ 0.86, 0.22, 0.34, 8.2, 9.2 },
-	{ 0.52, 0.04, 0.3, 8.3, 9.2 },
-	{ 0.12, 0.74, 0.38, 8.3, 9.6 },
-	{ -0.18, 0.3, 0.27, 8.5, 9.6 },
-	{ 0.42, -0.22, 0.27, 8.6, 9.7 },
-	{ 0.93, -0.2, 0.3, 8.8, 10 },
-	{ -0.52, 0.42, 0.33, 8.8, 10.2 },
-	{ -0.34, 0.9, 0.34, 9, 10.8 },
-	{ 0.4, -0.52, 0.24, 9, 10.2 },
-	{ 0.97, -0.62, 0.26, 9.4, 10.9 },
-	{ -0.88, 0.24, 0.3, 9.4, 10.9 },
-	{ 0.42, -0.86, 0.23, 9.6, 10.9 },
-	{ -1.0, -0.12, 0.22, 10.2, 11.8 },
-	{ 0.36, -1.18, 0.24, 10.3, 11.9 },
-	{ 0.08, -1.34, 0.17, 11, 12.3 },
+-- Where the wine goes, on the cloth: each run is a line of { x, z, how wide }, from the glass's mouth to where it stops.
+-- Round the plate, under their half, and between the two.
+local RUNS = {
+	{ from = 7.98, to = 9.1, way = { { 0.6, 0.42, 0.16 }, { 0.42, 0.4, 0.42 }, { 0.2, 0.44, 0.36 } } },
+	{
+		from = 8.35,
+		to = 11.6,
+		way = {
+			{ 0.5, 0.2, 0.3 },
+			{ 0.46, -0.1, 0.2 },
+			{ 0.43, -0.45, 0.15 },
+			{ 0.44, -0.8, 0.14 },
+			{ 0.36, -1.08, 0.17 },
+			{ 0.2, -1.32, 0.13 },
+		},
+	},
+	{
+		from = 8.4,
+		to = 11.2,
+		way = {
+			{ 0.1, 0.46, 0.34 },
+			{ -0.25, 0.46, 0.27 },
+			{ -0.6, 0.34, 0.22 },
+			{ -0.9, 0.1, 0.17 },
+			{ -1.05, -0.2, 0.12 },
+		},
+	},
+	{ from = 8.3, to = 10.6, way = { { 0.2, 0.6, 0.36 }, { -0.05, 0.88, 0.34 }, { -0.35, 1.05, 0.27 } } },
+	{
+		from = 8.3,
+		to = 10.8,
+		way = { { 0.76, 0.24, 0.3 }, { 0.98, 0, 0.23 }, { 1.06, -0.35, 0.17 }, { 1.02, -0.72, 0.13 } },
+	},
 }
+local STEP = 0.075 -- between two of a run's drops
 
 local function build(ctx)
 	local function here(at: Vector3): Vector3
@@ -68,8 +84,10 @@ local function build(ctx)
 	-- the waiter: the match suit's dark cousin, and white gloves
 	local waiter = Stage.figure()
 	for _, item in ipairs(waiter:GetDescendants()) do
-		if item:IsA("BasePart") then
-			item.Color = Color3.fromRGB(30, 30, 34)
+		if item:IsA("Shirt") or item:IsA("Pants") then
+			item.Color3 = Color3.fromRGB(92, 92, 104)
+		elseif item:IsA("BasePart") and string.find(item.Name, "Tie") and not string.find(item.Name, "Clip") then
+			Suit.paint(item, Color3.fromRGB(20, 20, 24))
 		end
 	end
 	local function gloves(model: Model)
@@ -78,14 +96,14 @@ local function build(ctx)
 				size = Vector3.new(1.1, 0.6, 1.1),
 				at = Vector3.new(0, -0.73, 0),
 				color = WHITE,
-				material = Enum.Material.Fabric,
+				material = Enum.Material.SmoothPlastic,
 				name = "Glove",
 			})
 			ctx:attach(model, side, {
 				size = Vector3.new(1.14, 0.1, 1.14),
 				at = Vector3.new(0, -0.44, 0),
 				color = Color3.fromRGB(222, 219, 210),
-				material = Enum.Material.Fabric,
+				material = Enum.Material.SmoothPlastic,
 				name = "Cuff",
 			})
 		end
@@ -144,24 +162,43 @@ local function build(ctx)
 			lit = 1,
 		}, 26)
 	end)
-	for index, spot in ipairs(RUN) do
-		local stain = ctx:part({
-			shape = "Cylinder",
-			size = Vector3.new(0.012, 0.05, 0.05),
-			at = here(Vector3.new(spot[1], TOP + 0.004 + index * 0.0004, spot[2])),
-			rot = Vector3.new(0, 0, 90),
-			color = WINE,
-			alpha = 1,
-			cast = false,
-			name = "Wine",
-		})
-		stain.Reflectance = 0.04
-		ctx:during(spot[4], ctx.length + 1, function(t)
-			local u = math.clamp((t - spot[4]) / (spot[5] - spot[4]), 0, 1)
-			local across = 2 * spot[3] * (1 - (1 - u) ^ 2.4)
-			stain.Transparency = 0
-			stain.Size = Vector3.new(0.012, across, across * (0.86 + 0.12 * ((index * 7) % 3) / 2))
-		end)
+	local laid = 0
+	for _, run in ipairs(RUNS) do
+		local whole = 0
+		for k = 2, #run.way do
+			whole += Vector2.new(run.way[k][1] - run.way[k - 1][1], run.way[k][2] - run.way[k - 1][2]).Magnitude
+		end
+		local passed = 0
+		for k = 2, #run.way do
+			local a, b = run.way[k - 1], run.way[k]
+			local long = Vector2.new(b[1] - a[1], b[2] - a[2]).Magnitude
+			local count = math.ceil(long / STEP)
+			for i = if k == 2 then 0 else 1, count do
+				local u = i / count
+				local far = (passed + long * u) / whole -- (how far down the run: it slows as it goes)
+				local born = run.from + (run.to - run.from) * far ^ 1.6
+				local wide = 2 * (a[3] + (b[3] - a[3]) * u) * (1 + 0.07 * math.sin(laid * 2.1))
+				laid += 1
+				local stain = ctx:part({
+					shape = "Cylinder",
+					size = Vector3.new(0.012, 0.05, 0.05),
+					at = here(
+						Vector3.new(a[1] + (b[1] - a[1]) * u, TOP + 0.004 + laid * 0.0002, a[2] + (b[2] - a[2]) * u)
+					),
+					rot = Vector3.new(0, 0, 90),
+					color = WINE,
+					alpha = 1,
+					cast = false,
+					name = "Wine",
+				})
+				ctx:during(born, ctx.length + 1, function(t)
+					local across = wide * (1 - (1 - math.clamp((t - born) / 0.9, 0, 1)) ^ 2.4)
+					stain.Transparency = 0
+					stain.Size = Vector3.new(0.012, across, across)
+				end)
+			end
+			passed += long
+		end
 	end
 
 	-- a piano somewhere, their own heart over it; both stop at the crack
