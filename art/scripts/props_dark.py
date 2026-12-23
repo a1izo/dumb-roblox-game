@@ -290,10 +290,10 @@ def hall_lever():
 
 @prop("HallTorch", pivot="centre", material="SmoothPlastic", collide=False, texture=256, set="Meeting", exact=True)
 def hall_torch():
-    """An old chrome torch, ribbed, its glass wide."""
-    chrome = pk.metal("Ht_Chrome", (150, 154, 162), (226, 230, 236), rough=0.18, metallic=1.0, scale=30)
-    black = pk.plastic("Ht_Black", (20, 20, 24), 0.4)
-    glass = mk.flat("Ht_Glass", srgb(255, 246, 214), 0.15)
+    """An old torch in black enamel, ribbed, its head brass, its glass wide."""
+    chrome = pk.plastic("Ht_Enamel", (34, 38, 46), 0.35)
+    black = pk.metal("Ht_Brass", (96, 74, 34), (150, 118, 58), rough=0.35, metallic=1.0, scale=30)
+    glass = mk.flat("Ht_Glass", srgb(96, 98, 98), 0.15)
     red = pk.plastic("Ht_Red", (190, 24, 28), 0.35)
     body = mk.lathe("Body", [(0.0, 0.0), (0.15, 0.0), (0.17, 0.04), (0.17, 0.16), (0.155, 0.18)] + [(0.155 + 0.008 * (k % 2), 0.2 + 0.03 * k) for k in range(26)]
                     + [(0.16, 1.0), (0.2, 1.08), (0.29, 1.26), (0.3, 1.42), (0.27, 1.44), (0.0, 1.4)], (0, 0.72, 0), chrome, 32)

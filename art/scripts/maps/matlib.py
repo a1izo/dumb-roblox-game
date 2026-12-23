@@ -151,6 +151,8 @@ FLAT = {
     # ring a shade deeper (the marble's tiles ran round the dial in rings of bricks)
     "DialEnamel": ("SmoothPlastic", (226, 218, 198), 0, 0.06),
     # the clock tower's dial: milk glass lit from behind, under the point where neon blooms
+    "WallHall": ("Fabric", (74, 88, 72), 0, 0),  # an old green paper, and its stripe (the hall of the cutscene sets)
+    "WallHallStripe": ("Fabric", (60, 72, 59), 0, 0),
     "WindowMoon": ("Neon", (92, 112, 158), 0, 0),
     "DialGlow": ("Neon", (166, 150, 120), 0, 0),
     "DialEnamelDeep": ("SmoothPlastic", (208, 198, 174), 0, 0.06),

@@ -132,9 +132,9 @@ local function build(ctx)
 	holder.Parent = ctx.stage.folder
 	local spot = Instance.new("SpotLight")
 	spot.Face = Enum.NormalId.Front
-	spot.Angle = 46
-	spot.Range = 42
-	spot.Brightness = 9
+	spot.Angle = 58
+	spot.Range = 50
+	spot.Brightness = 14
 	spot.Color = TORCH
 	spot.Shadows = true
 	spot.Enabled = false

@@ -97,7 +97,11 @@ def build(s):
     for side in (-1, 1):
         x = OX + side * HX
         mid = (z0 + z1) / 2
-        s.box("Wallpaper", (x + side * 0.5, H / 2, mid), (1.0, H, length + 1.0))
+        s.box("WallHall", (x + side * 0.5, H / 2, mid), (1.0, H, length + 1.0))
+        k = 0
+        while z0 + 0.5 + 1.1 * k < z1:  # (its stripes)
+            s.box("WallHallStripe", (x - side * 0.004, 6.4, z0 + 0.5 + 1.1 * k), (0.012, 6.2, 0.5))
+            k += 1
         spans = []  # (the wainscot, broken at the doors)
         at = z0
         for z in sorted(OZ + dz for dside, dz in DOORS if dside == side):
@@ -115,6 +119,8 @@ def build(s):
                 s.box("WoodPanel", (x - side * 0.12, 1.86, a + (k + 0.5) * w / n), (0.03, 1.72, w / n - 0.98))
         s.box("Wood", (x - side * 0.12, 9.75, mid), (0.24, 0.5, length))
         s.box("Wood", (x - side * 0.05, 8.75, mid), (0.1, 0.12, length))
+    for k in range(-3, 4):  # (the end wall's)
+        s.box("WallHallStripe", (OX + 1.1 * k, 6.4, z1 - 0.004), (0.5, 6.2, 0.012))
     for side, z in DOORS:
         door(s, side, z)
     for side, z, inner in PICTURES:
@@ -122,11 +128,11 @@ def build(s):
         silhouette(s, side, OZ + z)
     # the ends: round the window; the dark behind them, a door in it
     for a, b in ((-HX - 0.5, -2.4), (2.4, HX + 0.5)):
-        s.box("Wallpaper", (OX + (a + b) / 2, H / 2, z0 - 0.25), (b - a, H, 0.5))
-    s.box("Wallpaper", (OX, 0.95, z0 - 0.25), (4.8, 1.9, 0.5))
-    s.box("Wallpaper", (OX, 9.75, z0 - 0.25), (4.8, 0.5, 0.5))
+        s.box("WallHall", (OX + (a + b) / 2, H / 2, z0 - 0.25), (b - a, H, 0.5))
+    s.box("WallHall", (OX, 0.95, z0 - 0.25), (4.8, 1.9, 0.5))
+    s.box("WallHall", (OX, 9.75, z0 - 0.25), (4.8, 0.5, 0.5))
     window(s)
-    s.box("Wallpaper", (OX, H / 2, z1 + 0.5), (2 * HX + 1, H, 1.0))
+    s.box("WallHall", (OX, H / 2, z1 + 0.5), (2 * HX + 1, H, 1.0))
     s.box("WoodFloorDark", (OX, 3.7, z1 - 0.06), (3.6, 7.4, 0.12))
     s.box("Wood", (OX, 7.6, z1 - 0.1), (4.4, 0.4, 0.2))
     # the runner, its border and brass rods at the far end

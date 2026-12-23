@@ -225,6 +225,8 @@ return {
 	VinylClinic = { textured = true, fallback = { material = "SmoothPlastic", color = { 187, 196, 197 } } },
 	VinylGreen = { material = "SmoothPlastic", color = { 58, 98, 84 }, transparency = 0, reflectance = 0.05 },
 	VinylLab = { textured = true, fallback = { material = "SmoothPlastic", color = { 151, 162, 158 } } },
+	WallHall = { material = "Fabric", color = { 74, 88, 72 }, transparency = 0, reflectance = 0 },
+	WallHallStripe = { material = "Fabric", color = { 60, 72, 59 }, transparency = 0, reflectance = 0 },
 	Wallpaper = { textured = true, fallback = { material = "Fabric", color = { 116, 90, 60 } } },
 	WarMud = { textured = true, fallback = { material = "SmoothPlastic", color = { 69, 59, 50 } } },
 	WarRubble = { textured = true, fallback = { material = "SmoothPlastic", color = { 93, 89, 85 } } },

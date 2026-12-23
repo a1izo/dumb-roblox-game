@@ -1847,7 +1847,7 @@ return {
 		pivot = "centre",
 		material = "SmoothPlastic",
 		collide = false,
-		color = { 69, 70, 70 },
+		color = { 22, 21, 21 },
 		set = "Meeting",
 		tris = 3036,
 	},
