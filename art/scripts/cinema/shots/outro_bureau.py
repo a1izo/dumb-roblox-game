@@ -242,9 +242,9 @@ def make():
     # (the dead: the sun behind them, and enough from the room to see who they are)
     shot.light("spot", w(-2.0, 10.4, -8.4), w(-1.8, 2.8, 0.6), color=dawn, brightness=2.6, range=26, angle=84, shadows=False, show=(DOOR, SALUTE))
     shot.light("spot", w(-0.4, 8.6, 6.6), w(-1.6, 3.4, -1.6), color=pale, brightness=0.8, range=26, angle=80, shadows=False, show=(THEM, SALUTE))
-    # (the salute: close to the face, or a dark one is only a hole)
-    shot.light("spot", w(-1.7, 5.9, 2.7), w(0.0, 4.5, 5.6), color=pale, brightness=8.0, range=14, angle=60, shadows=False, show=(SALUTE - 0.06, SHELF))
-    shot.light("spot", w(1.6, 5.2, 2.9), w(0.0, 4.4, 5.6), color=dawn, brightness=4.5, range=12, angle=60, shadows=False, show=(SALUTE - 0.06, SHELF))
+    # (the salute: a bulb by the lens. Spots from the same place, however strong, left the face black in the game: they stand
+    # among the racks)
+    shot.light("point", w(-1.2, 5.3, 1.6), color=pale, brightness=1.7, range=12, shadows=False, show=(SALUTE - 0.06, SHELF))
     shot.light("spot", w(1.8, 9.8, -7.8), w(4.3, 4.8, 3.2), color=dawn, brightness=7.0, range=24, angle=50, shadows=False, show=(SHELF, LENGTH))
     shot.light("spot", w(3.4, 6.9, 6.4), w(4.3, 4.8, 3.6), color=cold, brightness=2.4, range=9, angle=60, shadows=False, show=(SHELF, 14.35))
 
