@@ -181,6 +181,17 @@ local function matchPage(parent: Instance, userId: number?, name: string): Frame
 	return page
 end
 
+-- Whether this piece is a face worn over the head's own (an avatar's mask with painted eyes).
+local function worn(item: BasePart): boolean
+	local owner = item:FindFirstAncestorOfClass("Accessory")
+	return owner ~= nil
+		and (
+			owner.AccessoryType == Enum.AccessoryType.Face
+			or item:FindFirstChild("FaceFrontAttachment") ~= nil
+			or item:FindFirstChild("FaceCenterAttachment") ~= nil
+		)
+end
+
 -- Flesh, cloth, hat and hair to stone, from the shoulders outward: every piece gets a stone skin that comes up over it.
 local function toStone(ctx, model: Model, phone: Instance?)
 	local torso = ctx:limb(model, "Torso")
@@ -219,12 +230,12 @@ local function toStone(ctx, model: Model, phone: Instance?)
 			end
 			local mesh = skin:FindFirstChildWhichIsA("DataModelMesh")
 			if mesh then
-				mesh.Scale *= 1.02
+				mesh.Scale *= 1.004
 				if mesh:IsA("SpecialMesh") then
 					mesh.TextureId = ""
 				end
 			else
-				skin.Size = item.Size + Vector3.one * 0.03
+				skin.Size = item.Size + Vector3.one * 0.012
 			end
 			skin.CFrame = item.CFrame
 			local weld = Instance.new("WeldConstraint")
@@ -237,13 +248,18 @@ local function toStone(ctx, model: Model, phone: Instance?)
 				if not skin.Parent then
 					return
 				end
-				ctx:tween(skin, 0.24, { Transparency = 0 })
+				-- (a worn face keeps its painted eyes: they show through the stone)
+				local mask = worn(item)
+				ctx:tween(skin, 0.24, { Transparency = if mask then 0.35 else 0 })
 				for _, child in ipairs(skin:GetChildren()) do
 					if child:IsA("Decal") then
 						ctx:tween(child, 0.24, { Transparency = 0 })
 					end
 				end
 				-- (stone through and through: nothing of the old colour at its edges)
+				if mask then
+					return
+				end
 				task.delay(0.26, function()
 					item.Transparency = 1
 					for _, child in ipairs(item:GetChildren()) do
@@ -469,7 +485,7 @@ local function build(ctx)
 				local a, b = Instance.new("Attachment"), Instance.new("Attachment")
 				a.Parent, b.Parent = holder, holder
 				local streak =
-					Vfx.Beams.make(a, b, { color = Color3.fromRGB(226, 236, 255), width = 0.9, bright = 9 }, holder)
+					Vfx.Beams.make(a, b, { color = Color3.fromRGB(226, 236, 255), width = 1.3, bright = 9 }, holder)
 				streak.FaceCamera = true
 				streak.LightInfluence = 0
 				streak.Transparency = NumberSequence.new({
@@ -483,7 +499,7 @@ local function build(ctx)
 					local lead = 1 - (1 - u) ^ 1.6
 					a.WorldPosition = from:Lerp(to, lead)
 					b.WorldPosition = from:Lerp(to, math.max(0, lead - 0.4 * math.sin(math.pi * u)))
-					streak.Width0 = 0.9 * math.sin(math.pi * u)
+					streak.Width0 = 1.3 * math.sin(math.pi * u)
 					streak.Width1 = 0
 				end)
 				ctx:atNow(t0 + 0.8, function()

@@ -185,7 +185,7 @@ def make():
     p0, p1 = phone + lens * 1.85, phone + lens * 1.65
     dolly(shot, E, F, mine(*p0), mine(*p1), mine(*phone), mine(*phone), fov0=42, fov1=40, shake=0.35, seed=5)
     # F: the face, and room behind it
-    dolly(shot, F, G - 0.0, mine(-4.9, 4.6, -4.3), mine(-4.4, 4.7, -3.8), mine(0, 5.2, 0.3), mine(0, 5.75, 0.6), fov0=52, fov1=54, shake=0.4, seed=6)
+    dolly(shot, F, G - 0.0, mine(-5.6, 4.6, -3.4), mine(-5.0, 4.7, -3.0), mine(0, 5.2, 0.3), mine(0, 5.75, 0.6), fov0=52, fov1=54, shake=0.4, seed=6)
     # G
     # (the name first; then who it is for)
     plate, both = w(M[0], 1.78, M[1] - 2.5), w(M[0], 6.1, M[1] - 0.4)
@@ -209,7 +209,7 @@ def make():
     shot.light("point", w(M[0] + 2.6, 2.4, M[1] - 3.2), color=warm, brightness=3.2, range=9, shadows=False, show=(0.0, 10.9), flicker=0.25)
     # C, F: a face to read
     shot.light("spot", mine(-3.4, 6.2, -3.8), w(*head), color=moon, brightness=1.1, range=11, angle=60, shadows=False, show=(C, D))
-    shot.light("spot", mine(-3.4, 7.0, -4.4), mine(0, 5.8, 1.0), color=moon, brightness=1.4, range=14, angle=80, shadows=False, show=(THERE, DARK))
+    shot.light("spot", mine(-4.4, 7.0, -3.6), mine(0, 5.8, 1.0), color=moon, brightness=1.4, range=14, angle=80, shadows=False, show=(THERE, DARK))
     # G: the moon full on the two of them
     shot.light("spot", w(M[0] + 7.0, 12.0, M[1] - 9.0), w(M[0], 6.0, M[1]), color=moon, brightness=3.2, range=28, angle=50, show=(G, LENGTH))
     shot.light("spot", w(M[0] - 7.0, 5.0, M[1] - 7.0), w(M[0], 4.6, M[1]), color=sky, brightness=1.0, range=20, angle=60, shadows=False, show=(G, LENGTH))
