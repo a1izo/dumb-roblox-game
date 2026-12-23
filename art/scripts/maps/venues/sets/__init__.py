@@ -20,7 +20,8 @@ and the win cutscenes' rooms (src/shared/Cinema/WinCuts.luau, each cut's room):
 
 and each paid one told for the other side (the user, 2026-10-27: every shop win cutscene for both Ace and the Coven):
 
-    archive     The Final Page for the Bureau: the evidence archive at dawn, steel shelving, light through high windows
+    archive     the evidence archive at dawn, steel shelving, light through high windows (the Bureau's match ending)
+    boiler      The Final Page for the Bureau: the boiler room in the cellar, its firebox open
     steps       New World for the Bureau: a courthouse's portico and steps over a square at sunrise, the press below
     den         Case Closed for the Coven: the detective's study turned over at night, a fire in its stone fireplace
     clinic      the death Disease: a waiting room at night, the bench in the corner, the number board
@@ -35,7 +36,7 @@ and each paid one told for the other side (the user, 2026-10-27: every shop win 
 
 import os
 
-from maps.venues.sets import (ace, archive, bedroom, bistro, clinic, den, flat, golf, hall, hallway, laundry, locker, office, roofrain, rooftop, shrine, steps, study, tower,
+from maps.venues.sets import (ace, archive, bedroom, bistro, boiler, clinic, den, flat, golf, hall, hallway, laundry, locker, office, roofrain, rooftop, shrine, steps, study, tower,
                                warehouse, writer)
 from maps.venues.sets import plan as P
 
@@ -58,6 +59,7 @@ VIEWS = [
     ((720.0, 2.2, 17.0), (720.0, 3.4, -1.0), 20),  # the hall from behind the star, down the board
     ((903.2, 2.4, 8.5), (900.0, 3.2, -6.0), 20),  # the rooftop to its edge
     ((243.0, 6.0, 77.0), (240.0, 3.5, 64.0), 20),  # the archive, past the star to the table and the windows
+    ((123.4, 5.6, 158.0), (119.6, 4.0, 142.0), 20),  # the boiler room, past the table to the boiler
     ((483.0, 5.5, 76.0), (480.0, 2.5, 62.5), 20),  # the den, from behind the armchair to the fire
     ((1100.0, -3.0, -30.0), (1100.0, 6.0, 6.0), 20),  # the steps from the square up to the portico
     ((603.4, 4.6, 60.6), (600.0, 3.0, 70.0), 20),  # the clinic, from under the board to the bench
@@ -94,6 +96,7 @@ def build(s):
     hall.build(s)
     rooftop.build(s)
     archive.build(s)
+    boiler.build(s)
     den.build(s)
     steps.build(s)
     roofrain.build(s)

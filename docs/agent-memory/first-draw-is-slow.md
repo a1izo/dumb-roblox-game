@@ -1,0 +1,9 @@
+# The first time a prop is drawn it has no picture
+
+2026-12-23. PreloadAsync only downloads. The first time a prop is on screen its picture takes about 2 s more (grey, white or
+black until then); after that it is ready at once for the rest of the match, also as a new clone. So `ShotPlayer.warm(names,
+seconds, true)` draws every scene's props behind the match loading screen (`MapPreloader.behindBlack`, set in
+`init.client.luau`; not on touch screens). A new scene is in it by itself, through `SceneDeaths.names()`.
+
+Downloads go side by side (`MapPreloader`, 8 groups at once): one after another the join took 35 s and more, each group
+waiting for its slowest picture. No group is waited for longer than 12 s: one that hung held the loading screen up for good.

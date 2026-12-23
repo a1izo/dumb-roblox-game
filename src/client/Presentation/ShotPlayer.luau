@@ -60,6 +60,7 @@ export type Options = {
 	onActor: ((slot: string, model: Model) -> ())?,
 	-- (each prop once it stands there: a scene that dresses one, a glass made of glass)
 	onProp: ((name: string, model: Instance) -> ())?,
+	onHeld: ((name: string, model: Instance) -> ())?, -- (the same, each time one comes into a hand)
 	base: Vector3?, -- where its set stands, when that is not a venue of the map's (a scene death's own: SceneDeaths)
 }
 
@@ -1384,6 +1385,9 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 					item.model = hold(live.model, item.spec)
 					if item.model then
 						item.model.Parent = live.model
+						if opts.onHeld then
+							opts.onHeld(item.spec.model, item.model)
+						end
 					end
 				elseif not want and item.model then
 					item.model:Destroy()

@@ -58,6 +58,7 @@ local NAMES = {
 	"dark",
 	-- (the shop wins rebuilt as scenes, from 2026-12-23: WinCuts names them, the star is the "victim")
 	"winFinalPage",
+	"winFinalBureau",
 }
 local MODULES = {
 	requiem = "Requiem",
@@ -76,6 +77,7 @@ local MODULES = {
 	clock = "Clock",
 	dark = "Dark",
 	winFinalPage = "WinFinalPage",
+	winFinalBureau = "WinFinalBureau",
 }
 local loaded: { [string]: any } = {}
 
