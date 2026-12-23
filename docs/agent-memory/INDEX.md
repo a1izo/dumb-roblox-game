@@ -191,3 +191,6 @@
 - [Dark skin goes black](dark-skin-goes-black.md): the grade's contrast crushes brown skin to pure black in dark rooms; check every new shot with Bot5
 - [Always test a death as the dead player too](own-death-scene.md): the scene, the camera and the name on the victim's own screen; how a death scene ends
 - [Sword duels](sword-duels.md): posing two fighters with duel.py, and a blade's arc made of small beams, not one big slash
+- [Never hide to fix clipping](never-hide-to-fix-clipping.md): the owner had the accessory guard taken out; move the camera, hand or prop instead
+- [Manual, which way up](manual-which-way-up.md): cover +Y, skull's top +Z, spine +X; half a turn for whoever holds it
+- [Spots among racks do nothing](spots-among-racks-do-nothing.md): a point lamp by the lens lit the face where aimed spots did not
