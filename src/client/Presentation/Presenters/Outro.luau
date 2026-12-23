@@ -64,6 +64,11 @@ local function namesOf(data: any): { BookStage.Line }
 	return lines
 end
 
+-- The one a win cutscene ends with: Diavolo when the Bureau won, Ace when the Coven did.
+local function otherOf(data: any): number?
+	return tonumber(if data.winner == "Team" then data.handUserId else data.zeroUserId)
+end
+
 -- Who Diavolo was, over the last look.
 local function handCard(data: any): (() -> ())?
 	if type(data.handPublicName) ~= "string" then
@@ -96,7 +101,10 @@ local function staged(cue, title: () -> () -> ())
 	local opening = tonumber(timing.opening) or 0
 	local at = cue.at + opening
 	if opening > 0 and type(data.centrepiece) == "string" and WinCinema.get(data.centrepiece) then
-		local stop = WinCinema.play(data.centrepiece, { userId = tonumber(data.lead), at = cue.at, wait = false })
+		local stop = WinCinema.play(
+			data.centrepiece,
+			{ userId = tonumber(data.lead), other = otherOf(data), at = cue.at, wait = false }
+		)
 		Cinema.waitUntil(at - (tonumber(timing.dark) or 0) - 0.05)
 		local uncover = Cinema.black()
 		stop()
@@ -161,6 +169,7 @@ return function(cue)
 		for _, entry in ipairs(data.private) do
 			if type(entry) == "table" and tonumber(entry.userId) == LocalPlayer.UserId then
 				WinCinema.pendingPrivate = entry.cut
+				WinCinema.pendingOther = otherOf(data)
 			end
 		end
 	end
@@ -197,7 +206,10 @@ return function(cue)
 	if centrepiece and WinCinema.get(centrepiece) then
 		-- the lead's win cutscene, on everyone's screen, from the cue's start (it takes the camera itself)
 		CameraDirector.release(token)
-		stopCut = WinCinema.play(centrepiece, { userId = tonumber(data.lead), at = cue.at, wait = false })
+		stopCut = WinCinema.play(
+			centrepiece,
+			{ userId = tonumber(data.lead), other = otherOf(data), at = cue.at, wait = false }
+		)
 	elseif center then
 		table.insert(cleanup, sweep(token, center, firstShot))
 	end

@@ -852,6 +852,25 @@ LightingPresets.scenes = {
 		bloomThreshold = 2.2,
 		sky = "SceneStorm",
 	}),
+	-- (Case Closed: the office at night, a policeman's lantern, the moon through the blinds)
+	winCaseClosed = scene({
+		clockTime = 0,
+		brightness = 0.2,
+		ambient = rgb(34, 34, 40),
+		outdoorAmbient = rgb(30, 36, 52),
+		envDiffuse = 0.25,
+		envSpecular = 0.35,
+		density = 0.04,
+		haze = 0,
+		atmosphereColor = rgb(30, 34, 48),
+		decay = rgb(18, 20, 30),
+		saturation = -0.12,
+		contrast = 0.06,
+		tint = rgb(252, 250, 246),
+		bloom = 0.3,
+		bloomThreshold = 2,
+		sky = "SceneNight",
+	}),
 	-- Death's Manual alone in the dark (Presentation/BookStage, set while its shot plays): the page and the ink lit, the
 	-- floor and the lid (near-black parts) staying black. The set stands far above the world, which Venues.at counts as the
 	-- lobby, so without this look the shot was lit by whatever look the camera had just left (the meeting's: ambient 0.03,

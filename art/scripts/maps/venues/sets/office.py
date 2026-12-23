@@ -20,7 +20,7 @@ CABINET = 5.0  # a filing cabinet's height
 def build(s):
     x0, z0, x1, z1 = OX + X0, OZ + Z0, OX + X1, OZ + Z1
     kit.floor(s, x0, z0, x1, z1, "CarpetGrey")
-    kit.ceiling(s, x0, z0, x1, z1, H, "CeilingPlasterDark")
+    kit.ceiling(s, x0, z0, x1, z1, H, "CeilingPlasterDark", beams=4.25, beam_mat="Wood")
     # The window in the west wall, left of the star (z -3.5..1.5), and the door in the south wall behind them.
     window = {"at": Z1 + 1.0, "w": 5.0, "bottom": 3.6, "top": 9.6, "kind": "window", "frame": "WhiteTrim",
               "mullions": "WhiteTrim", "cols": 1, "rows": 1, "sill": "WhiteTrim", "glass": "Glass"}
@@ -47,9 +47,9 @@ def build(s):
     s.prop("FilingCabinet", OX + 6.6, OZ - 6.8, 180)  # (its drawers to the room)
     s.prop("BankerLamp", OX + 6.6, OZ - 6.8, 180, 1.0, CABINET)
     s.light("point", (OX + 6.6, CABINET + 1.0, OZ - 6.9), LAMP, 10, 0.9, shadows=True)
-    s.prop("Bookshelf", OX + X1 - 1.4, OZ + 1.8, 90)
+    s.prop("BookcaseTall", OX + X1 - 1.1, OZ + 1.8, 90)
     s.prop("Radiator", OX + X0 + 0.9, OZ - 1.0, -90, 0.8)
-    s.prop("CoatStand", OX + 7.0, OZ + 6.4, 0)
+    s.prop("HallCoatStand", OX + 7.0, OZ + 6.4, 90)
     s.prop("WaterCooler", OX - 6.9, OZ + 6.5, 0)
     s.prop("Plant", OX - 6.4, OZ - 5.2, 0, 0.8)
     # The ceiling fan, stopped: its hub on a rod from the ceiling, four blades.

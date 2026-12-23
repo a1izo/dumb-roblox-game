@@ -231,7 +231,10 @@ function RevealScreen.init()
 		WinCinema.pendingPrivate = nil
 		if private and WinCinema.get(private) then
 			task.spawn(function()
-				WinCinema.play(private, { userId = Players.LocalPlayer.UserId, wait = true })
+				WinCinema.play(
+					private,
+					{ userId = Players.LocalPlayer.UserId, other = WinCinema.pendingOther, wait = true }
+				)
 				RevealScreen.show(payload)
 			end)
 			return

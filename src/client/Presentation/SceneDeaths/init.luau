@@ -59,6 +59,7 @@ local NAMES = {
 	-- (the shop wins rebuilt as scenes, from 2026-12-23: WinCuts names them, the star is the "victim")
 	"winFinalPage",
 	"winFinalBureau",
+	"winCaseClosed",
 }
 local MODULES = {
 	requiem = "Requiem",
@@ -78,6 +79,7 @@ local MODULES = {
 	dark = "Dark",
 	winFinalPage = "WinFinalPage",
 	winFinalBureau = "WinFinalBureau",
+	winCaseClosed = "WinCaseClosed",
 }
 local loaded: { [string]: any } = {}
 
@@ -533,7 +535,7 @@ end
 
 export type Options = {
 	victim: number?, -- whose death it is (their look); nil: the faceless figure
-	saluter: number?, -- the patriot's grave: who salutes
+	saluter: number?, -- the other one in it: who salutes at the patriot's grave, who a win ends with
 	named: string?, -- the name the scene shows (a headstone, a target tag)
 	at: number?, -- the server time its first frame stands at (now when nil)
 	wait: boolean?,

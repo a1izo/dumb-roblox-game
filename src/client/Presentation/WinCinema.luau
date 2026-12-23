@@ -54,6 +54,7 @@ WinCinema.ORIGIN = CFrame.new(6000, 600, -6000)
 -- A win cutscene this player sees before their results (another winner's own: Presenters/Outro sets it, the results
 -- screen plays it).
 WinCinema.pendingPrivate = nil :: string?
+WinCinema.pendingOther = nil :: number?
 -- The cutscene playing on this screen now (nil when none is), and the last one's set (for the harness's checks).
 WinCinema.current = nil :: string?
 WinCinema.lastRefs = nil :: any
@@ -2110,6 +2111,7 @@ end
 
 export type Options = {
 	userId: number?, -- the star (nil: the faceless figure)
+	other: number?, -- the other one in it, for a cut with a `pair` (WinCuts)
 	at: number?, -- the server time its first frame stands at (now when nil)
 	wait: boolean?, -- block until it is over (the default); false returns at once with the stopper
 	glideBack: boolean?, -- give the camera back with a glide (the shop's preview) instead of a cut
@@ -2141,6 +2143,8 @@ local function perform(name: string, options: Options?): () -> ()
 		WinCinema.current = name
 		return SceneDeaths.play(cut.scene, {
 			victim = opts.userId,
+			-- (a win with somebody else in it: the match's Diavolo or Ace; in the shop's preview anyone else here)
+			saluter = if cut.pair then opts.other or WinCinema.saluter() else nil,
 			at = opts.at,
 			wait = opts.wait,
 			glideBack = opts.glideBack,
