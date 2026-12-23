@@ -255,7 +255,7 @@ def make():
     shot.grade = (0.0, 0.0, 0.0, (255, 253, 250))
     fire, red, cool, lamp = (255, 168, 92), (255, 60, 34), (150, 178, 232), (255, 234, 212)
     # the fire: out of the mouth, and in the box itself
-    for t0, t1, c, k in ((0.0, ROAR, fire, 1.0), (ROAR, HUSH, red, 1.15), (HUSH, CLANG, fire, 0.5), (CLANG, LENGTH, fire, 0.16)):
+    for t0, t1, c, k in ((0.0, E, fire, 1.0), (E, ROAR, fire, 1.8), (ROAR, HUSH, red, 3.4), (HUSH, CLANG, fire, 1.1), (CLANG, LENGTH, fire, 0.16)):
         shot.light("spot", w(0, 3.3, -7.2), w(0, 2.7, 3.0), color=c, brightness=1.5 * k, range=22, angle=88, show=(t0, t1), flicker=0.18)
         shot.light("point", w(0, 3.9, -8.2), color=c, brightness=1.0 * k, range=9, shadows=False, show=(t0, t1), flicker=0.2)
         shot.light("point", w(0, 3.6, -4.6), color=c, brightness=0.3 * k, range=12, shadows=False, show=(t0, t1), flicker=0.18)

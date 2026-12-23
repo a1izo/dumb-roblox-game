@@ -30,7 +30,7 @@ local MOUTH = Vector3.new(0, 3.6, -5.6)
 
 local PIXELS = 300
 local INK = Color3.fromRGB(26, 14, 18)
-local FIRE = Color3.fromRGB(255, 142, 48)
+local FIRE = Color3.fromRGB(255, 112, 24)
 local RED = Color3.fromRGB(255, 52, 28)
 
 -- How far across a word's letters reach: its first k of them, in studs, at a height that makes the whole `wide` studs wide
@@ -116,13 +116,18 @@ local function build(ctx)
 	local function burn(p: Page)
 		local rng = Random.new(5)
 		local seeds = {}
-		for k = 0, 7 do
-			table.insert(seeds, { p.size.X + 0.03, p.size.Y * (0.04 + k * 0.132), rng:NextNumber(0.85, 1.12) })
+		-- (uneven on purpose: many small bites of every size, none in line with the next)
+		for k = 0, 17 do
+			table.insert(seeds, {
+				p.size.X + rng:NextNumber(-0.05, 0.1),
+				p.size.Y * (k + rng:NextNumber(0, 1)) / 18,
+				rng:NextNumber(0.55, 1.3),
+			})
 		end
-		for k = 0, 4 do
-			local x = p.size.X * (0.02 + k * 0.2)
-			table.insert(seeds, { x, p.size.Y + 0.04, rng:NextNumber(0.75, 1.15) })
-			table.insert(seeds, { x, -0.04, rng:NextNumber(0.6, 1) })
+		for k = 0, 11 do
+			for _, y in ipairs({ p.size.Y + rng:NextNumber(-0.04, 0.1), rng:NextNumber(-0.1, 0.04) }) do
+				table.insert(seeds, { p.size.X * (k + rng:NextNumber(0, 1)) / 12, y, rng:NextNumber(0.4, 1.15) })
+			end
 		end
 		for _, seed in ipairs(seeds) do
 			local rings = {}
