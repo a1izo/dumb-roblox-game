@@ -474,7 +474,7 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 800,
 		style = "selection",
-		scene = 14, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
+		scene = 16.6, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
 		color = Color3.fromRGB(40, 170, 230),
 	},
 

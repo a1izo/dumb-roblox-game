@@ -1,0 +1,15 @@
+# Dead by selection (shot DeathSelection). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "DeathSelection"
+name = "Dead by selection"
+status = "put in on the owner's word of 2026-12-23: go on without waiting (plan 05)"
+
+[scene]
+sentence = "Every line on the chart passes them by, until somebody finally picks them: the angel on the grave."
+action = "A cemetery at night, a stone angel weeping into her hands, somebody before her on their phone: 0 matches, the last dot is theirs. They look up at the stars in contempt; every star falls past them. The phone lights up; in the same shot the camera comes back down and the grave is empty. It's a match: 2 studs away. The light trips, and she is behind them with her hands on their shoulders. They stand on her grave now, both of them stone, their name on the plate; the phone in the stone hand goes out."
+mood = "Dry and lonely, then very quiet."
+
+[source]
+kind = "The owner's chart of arrows and their picture of a stone angel in a foggy cemetery with candles (art/refs/deaths/selection.md), and their note of 2026-11-10: look at the phone, then up at the starry sky in contempt. The angel who only moves while nobody looks is a nod to the Weeping Angels of Doctor Who; the model is our own"
+
+[r6]
+notes = "Never drawn lines: the chart is the picture drawn by hand. She has two poses, each a model of its own, swapped while the camera is on the stars and while the light is out. Not suicide: they are taken."
