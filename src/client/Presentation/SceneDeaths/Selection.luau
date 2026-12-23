@@ -181,18 +181,9 @@ local function matchPage(parent: Instance, userId: number?, name: string): Frame
 	return page
 end
 
--- Whether this piece is a face worn over the head's own (an avatar's mask with painted eyes).
-local function worn(item: BasePart): boolean
-	local owner = item:FindFirstAncestorOfClass("Accessory")
-	return owner ~= nil
-		and (
-			owner.AccessoryType == Enum.AccessoryType.Face
-			or item:FindFirstChild("FaceFrontAttachment") ~= nil
-			or item:FindFirstChild("FaceCenterAttachment") ~= nil
-		)
-end
-
--- Flesh, cloth, hat and hair to stone, from the shoulders outward: every piece gets a stone skin that comes up over it.
+-- Flesh, cloth, hat and hair to stone, from the shoulders outward: every piece gets a stone skin that comes up over it. The
+-- skin is not quite solid and the picture goes grey under it, so the folds of the suit, the hair and the face they wear stay,
+-- as if carved.
 local function toStone(ctx, model: Model, phone: Instance?)
 	local torso = ctx:limb(model, "Torso")
 	if not torso then
@@ -208,10 +199,7 @@ local function toStone(ctx, model: Model, phone: Instance?)
 		then
 			local skin = item:Clone()
 			for _, child in ipairs(skin:GetDescendants()) do
-				if child:IsA("Decal") then
-					child.Color3 = Color3.fromRGB(120, 120, 118)
-					child.Transparency = 1
-				elseif not child:IsA("DataModelMesh") then
+				if not child:IsA("DataModelMesh") then
 					child:Destroy()
 				end
 			end
@@ -221,21 +209,21 @@ local function toStone(ctx, model: Model, phone: Instance?)
 			skin.CanCollide = false
 			skin.CanQuery = false
 			skin.CanTouch = false
+			skin.CastShadow = false
 			skin.Material = Enum.Material.Limestone
-			local _, _, v = item.Color:ToHSV()
-			skin.Color = ROCK:Lerp(Color3.fromRGB(104, 103, 100), 0.55 * (1 - v))
+			skin.Color = ROCK
 			skin.Transparency = 1
 			if skin:IsA("MeshPart") then
 				skin.TextureID = ""
 			end
 			local mesh = skin:FindFirstChildWhichIsA("DataModelMesh")
 			if mesh then
-				mesh.Scale *= 1.004
+				mesh.Scale *= 1.01
 				if mesh:IsA("SpecialMesh") then
 					mesh.TextureId = ""
 				end
 			else
-				skin.Size = item.Size + Vector3.one * 0.012
+				skin.Size = item.Size + Vector3.one * 0.02
 			end
 			skin.CFrame = item.CFrame
 			local weld = Instance.new("WeldConstraint")
@@ -243,31 +231,12 @@ local function toStone(ctx, model: Model, phone: Instance?)
 			weld.Part1 = skin
 			weld.Parent = skin
 			skin.Parent = item
+			local onHead = item.Name == "Head" or item:FindFirstAncestorOfClass("Accessory") ~= nil
 			local far = math.clamp(((item.Position - from).Magnitude - 0.6) / 3.4, 0, 1)
 			task.delay(0.42 * far, function()
-				if not skin.Parent then
-					return
+				if skin.Parent then
+					ctx:tween(skin, 0.24, { Transparency = if onHead then 0.45 else 0.3 })
 				end
-				-- (a worn face keeps its painted eyes: they show through the stone)
-				local mask = worn(item)
-				ctx:tween(skin, 0.24, { Transparency = if mask then 0.35 else 0 })
-				for _, child in ipairs(skin:GetChildren()) do
-					if child:IsA("Decal") then
-						ctx:tween(child, 0.24, { Transparency = 0 })
-					end
-				end
-				-- (stone through and through: nothing of the old colour at its edges)
-				if mask then
-					return
-				end
-				task.delay(0.26, function()
-					item.Transparency = 1
-					for _, child in ipairs(item:GetChildren()) do
-						if child:IsA("Decal") then
-							child.Transparency = 1
-						end
-					end
-				end)
 			end)
 		end
 	end
@@ -518,6 +487,7 @@ local function build(ctx)
 			shut:Destroy()
 		end)
 	end)
+	ctx:grade(STONE, nil, { Saturation = -1 }, 0.6)
 	ctx:at(STONE, function()
 		if not victim then
 			return

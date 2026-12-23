@@ -142,7 +142,7 @@ SoundPicks.sfx = {
 	phonePing = { id = "9125397351", volume = 1.4 }, -- Blip Tone Single High Pitch Synth Blip Stacc (ProSoundEffects)
 	nightCrickets = { id = "9112764546", volume = 0.45 }, -- Crickets Night 1 (ProSoundEffects)
 	owlFar = { id = "9117181540", volume = 0.6 }, -- Owl Hooting Reverberant Several 1 (ProSoundEffects)
-	sighDown = { id = "9113586280", volume = 6 }, -- Breath Exhale 20 (ProSoundEffects)
+	sighDown = { id = "9113586280", volume = 5 }, -- Breath Exhale 20 (ProSoundEffects)
 	starFall = { id = "9125646918", volume = 2.5, start = 0.9 }, -- Magic Whooshes Pass Bys Metallic Shimmering (ProSoundEffects)
 	stoneDrag = { id = "9125883698", volume = 1.5 }, -- Rock Scrape On Concrete Constant Dragging (ProSoundEffects)
 	stoneTake = { id = "9117406577", volume = 0.8, start = 0.35 }, -- Plaster Cracking 1 (ProSoundEffects)
