@@ -143,7 +143,7 @@ local function build(ctx)
 			at = ctx.zero,
 			cast = if ctx.victim then { victim = ctx.victim } else nil,
 			onActor = function(slot: string, model: Model)
-				local k = tonumber(string.match(slot, "^agent:(%d+)$"))
+				local k = tonumber(string.sub(slot, 7)) -- ("agent:1")
 				if k then
 					agents[k] = model
 				end
