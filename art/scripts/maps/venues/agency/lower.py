@@ -334,7 +334,8 @@ def lobby(s):
     for x in (14.25, 21.75):
         s.collider((x, 1.8, 26.1), (1.6, 3.6, 3.4), 0, True, None)
     s.prop("OfficeChair", 18.5, 28.9, 0)
-    s.light("point", (15.9, 4.1, 26.85), fit.LAMP, 14, 0.9)  # at the desk lamp's bulb (BureauReception)
+    # at the desk lamp's bulb (BureauReception): small and with shadows, or it glares on the pale top and lights through the desk
+    s.light("point", (15.9, 4.1, 26.85), fit.LAMP, 9, 0.4, shadows=True)
     for x in (10.0, 30.0):
         s.prop("PlatformBench", x, 34.2, 180)
     for x, z in ((46.8, 12.0), (-13.4, 0.2)):
