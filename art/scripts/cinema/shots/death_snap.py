@@ -167,15 +167,16 @@ def make():
     me = shot.actor("victim", m)
     me.mark(0.0, w(0, 0, 0), 0.0, "linear").mark(G - 0.002, w(0, 0, 0), 0.0, "linear")
     me.mark(G, w(SIT[0], 0, SIT[1]), 6.0, "linear").mark(LENGTH, w(SIT[0], 0, SIT[1]), 6.0, "linear")
-    me.hold("SnapGlove", "Right Arm", t1=SNAP2 + 0.06, **READY)
-    me.hold("SnapGloveDone", "Right Arm", t0=SNAP2, t1=F, **DONE)
+    # (a new thing in a hand takes the engine a fifth of a second to draw: the old one stays on that long)
+    me.hold("SnapGlove", "Right Arm", t1=SNAP2 + 0.2, **READY)
+    me.hold("SnapGloveDone", "Right Arm", t0=SNAP2, t1=F + 0.2, **DONE)
     me.hold("SnapGloveBurnt", "Right Arm", t0=F, **LIMP)
 
     g = warlord()
     g.build()
     a = shot.actor("warlord", g, extra=True, show=(0.0, GONE), scale=BIG)
     a.mark(0.0, w(LORD[0], 0, LORD[1]), 180.0, "linear").mark(LENGTH, w(LORD[0], 0, LORD[1]), 180.0, "linear")
-    a.hold("WarGlove", "Right Arm", t1=SNAP1 + 0.06, **READY)
+    a.hold("WarGlove", "Right Arm", t1=SNAP1 + 0.2, **READY)
     a.hold("WarGloveDone", "Right Arm", t0=SNAP1, **DONE)
 
     def local(p):
@@ -224,9 +225,9 @@ def make():
     shot.light("spot", w(6.5, 10.0, 0.0), w(0.2, 4.0, -6.0), color=sun, brightness=2.6, range=24, angle=70, show=(F, G))
     shot.light("spot", w(5.0, 6.0, 1.6), w(0.0, 2.6, 0.0), color=sky, brightness=3.0, range=14, angle=70, show=(F, G))
     # G: the sun is on them now
-    shot.light("spot", w(-3.4, 5.0, -5.6), w(0.3, 1.8, 1.4), color=sun, brightness=3.6, range=18, angle=70, shadows=False, show=(G, LENGTH))
-    shot.light("spot", w(-3.0, 2.6, -1.6), w(-1.0, 0.8, 1.0), color=ember, brightness=3.0, range=8, angle=80, shadows=False, show=(G, LENGTH))
-    shot.light("spot", w(3.6, 5.4, -1.0), w(0.3, 2.0, 1.4), color=sky, brightness=2.6, range=12, angle=80, shadows=False, show=(G, LENGTH))
+    shot.light("spot", w(-3.4, 5.0, -5.6), w(0.3, 1.8, 1.4), color=sun, brightness=12.0, range=18, angle=70, shadows=False, show=(G, LENGTH))
+    shot.light("spot", w(-3.0, 2.6, -1.6), w(-1.0, 0.8, 1.0), color=ember, brightness=10.0, range=8, angle=80, shadows=False, show=(G, LENGTH))
+    shot.light("spot", w(3.6, 5.4, -1.0), w(0.3, 2.0, 1.4), color=sky, brightness=8.0, range=12, angle=80, shadows=False, show=(G, LENGTH))
 
     shot.event(0.45, "line", words=[["I am", 0.0], ["inevitable.", 0.75]], dur=2.0)
     shot.event(7.35, "line", words=[["And", 0.0], ["I...", 0.42], ["am...", 1.2]], dur=2.1)

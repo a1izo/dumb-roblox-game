@@ -20,9 +20,9 @@ return {
 		{ kind = "spot", p = { 4004, 5, 2.2 }, aim = { 4000.6, 4.2, 0 }, color = { 255, 126, 64 }, brightness = 1.8, range = 11, angle = 70, shadows = true, show = { 5.7, 9.9 } },
 		{ kind = "spot", p = { 4006.5, 10, 0 }, aim = { 4000.2, 4, -6 }, color = { 255, 178, 108 }, brightness = 2.6, range = 24, angle = 70, shadows = true, show = { 9.9, 13.9 } },
 		{ kind = "spot", p = { 4005, 6, 1.6 }, aim = { 4000, 2.6, 0 }, color = { 150, 172, 214 }, brightness = 3, range = 14, angle = 70, shadows = true, show = { 9.9, 13.9 } },
-		{ kind = "spot", p = { 3996.6, 5, -5.6 }, aim = { 4000.3, 1.8, 1.4 }, color = { 255, 178, 108 }, brightness = 3.6, range = 18, angle = 70, shadows = false, show = { 13.9, 18.2 } },
-		{ kind = "spot", p = { 3997, 2.6, -1.6 }, aim = { 3999, 0.8, 1 }, color = { 255, 126, 64 }, brightness = 3, range = 8, angle = 80, shadows = false, show = { 13.9, 18.2 } },
-		{ kind = "spot", p = { 4003.6, 5.4, -1 }, aim = { 4000.3, 2, 1.4 }, color = { 150, 172, 214 }, brightness = 2.6, range = 12, angle = 80, shadows = false, show = { 13.9, 18.2 } },
+		{ kind = "spot", p = { 3996.6, 5, -5.6 }, aim = { 4000.3, 1.8, 1.4 }, color = { 255, 178, 108 }, brightness = 12, range = 18, angle = 70, shadows = false, show = { 13.9, 18.2 } },
+		{ kind = "spot", p = { 3997, 2.6, -1.6 }, aim = { 3999, 0.8, 1 }, color = { 255, 126, 64 }, brightness = 10, range = 8, angle = 80, shadows = false, show = { 13.9, 18.2 } },
+		{ kind = "spot", p = { 4003.6, 5.4, -1 }, aim = { 4000.3, 2, 1.4 }, color = { 150, 172, 214 }, brightness = 8, range = 12, angle = 80, shadows = false, show = { 13.9, 18.2 } },
 	},
 	camera = {
 		t = { 0, 0.267, 0.567, 0.933, 1.633, 1.933, 2.233, 2.499, 2.5, 2.7, 2.833, 2.967, 3.167, 3.7, 3.9, 4.1, 4.299, 4.3, 4.433, 4.633, 4.833, 5.167, 5.367, 5.567, 5.699, 5.7, 6.1, 6.433, 6.833, 7.5, 8.033, 8.7, 9.033, 9.299, 9.3, 9.433, 9.767, 9.899, 9.9, 10.3, 10.833, 11.7, 12.633, 13.033, 13.433, 13.899, 13.9, 14.167, 14.433, 14.7, 15.033, 15.7, 16.8, 17.267, 17.733, 18, 18.2 },
@@ -40,8 +40,8 @@ return {
 			p = { 4000, 0, 0, 4000, 0, 0, 4000.175, 0, 0.675, 4000.35, 0, 1.35, 4000.35, 0, 1.35 },
 			yaw = { 0, 0, 3, 6, 6 },
 			props = {
-				{ model = "SnapGlove", arm = "Right Arm", offset = { 0.04, -0.935, -0.098 }, rot = { 0, 0, 0 }, show = { 0, 9.68 } },
-				{ model = "SnapGloveDone", arm = "Right Arm", offset = { 0.054, -1.012, -0.027 }, rot = { 0, 0, 0 }, show = { 9.62, 9.9 } },
+				{ model = "SnapGlove", arm = "Right Arm", offset = { 0.04, -0.935, -0.098 }, rot = { 0, 0, 0 }, show = { 0, 9.82 } },
+				{ model = "SnapGloveDone", arm = "Right Arm", offset = { 0.054, -1.012, -0.027 }, rot = { 0, 0, 0 }, show = { 9.62, 10.1 } },
 				{ model = "SnapGloveBurnt", arm = "Right Arm", offset = { 0.078, -0.894, -0.04 }, rot = { 0, 0, 0 }, show = { 9.9, 18.2 } },
 			},
 		},
@@ -56,7 +56,7 @@ return {
 			p = { 4000.4, 0, -6.4, 4000.4, 0, -6.4 },
 			yaw = { 180, 180 },
 			props = {
-				{ model = "WarGlove", arm = "Right Arm", offset = { 0.04, -0.935, -0.098 }, rot = { 0, 0, 0 }, show = { 0, 3.18 } },
+				{ model = "WarGlove", arm = "Right Arm", offset = { 0.04, -0.935, -0.098 }, rot = { 0, 0, 0 }, show = { 0, 3.32 } },
 				{ model = "WarGloveDone", arm = "Right Arm", offset = { 0.054, -1.012, -0.027 }, rot = { 0, 0, 0 }, show = { 3.12, 18.2 } },
 			},
 		},
