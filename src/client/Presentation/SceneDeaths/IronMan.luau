@@ -118,10 +118,22 @@ local function build(ctx)
 				table.insert(gloves, glove)
 			end
 		end
-		pcall(ContentProvider.PreloadAsync, ContentProvider, gloves)
-		for _, glove in ipairs(gloves) do
-			glove:Destroy()
+		-- (a picture is only fetched in full for something in the view: a set of them lies under the ground he stands on)
+		local pictures: { any } = {}
+		for k, glove in ipairs(gloves) do
+			for _, piece in ipairs(glove:GetDescendants()) do
+				if piece:IsA("BasePart") then
+					piece.Anchored = true
+					piece.CanCollide, piece.CanQuery, piece.CanTouch = false, false, false
+				end
+				if piece:IsA("MeshPart") and piece.TextureID ~= "" then
+					table.insert(pictures, piece.TextureID)
+				end
+			end
+			glove:PivotTo(ctx:frame(CFrame.new(k * 2 - 6, -4, -8)))
+			glove.Parent = ctx.stage.folder
 		end
+		pcall(ContentProvider.PreloadAsync, ContentProvider, pictures)
 	end)
 	if ctx:set() == nil then
 		-- (the import that holds the battlefield is missing: bare ground and a wall)
@@ -177,6 +189,12 @@ local function build(ctx)
 			ctx:actor("cast:army", CFrame.lookAt(at, Vector3.new(0, 0, 4)), "sceneIronSoldier", -((k * 2.3) % 18))
 		if one then
 			ctx:wear(one, "spear")
+			ctx:wear(one, "soldierHelmet")
+			for _, item in ipairs(one:GetDescendants()) do
+				if item:IsA("Decal") then
+					item:Destroy() -- (nobody in that army is smiling)
+				end
+			end
 			table.insert(army, one)
 		end
 	end
