@@ -1,0 +1,15 @@
+# Struck by Lightning (shot DeathLightning). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "DeathLightning"
+name = "Struck by Lightning"
+status = "put in on the owner's word of 2026-12-23: go on without waiting (plan 06)"
+
+[scene]
+sentence = "The putt of their life stops on the lip, they shake the club at a clear sky, and it answers."
+action = "The last green, a storm just gone by, gold and washed blue. Somebody bent over the ball; a breath out; the putt. Along the grass with it: it curls in, creeps, and stops on the lip. They come up behind it and look at it, then up, and shake the club at the sky: nothing up there but blue. From far off, one bolt, past the tall oak and the flag, into the club. Black, stiff and smoking, club still up; one cough; over backward like a board. The green jumps, and the ball drops."
+mood = "A summer evening's joke, told straight."
+
+[source]
+kind = "The bishop's round in Caddyshack (1980): the best game of his life, an easy putt missed, a word to the sky, the bolt. The staging is ours (art/refs/deaths/lightning.md)"
+
+[r6]
+notes = "Soot is a dark skin over everything they wear (SceneDeaths/Skin.luau): nothing is taken off or hidden. The white flash is only for the player it happens to, and there is none under Reduce motion."

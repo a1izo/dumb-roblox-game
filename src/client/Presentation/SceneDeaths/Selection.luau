@@ -15,6 +15,7 @@ local Fresh = require(script.Parent.Parent.Vfx.Fresh)
 local Motion = require(script.Parent.Parent.Parent.UI.Core.Motion)
 local Sfx = require(script.Parent.Parent.Parent.Audio.Sfx)
 local ShotPlayer = require(script.Parent.Parent.ShotPlayer)
+local Skin = require(script.Parent.Skin)
 local Vfx = require(script.Parent.Parent.Vfx)
 
 local SHOT = "DeathSelection"
@@ -181,64 +182,21 @@ local function matchPage(parent: Instance, userId: number?, name: string): Frame
 	return page
 end
 
--- Flesh, cloth, hat and hair to stone, from the shoulders outward: every piece gets a stone skin that comes up over it. The
--- skin is not quite solid and the picture goes grey under it, so the folds of the suit, the hair and the face they wear stay,
--- as if carved.
+-- Flesh, cloth, hat and hair to stone, from the shoulders outward. The skin is not quite solid and the picture goes grey
+-- under it, so the folds of the suit, the hair and the face they wear stay, as if carved.
 local function toStone(ctx, model: Model, phone: Instance?)
 	local torso = ctx:limb(model, "Torso")
-	if not torso then
-		return
-	end
-	local from = (torso.CFrame * CFrame.new(0, 1, 0)).Position
-	for _, item in ipairs(model:GetDescendants()) do
-		if
-			item:IsA("BasePart")
-			and item.Name ~= "HumanoidRootPart"
-			and item.Transparency < 1
-			and not (phone and item:IsDescendantOf(phone))
-		then
-			local skin = item:Clone()
-			for _, child in ipairs(skin:GetDescendants()) do
-				if not child:IsA("DataModelMesh") then
-					child:Destroy()
-				end
-			end
-			skin.Name = "StoneSkin"
-			skin.Anchored = false
-			skin.Massless = true
-			skin.CanCollide = false
-			skin.CanQuery = false
-			skin.CanTouch = false
-			skin.CastShadow = false
-			skin.Material = Enum.Material.Limestone
-			skin.Color = ROCK
-			skin.Transparency = 1
-			if skin:IsA("MeshPart") then
-				skin.TextureID = ""
-			end
-			local mesh = skin:FindFirstChildWhichIsA("DataModelMesh")
-			if mesh then
-				mesh.Scale *= 1.01
-				if mesh:IsA("SpecialMesh") then
-					mesh.TextureId = ""
-				end
-			else
-				skin.Size = item.Size + Vector3.one * 0.02
-			end
-			skin.CFrame = item.CFrame
-			local weld = Instance.new("WeldConstraint")
-			weld.Part0 = item
-			weld.Part1 = skin
-			weld.Parent = skin
-			skin.Parent = item
-			local onHead = item.Name == "Head" or item:FindFirstAncestorOfClass("Accessory") ~= nil
-			local far = math.clamp(((item.Position - from).Magnitude - 0.6) / 3.4, 0, 1)
-			task.delay(0.42 * far, function()
-				if skin.Parent then
-					ctx:tween(skin, 0.24, { Transparency = if onHead then 0.55 else 0.3 })
-				end
-			end)
-		end
+	if torso then
+		Skin.over(ctx, model, {
+			color = ROCK,
+			material = Enum.Material.Limestone,
+			alpha = 0.3,
+			head = 0.55,
+			from = (torso.CFrame * CFrame.new(0, 1, 0)).Position,
+			spread = 0.42,
+			seconds = 0.24,
+			skip = phone,
+		})
 	end
 end
 

@@ -26,14 +26,19 @@ and each paid one told for the other side (the user, 2026-10-27: every shop win 
     clinic      the death Disease: a waiting room at night, the bench in the corner, the number board
     laundry     the death Accident: a coin laundry at night, washers, dryers, room for its snack machine
     bistro      the death A broken heart: a small restaurant at closing time, chairs up, one table still laid
+    golf        the death Struck by lightning: a golf green on a hill, a storm just gone (the one set under an open sky by day)
     roofrain    Checkmate for the Coven: an old hotel's roof in the rain over a neon street, its tall red sign
 """
 
-from maps.venues.sets import (ace, archive, bistro, clinic, den, flat, hall, laundry, locker, office, roofrain, rooftop, shrine, steps, study,
+import os
+
+from maps.venues.sets import (ace, archive, bistro, clinic, den, flat, golf, hall, laundry, locker, office, roofrain, rooftop, shrine, steps, study,
                                warehouse, writer)
 from maps.venues.sets import plan as P
 
 FORMAT = 2
+# The sky over the golf green, carried in this import on its own quads (scene_skies.py), like the scene deaths' skies.
+TEXTURES = ["SkySceneClear" + face for face in ("Ft", "Bk", "Lf", "Rt", "Up", "Dn")]
 
 PLAN_LEVELS = [("floor", 3.0)]
 
@@ -55,6 +60,7 @@ VIEWS = [
     ((603.4, 4.6, 60.6), (600.0, 3.0, 70.0), 20),  # the clinic, from under the board to the bench
     ((726.0, 4.6, 71.5), (717.0, 3.4, 58.0), 20),  # the coin laundry, from the window to the washers and the dryers
     ((846.6, 4.6, 60.4), (836.0, 3.0, 61.0), 20),  # the restaurant, across the table to the street window
+    ((703.0, 2.4, 752.0), (699.0, 3.0, 768.0), 20),  # the green, over the hole to the oak
     ((1302.0, 3.2, 7.0), (1300.0, 0.5, -5.0), 20),  # the rain roof, over the crate to the edge
 ]
 
@@ -65,6 +71,12 @@ CHECKS = {"symmetry": None}
 
 
 def build(s):
+    only = os.environ.get("DG_SET") if os.environ.get("DG_PREVIEW") else None
+    if only:  # (a cutscene's preview needs its own set alone; never an export)
+        globals()[only].build(s)
+        s.set_bounds(*P.BOUNDS)
+        s.checks = CHECKS
+        return
     study.build(s)
     shrine.build(s)
     ace.build(s)
@@ -82,5 +94,6 @@ def build(s):
     clinic.build(s)
     laundry.build(s)
     bistro.build(s)
+    golf.build(s)
     s.set_bounds(*P.BOUNDS)
     s.checks = CHECKS

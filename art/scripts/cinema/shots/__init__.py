@@ -24,3 +24,4 @@ from cinema.shots import death_gate  # noqa: F401
 from cinema.shots import death_film  # noqa: F401
 from cinema.shots import death_snap  # noqa: F401
 from cinema.shots import death_selection  # noqa: F401
+from cinema.shots import death_lightning  # noqa: F401

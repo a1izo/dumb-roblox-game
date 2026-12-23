@@ -649,6 +649,37 @@ local FLAT: { [string]: { color: Color3, material: Enum.Material, transparency: 
 		transparency = 0.15,
 		reflectance = 0.35,
 	},
+	-- (the wood round the golf green: props_golf.py, 2026-12-23)
+	LeafDeep = {
+		color = Color3.fromRGB(38, 62, 30),
+		material = Enum.Material.SmoothPlastic,
+		transparency = 0,
+		reflectance = 0,
+	},
+	LeafMid = {
+		color = Color3.fromRGB(68, 100, 42),
+		material = Enum.Material.SmoothPlastic,
+		transparency = 0,
+		reflectance = 0,
+	},
+	LeafSun = {
+		color = Color3.fromRGB(106, 138, 58),
+		material = Enum.Material.SmoothPlastic,
+		transparency = 0,
+		reflectance = 0,
+	},
+	PineDeep = {
+		color = Color3.fromRGB(30, 54, 40),
+		material = Enum.Material.SmoothPlastic,
+		transparency = 0,
+		reflectance = 0,
+	},
+	PineMid = {
+		color = Color3.fromRGB(54, 84, 54),
+		material = Enum.Material.SmoothPlastic,
+		transparency = 0,
+		reflectance = 0,
+	},
 	WaterFall = {
 		color = Color3.fromRGB(196, 200, 206),
 		material = Enum.Material.Glass,

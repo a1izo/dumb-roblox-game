@@ -10,6 +10,8 @@ like the maps' skies (skies.py). SceneDeaths shows them through LightingPresets.
     Night    Dead by selection: a clear night over a city: deep blue, the Milky Way across it high ahead, thick with
              stars, a faint warm glow along the horizon
     Storm    Struck by lightning, A broken heart: low torn cloud at night, a pale seam along the horizon
+    Clear    Struck by lightning: just after a storm, blue overhead, its bank of cloud going off to the south (+z), gold where
+             the sun is coming in from the north (-z)
     Void     Their time ran out: a grey fog all round
 
     blender -b --factory-startup --python art/scripts/scene_skies.py [-- Mist Dusk ...]
@@ -36,6 +38,7 @@ SUNS = {
     "Mist": (0.5, 0.26, 0.83),
     "Dusk": (0.55, 0.16, 0.82),
     "Ember": (-0.28, 0.10, -0.95),
+    "Clear": (0.55, 0.42, -0.72),
 }
 
 
@@ -226,6 +229,52 @@ def storm(d, size):
     return sky
 
 
+def clear(d, size):
+    """Just after a storm: washed blue overhead, gold low in the north where the sun comes in; the storm's own bank going off to
+    the south, lit from the front: slate below, cream along its heaped tops."""
+    elev = d[..., 1]
+    sun = _unit(SUNS["Clear"])
+    flat = np.array([sun[0], 0.0, sun[2]]) / np.hypot(sun[0], sun[2])
+    toward = (d @ flat + 1) / 2
+    cool = gradient(elev, [(-1, (92, 104, 104)), (-0.02, (176, 200, 208)), (0.06, (158, 194, 216)), (0.22, (104, 160, 206)),
+                           (0.55, (54, 112, 176)), (1, (34, 84, 152))])
+    warm = gradient(elev, [(-1, (120, 110, 84)), (-0.02, (255, 226, 164)), (0.07, (250, 222, 170)), (0.24, (166, 194, 208)),
+                           (0.55, (70, 126, 184)), (1, (34, 84, 152))])
+    share = np.clip(toward, 0, 1)[..., None] ** 2.2
+    sky = cool * (1 - share) + warm * share
+    # the bank: its top edge heaped, billows inside it shaded from the sun's side
+    round_ = np.clip((0.62 - toward) / 0.5, 0, 1) ** 0.6
+    squash = np.array([1.0, 1.35, 1.0])
+
+    def heap(way):
+        """Heaped cloud: round lumps with dark creases between them, smaller ones on the big ones."""
+        out = 0.55 * fbm(way * squash, 101, octaves=2, base=2.2)
+        for k, (f, a) in enumerate(((5.0, 0.42), (10.5, 0.24), (21.0, 0.13), (43.0, 0.06))):
+            out = out + a * (1.9 * np.abs(fbm(way * squash, 103 + k, octaves=1, waves=9, base=f)) - 0.55)
+        return out
+
+    lumps = heap(d)
+    level = np.stack([d[..., 0], np.full_like(elev, 0.12), d[..., 2]], axis=-1)
+    level /= np.linalg.norm(level, axis=-1, keepdims=True)
+    top = 0.04 + (0.3 + 0.3 * fbm(level, 109, octaves=3, base=2.6) + 0.05 * fbm(level, 127, octaves=1, base=7.0)) * round_ + 0.028 * lumps
+    body = np.clip((top - elev) / 0.02, 0, 1) * np.clip(round_ * 4, 0, 1)
+    e = 0.022
+    lit = np.clip((lumps - heap(d + np.array([0.0, e, 0.0]) + 0.7 * e * flat)) * 2.5 + 0.5, 0, 1)
+    high = np.clip((elev - 0.02) / np.maximum(top, 0.05), 0, 1)
+    shade = np.clip(0.15 + 0.85 * lit * high ** 0.8, 0, 1)[..., None]
+    bank = rgb((74, 86, 106)) * (1 - shade) + rgb((250, 236, 212)) * shade
+    rain = np.clip(1 - elev / 0.09, 0, 1)[..., None] * 0.7
+    bank = bank * (1 - rain) + rgb((112, 126, 142)) * rain
+    a = (body * np.clip(elev * 40 + 1, 0, 1))[..., None]
+    sky = sky * (1 - a) + bank * a
+    # a few torn scraps it left behind, thin and gold-edged; none of them overhead
+    scrap = np.clip(fbm(d * np.array([1.4, 5.5, 1.4]), 113, octaves=6) * 1.5 - 0.42, 0, 1) * np.exp(-(((elev - 0.3) / 0.13) ** 2))
+    sky += (0.75 * scrap)[..., None] * (rgb((255, 240, 214)) - sky)
+    g = glow(d, SUNS["Clear"], 0.05, 0.22) + glow(d, SUNS["Clear"], 0.0012, 0.9)
+    sky += g[..., None] * rgb((255, 232, 184))
+    return sky
+
+
 def void(d, size):
     """The grey nowhere of Their time ran out: a pale fog all round, brighter where it thins high ahead."""
     elev = d[..., 1]
@@ -238,7 +287,7 @@ def void(d, size):
 
 
 SKIES = {"Mist": (mist, 512), "Dusk": (dusk, 512), "Ember": (ember, 512), "Requiem": (requiem, 1024),
-         "God": (god, 1024), "Night": (night, 1024), "Storm": (storm, 512), "Void": (void, 512)}
+         "God": (god, 1024), "Night": (night, 1024), "Storm": (storm, 512), "Void": (void, 512), "Clear": (clear, 1024)}
 
 
 def make(name):
