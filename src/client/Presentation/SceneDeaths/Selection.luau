@@ -4,6 +4,7 @@
 -- in the clear corner of the cemetery (maps/venues/scenes/selection.py). The phone's pages, the candles, the falling stars,
 -- the stone and the sounds are here. References: art/refs/deaths/selection.md (the owner's), art/refs/cinema/DeathSelection.toml.
 
+local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -25,13 +26,17 @@ local CHART, SIGH, STARS, PING, BACK, MATCH = 2.9, 5.7, 7.6, 9.75, 10.6, 11.3
 local TRIP, THERE, STONE, DARK, GRAVE_AT = 13.72, 13.86, 14.25, 15.0, 15.25
 local NAMED, OUT = 16.9, 17.9
 
+-- (art/export/textures/AngelFace.png, a render of the prop AngelWeep: a live picture of a model does not draw on a screen
+-- that stands in the world)
+local ANGEL_FACE = "rbxassetid://82391807013246"
+
 local PAPER = Color3.fromRGB(246, 244, 237)
 local APP = Color3.fromRGB(16, 18, 26)
 local PALE = Color3.fromRGB(232, 236, 246)
 local DIM = Color3.fromRGB(128, 136, 156)
 local RED = Color3.fromRGB(226, 48, 62)
 local SCREEN_LIGHT = Color3.fromRGB(196, 214, 255)
-local ROCK = Color3.fromRGB(150, 149, 144)
+local ROCK = Color3.fromRGB(182, 181, 176)
 -- The falling stars: when, and where from and to, across the frame and up it (studs, 34 up the lens).
 local FALLS = {
 	{ 7.95, Vector2.new(-13, 13), Vector2.new(4, -6) },
@@ -103,51 +108,43 @@ local function chartPage(parent: Instance): (Frame, Frame)
 	return page, ring
 end
 
--- A round picture of a body (a copy of it, seen by a small camera of its own).
-local function portrait(parent: Instance, x: number, body: Model, eye: CFrame, look: Vector3)
-	local frame = ui(parent, "ViewportFrame", {
+-- A round picture. Under it the first letter of the name, for as long as the picture takes (a body with no account has none).
+local function portrait(parent: Instance, x: number, image: string, name: string?)
+	local frame = ui(parent, "Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundColor3 = Color3.fromRGB(52, 58, 76),
+		BackgroundColor3 = Color3.fromRGB(58, 66, 88),
 		BorderSizePixel = 0,
 		Position = UDim2.fromScale(x, 0.42),
 		Size = UDim2.fromOffset(196, 196),
-		Ambient = Color3.fromRGB(150, 154, 168),
-		LightColor = Color3.fromRGB(230, 232, 240),
-		LightDirection = (look - eye.Position).Unit + Vector3.new(0.4, -0.5, 0),
 	})
 	round(frame, 1)
 	ui(frame, "UIStroke", { Color = PALE, Thickness = 5 })
-	body.Parent = frame
-	local camera = Instance.new("Camera")
-	camera.FieldOfView = 34
-	camera.CFrame = CFrame.lookAt(eye.Position, look)
-	camera.Parent = frame
-	frame.CurrentCamera = camera
+	if name then
+		words(frame, string.upper(string.sub(name, 1, 1)), 0.2, 0.6, PALE, Enum.Font.GothamBold)
+	end
+	if image ~= "" then
+		round(
+			ui(
+				frame,
+				"ImageLabel",
+				{ BackgroundTransparency = 1, Image = image, Size = UDim2.fromScale(1, 1), ZIndex = 2 }
+			),
+			1
+		)
+	end
 end
 
-local function matchPage(parent: Instance, victim: Model?): Frame
+local function headshot(userId: number?): string
+	return if userId and userId > 0
+		then string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=420&h=420", userId)
+		else ""
+end
+
+local function matchPage(parent: Instance, userId: number?, name: string): Frame
 	local page = ui(parent, "Frame", { BackgroundColor3 = APP, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1) })
 	words(page, "It's a match!", 0.12, 0.11, PALE, Enum.Font.GothamBold)
-	local head = victim and victim:FindFirstChild("Head")
-	if victim and head and head:IsA("BasePart") then
-		local copy = victim:Clone()
-		for _, item in ipairs(copy:GetDescendants()) do
-			if item:IsA("LuaSourceContainer") or item:IsA("ParticleEmitter") or item:IsA("Light") then
-				item:Destroy()
-			end
-		end
-		local held = copy:FindFirstChild("Smartphone")
-		if held then
-			held:Destroy()
-		end
-		local at = head.CFrame
-		portrait(page, 0.27, copy, at * CFrame.new(-0.7, 0.1, -3.7), (at * CFrame.new(0, 0.05, 0)).Position)
-	end
-	local angel = ModelLibrary.get("AngelWeep")
-	if angel then
-		angel:PivotTo(CFrame.new())
-		portrait(page, 0.73, angel, CFrame.new(1.2, 6.5, -4), Vector3.new(0, 6.6, -0.4))
-	end
+	portrait(page, 0.27, headshot(userId), name)
+	portrait(page, 0.73, ANGEL_FACE)
 	-- the heart between them (two rounds and a square stood on its corner)
 	local heart = ui(page, "Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -213,7 +210,7 @@ local function toStone(ctx, model: Model, phone: Instance?)
 			skin.CanCollide = false
 			skin.CanQuery = false
 			skin.CanTouch = false
-			skin.Material = Enum.Material.Concrete
+			skin.Material = Enum.Material.Limestone
 			local _, _, v = item.Color:ToHSV()
 			skin.Color = ROCK:Lerp(Color3.fromRGB(104, 103, 100), 0.55 * (1 - v))
 			skin.Transparency = 1
@@ -270,6 +267,10 @@ local function build(ctx)
 			material = Enum.Material.Grass,
 		})
 	end
+	task.spawn(function()
+		local face = headshot(ctx.victim)
+		ContentProvider:PreloadAsync(if face ~= "" then { ANGEL_FACE, face } else { ANGEL_FACE })
+	end)
 	local victim: Model? = nil
 	local over = false
 	table.insert(ctx.cleanups, function()
@@ -323,7 +324,7 @@ local function build(ctx)
 			ctx:tween(screen, seconds, { Brightness = 1.5 * share })
 		end
 		if glow then
-			ctx:tween(glow, seconds, { Brightness = 2.2 * share })
+			ctx:tween(glow, seconds, { Brightness = 1.3 * share })
 		end
 	end
 	ctx:during(0, ctx.length, function()
@@ -371,7 +372,7 @@ local function build(ctx)
 		local light = Instance.new("PointLight")
 		light.Color = SCREEN_LIGHT
 		light.Range = 6
-		light.Brightness = 2.2
+		light.Brightness = 1.3
 		light.Shadows = false
 		light.Parent = glass
 		glow = light
@@ -394,7 +395,7 @@ local function build(ctx)
 	end)
 	ctx:at(PING, function()
 		if screen and victim then
-			second = matchPage(screen, victim)
+			second = matchPage(screen, ctx.victim, ctx.victimName)
 			if first then
 				first:Destroy()
 			end
@@ -437,15 +438,15 @@ local function build(ctx)
 			startRandom = true,
 			color = Color3.fromRGB(150, 164, 190),
 			size = { { 0, 5 }, { 1, 9 } },
-			alpha = { { 0, 1 }, { 0.3, 0.86 }, { 0.7, 0.86 }, { 1, 1 } },
+			alpha = { { 0, 1 }, { 0.3, 0.72 }, { 0.7, 0.72 }, { 1, 1 } },
 			life = { 7, 10 },
 			speed = { 0.05, 0.2 },
 			spread = 180,
 			accel = Vector3.new(0.12, 0, 0),
 			rot = { 0, 360 },
 			spin = { -5, 5 },
-			light = 0,
-			lit = 0.55,
+			light = 0.15,
+			lit = 0.25,
 			rate = 9,
 		}
 	)

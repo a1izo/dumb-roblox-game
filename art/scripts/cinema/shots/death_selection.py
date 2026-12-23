@@ -103,9 +103,9 @@ def victim():
     key(TRIP, "smooth", (0, 0, 0), (6, -3, 1), fist=(1.05, 3.12, -1.75))
     key(THERE + 0.03, "snap", (1, 0, 0), (2, -2, 0), fist=(1.05, 3.1, -1.74), li=J((10, 0, -5)), lift=0.0)
     key(14.05, "smooth", (1, 0, 0), (1, -3, 0), fist=(1.05, 3.1, -1.74), li=J((12, 0, -5)))
-    key(STONE + 0.2, "in", (1, 0, 0), (4, -28, 3), fist=(1.05, 3.1, -1.74), li=J((14, 0, -5)))
-    key(STONE + 0.26, "linear", (1, 0, 0), (4, -30, 3), fist=(1.05, 3.1, -1.74), li=J((14, 0, -5)))  # (and no further)
-    key(G - 0.05, "linear", (1, 0, 0), (4, -30, 3), fist=(1.05, 3.1, -1.74), li=J((14, 0, -5)))
+    key(STONE + 0.2, "in", (1, 0, 0), (5, 26, -3), fist=(1.05, 3.1, -1.74), li=J((14, 0, -5)))
+    key(STONE + 0.26, "linear", (1, 0, 0), (5, 28, -3), fist=(1.05, 3.1, -1.74), li=J((14, 0, -5)))  # (and no further)
+    key(G - 0.05, "linear", (1, 0, 0), (5, 28, -3), fist=(1.05, 3.1, -1.74), li=J((14, 0, -5)))
     # G: stone
     key(G, "linear", (0, 0, 0), (-14, -6, 2), fist=fist, li=J((3, 0, -5)))
     key(LENGTH, "linear", (0, 0, 0), (-14, -6, 2), fist=fist, li=J((3, 0, -5)))
@@ -170,22 +170,22 @@ def make():
     dolly(shot, 0.0, B, w(7.6, 2.7, -1.8), w(6.7, 2.8, -0.9), w(-2.5, 5.2, 8.0), w(-2.5, 5.2, 7.8), fov0=60, fov1=57, shake=0.4, seed=1, cut=False)
     # B: over the shoulder, the glass filling the frame
     lens = np.array(LENS) / np.linalg.norm(LENS)
-    p0, p1 = phone + lens * 2.9, phone + lens * 2.2
-    low = phone + np.array([0.0, -0.1, 0.0])
+    p0, p1 = phone + lens * 2.1, phone + lens * 1.45
+    low = phone + np.array([0.0, -0.14, 0.0])
     dolly(shot, B, C, mine(*p0), mine(*p1), mine(*phone), mine(*low), fov0=44, fov1=40, shake=0.35, seed=2)
     # C: up at the face, stars behind it
-    dolly(shot, C, D, mine(-3.0, 3.6, -3.9), mine(-2.6, 3.3, -3.4), mine(0.1, 4.45, 0), mine(0, 4.85, 0), fov0=42, fov1=40, shake=0.5, seed=3)
+    dolly(shot, C, D, mine(-3.5, 3.6, -3.5), mine(-3.1, 3.3, -3.0), mine(0.1, 4.45, 0), mine(0, 4.85, 0), fov0=42, fov1=40, shake=0.5, seed=3)
     # D: behind them, the angel over their shoulder; up; and back down
     eye, eye2, eye3 = mine(3.0, 3.0, 5.8), mine(2.8, 2.6, 5.4), mine(4.3, 4.7, 3.9)
-    dolly(shot, D, 8.45, eye, eye2, w(-2.7, 5.4, 11.0), w(-22.0, 40.0, 14.0), fov0=58, fov1=62, shake=0.5, seed=4)
-    dolly(shot, 8.45, 9.95, eye2, eye2, w(-22.0, 40.0, 14.0), w(-21.0, 41.0, 14.0), fov0=62, fov1=62, shake=0.5, seed=4, cut=False)
-    dolly(shot, 9.95, 10.65, eye2, eye3, w(-21.0, 41.0, 14.0), w(-2.9, 4.4, 10.6), fov0=62, fov1=54, shake=0.5, seed=4, cut=False)
+    dolly(shot, D, 8.45, eye, eye2, w(-2.7, 5.4, 11.0), w(-17.0, 46.0, 9.0), fov0=58, fov1=62, shake=0.5, seed=4)
+    dolly(shot, 8.45, 9.95, eye2, eye2, w(-17.0, 46.0, 9.0), w(-16.0, 47.0, 9.0), fov0=62, fov1=62, shake=0.5, seed=4, cut=False)
+    dolly(shot, 9.95, 10.65, eye2, eye3, w(-16.0, 47.0, 9.0), w(-2.9, 4.4, 10.6), fov0=62, fov1=54, shake=0.5, seed=4, cut=False)
     dolly(shot, 10.65, E, eye3, mine(4.1, 4.8, 3.4), w(-2.9, 4.4, 10.6), w(-2.9, 4.4, 10.6), fov0=54, fov1=52, shake=0.5, seed=4, cut=False)
     # E
-    p0, p1 = phone + lens * 2.5, phone + lens * 2.2
+    p0, p1 = phone + lens * 1.85, phone + lens * 1.65
     dolly(shot, E, F, mine(*p0), mine(*p1), mine(*phone), mine(*phone), fov0=42, fov1=40, shake=0.35, seed=5)
     # F: the face, and room behind it
-    dolly(shot, F, G - 0.0, mine(-3.7, 4.7, -5.2), mine(-3.2, 4.8, -4.6), mine(0, 5.2, 0.3), mine(0, 5.75, 0.6), fov0=52, fov1=54, shake=0.4, seed=6)
+    dolly(shot, F, G - 0.0, mine(-4.9, 4.6, -4.3), mine(-4.4, 4.7, -3.8), mine(0, 5.2, 0.3), mine(0, 5.75, 0.6), fov0=52, fov1=54, shake=0.4, seed=6)
     # G
     # (the name first; then who it is for)
     plate, both = w(M[0], 1.78, M[1] - 2.5), w(M[0], 6.1, M[1] - 0.4)
@@ -208,8 +208,8 @@ def make():
     shot.light("point", w(M[0] - 2.4, 2.4, M[1] - 3.4), color=warm, brightness=3.2, range=9, shadows=False, show=(0.0, 11.0), flicker=0.25)
     shot.light("point", w(M[0] + 2.6, 2.4, M[1] - 3.2), color=warm, brightness=3.2, range=9, shadows=False, show=(0.0, 10.9), flicker=0.25)
     # C, F: a face to read
-    shot.light("spot", mine(-3.4, 6.2, -3.8), w(*head), color=moon, brightness=1.8, range=11, angle=60, shadows=False, show=(C, D))
-    shot.light("spot", mine(3.4, 6.4, -3.4), mine(0, 5.6, 1.2), color=moon, brightness=1.4, range=14, angle=80, shadows=False, show=(THERE, DARK))
+    shot.light("spot", mine(-3.4, 6.2, -3.8), w(*head), color=moon, brightness=1.1, range=11, angle=60, shadows=False, show=(C, D))
+    shot.light("spot", mine(-3.4, 7.0, -4.4), mine(0, 5.8, 1.0), color=moon, brightness=1.4, range=14, angle=80, shadows=False, show=(THERE, DARK))
     # G: the moon full on the two of them
     shot.light("spot", w(M[0] + 7.0, 12.0, M[1] - 9.0), w(M[0], 6.0, M[1]), color=moon, brightness=3.2, range=28, angle=50, show=(G, LENGTH))
     shot.light("spot", w(M[0] - 7.0, 5.0, M[1] - 7.0), w(M[0], 4.6, M[1]), color=sky, brightness=1.0, range=20, angle=60, shadows=False, show=(G, LENGTH))
