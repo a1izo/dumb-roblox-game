@@ -131,6 +131,8 @@ local Presentation = script:WaitForChild("Presentation")
 local CameraDirector = require(Presentation:WaitForChild("CameraDirector"))
 local Cinema = require(Presentation:WaitForChild("Cinema"))
 local Cutscenes = require(Presentation:WaitForChild("Cutscenes"))
+local SceneDeaths = require(Presentation:WaitForChild("SceneDeaths"))
+local ShotPlayer = require(Presentation:WaitForChild("ShotPlayer"))
 local HintController = require(script:WaitForChild("Onboarding"):WaitForChild("HintController"))
 local TrialController = require(script:WaitForChild("Onboarding"):WaitForChild("TrialController"))
 
@@ -231,6 +233,16 @@ ShoulderCam.init()
 ManualScrawl.init()
 Cursor.init()
 TextureDoctor.init()
+MapPreloader.behindBlack = function()
+	local shots = {}
+	for _, name in ipairs(SceneDeaths.names()) do
+		local shot = SceneDeaths.shot(name)
+		if shot then
+			table.insert(shots, shot)
+		end
+	end
+	return ShotPlayer.warm(shots, 40, true)
+end
 MapPreloader.init()
 CharacterDetail.init()
 MapDetail.init()

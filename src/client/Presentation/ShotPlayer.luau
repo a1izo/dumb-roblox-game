@@ -244,21 +244,26 @@ end
 -- Has the pictures of a shot's props ready before it starts: a picture nothing has shown yet draws black for its first
 -- seconds, however early it was downloaded. A speck of each prop is kept in the view, under the lower bar.
 -- `covered`: the screen is black meanwhile, so they stand there at a size that brings their full pictures in (specks brought
--- only the smallest ones: a win's door and desk were black for its first 0.8 s, 2026-12-23).
-function ShotPlayer.warm(name: string, seconds: number, covered: boolean?)
-	local wide = if covered then 3 else 0.08
-	local shot = ShotPlayer.get(name)
-	if not shot then
-		return
-	end
+-- only the smallest ones: a win's door and desk were black for its first 0.8 s, 2026-12-23). Several shots at once with
+-- a list of names (every scene's, behind a case's loading screen: a prop drawn once is ready at once from then on, where
+-- its first time takes about 2 s). Returns the function that ends it early.
+function ShotPlayer.warm(names: string | { string }, seconds: number, covered: boolean?): () -> ()
+	local wide = if covered then 2 else 0.08
 	local folder = Create("Folder", { Name = "ShotWarm" })
 	local specks: { Model } = {}
 	local seen: { [string]: boolean } = {}
-	local wanted: { any } = table.clone(shot.props or {})
-	-- (what somebody holds or wears as well as what stands about: the warlord's first glove was black, 2026-12-23)
-	for _, actor in ipairs(shot.actors or {}) do
-		for _, held in ipairs(actor.props or {}) do
-			table.insert(wanted, held)
+	local wanted: { any } = {}
+	for _, name in ipairs(if type(names) == "string" then { names } else names) do
+		local shot = ShotPlayer.get(name)
+		if not shot then
+			continue
+		end
+		table.move(shot.props or {}, 1, #(shot.props or {}), #wanted + 1, wanted)
+		-- (what somebody holds or wears as well as what stands about: the warlord's first glove was black, 2026-12-23)
+		for _, actor in ipairs(shot.actors or {}) do
+			for _, held in ipairs(actor.props or {}) do
+				table.insert(wanted, held)
+			end
 		end
 	end
 	for _, data in ipairs(wanted) do
@@ -294,10 +299,19 @@ function ShotPlayer.warm(name: string, seconds: number, covered: boolean?)
 		end
 		local half = math.tan(math.rad(camera.FieldOfView) / 2) * 8
 		for index, model in ipairs(specks) do
-			local across = (index - (#specks + 1) / 2) * (if covered then 1.2 else 0.12)
-			model:PivotTo(camera.CFrame * CFrame.new(across, if covered then -1 else -half * 0.95, -8))
+			if covered then
+				-- (rows of eleven, over the whole view)
+				local column, row = (index - 1) % 11 - 5, (index - 1) // 11
+				model:PivotTo(camera.CFrame * CFrame.new(column * 1.1, half * 0.8 - row % 8, -8 - row // 8))
+			else
+				local across = (index - (#specks + 1) / 2) * 0.12
+				model:PivotTo(camera.CFrame * CFrame.new(across, -half * 0.95, -8))
+			end
 		end
 	end)
+	return function()
+		ends = 0
+	end
 end
 
 -- The war room's chair standing at a point (the war chair, or the skin its owner wears: MeetingService), or nil.

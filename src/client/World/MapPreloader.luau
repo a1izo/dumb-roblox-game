@@ -21,6 +21,8 @@ local MapPreloader = {}
 local ReadyRemote = Net.event("MapReady")
 local BATCH = 80 -- content ids per PreloadAsync call (each call reports progress when it returns)
 local BATCH_TIMEOUT = 12 -- seconds at most that one batch of downloads is waited for
+local AT_ONCE = 8 -- batches fetched side by side
+local AT_ONCE_ON_TOUCH = 3 -- (a phone's memory: fewer)
 local PIECES_TIMEOUT = 20 -- the longest to wait for the map's pieces to arrive
 local MAP_NAME = "LGameMap"
 local LOBBY_NAME = "LGameLobby"
@@ -104,38 +106,57 @@ local function storeContent(store: Instance, list: { Entry }, seen: { [string]: 
 	end
 end
 
--- Downloads `list`, calling onProgress(0..1) as it goes.
+-- Downloads `list`, calling onProgress(0..1) as it goes: AT_ONCE batches side by side (2026-12-23: one after another the
+-- join took 35 s of waiting on each batch's slowest picture, 2 s side by side). No batch is waited for longer than
+-- BATCH_TIMEOUT: a download that hung held the loading screen up for good; it goes on by itself meanwhile.
 local function preload(list: { Entry }, onProgress: ((number) -> ())?)
 	local total = #list
+	local atOnce = if Device.touch() then AT_ONCE_ON_TOUCH else AT_ONCE
+	local running, done = 0, 0
 	for first = 1, total, BATCH do
+		while running >= atOnce do
+			task.wait()
+		end
+		running += 1
 		local batch = table.move(list, first, math.min(total, first + BATCH - 1), 1, {})
 		local contents = {}
 		for _, entry in ipairs(batch) do
 			table.insert(contents, entry.content)
 		end
-		-- (never waited for longer than BATCH_TIMEOUT: a download that hung held the loading screen up for good,
-		-- 2026-12-23; it goes on by itself meanwhile)
-		local fetched, since = false, os.clock()
+		local counted = false
+		local function count()
+			if counted then
+				return
+			end
+			counted = true
+			running -= 1
+			done += #batch
+			for _, entry in ipairs(batch) do
+				loaded[entry.id] = true
+			end
+			if onProgress then
+				onProgress(done / total)
+			end
+		end
+		task.delay(BATCH_TIMEOUT, count)
 		task.spawn(function()
 			pcall(function()
 				ContentProvider:PreloadAsync(contents)
 			end)
-			fetched = true
+			count()
 		end)
-		while not fetched and os.clock() - since < BATCH_TIMEOUT do
-			task.wait()
-		end
-		for _, entry in ipairs(batch) do
-			loaded[entry.id] = true
-		end
-		if onProgress then
-			onProgress(math.min(total, first + BATCH - 1) / total)
-		end
+	end
+	while running > 0 do
+		task.wait()
 	end
 	if onProgress then
 		onProgress(1)
 	end
 end
+
+-- Set by the client's start: draws every scene's props behind a case's loading screen (ShotPlayer.warm), and returns the
+-- function that takes them away. Not on a touch screen (its memory).
+MapPreloader.behindBlack = nil :: (() -> () -> ())?
 
 local busy: Model? = nil
 local joinDone = false
@@ -158,6 +179,10 @@ local function onMap(model: Model, quiet: boolean?)
 	local loader = if isMine(model) and not quiet then AppleLoading.open() else nil
 	if loader then
 		Router.setBlocking("loading", true)
+	end
+	local putAway: (() -> ())? = nil
+	if loader and MapPreloader.behindBlack and not Device.touch() then
+		putAway = MapPreloader.behindBlack()
 	end
 	local function set(fraction: number)
 		if loader then
@@ -201,7 +226,7 @@ local function onMap(model: Model, quiet: boolean?)
 	mapDone = model
 	busy = nil
 	if loader then
-		loader.finish()
+		loader.finish(putAway)
 		Router.setBlocking("loading", false)
 	end
 end
