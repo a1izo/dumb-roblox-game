@@ -352,8 +352,8 @@ def make():
     # the lamps, lit when the lever is up
     for a, b in LIT:
         for k, z in enumerate(hall.LAMPS):
-            shot.light("point", w(0, 7.2, z), color=warm, brightness=2.0 if k == 0 else 1.7, range=17, shadows=False, show=(a, b))
-        shot.light("spot", w(0.0, 7.5, -3.4), w(1.7, 3.6, 0.2), color=warm, brightness=2.6, range=13, angle=100, show=(a, b))
+            shot.light("point", w(0, 7.2, z), color=warm, brightness=1.15 if k == 0 else 1.0, range=17, shadows=False, show=(a, b))
+        shot.light("spot", w(0.0, 7.5, -3.4), w(1.7, 3.6, 0.2), color=warm, brightness=2.0, range=13, angle=100, show=(a, b))
     # the moon down the hall, from the window
     shot.light("spot", w(0.0, 8.4, -32.2), w(0.0, 0.0, -14.0), color=moon, brightness=5.0, range=46, angle=70)
     shot.light("point", w(0.0, 6.0, -31.2), color=moon, brightness=1.4, range=12, shadows=False)

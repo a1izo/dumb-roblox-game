@@ -7,7 +7,7 @@ return {
 	MapsLobby = 56,
 	MapsMeeting = 9,
 	MapsScenes = 14,
-	MapsSets = 31,
+	MapsSets = 33,
 	MapsTokyo = 51,
 	ModelsAgency = 19,
 	ModelsCampus = 17,

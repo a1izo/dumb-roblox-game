@@ -14,7 +14,7 @@ LAMPS = (-3.4, -14.0, -24.6)
 SWITCH = (HX, 4.35, -0.75)
 TABLE = (3.2, -5.0)  # its top at 2.7
 DOORS = ((-1, -9.5), (-1, -20.0), (1, -14.5), (1, -25.5), (-1, 5.5), (1, 7.5))
-PICTURES = ((-1, -3.6, "BookTan"), (-1, -14.8, "BookGreen"), (1, -9.6, "BookBlue"), (1, -20.0, "BookTan"), (-1, -26.0, "BookGreen"))
+PICTURES = ((-1, -3.6, "BookBlue"), (-1, -14.8, "BookGreen"), (1, -9.6, "BookBlue"), (1, -20.0, "BookRed"), (-1, -26.0, "BookGreen"))
 
 
 def door(s, side, z):
@@ -63,7 +63,7 @@ def table(s):
     for dz in (-1.45, 1.45):
         for dx in (-0.36, 0.6):
             s.lathe("Wood", (x + dx, 0.0, z + dz), [(0.07, 0.0), (0.11, 0.1), (0.07, 0.3), (0.13, 1.2), (0.09, 1.35), (0.15, 1.5), (0.15, 2.1)], 12)
-    s.lathe("PhotoPale", (x + 0.2, 2.69, z - 1.15), [(0.16, 0.0), (0.3, 0.3), (0.32, 0.6), (0.14, 1.0), (0.12, 1.15), (0.2, 1.26)], 20)
+    s.lathe("BookBlue", (x + 0.2, 2.69, z - 1.15), [(0.16, 0.0), (0.3, 0.3), (0.32, 0.6), (0.14, 1.0), (0.12, 1.15), (0.2, 1.26)], 20)
     for k, (mat, w, d) in enumerate((("BookRed", 0.8, 1.1), ("BookTan", 0.74, 1.0))):
         s.box(mat, (x + 0.15, 2.78 + 0.17 * k, z + 1.05), (w, 0.16, d), 6 - 15 * k)
     for k in range(7):
@@ -72,6 +72,21 @@ def table(s):
         top = (x + 0.2 + r * math.cos(a) * 0.8, 4.75 + 0.2 * (k % 4), z - 1.15 + r * math.sin(a))
         s.tube("WoodFloorDark", (x + 0.2, 3.8, z - 1.15), top, 0.022, 5)
         s.lathe("Manila" if k % 2 else "BookTan", top, [(0.0, -0.1), (0.13, 0.0), (0.15, 0.12), (0.0, 0.2)], 9)
+
+
+def silhouette(s, side, z):
+    """What the frames hold: the family as cut paper, a black head and shoulders on a cream round."""
+    x = OX + side * (HX - 0.02)
+    at = lambda d, y, dz=0.0: (x - side * d, 5.9 + y, z + dz)  # noqa: E731
+    s.tube("BookTan", at(0.1, 0.06), at(0.185, 0.06), 0.66, 28)
+    look = 1 if (int(abs(z)) % 2) else -1
+    s.tube("BlackMetal", at(0.1, 0.2, 0.02 * look), at(0.2, 0.2, 0.02 * look), 0.22, 20)
+    s.box("BlackMetal", at(0.16, 0.13, 0.21 * look), (0.08, 0.09, 0.12))  # (a nose)
+    s.box("BlackMetal", at(0.16, -0.06), (0.08, 0.24, 0.18))
+    s.tube("BlackMetal", at(0.1, -0.26, -0.18), at(0.2, -0.26, -0.18), 0.14, 14)
+    s.tube("BlackMetal", at(0.1, -0.26, 0.18), at(0.2, -0.26, 0.18), 0.14, 14)
+    s.box("BlackMetal", at(0.16, -0.26), (0.08, 0.27, 0.38))
+    s.box("BlackMetal", at(0.16, -0.36), (0.08, 0.14, 0.62))
 
 
 def build(s):
@@ -103,7 +118,8 @@ def build(s):
     for side, z in DOORS:
         door(s, side, z)
     for side, z, inner in PICTURES:
-        kit.picture(s, OX + side * (HX - 0.02), 5.9, OZ + z, -90 * side, w=1.7, h=2.2, frame="Gold", inner=inner, border=0.14)
+        kit.picture(s, OX + side * (HX - 0.02), 5.9, OZ + z, 90 * side, w=1.7, h=2.2, frame="Gold", inner=inner, border=0.14)
+        silhouette(s, side, OZ + z)
     # the ends: round the window; the dark behind them, a door in it
     for a, b in ((-HX - 0.5, -2.4), (2.4, HX + 0.5)):
         s.box("Wallpaper", (OX + (a + b) / 2, H / 2, z0 - 0.25), (b - a, H, 0.5))
