@@ -136,7 +136,7 @@ local function build(ctx)
 						-- (not the Glass material: it bends what is behind it into a dark lump)
 						item.Material = Enum.Material.SmoothPlastic
 						item.Color = GLASS
-						item.Transparency = 0.68
+						item.Transparency = 0.75
 						item.Reflectance = 0.25
 						item.CastShadow = false
 					end
