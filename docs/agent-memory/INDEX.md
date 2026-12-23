@@ -208,3 +208,4 @@
 - [References stay references](references-stay-references.md): never swap a nod to a film or game for a story of your own (the owner on the snap, 2026-12-23)
 - [Held props draw late](held-props-draw-late.md): black pictures, a bare hand at a swap, lamps that seem to go out at a cut (2026-12-23)
 - [Screens in the world](screens-in-the-world.md): portraits blank, sideways pages, a grey grade that turns hair green, turning a player to stone (2026-12-23)
+- [New map materials and pivots](new-map-materials-and-pivots.md): looks set by hand after an import, spinning props re-centred, printed numbers as mesh, milk glass (2026-12-23)
