@@ -1,0 +1,15 @@
+# and I.. am.. (shot DeathSnap). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "DeathSnap"
+name = "and I.. am.."
+status = "put in on the owner's word of 2026-12-23: go on without waiting (plan 05)"
+
+[scene]
+sentence = "The warlord snaps his fingers and nothing happens, because the stones are on the other hand."
+action = "He stands over the beaten one and snaps: nothing. He turns his glove: six empty holes. Six colours come up over his face from below; the stones are in the red glove, lighting one after another. The snap, white, no sound. His army goes to ash, the furthest first; he gets down on one knee and goes last. Ash like snow; they sit against the wall and the light in the chest goes out."
+mood = "Huge, then one small dry sound, then quiet."
+
+[source]
+kind = "The snap at the end of Avengers: Endgame: the glove with six stones, the line, the army to ash, the light in the chest. A reference on purpose (the owner, 2026-12-23: without it there is no point). The gloves, the warlord and the staging are our own"
+
+[r6]
+notes = "The gloves are props with real fingers, one per moment (ready, snapped, burnt), so the snap can be seen. The warlord is a body 1.42 times a player's; his joints' steps grow with him (PoseScale). He kneels on one knee, never a split."

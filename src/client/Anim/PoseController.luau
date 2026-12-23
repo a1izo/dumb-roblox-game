@@ -69,6 +69,7 @@ export type Rig = {
 	character: Model,
 	humanoid: Humanoid,
 	motors: { [string]: Joints.Instance6D },
+	size: number?, -- a body bigger than a player's in a shot (ShotPlayer): its steps grow with it
 	basis: { [string]: CFrame },
 	inverse: { [string]: CFrame }, -- each basis inverted, worked out with it
 	c0: { [string]: CFrame }, -- each joint's C0 and C1, for the after-pass (LocomotionController's feet)
@@ -131,6 +132,7 @@ local function refresh(rig: Rig)
 		c1s[name] = Joints.c1(motor)
 	end
 	rig.motors = motors
+	rig.size = rig.character:GetAttribute("PoseScale") :: number?
 	rig.basis = basis
 	rig.inverse = inverse
 	rig.c0 = c0s
@@ -481,7 +483,12 @@ local function playTrack(rig: Rig, track: Track, now: number)
 				apply(
 					rig,
 					joint,
-					ClipPlayer.transform(basis, rot, if joint == "root" then offset else nil, rig.inverse[joint]),
+					ClipPlayer.transform(
+						basis,
+						rot,
+						if joint == "root" and offset then offset * (rig.size or 1) else nil,
+						rig.inverse[joint]
+					),
 					w
 				)
 			end

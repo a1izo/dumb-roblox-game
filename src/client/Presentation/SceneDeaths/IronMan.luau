@@ -1,547 +1,566 @@
--- and I.. am.. (art/refs/deaths/ironman.md, 18 s): a ruined battlefield at dusk; the victim on one knee before a
--- towering armoured warlord (our own design) with an army behind him. The gauntlet on the victim's right hand, the six
--- stones sliding in and lighting one after another, energy crackling up the arm; the warlord sees it; the look up,
--- "And I... am..."; the SNAP; white; a shockwave in the stones' six colours; the army goes to ash figure by figure,
--- the warlord sits down slow and goes to ash; the victim staggers back, the arm burnt black and smoking, sits against
--- a broken wall; the light in the chest dims and goes out.
+-- and I.. am.. (18.2 s, its last 2.35 the name over it; rebuilt 2026-12-23, the owner's mark of 2026-12-22: redo). The
+-- warlord snaps his fingers and nothing happens: the six stones are on the other hand.
+-- The acting, the cameras and the lamps are the shot DeathSnap (art/scripts/cinema/shots/death_snap.py), played on the
+-- battlefield of the scene deaths' sets (maps/venues/scenes/ironman.py). The stones, the light they throw, the army and the
+-- ash it turns to, the burnt arm, the light in the chest and the sounds are here. Reference: art/refs/cinema/DeathSnap.toml.
 
-local SceneDeaths = require(script.Parent)
+local Cast = require(script.Parent.Cast)
 local Cinema = require(script.Parent.Parent.Cinema)
-local Vfx = require(script.Parent.Parent.Vfx)
-local Costumes = require(script.Parent.Costumes) :: any
+local Motion = require(script.Parent.Parent.Parent.UI.Core.Motion)
 local Sfx = require(script.Parent.Parent.Parent.Audio.Sfx)
+local ShotPlayer = require(script.Parent.Parent.ShotPlayer)
+local Stage = require(script.Parent.Parent.Stage)
+local Vfx = require(script.Parent.Parent.Vfx)
+
+local SHOT = "DeathSnap"
+-- (as in death_snap.py: where the set stands in its import, and the moments)
+local CELL = Vector3.new(4000, 0, 0)
+local SNAP1, GLOW, LIT, SNAP2 = 3.12, 5.1, 6.15, 9.62
+local AFTER, KNEE, SIT, DARK, NAMED = 9.9, 12.55, 13.9, 15.65, 15.85
+local EACH = 0.24 -- between two stones
+local LORD_GOES = 12.95
 
 local STONES = {
-	Color3.fromRGB(160, 70, 240),
-	Color3.fromRGB(60, 130, 255),
-	Color3.fromRGB(255, 40, 50),
-	Color3.fromRGB(255, 150, 30),
-	Color3.fromRGB(60, 230, 100),
-	Color3.fromRGB(255, 220, 60),
+	Color3.fromRGB(168, 84, 255),
+	Color3.fromRGB(64, 140, 255),
+	Color3.fromRGB(255, 48, 58),
+	Color3.fromRGB(255, 146, 34),
+	Color3.fromRGB(70, 236, 112),
+	Color3.fromRGB(255, 222, 74),
 }
+-- (props_tokens.py HAND_STONES, in the arm's own frame)
+local SOCKETS = {
+	Vector3.new(0.39, -1.12, 0.5),
+	Vector3.new(0.2, -1.16, 0.53),
+	Vector3.new(0, -1.17, 0.54),
+	Vector3.new(-0.2, -1.16, 0.53),
+	Vector3.new(-0.39, -1.12, 0.5),
+	Vector3.new(0, -0.78, 0.65),
+}
+local CORE_ON, CORE_OFF = Color3.fromRGB(190, 234, 255), Color3.fromRGB(26, 30, 36)
+local WHITE = Color3.new(1, 1, 1)
+local EMBER = Color3.fromRGB(255, 122, 44)
+local ASH = Color3.fromRGB(92, 82, 76)
+local WIND = Vector3.new(5.5, 1.6, 1.4)
 
-local function ashAway(_ctx, model: Model, seconds: number)
-	-- (2026-11-12, the user: the dissolve's particles were "extremely ugly": the shared ash, warm brown as the snap's
-	-- dust is, carried off sideways, from the head down)
-	local list = {}
-	for _, p in ipairs(model:GetDescendants()) do
-		if p:IsA("BasePart") and p.Transparency < 1 and p.Name ~= "HumanoidRootPart" then
-			table.insert(list, p)
+-- A body that turns to ash: each piece chars, breaks up into flakes and goes off on the wind, the head and the hands first.
+local function toAsh(ctx, model: Model, seconds: number, flakes: number)
+	local pieces: { BasePart } = {}
+	for _, item in ipairs(model:GetDescendants()) do
+		if item:IsA("BasePart") and item.Name ~= "HumanoidRootPart" and item.Transparency < 1 then
+			table.insert(pieces, item)
 		end
 	end
-	table.sort(list, function(a, b)
-		return a.Position.Y > b.Position.Y
-	end)
-	Vfx.Recipes.dissolve(list, seconds, {
-		tint = Color3.fromRGB(122, 98, 80),
-		glow = Color3.fromRGB(255, 150, 80),
-		wind = Vector3.new(3.4, 0, 0.9),
-		rise = 1.2,
-		fade = 0.6,
-	})
-end
-
--- The set of parts (before it was modelled): only when the Scenes import is missing.
-local function standIn(ctx)
-	-- the battlefield
-	ctx:part({
-		size = Vector3.new(200, 1, 200),
-		at = Vector3.new(0, -0.5, -20),
-		color = Color3.fromRGB(70, 58, 48),
-		material = Enum.Material.Mud,
-	})
-	for k = 1, 16 do
-		ctx:part({
-			size = Vector3.new(1.5 + k % 4, 0.8 + k % 3, 1.2 + k % 5),
-			at = Vector3.new(-30 + (k * 37) % 60, 0.4, -40 + (k * 23) % 50),
-			rot = Vector3.new(k * 13, k * 41, k * 7),
-			color = Color3.fromRGB(96, 90, 84),
-			material = Enum.Material.Concrete,
-		})
+	local top, low = -math.huge, math.huge
+	for _, p in ipairs(pieces) do
+		top, low = math.max(top, p.Position.Y), math.min(low, p.Position.Y)
 	end
-	ctx:part({
-		size = Vector3.new(7, 6, 1.2),
-		at = Vector3.new(0.5, 3, 2.8),
-		rot = Vector3.new(0, 4, -3),
-		color = Color3.fromRGB(104, 96, 88),
-		material = Enum.Material.Concrete,
-	})
-	ctx:part({
-		size = Vector3.new(4, 9, 1),
-		at = Vector3.new(-12, 4.5, -18),
-		rot = Vector3.new(0, 20, 6),
-		color = Color3.fromRGB(90, 84, 78),
-		material = Enum.Material.Concrete,
-	})
-	local sky = ctx:part({
-		size = Vector3.new(400, 160, 1),
-		at = Vector3.new(0, 60, -120),
-		color = Color3.fromRGB(200, 120, 70),
-		cast = false,
-	})
-	local g = Instance.new("SurfaceGui")
-	g.Face = Enum.NormalId.Back
-	g.LightInfluence = 0
-	g.Parent = sky
-	local f = Instance.new("Frame")
-	f.Size = UDim2.fromScale(1, 1)
-	f.BorderSizePixel = 0
-	f.Parent = g
-	local grad = Instance.new("UIGradient")
-	grad.Rotation = 90
-	grad.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(60, 50, 54)),
-		ColorSequenceKeypoint.new(0.6, Color3.fromRGB(190, 110, 60)),
-		ColorSequenceKeypoint.new(0.8, Color3.fromRGB(240, 160, 90)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(90, 66, 50)),
-	})
-	grad.Parent = f
-	for _, w in ipairs({
-		{ Vector3.new(1, 160, 300), Vector3.new(-120, 60, -20) },
-		{ Vector3.new(1, 160, 300), Vector3.new(120, 60, -20) },
-		{ Vector3.new(300, 160, 1), Vector3.new(0, 60, 80) },
-	}) do
-		ctx:part({ size = w[1], at = w[2], color = Color3.fromRGB(110, 76, 56), cast = false })
+	for _, p in ipairs(pieces) do
+		local share = (top - p.Position.Y) / math.max(0.1, top - low)
+		task.delay(seconds * 0.7 * math.clamp(share + math.random() * 0.2 - 0.1, 0, 1), function()
+			if not p.Parent then
+				return
+			end
+			local small = p.Size.Magnitude < 1.2
+			local cloud = Vfx.Emit.make(p, {
+				tex = "VfxChunk",
+				grid = 2,
+				fps = 0,
+				startRandom = true,
+				color = { { 0, Color3.fromRGB(46, 38, 34) }, { 0.3, ASH }, { 1, Color3.fromRGB(150, 138, 128) } },
+				size = { { 0, 0.16 }, { 0.3, 0.24 }, { 1, 0.04 } },
+				life = { 1, 2.2 },
+				speed = { 0.2, 1.6 },
+				spread = 180,
+				accel = WIND,
+				drag = 0.6,
+				rot = { 0, 360 },
+				spin = { -220, 220 },
+				light = 0,
+				lit = 1,
+				rate = 0,
+			})
+			cloud:Emit(if small then math.ceil(flakes * 0.3) else flakes)
+			local sparks = Vfx.Emit.make(p, {
+				tex = "VfxEmber",
+				color = { { 0, Color3.fromRGB(255, 190, 110) }, { 1, EMBER } },
+				size = { { 0, 0.1 }, { 1, 0 } },
+				life = { 0.4, 1.1 },
+				speed = { 0.2, 1.4 },
+				spread = 180,
+				accel = WIND,
+				light = 1,
+				bright = 1.8,
+				rate = 0,
+			})
+			sparks:Emit(math.ceil(flakes * 0.3))
+			for _, item in ipairs(p:GetChildren()) do
+				if item:IsA("Decal") then
+					ctx:tween(item, 0.25, { Transparency = 1 })
+				end
+			end
+			p.CastShadow = false
+			ctx:tween(p, 0.4, { Transparency = 1, Color = Color3.fromRGB(40, 34, 30) })
+		end)
 	end
-	ctx:part({
-		size = Vector3.new(300, 1, 300),
-		at = Vector3.new(0, 140, -20),
-		color = Color3.fromRGB(70, 56, 52),
-		cast = false,
-	})
-	ctx:light(Vector3.new(30, 14, -50), Color3.fromRGB(255, 150, 80), 120, 2.4, true)
-	ctx:light(Vector3.new(-4, 8, 6), Color3.fromRGB(220, 190, 170), 30, 2.0)
-	ctx:light(Vector3.new(6, 10, 2), Color3.fromRGB(255, 200, 150), 30, 2.6, true)
-	ctx:light(Vector3.new(-5, 6, -3), Color3.fromRGB(170, 190, 255), 24, 1.4)
-	ctx:light(Vector3.new(0, 12, -11), Color3.fromRGB(255, 180, 120), 30, 2.2)
 end
 
 local function build(ctx)
-	if ctx:set() then
-		-- (the battlefield, modelled: art/scripts/maps/venues/scenes/ironman.py; the low sun behind the army;
-		-- an ember fill on the faces turned away from it)
-		ctx:light(Vector3.new(4, 6, 6), Color3.fromRGB(255, 170, 110), 18, 0.6)
-		ctx:light(Vector3.new(-3, 5, -2), Color3.fromRGB(170, 180, 230), 14, 0.35)
-	else
-		standIn(ctx)
+	if ctx:set() == nil then
+		-- (the import that holds the battlefield is missing: bare ground and a wall)
+		ctx:part({
+			size = Vector3.new(200, 1, 200),
+			at = Vector3.new(0, -0.5, -20),
+			color = Color3.fromRGB(70, 58, 48),
+			material = Enum.Material.Mud,
+		})
+		ctx:part({
+			size = Vector3.new(9, 6, 1),
+			at = Vector3.new(0.5, 3, 3),
+			color = Color3.fromRGB(104, 96, 88),
+			material = Enum.Material.Concrete,
+		})
 	end
-	for _, at in ipairs({ Vector3.new(-18, 0, -30), Vector3.new(16, 0, -26), Vector3.new(-6, 0, -44) }) do
-		SceneDeaths.emit(ctx, at, Vector3.new(4, 1, 4), {
-			tex = "VfxSmoke",
-			grid = 8,
-			mode = "OneShot",
-			color = Color3.fromRGB(70, 64, 60),
-			size = { { 0, 4 }, { 1, 12 } },
-			alpha = { { 0, 0.4 }, { 1, 1 } },
-			life = { 5, 8 },
-			speed = { 2, 4 },
-			spread = 15,
-			rot = { 0, 360 },
-			lit = 0.5,
-			rate = 4,
-		}):Emit(8)
-	end
-	SceneDeaths.emit(ctx, Vector3.new(0, 8, -10), Vector3.new(50, 14, 40), {
-		tex = "VfxDust",
-		color = Color3.fromRGB(150, 130, 110),
-		size = { { 0, 0.1 }, { 1, 0.05 } },
-		life = { 4, 6 },
-		speed = { 0.5, 1.5 },
-		spread = 180,
-		accel = Vector3.new(1.5, -0.2, 0),
-		lit = 0.6,
-		rate = 60,
-	})
 
-	-- the warlord, the army behind him, the victim on one knee before him
-	-- (the warlord in his marketplace armour, head and helmet: Cast)
-	local killer =
-		ctx:actor("cast:warlord", CFrame.lookAt(Vector3.new(0, 0, -6.5), Vector3.zero), "sceneIronKiller", 0, 1.5)
-	local army = {}
-	for k = 1, 14 do
-		local at = Vector3.new(-16 + (k % 7) * 5.2 + (k > 7 and 2.6 or 0), 0, -12 - (k > 7 and 6 or 0))
-		-- (each soldier from its own moment of the looping stance: the ranks never move as one)
-		local s = ctx:actor("cast:army", CFrame.lookAt(at, Vector3.new(0, 0, 4)), "sceneIronSoldier", -((k * 2.3) % 18))
-		if s then
-			ctx:wear(s, "spear")
-			table.insert(army, s)
+	local bodies: { [string]: Model } = {}
+	local over = false
+	table.insert(ctx.cleanups, function()
+		over = true
+	end)
+	local function limb(slot: string, name: string): BasePart?
+		local body = bodies[slot]
+		return if body then ctx:limb(body, name) else nil
+	end
+	local function sound(t: number, slot: string, options: { [string]: any }?)
+		ctx:at(t, function()
+			Sfx.play(slot, options)
+		end)
+	end
+	local function loop(t0: number, t1: number, slot: string, options: { [string]: any })
+		options.looped = true
+		ctx:at(t0, function()
+			local playing = Sfx.play(slot, options)
+			if playing then
+				table.insert(ctx.cleanups, function()
+					playing:Destroy()
+				end)
+				ctx:atNow(t1, function()
+					playing:Destroy()
+				end)
+			end
+		end)
+	end
+
+	-- The army: rows of them in the smoke, each from its own moment of the stance.
+	local army: { Model } = {}
+	for k = 1, 15 do
+		local row = (k - 1) // 5
+		local at = Vector3.new(-11 + ((k - 1) % 5) * 5.4 + (row % 2) * 2.4, 0, -12.5 - row * 4.2)
+		local one =
+			ctx:actor("cast:army", CFrame.lookAt(at, Vector3.new(0, 0, 4)), "sceneIronSoldier", -((k * 2.3) % 18))
+		if one then
+			ctx:wear(one, "spear")
+			table.insert(army, one)
 		end
 	end
-	local victim =
-		ctx:actor(ctx.victim or "figure", CFrame.lookAt(Vector3.zero, Vector3.new(0, 0, -6.5)), "sceneIronVictim")
-	local stones = {}
-	local gauntlet: Model? = nil
+
+	-- The stones and the light in the chest, on whoever has them.
+	local stones: { { part: BasePart, light: PointLight } } = {}
+	local chest: { BasePart } = {}
 	local chestLight: PointLight? = nil
-	local chestDisc: BasePart? = nil
-	local chestParts: { BasePart } = {}
 	local chestBloom: ParticleEmitter? = nil
-	local chestGlint: ParticleEmitter? = nil
-	if victim then
-		-- the gauntlet (modelled: props_scenes), its six sockets empty until each stone slides in at 2.05+
-		gauntlet = ctx:wear(victim, "gauntlet")
-		-- (2026-11-12, the user: "you can barely see them": dusk light left the gold dark; it carries its own warm
-		-- light and a faint gold edge now, and the stones are larger)
-		if gauntlet then
-			local edge = Instance.new("Highlight")
-			edge.FillColor = Color3.fromRGB(255, 196, 90)
-			edge.FillTransparency = 0.88
-			edge.OutlineColor = Color3.fromRGB(255, 214, 130)
-			edge.OutlineTransparency = 0.5
-			edge.DepthMode = Enum.HighlightDepthMode.Occluded
-			edge.Parent = gauntlet
-			local part = gauntlet:FindFirstChildWhichIsA("BasePart", true)
-			if part then
-				local glow = Instance.new("PointLight")
-				glow.Color = Color3.fromRGB(255, 200, 120)
-				glow.Range = 7
-				glow.Brightness = 1.8
-				glow.Parent = part
-			end
-		end
-		local spec = Costumes.gauntlet
-		local base = Vector3.new(spec.at[1].p[1], spec.at[1].p[2], spec.at[1].p[3])
-		for _, socket in ipairs(Costumes.gauntletSockets) do
-			-- (in the arm's frame: the gauntlet sits square on it; a stone stands a little proud of its socket)
-			local at = base + Vector3.new(socket[1], socket[2], socket[3] - 0.03)
-			local s = ctx:attach(victim, "Right Arm", {
-				size = Vector3.new(0.17, 0.17, 0.17),
+	local function equip(body: Model)
+		for i, at in ipairs(SOCKETS) do
+			local big = i == 6
+			local gem = ctx:attach(body, "Right Arm", {
+				size = if big then Vector3.new(0.3, 0.3, 0.16) else Vector3.new(0.16, 0.16, 0.12),
 				at = at,
-				color = Color3.fromRGB(30, 30, 30),
+				color = Color3.fromRGB(18, 16, 16),
 				shape = "Ball",
 				glow = false,
+				cast = false,
 				name = "Stone",
 			})
-			table.insert(stones, s)
-		end
-		-- the light in the chest, modelled (props_scenes SceneArcReactor, Core 37: a housing, ten copper coils over a
-		-- lit ring, a lit core behind its lattice; 2026-11-10 "more accurate/detailed"); its lit piece is what dims
-		-- out at the end. Before that import, the plain disc.
-		local reactor = ctx:wear(victim, "arcReactor")
-		if reactor then
-			for _, piece in ipairs(reactor:GetDescendants()) do
-				if piece:IsA("MeshPart") and string.find(piece.Name, "_Light", 1, true) then
-					piece.Material = Enum.Material.Neon
-					piece.TextureID = ""
-					piece.Color = Color3.fromRGB(170, 228, 255)
-					piece.CastShadow = false
-					chestDisc = piece
-				end
+			if gem then
+				local mesh = Instance.new("SpecialMesh")
+				mesh.MeshType = Enum.MeshType.Sphere
+				mesh.Parent = gem
+				local light = Instance.new("PointLight")
+				light.Color = STONES[i]
+				light.Range = if big then 9 else 6
+				light.Brightness = 0
+				light.Shadows = false
+				light.Parent = gem
+				gem.Transparency = 1
+				stones[i] = { part = gem, light = light }
 			end
-		else
-			chestDisc = ctx:attach(victim, "Torso", {
-				size = Vector3.new(0.45, 0.45, 0.06),
-				at = Vector3.new(0, 0.35, -0.52),
-				color = Color3.fromRGB(150, 220, 255),
-				glow = true,
-				shape = "Cylinder",
-				rot = Vector3.new(0, 90, 0),
-			})
 		end
-		-- (2026-11-14, the user: "make the core heart visible": the housing was there but its light was a speck, lost
-		-- against the shirt. The heart is its own lit pieces now, proud of the housing whatever the import holds: a
-		-- white-blue core, a ring round it, a soft bloom over both and a slow glint.)
-		local core = ctx:attach(victim, "Torso", {
-			size = Vector3.new(0.3, 0.3, 0.3),
-			at = Vector3.new(0, 0.33, -0.62),
-			color = Color3.fromRGB(214, 244, 255),
+		local reactor = ctx:wear(body, "arcReactor")
+		for _, piece in ipairs(if reactor then reactor:GetDescendants() else {}) do
+			if piece:IsA("MeshPart") and string.find(piece.Name, "_Light", 1, true) then
+				piece.Material = Enum.Material.Neon
+				piece.TextureID = ""
+				piece.Color = CORE_ON
+				piece.CastShadow = false
+				table.insert(chest, piece)
+			end
+		end
+		-- (2026-11-14, the owner: "make the core heart visible")
+		local core = ctx:attach(body, "Torso", {
+			size = Vector3.new(0.26, 0.26, 0.26),
+			at = Vector3.new(0, 0.33, -0.6),
+			color = CORE_ON,
 			glow = true,
 			shape = "Ball",
 			name = "ReactorCore",
 		})
-		local ring = ctx:attach(victim, "Torso", {
-			size = Vector3.new(0.05, 0.64, 0.64),
-			at = Vector3.new(0, 0.33, -0.585),
-			rot = Vector3.new(0, 90, 0),
-			color = Color3.fromRGB(110, 204, 255),
-			glow = true,
-			shape = "Cylinder",
-			alpha = 0.2,
-			name = "ReactorRing",
-		})
-		table.insert(chestParts, core)
-		table.insert(chestParts, ring)
 		if core then
+			table.insert(chest, core)
 			chestBloom = Vfx.Emit.make(core, {
 				tex = "VfxGlow",
-				color = Color3.fromRGB(150, 220, 255),
-				size = { { 0, 1.1 }, { 1, 1.4 } },
-				alpha = { { 0, 0.6 }, { 1, 1 } },
+				color = CORE_ON,
+				size = { { 0, 0.9 }, { 1, 1.1 } },
+				alpha = { { 0, 0.72 }, { 1, 1 } },
 				life = 0.7,
 				speed = 0.01,
 				light = 1,
-				bright = 1.6,
-				rate = 6,
-				z = 1,
+				bright = 1.2,
+				rate = 5,
+				z = 0.8,
 			})
-			chestGlint = Vfx.Emit.make(core, {
-				tex = "VfxFlare",
-				color = Color3.fromRGB(226, 246, 255),
-				size = { { 0, 0 }, { 0.4, 0.9 }, { 1, 0 } },
-				life = { 0.7, 1.1 },
-				speed = 0.01,
-				rot = { 0, 20 },
-				light = 1,
-				bright = 2.4,
-				rate = 1.3,
-				z = 1.2,
-			})
+			local light = Instance.new("PointLight")
+			light.Color = CORE_ON
+			light.Range = 7
+			light.Brightness = 1.6
+			light.Shadows = false
+			light.Parent = core
+			chestLight = light
 		end
-		local torso = ctx:limb(victim, "Torso")
-		if torso then
-			chestLight = Instance.new("PointLight")
-			chestLight.Color = Color3.fromRGB(150, 220, 255)
-			chestLight.Range = 8
-			chestLight.Brightness = 3
-			chestLight.Parent = torso
-		end
-	end
-	local function head(m: Model?): Vector3
-		local h = m and ctx:limb(m, "Head")
-		return if h then ctx.origin:PointToObjectSpace(h.Position) else Vector3.new(0, 4.6, 0)
-	end
-	local function hand(): Vector3
-		local a = victim and ctx:limb(victim, "Right Arm")
-		return if a
-			then ctx.origin:PointToObjectSpace((a.CFrame * CFrame.new(0, -0.9, 0)).Position)
-			else Vector3.new(0.6, 4, -1)
 	end
 
-	-- 0.0 wide: towering warlord, the kneeling victim, the army
-	ctx:shot(0.0, Vector3.new(9, 4.2, 5), Vector3.new(0, 3.5, -4), 50, { eye = Vector3.new(8.4, 4.0, 4.4) })
-	-- 2.0 close on the gauntlet: the stones slide in, one after another
-	ctx:shot(2.0, function()
-		return hand() + Vector3.new(0.9, 0.2, -2.4)
-	end, function()
-		return hand()
-	end, 38)
+	task.spawn(function()
+		ShotPlayer.play(SHOT, {
+			at = ctx.zero,
+			base = ctx.origin.Position - CELL,
+			cast = if ctx.victim then { victim = ctx.victim } else nil,
+			models = { warlord = Cast.get("warlord") or Stage.figure() },
+			onActor = function(slot: string, model: Model)
+				bodies[slot] = model
+				if slot == "victim" then
+					equip(model)
+				end
+			end,
+			stop = function()
+				return over
+			end,
+		})
+	end)
+
+	-- Smoke and ash over the field, all of it going the same way.
+	local function air(at: Vector3, size: Vector3, spec: { [string]: any }): ParticleEmitter
+		local box = ctx:part({ size = size, at = at, alpha = 1, cast = false })
+		return Vfx.Emit.make(box, spec)
+	end
+	local smoke = air(Vector3.new(0, 1, -24), Vector3.new(46, 2, 10), {
+		tex = "VfxSmoke",
+		grid = 8,
+		startRandom = true,
+		color = Color3.fromRGB(84, 66, 58),
+		size = { { 0, 6 }, { 1, 15 } },
+		alpha = { { 0, 1 }, { 0.25, 0.72 }, { 1, 1 } },
+		life = { 5, 8 },
+		speed = { 0.6, 1.6 },
+		spread = 25,
+		accel = Vector3.new(0.5, 0, 0),
+		rot = { 0, 360 },
+		spin = { -8, 8 },
+		light = 0,
+		lit = 0.8,
+		rate = 5,
+	})
+	smoke:Emit(16)
+	air(Vector3.new(0, 7, -5), Vector3.new(30, 12, 20), {
+		tex = "VfxEmber",
+		color = EMBER,
+		size = { { 0, 0.05 }, { 0.5, 0.08 }, { 1, 0 } },
+		life = { 2, 4 },
+		speed = { 0.3, 1.2 },
+		spread = 180,
+		accel = Vector3.new(1.4, 0.3, 0.2),
+		light = 1,
+		bright = 1.4,
+		rate = 16,
+	})
+	loop(0, SNAP2, "warWind", { volume = 0.9 })
+	loop(AFTER + 0.4, ctx.length, "warWind", { volume = 0.7, pitch = 0.86 })
+
+	-- He has it in his hand. He thinks.
+	sound(0.5, "armourMove", { volume = 0.8, pitch = 0.85 })
+	sound(1.3, "armourMove", { volume = 0.6, pitch = 0.75 })
+	sound(SNAP1, "fingerSnap", { volume = 1, pitch = 0.8 })
+	sound(3.86, "armourMove", { volume = 0.5, pitch = 0.95 })
+	-- Six colours over his face, from somewhere below him.
+	ctx:at(GLOW, function()
+		local box =
+			ctx:part({ size = Vector3.new(0.2, 0.2, 0.2), at = Vector3.new(1.0, 4.6, -3.2), alpha = 1, cast = false })
+		local light = Instance.new("PointLight")
+		light.Range = 9
+		light.Shadows = false
+		light.Brightness = 0
+		light.Parent = box
+		ctx:during(GLOW, 5.7, function(t)
+			local k = math.clamp((t - GLOW) / 0.6, 0, 0.999)
+			light.Color = STONES[math.floor(k * 6) + 1]
+			light.Brightness = 5 * math.min(1, k * 4)
+		end)
+		ctx:atNow(5.7, function()
+			box:Destroy()
+		end)
+	end)
+	sound(GLOW, "stoneRing", { volume = 0.5 })
+
+	-- One stone, then the next. Each is a blow: a flash, a streak down the arm, a bolt that bites the shoulder.
+	local function bolt(from: Vector3, to: Vector3, color: Color3, seconds: number, width: number)
+		Vfx.Beams.bolt(from, to, seconds, { color = color, width = width, bright = 2.4, pieces = 7 })
+	end
 	for i = 1, 6 do
-		ctx:at(2.05 + (i - 1) * 0.22, function()
-			local s = stones[i]
-			if s then
-				s.Color = STONES[i]
-				s.Material = Enum.Material.Neon
-				Vfx.Emit.burst(s.Position, {
-					tex = "VfxFlare",
-					color = STONES[i],
-					size = { { 0, 0.2 }, { 0.2, 1.4 }, { 1, 0 } },
-					life = 0.25,
-					rot = { 0, 360 },
-					bright = 2.4,
-					z = 2,
-				}, 1)
-				Vfx.Light.flash(s.Position, STONES[i], 8, 2, 0.3)
+		ctx:at(LIT + (i - 1) * EACH, function()
+			local gem = stones[i]
+			if not gem then
+				return
 			end
-		end)
-	end
-	ctx:during(2.0, 8.6, function()
-		if math.random() < 0.18 and victim then
-			local a = ctx:limb(victim, "Right Arm")
-			if a then
-				local from = (a.CFrame * CFrame.new(math.random() - 0.5, -1, math.random() - 0.5)).Position
-				Vfx.Beams.bolt(
-					from,
-					(a.CFrame * CFrame.new(math.random() - 0.5, 0.8, math.random() - 0.5)).Position,
-					0.12,
-					{
-						color = Color3.fromRGB(255, 220, 160),
-						width = 0.06,
-						bright = 2,
-						pieces = 5,
-					}
+			gem.part.Transparency = 0
+			gem.part.Color = STONES[i]
+			gem.part.Material = Enum.Material.Neon
+			gem.light.Brightness = 7
+			ctx:tween(gem.light, 0.5, { Brightness = 1.4 })
+			Vfx.Emit.burst(gem.part.Position, {
+				tex = "VfxFlare",
+				color = STONES[i],
+				size = { { 0, 0.3 }, { 0.2, 1.7 }, { 1, 0 } },
+				life = 0.3,
+				rot = { 0, 360 },
+				bright = 2.2,
+				z = 0.6,
+			}, 1)
+			local arm = limb("victim", "Right Arm")
+			local torso = limb("victim", "Torso")
+			if arm and torso then
+				bolt(gem.part.Position, (arm.CFrame * CFrame.new(0.3, 0.9, 0.55)).Position, STONES[i], 0.18, 0.09)
+				bolt(
+					(arm.CFrame * CFrame.new(-0.3, 0.9, 0.55)).Position,
+					(torso.CFrame * CFrame.new(0, 0.33, -0.6)).Position,
+					STONES[i],
+					0.2,
+					0.07
 				)
 			end
-		end
-	end)
-	-- 3.5 the warlord sees it
-	ctx:shot(3.5, function()
-		return head(killer) + Vector3.new(1.2, -1.6, 5.2)
-	end, function()
-		return head(killer)
-	end, 34)
-	-- 5.0 the look up, the line (2026-11-26: from the victim's left: the gauntlet's red back on the right side hid the
-	-- whole face in the real client)
-	ctx:shot(5.0, function()
-		return head(victim) + Vector3.new(-0.9, -1.0, -2.8)
-	end, function()
-		return head(victim) + Vector3.new(0, 0.2, 0)
-	end, 38)
-	ctx:at(5.4, function()
-		table.insert(ctx.cleanups, Cinema.line({ { "And", 0 }, { "I...", 0.5 }, { "am...", 1.9 } }, 3.0))
-	end)
-	-- 8.5 the fingers: the snap; 9.0 white, the six-colour shockwave
-	ctx:shot(8.5, function()
-		return hand() + Vector3.new(0.9, 0.3, -0.9)
-	end, function()
-		return hand()
-	end, 26)
-	ctx:at(8.56, function()
-		-- the instant before: the picture holds its breath on the fingers
-		Cinema.still(Color3.fromRGB(255, 244, 220), 0.06)
-	end)
-	ctx:at(8.62, function()
-		Cinema.flash(Color3.new(1, 1, 1), 1, 1.1)
-		local at = ctx:world(hand())
-		Vfx.Light.flash(at, Color3.new(1, 1, 1), 80, 8, 0.8)
-		Sfx.play("uiClick", { pitch = 0.7, volume = 1.6 })
-		Sfx.play("thunder", { pitch = 0.55, volume = 1.3 })
-		Vfx.Screen.shake(3.2, 1.0)
-		local bursts = {
-			{
-				{
-					tex = "VfxFlare",
-					color = Color3.new(1, 1, 1),
-					size = { { 0, 2 }, { 0.12, 14 }, { 1, 0 } },
-					life = 0.6,
-					speed = 0.01,
-					light = 1,
-					bright = 3,
-				},
-				1,
-			},
-		}
-		for _, c in ipairs(STONES) do
-			table.insert(bursts, {
-				{
-					tex = "Spark",
-					color = { { 0, Color3.new(1, 1, 1) }, { 1, c } },
-					size = { { 0, 0.22 }, { 1, 0.04 } },
-					squash = -3,
-					face = "along",
-					life = { 0.5, 1.2 },
-					speed = { 30, 70 },
-					drag = 2.5,
-					spread = 180,
-					light = 1,
-					bright = 3,
-				},
-				22,
-			})
-		end
-		Vfx.Emit.burst(at, bursts :: any)
-		for i, c in ipairs(STONES) do
-			task.delay(0.05 * i, function()
-				Vfx.Beams.wave(
-					CFrame.new(at),
-					0.5,
-					60,
-					1.6,
-					{ tex = "VfxRingBand", color = c, width = 1.2, light = 1, bright = 2 }
-				)
-			end)
-		end
-	end)
-	ctx:shot(9.0, Vector3.new(14, 7, 8), Vector3.new(0, 3, -8), 56)
-	-- 10.0 the army goes to ash, figure by figure; the warlord goes down onto one knee and goes too
-	for k, s in ipairs(army) do
-		ctx:at(10.0 + k * 0.17, function()
-			ashAway(ctx, s, 1.4)
+			Sfx.play("stoneIn", { volume = 0.7 + i * 0.06, pitch = 0.8 + i * 0.07 })
 		end)
 	end
-	ctx:at(12.0, function()
-		if killer then
-			ashAway(ctx, killer, 1.8)
-		end
-	end)
-	-- (from in front of the broken wall, at the right: from behind it, the modelled wall filled the frame's left)
-	ctx:shot(10.0, Vector3.new(7.5, 3.4, 1.8), Vector3.new(-1, 3.6, -9), 50, { eye = Vector3.new(6.6, 3.6, 2.3) })
-	-- 13.0 the victim staggering back, sitting down against the wall, the arm burnt black and smoking
-	ctx:at(12.9, function()
-		if not victim then
+	loop(LIT + 0.3, SNAP2, "stoneHum", { volume = 0.7 })
+	-- All of them at once is more than an arm can hold: it crawls over the arm, the dust runs toward it, stones leave the floor.
+	local nextBolt = 0
+	ctx:during(LIT + 6 * EACH, SNAP2, function(t)
+		if t < nextBolt then
 			return
 		end
-		-- burnt black: the arm, the stones and the gauntlet (its painted textures gone, so its colour shows, from a dark
-		-- red to char)
-		local burnt = { ctx:limb(victim, "Right Arm") }
-		for _, s in ipairs(stones) do
-			table.insert(burnt, s)
-		end
-		for _, p in ipairs(if gauntlet then gauntlet:GetDescendants() else {}) do
-			if p:IsA("SurfaceAppearance") then
-				p:Destroy()
-			elseif p:IsA("BasePart") then
-				if p:IsA("MeshPart") then
-					p.TextureID = ""
-				end
-				p.Color = Color3.fromRGB(70, 20, 18)
-				table.insert(burnt, p)
-			end
-		end
-		for _, p in ipairs(burnt) do
-			if p then
-				ctx:tween(p, 0.8, { Color = Color3.fromRGB(26, 22, 20) })
-				p.Material = Enum.Material.Slate
-			end
-		end
-		local arm = ctx:limb(victim, "Right Arm")
+		local close = (t - LIT) / (SNAP2 - LIT)
+		nextBolt = t + 0.14 - 0.08 * close
+		local arm = limb("victim", "Right Arm")
 		if arm then
-			Vfx.Emit.make(arm, {
-				tex = "VfxSmoke",
-				grid = 8,
-				mode = "OneShot",
-				color = Color3.fromRGB(90, 86, 82),
-				size = { { 0, 0.4 }, { 1, 1.6 } },
-				alpha = { { 0, 0.5 }, { 1, 1 } },
-				life = { 1.2, 1.8 },
-				speed = { 0.6, 1.2 },
-				accel = Vector3.new(0, 1.4, 0),
-				rot = { 0, 360 },
-				rate = 6,
-			})
-			Vfx.Emit.make(arm, {
-				tex = "VfxEmber",
-				color = Color3.fromRGB(255, 120, 40),
-				size = { { 0, 0.1 }, { 1, 0 } },
-				life = { 0.5, 1 },
-				speed = { 0.5, 1.5 },
-				spread = 60,
-				accel = Vector3.new(0, 2, 0),
-				bright = 1.6,
-				rate = 14,
-			})
+			local color = STONES[math.random(1, 6)]
+			local side = if math.random() < 0.5 then 0.6 else -0.6
+			local a = arm.CFrame * CFrame.new(math.random() - 0.5, -0.9, 0.62)
+			local b = arm.CFrame * CFrame.new(side, 0.9 + math.random() * 0.5, 0.4 - math.random())
+			bolt(a.Position, b.Position, color, 0.12, 0.05 + 0.05 * close)
 		end
 	end)
-	ctx:shot(13.0, Vector3.new(4.6, 3.6, -4.6), Vector3.new(0, 2.8, 0.4), 44)
-	-- 15.5 close: the head lolling, the chest light dimming out
-	ctx:shot(15.5, function()
-		return head(victim) + Vector3.new(0.8, -0.6, -2.6)
-	end, function()
-		return head(victim) + Vector3.new(0, -0.9, 0)
-	end, 36)
-	-- the light in the chest goes the way a failing lamp does: it sags, catches twice (each catch weaker), and is out
-	local LIT, OUT = Color3.fromRGB(170, 228, 255), Color3.fromRGB(26, 30, 36)
-	local function chest(share: number, seconds: number)
+	ctx:at(LIT + 5 * EACH, function()
+		local rise = air(Vector3.new(0.4, 0.2, -0.6), Vector3.new(8, 0.2, 5), {
+			tex = "VfxChunk",
+			grid = 2,
+			fps = 0,
+			startRandom = true,
+			color = Color3.fromRGB(70, 60, 54),
+			size = { { 0, 0.05 }, { 0.2, 0.16 }, { 1, 0.1 } },
+			life = { 0.9, 1.6 },
+			speed = { 1, 3 },
+			spread = 12,
+			accel = Vector3.new(0, 3, 0),
+			rot = { 0, 360 },
+			spin = { -90, 90 },
+			light = 0,
+			lit = 1,
+			rate = 40,
+		})
+		ctx:atNow(SNAP2, function()
+			rise.TimeScale = 0 -- (it all hangs where it is)
+			ctx:atNow(AFTER, function()
+				rise:Clear()
+				rise.Enabled = false
+			end)
+		end)
+	end)
+	ctx:during(LIT, SNAP2, function(t)
+		local all = math.clamp((t - LIT - 6 * EACH) / 1.5, 0, 1)
+		for _, gem in ipairs(stones) do
+			if all > 0 and gem.light then
+				gem.light.Brightness = 1.4 + 1.8 * all + 0.6 * math.sin(t * 23)
+			end
+		end
+	end)
+
+	-- The snap. One small dry sound, no air in the room, white; then it arrives.
+	sound(SNAP2, "fingerSnap", { volume = 2, pitch = 0.92 })
+	ctx:at(SNAP2 + 0.05, function()
+		Cinema.flash(WHITE, 1, 1.15)
+		local hand = limb("victim", "Right Arm")
+		if hand then
+			Vfx.Light.flash((hand.CFrame * CFrame.new(0, -1.2, 0)).Position, WHITE, 60, 8, 0.8)
+		end
+	end)
+	sound(AFTER, "snapWave", { volume = 1.2, pitch = 0.8 })
+	ctx:at(AFTER, function()
+		Vfx.Screen.shake(1.6, 0.8)
+		-- (the arm and the stones have given all they had)
+		for i, gem in ipairs(stones) do
+			gem.light.Brightness = 0
+			gem.part.Material = Enum.Material.Slate
+			gem.part.Color = STONES[i]:Lerp(Color3.fromRGB(14, 12, 12), 0.86)
+		end
+		if not Motion.isReduced() then
+			for i, color in ipairs({ WHITE, STONES[4], STONES[1] }) do
+				task.delay(0.07 * (i - 1), function()
+					Vfx.Beams.wave(CFrame.new(ctx:world(Vector3.new(0.5, 0.4, -1))), 1, 46, 1.3, {
+						tex = "VfxRingBand",
+						color = color,
+						width = 0.8,
+						light = 0.8,
+						bright = 1.3,
+					})
+				end)
+			end
+		end
+		local arm = limb("victim", "Right Arm")
+		if arm then
+			for _, spec in ipairs({
+				{
+					tex = "VfxSmoke",
+					grid = 8,
+					startRandom = true,
+					color = Color3.fromRGB(96, 90, 86),
+					size = { { 0, 0.4 }, { 1, 1.7 } },
+					alpha = { { 0, 0.7 }, { 1, 1 } },
+					life = { 1.2, 2 },
+					speed = { 0.4, 1 },
+					accel = Vector3.new(0.8, 1.6, 0.2),
+					rot = { 0, 360 },
+					light = 0,
+					lit = 1,
+					rate = 9,
+				},
+				{
+					tex = "VfxEmber",
+					color = EMBER,
+					size = { { 0, 0.08 }, { 1, 0 } },
+					life = { 0.5, 1.2 },
+					speed = { 0.3, 1.2 },
+					spread = 70,
+					accel = Vector3.new(0.8, 1.6, 0),
+					light = 1,
+					bright = 1.7,
+					rate = 12,
+				},
+			}) do
+				local emitter = Vfx.Emit.make(arm, spec)
+				ctx:atNow(DARK, function()
+					emitter.Rate = emitter.Rate * 0.4
+				end)
+			end
+		end
+	end)
+
+	-- The army goes, the furthest first.
+	for k = #army, 1, -1 do
+		ctx:at(AFTER + 0.35 + (#army - k) * 0.11, function()
+			toAsh(ctx, army[k], 1.1, 16)
+		end)
+	end
+	loop(AFTER + 0.3, LORD_GOES + 1.3, "ashFall", { volume = 0.8 })
+	sound(AFTER + 0.8, "ashRush", { volume = 0.9, pitch = 0.8 })
+	sound(AFTER + 1.7, "ashRush", { volume = 0.7, pitch = 0.95 })
+	sound(KNEE, "bodyFall", { volume = 1, pitch = 0.7 })
+	sound(KNEE + 0.05, "armourMove", { volume = 1, pitch = 0.7 })
+	ctx:at(LORD_GOES, function()
+		local lord = bodies.warlord
+		if lord then
+			toAsh(ctx, lord, 0.85, 60)
+		end
+		Sfx.play("ashRush", { volume = 1, pitch = 0.7 })
+	end)
+
+	-- What is left of all of them comes down on the one who did it, like snow.
+	ctx:at(SIT, function()
+		local snow = air(Vector3.new(0, 8, -1.4), Vector3.new(16, 1, 8), {
+			tex = "VfxChunk",
+			grid = 2,
+			fps = 0,
+			startRandom = true,
+			color = Color3.fromRGB(172, 160, 150),
+			size = { { 0, 0.05 }, { 0.2, 0.1 }, { 1, 0.05 } },
+			life = { 4, 6 },
+			speed = { 0.4, 0.9 },
+			spread = 20,
+			dir = Enum.NormalId.Bottom,
+			accel = Vector3.new(0.35, -0.25, 0),
+			rot = { 0, 360 },
+			spin = { -60, 60 },
+			light = 0,
+			lit = 1,
+			rate = 42,
+		})
+		snow:FastForward(110)
+		Sfx.play("bodyFall", { volume = 0.5, pitch = 1.1 })
+	end)
+	sound(14.5, "gaspScared", { volume = 0.35, pitch = 0.75 })
+
+	-- The light in the chest goes the way a failing lamp does: it sags, catches twice, each catch weaker, and is out.
+	local function core(share: number, seconds: number)
 		if chestLight then
-			ctx:tween(chestLight, seconds, { Brightness = 3 * share })
+			ctx:tween(chestLight, seconds, { Brightness = 1.6 * share })
 		end
-		if chestDisc then
-			ctx:tween(chestDisc, seconds, { Color = OUT:Lerp(LIT, share) })
-		end
-		for _, piece in ipairs(chestParts) do
-			ctx:tween(piece, seconds, { Color = OUT:Lerp(LIT, share) })
+		for _, piece in ipairs(chest) do
+			ctx:tween(piece, seconds, { Color = CORE_OFF:Lerp(CORE_ON, share) })
 			if share <= 0 then
 				piece.Material = Enum.Material.SmoothPlastic
 			end
 		end
 		if chestBloom then
-			chestBloom.Rate = 6 * share
+			chestBloom.Rate = 5 * share
 			chestBloom.Enabled = share > 0
-		end
-		if chestGlint then
-			chestGlint.Enabled = share > 0.5
 		end
 	end
 	for _, step in ipairs({
-		{ 15.8, 0.35, 0.5 },
-		{ 16.35, 0.75, 0.08 },
-		{ 16.5, 0.2, 0.3 },
-		{ 16.95, 0.45, 0.06 },
-		{ 17.05, 0, 0.7 },
+		{ 14.6, 0.5, 0.3 },
+		{ 14.95, 0.9, 0.06 },
+		{ 15.1, 0.3, 0.25 },
+		{ 15.45, 0.55, 0.05 },
+		{ DARK, 0, 0.35 },
 	}) do
 		ctx:at(step[1], function()
-			chest(step[2], step[3])
+			core(step[2], step[3])
 		end)
 	end
-	ctx:grade(0, nil, { Saturation = -0.15, Contrast = 0.14, TintColor = Color3.fromRGB(255, 226, 200) }, 0.1)
+	sound(DARK, "coreDown", { volume = 1 })
+	sound(DARK + 0.42, "armourMove", { volume = 0.45, pitch = 0.8 })
+
+	-- (and the name finishes the sentence)
+	ctx:at(NAMED, function()
+		if ctx.closing then
+			table.insert(ctx.cleanups, ctx.closing())
+		end
+	end)
 end
 
-return { length = 18, build = build }
+return { length = 18.2, closes = true, build = build, shot = SHOT }

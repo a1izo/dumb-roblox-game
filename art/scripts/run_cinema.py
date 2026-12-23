@@ -207,6 +207,8 @@ def place_actor(shot, actor, rig, actions, index):
         v = actor.path.value(t)
         visible = actor.show[0] - 1e-6 <= t <= actor.show[1] + 1e-6
         m = Matrix.Translation(b_pos(v[:3])) @ Matrix.Rotation(math.radians(v[3]), 4, "Z")
+        if actor.scale != 1.0:
+            m = m @ Matrix.Scale(actor.scale, 4)
         if not visible:
             m = m @ Matrix.Scale(0.0001, 4)
         key_transform(root, t * FPS, m)

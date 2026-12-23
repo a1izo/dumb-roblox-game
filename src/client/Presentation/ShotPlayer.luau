@@ -326,12 +326,14 @@ local function hold(actor: Model, spec: any): Instance?
 		end
 		ManualBook.pose(model, spec.open[1][2], spec.open[1][2])
 	end
-	if type(spec.scale) == "number" and math.abs(spec.scale - 1) > 1e-3 and model:IsA("Model") then
-		model:ScaleTo(model:GetScale() * spec.scale)
+	local grown: any = actor:GetAttribute("PoseScale") or 1
+	local size = (if type(spec.scale) == "number" then spec.scale else 1) * grown
+	if math.abs(size - 1) > 1e-3 and model:IsA("Model") then
+		model:ScaleTo(model:GetScale() * size)
 	end
 	local o, r = spec.offset, spec.rot
 	local target = arm.CFrame
-		* CFrame.new(o[1], o[2], o[3])
+		* CFrame.new(o[1] * grown, o[2] * grown, o[3] * grown)
 		* CFrame.Angles(math.rad(r[1]), math.rad(r[2]), math.rad(r[3]))
 	placeModel(model, target)
 	local anchor = if model:IsA("Model")
@@ -814,6 +816,11 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 				nil,
 				nil
 			)
+		end
+		if model and type(data.scale) == "number" then
+			-- (a body bigger than a player's: its joints' steps grow with it, Anim/PoseController)
+			model:ScaleTo(model:GetScale() * data.scale)
+			model:SetAttribute("PoseScale", data.scale)
 		end
 		if model then
 			local live: Live = {

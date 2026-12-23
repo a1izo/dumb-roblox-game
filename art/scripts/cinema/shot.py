@@ -157,8 +157,9 @@ class Track:
 
 class Actor:
     def __init__(self, shot, slot, motion=None, clip=None, at=0.0, show=(0.0, None), extra=False,
-                 silhouette=None, eyes=None, outfit=None):
+                 silhouette=None, eyes=None, outfit=None, scale=1.0):
         self.shot = shot
+        self.scale = float(scale)  # a bigger body than a player's (a warlord): everything it holds and every step down with it
         self.slot = slot
         self.clip = clip or (motion.name if motion is not None else None)
         self.motion = motion
@@ -871,6 +872,8 @@ def export(shot):
             lines.append(f"\t\t\tsilhouette = {lua_value(list(a.silhouette))},")
         if a.eyes:
             lines.append(f"\t\t\teyes = {lua_value(list(a.eyes))},")
+        if abs(a.scale - 1.0) > 1e-6:
+            lines.append(f"\t\t\tscale = {num(a.scale)},")
         if a.outfit:
             lines.append(f"\t\t\toutfit = {lua_string(a.outfit)},")
         lines += _path_lines(a.path, shot.length, "\t\t\t", shot.cut_times())

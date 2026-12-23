@@ -425,14 +425,14 @@ Cosmetics.ITEMS = {
 		id = "reason_ironman",
 		kind = "reason",
 		name = "and I.. am..",
-		blurb = "One snap.",
+		blurb = "He has five fingers. You have six stones.",
 		cause = "and I.. am..",
 		line = "{name} snapped their fingers: and I.. am..",
 		rarity = "legendary",
 		source = "shop",
 		price = 1500,
 		style = "ironMan",
-		scene = 18, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
+		scene = 15.85, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
 		color = Color3.fromRGB(255, 200, 110),
 	},
 	{

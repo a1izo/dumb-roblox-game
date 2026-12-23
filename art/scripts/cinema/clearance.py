@@ -35,7 +35,8 @@ def part_boxes(shot, slot, t):
     out = []
     for name, size in SIZES.items():
         m = parts[name]
-        out.append((name, place + turn @ m[:3, 3], turn @ m[:3, :3], np.array(size, float) / 2))
+        k = getattr(a, "scale", 1.0)
+        out.append((name, place + k * (turn @ m[:3, 3]), turn @ m[:3, :3], k * np.array(size, float) / 2))
     return out
 
 

@@ -58,11 +58,12 @@ def body(shot, slot, t):
     parts = posekit.fk(joints, off)
     turn = np.array([[math.cos(math.radians(yaw)), 0, math.sin(math.radians(yaw))], [0, 1, 0],
                      [-math.sin(math.radians(yaw)), 0, math.cos(math.radians(yaw))]])
-    world = {name: place + turn @ m[:3, 3] for name, m in parts.items()}
+    k = getattr(a, "scale", 1.0)
+    world = {name: place + k * (turn @ m[:3, 3]) for name, m in parts.items()}
     # the hands: the far end of each arm
     for arm, name in (("Right Arm", "hand"), ("Left Arm", "lhand")):
         m = parts[arm]
-        world[name] = place + turn @ (m[:3, 3] + m[:3, :3] @ np.array([0.0, -0.9, 0.0]))
+        world[name] = place + k * turn @ (m[:3, 3] + m[:3, :3] @ np.array([0.0, -0.9, 0.0]))
     return place, yaw, world
 
 
@@ -80,7 +81,7 @@ def head_view(shot, slot, t):
     turn = np.array([[math.cos(math.radians(yaw)), 0, math.sin(math.radians(yaw))], [0, 1, 0],
                      [-math.sin(math.radians(yaw)), 0, math.cos(math.radians(yaw))]])
     face = turn @ (m[:3, :3] @ np.array([0.0, 0.0, -1.0]))
-    return place + turn @ m[:3, 3], face / max(np.linalg.norm(face), 1e-6)
+    return place + getattr(a, "scale", 1.0) * (turn @ m[:3, 3]), face / max(np.linalg.norm(face), 1e-6)
 
 
 def facing_dir(yaw):
