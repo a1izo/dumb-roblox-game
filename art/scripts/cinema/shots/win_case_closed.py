@@ -404,7 +404,7 @@ def strings(helper_t, m, t):
 
 def things(shot, m):
     shot.prop("CaseBoard").at(0.0, w(*BOARD), (0, 180, 0))
-    shot.prop("CasePhoto").at(0.0, w(0.35, 5.57, -7.69), (0, 180, 2))
+    shot.prop("CasePhoto").at(0.0, w(0.35, 5.57, -7.53), (0, 180, 2))
     shot.prop("BureauFloorLamp").at(0.0, w(S1[0], 0, S1[2]), (0, 200, 0))
     # the coat with the string round its neck: turned by the shoulder
     for name, y, lift in (("HallCoatStand", 0.0, 0.0), ("HallHat", 6.62, 0.0)):

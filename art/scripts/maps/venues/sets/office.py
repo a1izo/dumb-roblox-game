@@ -14,6 +14,7 @@ X0, X1, Z0, Z1, H = -8.5, 8.5, -8.4, 8.0, 12.0
 TRIM = {"base": "BlackTrim", "wainscot": ("WoodPanel", 3.4), "rail": "Wood", "crown": "WhiteTrim"}
 NIGHT = (150, 175, 230)
 LAMP = (255, 214, 150)
+DOOR = 5.3  # the middle of the double door in the south wall
 CABINET = 5.0  # a filing cabinet's height
 
 
@@ -24,15 +25,28 @@ def build(s):
     # The window in the west wall, left of the star (z -3.5..1.5), and the door in the south wall behind them.
     window = {"at": Z1 + 1.0, "w": 5.0, "bottom": 3.6, "top": 9.6, "kind": "window", "frame": "WhiteTrim",
               "mullions": "WhiteTrim", "cols": 1, "rows": 1, "sill": "WhiteTrim", "glass": "Glass"}
-    door = {"at": 3.5, "w": 3.6, "bottom": 0.0, "top": 7.6, "kind": "door", "frame": "Wood"}
+    door = {"at": X1 - DOOR, "w": 5.4, "bottom": 0.0, "top": 7.55, "kind": "gap"}
     runs = [((x0, z0), (x1, z0), []), ((x1, z0), (x1, z1), []), ((x1, z1), (x0, z1), [door]),
             ((x0, z1), (x0, z0), [window])]
     for a, b, ops in runs:
         kit.wall(s, a, b, H, core="ConcreteDark", side_s="PlasterGrey", openings=ops, trim_s=TRIM)
-    # (the door shut in its frame, its frosted pane: open, it showed the nothing beyond the set)
-    s.box("Wood", (OX + X1 - 3.5, 3.8, OZ + Z1), (3.5, 7.6, 0.25))
-    s.box("GlassFrosted", (OX + X1 - 3.5, 5.4, OZ + Z1 - 0.14), (2.2, 2.4, 0.04))
-    s.box("Brass", (OX + X1 - 4.9, 3.6, OZ + Z1 - 0.2), (0.16, 0.16, 0.2))
+    # The double door, shut (a scene that opens it hides these two and brings its own: WinCaseClosedCoven), its frame, and
+    # the corridor beyond it.
+    for side in (-1, 1):
+        s.prop("OfficeDoor", OX + DOOR + side * 1.35, z1, 180 if side < 0 else 0)
+        s.box("Wood", (OX + DOOR + side * 2.78, 3.85, z1), (0.2, 7.7, 0.7))
+    s.box("Wood", (OX + DOOR, 7.65, z1), (5.76, 0.22, 0.7))
+    s.box("WhiteTrim", (OX + 1.9, 4.4, z1 - 0.32), (0.34, 0.5, 0.06))  # the light switch
+    s.box("Brass", (OX + 1.9, 4.42, z1 - 0.37), (0.08, 0.16, 0.08))
+    hx0, hx1, hz0, hz1 = OX - 7.0, OX + 17.0, z1 + 0.3, z1 + 6.0
+    kit.floor(s, hx0, hz0, hx1, hz1, "CarpetGrey")
+    kit.ceiling(s, hx0, hz0, hx1, hz1, 9.0, "CeilingPlasterDark")
+    for a, b in (((hx1, hz0), (hx1, hz1)), ((hx1, hz1), (hx0, hz1)), ((hx0, hz1), (hx0, hz0))):
+        kit.wall(s, a, b, 9.0, core="ConcreteDark", side_s="PlasterGrey", openings=[], trim_s=TRIM)
+    kit.wall(s, (hx1, hz0), (x1, hz0), 9.0, core="ConcreteDark", side_s="PlasterGrey", openings=[], trim_s=TRIM)
+    kit.wall(s, (x1, hz0), (OX + DOOR + 2.9, hz0), 9.0, core="ConcreteDark", side_s="PlasterGrey", openings=[], trim_s=TRIM)
+    kit.wall(s, (OX + DOOR - 2.9, hz0), (hx0, hz0), 9.0, core="ConcreteDark", side_s="PlasterGrey", openings=[], trim_s=TRIM)
+    kit.picture(s, OX + 4.0, 5.4, hz1 - 0.35, 0, w=2.4, h=1.8, frame="Wood", inner="Paper")
     # The blinds: slats across the window inside it, a little apart, their cord and rail; the city's light through
     # them throws stripes on the east wall and the floor.
     for k in range(20):
@@ -49,7 +63,7 @@ def build(s):
     s.light("point", (OX + 6.6, CABINET + 1.0, OZ - 6.9), LAMP, 10, 0.9, shadows=True)
     s.prop("BookcaseTall", OX + X1 - 1.1, OZ + 1.8, 90)
     s.prop("Radiator", OX + X0 + 0.9, OZ - 1.0, -90, 0.8)
-    s.prop("HallCoatStand", OX + 7.0, OZ + 6.4, 90)
+    s.prop("HallCoatStand", OX - 0.4, OZ + 7.0, 0)
     s.prop("WaterCooler", OX - 6.9, OZ + 6.5, 0)
     s.prop("Plant", OX - 6.4, OZ - 5.2, 0, 0.8)
     # The ceiling fan, stopped: its hub on a rod from the ceiling, four blades.

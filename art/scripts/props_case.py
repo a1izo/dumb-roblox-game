@@ -6,6 +6,8 @@ maps/venues/sets/office.py), in the set "Meeting" with the other props of rooms 
 - CasePhoto: the photo in the middle: a white border round a grey picture (the game may lay a face over it).
 - StringPhoto1..3: the photos hung from the string by a peg: three rooms at night, and at the edge of each the same lamp, held
   by the same hand. The peg's jaws are 0.69 over the pivot.
+- OfficeDoor: one leaf of the office's double door: walnut, a frosted pane in the upper half, a brass pull and kick plate, the
+  same on both faces. It stands on its foot; the pull is at its +x end, the hinges at the other.
 - CaseLantern: a policeman's bull's-eye lantern: black enamel, a brass-rimmed lens to -Y, a wire handle; its pivot in its
   middle, the grip of the handle 0.80 over it."""
 
@@ -246,4 +248,27 @@ def case_lantern():
     arc = [(0.43 * math.cos(a), 0, 0.44 + 0.62 * math.sin(a)) for a in (math.pi * k / 16 for k in range(17))]
     parts.append(pk.sweep("Handle", arc, 0.028, brass, sides=8, caps=True))
     parts.append(mk.tube("HandleGrip", (-0.17, 0, 1.035), (0.17, 0, 1.035), 0.055, mat=black, verts=14))
+    return parts, []
+
+
+@prop("OfficeDoor", pivot="bottom", material="WoodPlanks", collide=False, texture=512, set="Meeting", exact=True)
+def office_door():
+    wood = mk.wood("Od_Walnut", srgb(104, 62, 36), srgb(60, 33, 18), scale=3, roughness=0.45)
+    glass = mk.noisy("Od_Frost", srgb(188, 200, 202), srgb(166, 180, 184), scale=26, roughness=0.55)
+    brass = pk.metal("Od_Brass", (150, 112, 48), (206, 164, 84), rough=0.3, metallic=0.9)
+    w, h = 2.66, 7.5
+    parts = [pk.rounded("Leaf", (w, 0.1, h), (0, 0, h / 2), wood, r=0.02)]
+    for s in (-1, 1):
+        y = 0.07 * s
+        for x in (-w / 2 + 0.21, w / 2 - 0.21):
+            parts.append(pk.rounded(f"Stile{x}{s}", (0.42, 0.08, h), (x, y, h / 2), wood, r=0.02))
+        for z, t in ((0.45, 0.9), (3.2, 0.5), (h - 0.24, 0.48)):
+            parts.append(pk.rounded(f"Rail{z}{s}", (w - 0.8, 0.078, t), (0, y, z), wood, r=0.02))
+        parts.append(pk.rounded(f"Panel{s}", (w - 1.16, 0.06, 1.76), (0, y * 0.95, 1.93), wood, r=0.03))
+        parts.append(mk.box(f"Pane{s}", (w - 0.84, 0.02, 3.6), (0, 0.062 * s, 5.24), mat=glass))
+        parts.append(mk.box(f"Kick{s}", (w - 0.3, 0.012, 0.6), (0, 0.117 * s, 0.42), mat=brass, bevel=0.004))
+        parts.append(pk.rounded(f"Plate{s}", (0.2, 0.02, 0.9), (w / 2 - 0.21, 0.118 * s, 3.75), brass, r=0.008))
+        parts.append(mk.tube(f"Pull{s}", (w / 2 - 0.21, 0.26 * s, 3.42), (w / 2 - 0.21, 0.26 * s, 4.08), 0.04, mat=brass, verts=12))
+        for z in (3.42, 4.08):
+            parts.append(mk.tube(f"Post{z}{s}", (w / 2 - 0.21, 0.11 * s, z), (w / 2 - 0.21, 0.27 * s, z), 0.035, mat=brass, verts=10))
     return parts, []

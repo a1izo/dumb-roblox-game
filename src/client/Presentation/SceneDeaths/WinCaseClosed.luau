@@ -272,7 +272,7 @@ local function build(ctx)
 		sheet.CanQuery = false
 		sheet.CanTouch = false
 		sheet.CastShadow = false
-		sheet.CFrame = body.CFrame * CFrame.new(0, 0.13, -body.Size.Z / 2 - 0.01)
+		sheet.CFrame = body.CFrame * CFrame.new(0, 0.13, -body.Size.Z / 2 + 0.135) -- (the pin stands out in front of it)
 		sheet.Parent = model
 		local g = Instance.new("SurfaceGui")
 		g.Face = Enum.NormalId.Front

@@ -2505,6 +2505,15 @@ return {
 		set = "Core",
 		tris = 2696,
 	},
+	OfficeDoor = {
+		size = { 2.66, 7.5, 0.6 },
+		pivot = "bottom",
+		material = "WoodPlanks",
+		collide = false,
+		color = { 41, 31, 24 },
+		set = "Meeting",
+		tris = 3228,
+	},
 	OfficeFicus = {
 		size = { 2.09, 3.86, 1.968 },
 		pivot = "bottom",

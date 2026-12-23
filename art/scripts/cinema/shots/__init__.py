@@ -31,3 +31,4 @@ from cinema.shots import death_dark  # noqa: F401
 from cinema.shots import win_final_page  # noqa: F401
 from cinema.shots import win_final_bureau  # noqa: F401
 from cinema.shots import win_case_closed  # noqa: F401
+from cinema.shots import win_case_closed_coven  # noqa: F401
