@@ -9,7 +9,6 @@
 --   stage:clear()
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Create = require(Shared:WaitForChild("Create"))
@@ -20,7 +19,6 @@ local Suit = require(Shared:WaitForChild("Suit"))
 local Life = require(script.Parent.Parent.Anim.Life)
 local PoseController = require(script.Parent.Parent.Anim.PoseController)
 local Characters = require(script.Parent.Parent.Characters)
-local AccessoryGuard = require(script.Parent.AccessoryGuard)
 
 local Stage = {}
 Stage.__index = Stage
@@ -32,8 +30,6 @@ export type Stage = typeof(setmetatable(
 		folder: Folder,
 		hidden: { [Model]: Saved },
 		actors: { Model },
-		guard: AccessoryGuard.Guard,
-		sight: RBXScriptConnection?,
 	},
 	Stage
 ))
@@ -48,22 +44,7 @@ end
 
 function Stage.new(): Stage
 	local set = Create("Folder", { Name = "Set", Parent = folder() })
-	return setmetatable({ folder = set, hidden = {}, actors = {}, guard = AccessoryGuard.new(), sight = nil }, Stage)
-end
-
--- What an actor wears that gets in a shot's way is hidden for that shot (Presentation/AccessoryGuard).
-local function keepSight(self: Stage)
-	if self.sight then
-		return
-	end
-	self.sight = RunService.RenderStepped:Connect(function()
-		self.guard:step()
-	end)
-end
-
--- A prop of the scene's that is not held through hold(): kept in view, and clear of what the actors wear.
-function Stage.watch(self: Stage, prop: Instance)
-	self.guard:watch(prop)
+	return setmetatable({ folder = set, hidden = {}, actors = {} }, Stage)
 end
 
 -- Hides a model on this screen and returns what it changed, to put back later.
@@ -294,8 +275,6 @@ function Stage.cast(self: Stage, who: number | Model, mark: CFrame, clip: string
 	actor:SetAttribute(Life.ATTRIBUTE, 1)
 	actor.Parent = self.folder
 	table.insert(self.actors, actor)
-	self.guard:add(actor)
-	keepSight(self)
 	if typeof(who) ~= "Instance" then
 		self:hide(source)
 	end
@@ -496,7 +475,6 @@ function Stage.hold(self: Stage, actor: Model, prop: string)
 		Create("WeldConstraint", { Part0 = hand, Part1 = anchor, Parent = anchor })
 	end
 	built.Parent = actor
-	self.guard:watch(built)
 end
 
 -- Set pieces --------------------------------------------------------------------------------------
@@ -539,11 +517,6 @@ function Stage.clear(self: Stage)
 	end
 	self.hidden = {}
 	self.actors = {}
-	self.guard = AccessoryGuard.new()
-	if self.sight then
-		self.sight:Disconnect()
-		self.sight = nil
-	end
 	self.folder:ClearAllChildren()
 end
 
