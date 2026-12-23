@@ -1,0 +1,15 @@
+# A broken heart (shot DeathBroken). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
+id = "DeathBroken"
+name = "A Broken Heart"
+status = "put in on the owner's word of 2026-12-23: go on without waiting (plan 06)"
+
+[scene]
+sentence = "A table for two at closing time: the other half of their heart comes back on a plate."
+action = "Alone with half a china heart; a gloved arm sets down a dome; they lay their half beside it, hopeful; the dome lifts; something cracks; down on the cloth, pushing their half toward the other; the wine runs between; the bill."
+mood = "Warm candle and dark wood, then only the window's cold light. Quiet, a little cruel, dry at the end."
+
+[source]
+kind = "none: staged from the sentence above, no film was watched for it"
+
+[r6]
+notes = "The waiter's face never enters the picture. The hand holding the half keeps one grip. The hand stops short of the other half on purpose."

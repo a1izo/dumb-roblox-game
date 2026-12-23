@@ -25,10 +25,11 @@ and each paid one told for the other side (the user, 2026-10-27: every shop win 
     den         Case Closed for the Coven: the detective's study turned over at night, a fire in its stone fireplace
     clinic      the death Disease: a waiting room at night, the bench in the corner, the number board
     laundry     the death Accident: a coin laundry at night, washers, dryers, room for its snack machine
+    bistro      the death A broken heart: a small restaurant at closing time, chairs up, one table still laid
     roofrain    Checkmate for the Coven: an old hotel's roof in the rain over a neon street, its tall red sign
 """
 
-from maps.venues.sets import (ace, archive, clinic, den, flat, hall, laundry, locker, office, roofrain, rooftop, shrine, steps, study,
+from maps.venues.sets import (ace, archive, bistro, clinic, den, flat, hall, laundry, locker, office, roofrain, rooftop, shrine, steps, study,
                                warehouse, writer)
 from maps.venues.sets import plan as P
 
@@ -53,6 +54,7 @@ VIEWS = [
     ((1100.0, -3.0, -30.0), (1100.0, 6.0, 6.0), 20),  # the steps from the square up to the portico
     ((603.4, 4.6, 60.6), (600.0, 3.0, 70.0), 20),  # the clinic, from under the board to the bench
     ((726.0, 4.6, 71.5), (717.0, 3.4, 58.0), 20),  # the coin laundry, from the window to the washers and the dryers
+    ((846.6, 4.6, 60.4), (836.0, 3.0, 61.0), 20),  # the restaurant, across the table to the street window
     ((1302.0, 3.2, 7.0), (1300.0, 0.5, -5.0), 20),  # the rain roof, over the crate to the edge
 ]
 
@@ -79,5 +81,6 @@ def build(s):
     roofrain.build(s)
     clinic.build(s)
     laundry.build(s)
+    bistro.build(s)
     s.set_bounds(*P.BOUNDS)
     s.checks = CHECKS

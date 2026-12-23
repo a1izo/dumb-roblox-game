@@ -19,5 +19,6 @@ STEPS = (1100.0, 0.0)  # New World for the Bureau (newWorldBureau): the landing 
 ROOFRAIN = (1300.0, 0.0)  # Checkmate for the Coven (checkmateCoven): the roof x -14..14, z -4.2..14; the street 80 below
 CLINIC = (600.0, 70.0)  # the clinic at night (the death Disease): x -2.8..10, z -13..1.65, 9.6 high; the bench south
 LAUNDRY = (720.0, 60.0)  # the coin laundry (the death Accident): x -8.6..11, z -4.4..17.4, 10.4 high; the shop window south
+BISTRO = (840.0, 60.0)  # the restaurant at closing time (the death A broken heart): x -9..8, z -7..9.6, 10 high; the window west
 
 BOUNDS = ((-70.0, -90.0, -100.0), (1380.0, 80.0, 90.0))

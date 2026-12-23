@@ -104,6 +104,13 @@ return {
 		{ "StreetBench", 715.4, 0, 72, 0, 1 },
 		{ "TrashCan", 729.2, 0, 63, 15, 1 },
 		{ "ChipBag", 728.9, 0, 61.7, 40, 1 },
+		{ "Chair", 840, 0, 57, 180, 0.95 },
+		{ "Chair", 840, 0, 63.7, 0, 0.95 },
+		{ "ClosedTable", 833.4, 0, 57.1, 8, 0.9 },
+		{ "ClosedTable", 834, 0, 63.6, -84, 0.9 },
+		{ "ClosedTable", 845, 0, 55, 96, 0.9 },
+		{ "ClosedTable", 844.9, 0, 63, -6, 0.9 },
+		{ "CoatStand", 836, 0, 54.75, 30, 1 },
 	},
 	lights = {
 		{ kind = "spot", at = { 0, 13, -16 }, color = { 150, 170, 220 }, range = 30, brightness = 1.2, shadows = true, face = "Back", angle = 50, flicker = false },
@@ -181,6 +188,10 @@ return {
 		{ kind = "spot", at = { 605.6, 8.9, 60.4 }, color = { 206, 236, 204 }, range = 9.9, brightness = 2.31, shadows = false, face = "Bottom", angle = 80, flicker = true, clear = true },
 		{ kind = "spot", at = { 718.4, 9.7, 66.4 }, color = { 214, 230, 255 }, range = 10.7, brightness = 2.02, shadows = false, face = "Bottom", angle = 80, flicker = false, clear = true },
 		{ kind = "spot", at = { 726, 9.7, 59.8 }, color = { 214, 230, 255 }, range = 10.7, brightness = 1.45, shadows = false, face = "Bottom", angle = 80, flicker = true, clear = true },
+		{ kind = "point", at = { 837.2, 6.3, 66.3 }, color = { 255, 190, 118 }, range = 13, brightness = 0.35, shadows = false, face = "Bottom", angle = 90, flicker = false, clear = true },
+		{ kind = "point", at = { 843.6, 6.3, 66.3 }, color = { 255, 190, 118 }, range = 13, brightness = 0.35, shadows = false, face = "Bottom", angle = 90, flicker = false, clear = true },
+		{ kind = "point", at = { 838.2, 7, 54.15 }, color = { 255, 190, 118 }, range = 11, brightness = 0.3, shadows = false, face = "Front", angle = 90, flicker = false, rot = 180 },
+		{ kind = "point", at = { 846.85, 6.8, 65.4 }, color = { 255, 190, 118 }, range = 11, brightness = 0.25, shadows = false, face = "Front", angle = 90, flicker = false, rot = 90 },
 	},
 	signs = {
 		{ at = { 349.6, 7.2, 0 }, rot = -90, w = 6, h = 1.2, text = "BUREAU", font = "GothamBlack", color = { 220, 222, 226 }, bg = { 24, 26, 32 }, glow = nil, align = "Center" },
@@ -239,6 +250,7 @@ return {
 		{ at = { 486, 9, 62.22 }, rot = 180, radius = 0.5, wall = true },
 		{ at = { 606.8, 7.3, 70.93 }, rot = 0, radius = 0.65, wall = true },
 		{ at = { 714.8, 8, 56.32 }, rot = 180, radius = 0.7, wall = true },
+		{ at = { 847.28, 7, 62.6 }, rot = 90, radius = 0.6, wall = true },
 	},
 	-- roller blinds the game makes and the client sways: the middle of the top edge, facing rot, width, how far it hangs
 	blinds = {},

@@ -58,6 +58,8 @@ export type Options = {
 	-- (an extra's body, ready made: a scene death's costumed killer; and each actor's body once it is cast)
 	models: { [string]: Model }?,
 	onActor: ((slot: string, model: Model) -> ())?,
+	-- (each prop once it stands there: a scene that dresses one, a glass made of glass)
+	onProp: ((name: string, model: Instance) -> ())?,
 	base: Vector3?, -- where its set stands, when that is not a venue of the map's (a scene death's own: SceneDeaths)
 }
 
@@ -872,6 +874,9 @@ function ShotPlayer.play(name: string, options: Options?): boolean
 						})
 					end
 				end
+			end
+			if model and opts.onProp then
+				opts.onProp(data.model, model)
 			end
 			local printed: BasePart? = nil
 			if data.label then

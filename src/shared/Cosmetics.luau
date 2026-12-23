@@ -269,14 +269,14 @@ Cosmetics.ITEMS = {
 		id = "reason_heart",
 		kind = "reason",
 		name = "A Broken Heart",
-		blurb = "Their heart glows, cracks and goes out.",
+		blurb = "A table for two. Only half a heart turns up.",
 		cause = "A broken heart",
 		line = "{name} had their heart broken, all the way through.",
 		rarity = "rare",
 		source = "shop",
 		price = 400,
 		style = "heart",
-		scene = 12, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
+		scene = 10, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
 		color = Color3.fromRGB(205, 40, 60),
 	},
 	{

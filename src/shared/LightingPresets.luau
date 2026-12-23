@@ -683,23 +683,26 @@ LightingPresets.scenes = {
 		decay = rgb(58, 26, 92),
 		sky = "SceneGod",
 	}),
-	-- The six custom deaths remade as scene deaths (2026-11-11): a rainy night over a canal (A broken heart), a
+	-- The six custom deaths remade as scene deaths (2026-11-11): a restaurant at closing time (A broken heart), a
 	-- frozen lake under the stars (Frozen where they stood), a storm on a hilltop (Struck by lightning), a dark study
 	-- (Choked on a potato chip), a grey void round a great clock (Their time ran out), a dark hallway (Taken by the
 	-- dark). The scenes' own lamps do most of the lighting.
+	-- (2026-12-23: a restaurant at closing time, one candle; the scene's own lamps light it)
 	heart = scene({
-		clockTime = 14,
-		ambient = rgb(40, 44, 54),
-		outdoorAmbient = rgb(56, 60, 74),
-		envDiffuse = 0.4,
-		density = 0.32,
-		haze = 1.4,
-		atmosphereColor = rgb(70, 76, 90),
-		decay = rgb(40, 42, 50),
-		saturation = -0.2,
-		contrast = 0.16,
-		tint = rgb(220, 228, 244),
-		bloom = 0.45,
+		clockTime = 0,
+		brightness = 0.2,
+		ambient = rgb(26, 22, 22),
+		outdoorAmbient = rgb(18, 20, 28),
+		envDiffuse = 0.25,
+		envSpecular = 0.5,
+		density = 0.04,
+		haze = 0,
+		atmosphereColor = rgb(34, 30, 34),
+		decay = rgb(20, 18, 22),
+		saturation = -0.04,
+		contrast = 0.2,
+		tint = rgb(255, 246, 236),
+		bloom = 0.4,
 		bloomThreshold = 1.8,
 		sky = "SceneStorm",
 	}),
