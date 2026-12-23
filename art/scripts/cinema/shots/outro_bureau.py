@@ -60,10 +60,10 @@ def ace_z(t):
 
 def book_at(t):
     """(x, y, z, pitch) of the Manual's middle."""
-    carried = np.array([SLOT_X, 3.15, ace_z(t) + 1.05, -14.0])
-    lifted = np.array([SLOT_X + 0.03, LID + 0.16, 1.35 + 1.2, -3.0])
-    resting = np.array([SLOT_X + 0.02, LID + 0.02, 3.02, 0.0])
-    home = np.array([SLOT_X, LID, 3.72, 0.0])
+    carried = np.array([SLOT_X, 3.15, ace_z(t) + 1.25, -14.0])
+    lifted = np.array([SLOT_X + 0.03, LID + 0.16, 1.35 + 1.4, -3.0])
+    resting = np.array([SLOT_X + 0.02, LID + 0.02, 3.22, 0.0])
+    home = np.array([SLOT_X, LID, 3.92, 0.0])
     p = carried + (lifted - carried) * smooth(t, 0.95, 1.6)
     p = p + (resting - lifted) * smooth(t, 1.62, 2.05)
     # (a breath with it half in; then one push)
@@ -98,7 +98,7 @@ def ace():
             under = 0.2 * (1 - smooth(t, 1.2, 1.7))
             # (pushed home, they let go and fall away: only the eyes are left over it)
             fall = smooth(t, 2.84, 3.2)
-            tip = (bx - side * (0.52 + 0.5 * fall), by - under - 1.9 * fall, bz - 0.6 + 0.3 * (1 - smooth(t, 1.2, 1.7)) - 0.75 * fall)
+            tip = (bx - side * (0.52 + 0.5 * fall), by - under - 1.9 * fall, bz - 0.8 + 0.3 * (1 - smooth(t, 1.2, 1.7)) - 0.75 * fall)
             tgt = local_of((SLOT_X, ace_z(t)), SOUTH, tip)
             m.key(round(t, 4), "smooth" if i == 0 else "linear", **{name: body_reach(side, joints, tuple(off), tgt, None, max_slide=0.4)})
 
@@ -109,10 +109,10 @@ def ace():
         m.key(t, ease, offset=off, neck=neck, **joints, lShoulder=body_reach(-1, joints, off, tgt, None, max_slide=0.4),
               rShoulder=right or down["rShoulder"])
 
-    palm(PALM + 0.001, -6, (3, 0, 0), SLOT_X + 0.5, LID + 0.2, 3.05, ease="linear", right=J((40, 0, 4)))
-    palm(3.9, -7, (1, 4, 0), SLOT_X + 0.5, LID + 0.17, 3.05, right=J((14, 0, 5)))
-    palm(4.75, -9, (-15, 5, 3), SLOT_X + 0.5, LID + 0.17, 3.02, right=J((3, 0, 4)))
-    palm(5.2, -9, (-16, 5, 3), SLOT_X + 0.5, LID + 0.17, 3.0, right=J((3, 0, 4)))
+    palm(PALM + 0.001, -6, (3, 0, 0), SLOT_X + 0.36, LID + 0.2, 3.3, ease="linear", right=J((40, 0, 4)))
+    palm(3.9, -7, (1, 4, 0), SLOT_X + 0.36, LID + 0.17, 3.3, right=J((14, 0, 5)))
+    palm(4.75, -9, (-15, 5, 3), SLOT_X + 0.36, LID + 0.17, 3.28, right=J((3, 0, 4)))
+    palm(5.2, -9, (-16, 5, 3), SLOT_X + 0.36, LID + 0.17, 3.25, right=J((3, 0, 4)))
     palm(5.6, -4, (-4, 2, 0), SLOT_X + 0.6, LID + 0.2, 2.75, right=J((3, 0, 5)))
     # round the rack to the door
     key(WIDE, "linear", -5, neck=(-9, 0, 0), **down)
@@ -217,7 +217,7 @@ def make():
     for i in range(0, int(HOME * 20) + 2):
         t = min(HOME, i / 20)
         x, y, z, pitch = book_at(t)
-        book.at(round(t, 4), w(x, y, z), posekit.euler(euler_rotation(pitch, 0, 0) @ posekit.ry(90)), "linear")
+        book.at(round(t, 4), w(x, y, z), posekit.euler(euler_rotation(pitch, 0, 0) @ posekit.ry(180)), "linear")
 
     # ---- the cameras ----
     framing.dolly(shot, 0.0, PALM, w(4.15, 5.62, 6.2), w(4.28, 5.56, 5.85), w(4.32, 4.5, 1.0), w(4.32, 4.56, 1.0), fov0=34, fov1=31, shake=0.45, seed=1, cut=False)

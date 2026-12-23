@@ -393,21 +393,22 @@ figure.mark(REPLAY[0] + 0.7, (FIGURE[0], 14.0, FIGURE[1]), 180.0)
 figure.mark(REPLAY[0] + 1.0, (FIGURE[0], 14.0, FIGURE[1] - 1.0), 180.0)  # (a step back from the counter...)
 figure.mark(REPLAY[0] + 1.3, (FIGURE[0], 14.0, FIGURE[1] - 1.0), 90.0)  # (...and turned away, to the door)
 figure.mark(REPLAY[1], (FIGURE[0] - 3.4 * (REPLAY[1] - REPLAY[0] - 1.3), 14.0, FIGURE[1] - 1.0), 90.0, "linear")
-figure.hold("Grimoire", "Right Arm", (0.0, -1.05, -0.35), (80, 0, 0), t0=REPLAY[0] + 0.55, t1=REPLAY[1])
+figure.hold("Grimoire", "Right Arm", (0.0, -1.05, -0.35), (80, 180, 0), t0=REPLAY[0] + 0.55, t1=REPLAY[1])
 yaw2 = facing(FIG2_FROM, FIG2_TO)
 figure2 = shot.actor("extra:2", fig2, extra=True, show=CORRIDOR)
 figure2.mark(0.0, (FIG2_FROM[0], 14.0, FIG2_FROM[1]), yaw2)
 figure2.mark(WALK2[0], (FIG2_FROM[0], 14.0, FIG2_FROM[1]), yaw2)
 figure2.mark(WALK2[1], (FIG2_TO[0], 14.0, FIG2_TO[1]), yaw2, "linear")
 figure2.mark(LENGTH, (FIG2_TO[0], 14.0, FIG2_TO[1]), yaw2)
-figure2.hold("Grimoire", "Right Arm", (0.0, -1.05, -0.35), (80, 0, 0))
+figure2.hold("Grimoire", "Right Arm", (0.0, -1.05, -0.35), (80, 180, 0))
 footwork.apply(shot)  # (the feet planted where they come down, stepping after the body: cinema/footwork.py)
 
 # The Manual on the evidence counter: live on the feed until it breaks up; on the replay, until the figure lifts it.
 for t0, t1 in ((0.0, DROP), (REPLAY[0], REPLAY[0] + 0.55)):
     on_counter = shot.prop("Grimoire", show=(t0, t1))
-    on_counter.at(0.0, COUNTER_BOOK, (0, 90, 0))
-    on_counter.at(LENGTH, COUNTER_BOOK, (0, 90, 0))
+    # (its cover upright to the camera, and to the figure)
+    on_counter.at(0.0, COUNTER_BOOK, (0, 0, 0))
+    on_counter.at(LENGTH, COUNTER_BOOK, (0, 0, 0))
 
 # The cameras: slow and steady, nothing snaps. In the security office, held by hand but barely moving; the building's
 # own cameras black and white, PTZ units in their corners: they pan and zoom slowly over whoever is in the room, and

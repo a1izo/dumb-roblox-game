@@ -470,7 +470,7 @@ return {
 				open = 0,
 				stand = { shape = "Block", size = { 1.6, 0.14, 1.2 }, color = { 22, 22, 26 } },
 				mount = "Left Arm",
-				at = { { p = { 0.147, -0.898, -0.538 } }, { r = { -27.52, 13.58, -24.27 } } }, -- hold: furiousScribbling/Grimoire
+				at = { { p = { 0.189, -0.817, -0.383 } }, { r = { 152.48, -13.58, -155.73 } } }, -- hold: furiousScribbling/Grimoire
 			},
 			{
 				model = "Pen",
@@ -498,7 +498,7 @@ return {
 				hide = 1.7,
 				stand = { shape = "Block", size = { 1.6, 0.14, 1.2 }, color = { 22, 22, 26 } },
 				mount = "Left Arm",
-				at = { { p = { 0.147, -0.898, -0.538 } }, { r = { -27.52, 13.58, -24.27 } } }, -- hold: furiousScribbling/Grimoire2
+				at = { { p = { 0.189, -0.817, -0.383 } }, { r = { 152.48, -13.58, -155.73 } } }, -- hold: furiousScribbling/Grimoire2
 			},
 			{
 				model = "Pen",
@@ -1086,7 +1086,7 @@ return {
 				size = 1.7,
 				stand = { shape = "Block", size = { 0.24, 1.7, 1.15 }, color = { 22, 22, 26 } },
 				mount = "Left Arm",
-				at = { { p = { -0.66, -1.3, 0 } }, { r = { 0, 90, 0 } }, { r = { 90, 0, 0 } } },
+				at = { { p = { -0.66, -1.3, 0 } }, { r = { -90, 0, 90 } } }, -- (its cover out, upright as the arm hangs)
 				hide = 2.7,
 			},
 			-- then held open before the chest (its pages tear loose: WinCinema), in Furious Scribbling's grip
@@ -1098,7 +1098,7 @@ return {
 				hide = 4.0,
 				stand = { shape = "Block", size = { 1.6, 0.14, 1.2 }, color = { 22, 22, 26 } },
 				mount = "Left Arm",
-				at = { { p = { 0.147, -0.898, -0.538 } }, { r = { -27.52, 13.58, -24.27 } } }, -- (Furious Scribbling's)
+				at = { { p = { 0.189, -0.817, -0.383 } }, { r = { 152.48, -13.58, -155.73 } } }, -- (Furious Scribbling's)
 			},
 			-- then let go of: it hangs open in the air by the winner's side
 			{
@@ -1108,7 +1108,12 @@ return {
 				show = 4.0,
 				stand = { shape = "Block", size = { 1.6, 0.14, 1.2 }, color = { 22, 22, 26 } },
 				mount = "Torso",
-				at = { { p = { -2.7, 0.7, -1.0 } }, { r = { 62, 18, 0 } } },
+				at = {
+					{ p = { -2.7, 0.7, -1.0 } },
+					{ r = { 62, 18, 0 } },
+					{ p = { 1.195, 0, 0.2 } },
+					{ r = { 0, 180, 0 } },
+				}, -- (turned about its middle: upright)
 			},
 		},
 		-- the open book rests on its hand, and the right hand turns it open
@@ -1139,7 +1144,7 @@ return {
 				size = 1.7,
 				stand = { shape = "Block", size = { 0.24, 1.7, 1.15 }, color = { 22, 22, 26 } },
 				mount = "Left Arm",
-				at = { { p = { -0.66, -1.3, 0 } }, { r = { 0, 90, 0 } }, { r = { 90, 0, 0 } } },
+				at = { { p = { -0.66, -1.3, 0 } }, { r = { -90, 0, 90 } } }, -- (its cover out, upright as the arm hangs)
 				hide = 2.25,
 			},
 			{
