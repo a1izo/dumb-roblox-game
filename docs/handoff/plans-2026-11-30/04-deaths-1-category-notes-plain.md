@@ -86,3 +86,4 @@ Animations.blend and the Fx file.
 - 2026-12-23 (a1izo): "the legs move a bit weird and the chocolate too, fix that and move on withoout waiting for aproval". Fixed: they face where they
   walk, the fall goes back over the heels onto the seat, a braced stance for the shaking, the bar in one grip from the flap until the hand opens, then a
   drop and a slide. Accident goes on main and in the place. A Broken Heart next.
+- 2026-12-23 (a1izo): Accident is in the place (v703, saved, not published), watched in a match in its real laundry.
