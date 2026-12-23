@@ -111,7 +111,7 @@ def hanging():
     """Everything of the body while it hangs, as keys."""
     k = {n: Keys() for n in ("yaw", "tilt", "long", "one", "legs", "neck", "left", "way", "twist", "grip")}
     # which way they face (0: the dial; -150: the town, over the street)
-    k["yaw"].at(GRAB, 18).at(D, 4).at(5.0, 8).at(E, 52).at(6.0, 60).at(8.3, 56).at(8.7, 34).at(9.2, 10, how="in").at(9.75, -170, how="out").at(10.1, -146).at(LENGTH, -146)
+    k["yaw"].at(GRAB, 18).at(D, 4).at(5.56, 0).at(E, 52).at(6.0, 60).at(8.3, 56).at(8.7, 34).at(9.2, 10, how="in").at(9.75, -170, how="out").at(10.1, -146).at(LENGTH, -146)
     # (pitch, roll) of the whole body about the ring: + pitch leans the back away from what they face (the shoes go forward)
     k["tilt"].at(GRAB, 0, 0).at(3.86, 26, 9, how="out").at(4.12, -15, -5).at(D, 8, 3).at(4.6, 4, 0).at(4.76, 9, -13, how="out").at(5.05, -7, 8).at(5.35, 4, -4)
     k["tilt"].at(E, 2, 0).at(5.76, 7, -12, how="out").at(6.05, -5, 6).at(DUE, 0, 0).at(6.7, 3, -9, how="out").at(6.92, 22, 0).at(7.06, 14, -5, how="out")
@@ -282,7 +282,7 @@ def make():
     # A: the whole face of it
     dolly(shot, 0.0, B, w(9.0, 5.0, 45.0), w(6.5, 5.5, 38.0), w(0.5, 13.5, 0.0), w(-0.5, 12.2, 0.0), fov0=50, fov1=48, shake=0.5, seed=1)
     # B: ahead of them on the ledge, low
-    dolly(shot, B, C, w(-13.2, 1.3, 4.0), w(-13.0, 1.4, 4.3), w(-1.0, 3.4, 0.9), w(-5.0, 4.0, 1.2), fov0=48, fov1=50, shake=0.8, seed=2)
+    dolly(shot, B, C, w(-13.4, 1.4, 5.4), w(-13.0, 1.5, 5.6), w(-1.0, 3.4, 0.9), w(-5.0, 4.0, 1.2), fov0=48, fov1=50, shake=0.8, seed=2)
     # C: from under and outside, the lit dial behind them
     dolly(shot, C, D, w(-2.4, 0.2, 11.4), w(-3.0, 0.6, 11.0), w(-6.4, 5.0, 2.2), w(-7.7, 5.9, 2.6), fov0=56, fov1=54, shake=0.7, seed=3)
     # D: between them and the dial, looking down past the shoes

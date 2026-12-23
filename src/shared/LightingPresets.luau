@@ -790,9 +790,9 @@ LightingPresets.scenes = {
 	-- The clock tower over the town at night (2026-12-23): the lit dial is the light, the town below stays dark.
 	clock = scene({
 		clockTime = 0,
-		brightness = 0.3,
-		ambient = rgb(38, 41, 56),
-		outdoorAmbient = rgb(30, 34, 50),
+		brightness = 0.6,
+		ambient = rgb(56, 61, 82),
+		outdoorAmbient = rgb(72, 80, 114),
 		envDiffuse = 0.35,
 		envSpecular = 0.3,
 		density = 0.12,

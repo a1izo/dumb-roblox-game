@@ -26,10 +26,11 @@ local SWING, SMALL, WATCH, WATCH40, PALE = 9.2, 11.35, 12.4, 13.15, 13.6
 local RUN, FREE, FORTY = 14.1, 15.75, 16
 local NAMED = 15.6
 
-local SAND = Color3.fromRGB(214, 194, 150)
-local SAND_DARK = Color3.fromRGB(150, 128, 92)
+-- (dark, for a dial that glows behind it)
+local SAND = Color3.fromRGB(150, 116, 70)
+local SAND_DARK = Color3.fromRGB(84, 62, 38)
 local STONE = Color3.fromRGB(170, 162, 146)
-local GRAINS = { { 0, Color3.fromRGB(236, 218, 176) }, { 1, Color3.fromRGB(186, 162, 116) } }
+local GRAINS = { { 0, Color3.fromRGB(140, 106, 62) }, { 1, Color3.fromRGB(82, 60, 36) } }
 
 local function onDial(seconds: number, r: number): Vector3
 	local a = math.rad(seconds * 6)
@@ -65,7 +66,7 @@ local function pour(part: BasePart, count: number)
 					grid = 2,
 					startRandom = true,
 					color = GRAINS,
-					size = { { 0, 0.09 }, { 0.7, 0.07 }, { 1, 0.03 } },
+					size = { { 0, 0.13 }, { 0.7, 0.1 }, { 1, 0.04 } },
 					alpha = { { 0, 0 }, { 0.8, 0.1 }, { 1, 1 } },
 					life = { 1.3, 2.4 },
 					speed = { 0.1, 0.9 },
@@ -83,7 +84,7 @@ local function pour(part: BasePart, count: number)
 					tex = "VfxDust",
 					color = { { 0, SAND }, { 1, SAND_DARK } },
 					size = { { 0, 0.3 }, { 1, 1.5 } },
-					alpha = { { 0, 0.62 }, { 1, 1 } },
+					alpha = { { 0, 0.45 }, { 1, 1 } },
 					life = { 0.9, 1.9 },
 					speed = { 0.1, 0.6 },
 					spread = 180,
@@ -125,6 +126,17 @@ local function build(ctx)
 	local function sound(t: number, slot: string, options: { [string]: any }?)
 		ctx:at(t, function()
 			Sfx.play(slot, options)
+		end)
+	end
+	-- (a long one, cut short)
+	local function until_(t0: number, t1: number, slot: string, options: { [string]: any }?)
+		ctx:at(t0, function()
+			local playing = Sfx.play(slot, options)
+			if playing then
+				ctx:atNow(t1, function()
+					ctx:tween(playing, 0.12, { Volume = 0 })
+				end)
+			end
 		end)
 	end
 	local function bed(t0: number, t1: number, slot: string, volume: number)
@@ -235,7 +247,7 @@ local function build(ctx)
 				for k = 0, 2 do
 					task.delay(k * 0.14, function()
 						if p.Parent then
-							pour(p, math.floor(12 + 26 * big))
+							pour(p, math.floor(16 + 40 * big))
 						end
 					end)
 				end
@@ -254,7 +266,7 @@ local function build(ctx)
 	end)
 
 	-- Sounds. The tower's own beat, and the town under it.
-	bed(0, ctx.length, "clockWind", 0.4)
+	bed(0, ctx.length, "clockWind", 0.6)
 	bed(0, DEAD, "clockTown", 0.5)
 	for k, t in ipairs(TICKS) do
 		sound(t, "towerTick", { volume = 0.85 + 0.08 * k, pitch = 1 })
@@ -266,11 +278,11 @@ local function build(ctx)
 	sound(LEAP + 0.02, "clockSwing", { volume = 0.7 })
 	sound(GRAB - 0.02, "clockGrab")
 	sound(4.62, "clockGrunt", { volume = 0.7 })
-	sound(4.66, "clockGroan", { volume = 0.45 })
+	until_(4.6, 5.3, "clockGroan", { volume = 0.45 })
 	sound(5.66, "clockGrunt", { pitch = 0.94 })
 	sound(DUE, "towerTick", { volume = 1.3, pitch = 0.9 })
-	sound(DUE, "clockGroan")
-	sound(PULLED - 0.05, "clockStrain")
+	until_(DUE - 0.3, DEAD + 0.05, "clockGroan")
+	until_(PULLED - 0.05, DEAD + 0.1, "clockStrain")
 	sound(PULLED, "clockGrind", { volume = 0.8 })
 	sound(AGAIN, "clockGrind", { pitch = 0.86 })
 	sound(DEAD, "clockStop")

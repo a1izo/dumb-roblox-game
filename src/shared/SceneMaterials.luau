@@ -75,7 +75,7 @@ return {
 	DesertRock = { textured = true, fallback = { material = "SmoothPlastic", color = { 123, 98, 78 } } },
 	DialEnamel = { material = "SmoothPlastic", color = { 226, 218, 198 }, transparency = 0, reflectance = 0.06 },
 	DialEnamelDeep = { material = "SmoothPlastic", color = { 208, 198, 174 }, transparency = 0, reflectance = 0.06 },
-	DialGlow = { material = "Neon", color = { 188, 170, 132 }, transparency = 0, reflectance = 0 },
+	DialGlow = { material = "Neon", color = { 152, 124, 78 }, transparency = 0, reflectance = 0 },
 	DiffuserOff = { material = "SmoothPlastic", color = { 150, 154, 160 }, transparency = 0, reflectance = 0.05 },
 	DimBand = { material = "Neon", color = { 106, 120, 146 }, transparency = 0, reflectance = 0 },
 	DimBandWarm = { material = "Neon", color = { 136, 112, 84 }, transparency = 0, reflectance = 0 },

@@ -4486,7 +4486,7 @@ return {
 		pivot = "centre",
 		material = "Metal",
 		collide = false,
-		color = { 56, 49, 45 },
+		color = { 51, 44, 40 },
 		set = "Meeting",
 		tris = 7480,
 	},

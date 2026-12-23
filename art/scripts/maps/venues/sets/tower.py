@@ -6,6 +6,8 @@ shot's own (props_clock.py): they turn in planes in front of the glass."""
 import math
 import random
 
+import bpy
+
 from maps.venues.scenes import parts
 from maps.venues.sets import plan as P
 
@@ -39,6 +41,28 @@ def spoke(s, mat, a, r0, r1, w, z0, z1):
     s.obox(mat, (OX + d[0] * m, HUB + d[1] * m, OZ + (z0 + z1) / 2), (w, r1 - r0, z1 - z0), t, d, (0, 0, 1))
 
 
+def figure(s, mat, text, x, y, height, z):
+    """A number cut out of plate, standing on the dial: its middle at x, y, `height` tall (a sign's letters wear the game's own
+    handwriting: seen 2026-12-23)."""
+    curve = bpy.data.curves.new("Figure", "FONT")
+    curve.body = text
+    curve.font = bpy.data.fonts.get("InscriptionSerif") or bpy.data.fonts.load(r"C:\Windows\Fonts\georgiab.ttf", check_existing=True)
+    curve.resolution_u = 4
+    obj = bpy.data.objects.new("Figure", curve)
+    bpy.context.scene.collection.objects.link(obj)
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    pts = [(v.co.x, v.co.y) for v in me.vertices]
+    x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts)
+    y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
+    k = height / (y1 - y0)
+    for face in me.polygons:
+        at = [(OX + x + (pts[i][0] - (x0 + x1) / 2) * k, HUB + y + (pts[i][1] - (y0 + y1) / 2) * k, OZ + z) for i in face.vertices]
+        parts.poly(s, mat, at, (0, 0, 1))
+    bpy.data.objects.remove(obj)
+    bpy.data.meshes.remove(me)
+
+
 def dial(s):
     annulus(s, "DialGlow", 0.0, R, 0.0, 0.15)
     # the iron that holds the glass: a rose in the middle, twelve ribs, two rings, the minutes
@@ -63,7 +87,7 @@ def dial(s):
         n = 5 * k or 60
         a = math.radians(6 * n)
         red = n == 40
-        s.sign((OX + math.sin(a) * 14.25, HUB + math.cos(a) * 14.25, OZ + 0.22), 180, 3.4, 2.5 if red else 2.2, str(n), "Bodoni", (176, 10, 22) if red else (18, 16, 16), None)
+        figure(s, "LacquerRed" if red else "BlackMetal", str(n), math.sin(a) * 14.2, math.cos(a) * 14.2, 1.9 if red else 1.5, 0.24)
     # its surround: a gilt bead, a moulded stone ring with blocks round it
     annulus(s, "Brass", R - 0.1, R + 0.55, 0.0, 0.62, 120)
     annulus(s, "Stone", R + 0.5, R + 2.0, 0.0, 1.0, 96)
@@ -163,7 +187,7 @@ def town(s):
         for side in (-1, 1):
             z = 10.0 + k * 12.5
             s.box("CityLamp", (OX + side * 9.6, STREET + 6.0, OZ + z), (0.9, 0.5, 0.9))
-            s.box("CitySodium", (OX + side * 9.4, STREET + 0.16, OZ + z), (5.2, 0.05, 7.0), skip=("-y",))
+            s.lathe("CitySodium", (OX + side * 9.2, STREET + 0.1, OZ + z), [(1.9, 0.0), (1.9, 0.06)], 18, caps=(False, True))
     for k in range(10):
         side = 1 if k % 2 else -1
         z = 20.0 + 14.0 * k + rng.uniform(-3, 3)

@@ -151,7 +151,7 @@ FLAT = {
     # ring a shade deeper (the marble's tiles ran round the dial in rings of bricks)
     "DialEnamel": ("SmoothPlastic", (226, 218, 198), 0, 0.06),
     # the clock tower's dial: milk glass lit from behind, under the point where neon blooms
-    "DialGlow": ("Neon", (188, 170, 132), 0, 0),
+    "DialGlow": ("Neon", (152, 124, 78), 0, 0),
     "DialEnamelDeep": ("SmoothPlastic", (208, 198, 174), 0, 0.06),
     "HazardYellow": ("SmoothPlastic", (226, 180, 30), 0, 0.05),
     "HazardBlack": ("SmoothPlastic", (22, 22, 24), 0, 0.05),

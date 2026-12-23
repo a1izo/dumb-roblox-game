@@ -134,7 +134,7 @@ def _on_dial(a, r):
 def tower_watch():
     """The victim's watch, seen very close: a steel case with a turned bezel, a cream dial, the seconds round its edge, the fortieth
     red as the tower's; hour and minute hands near midnight; a stitched strap."""
-    steel = pk.metal("Tw_Steel", (124, 128, 134), (206, 210, 216), rough=0.2, metallic=0.95, scale=40)
+    steel = pk.metal("Tw_Steel", (92, 96, 102), (168, 172, 178), rough=0.2, metallic=0.95, scale=40)
     leather = mk.noisy("Tw_Strap", srgb(40, 24, 16), srgb(78, 48, 30), scale=50, roughness=0.7, kind="leather")
     thread = pk.plastic("Tw_Thread", (206, 176, 128), 0.8)
     dial = pk.plastic("Tw_Dial", (240, 232, 210), 0.5)
