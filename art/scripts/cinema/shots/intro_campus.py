@@ -33,6 +33,9 @@ all facing the stage (-z); the east wall at x 24.6 with the arched side door at 
 import math
 import random
 
+import numpy as np
+
+import posekit
 from animlib import J
 from cinema import footwork, framing
 from cinema.acting import body_reach, soft, to_torso
@@ -326,7 +329,23 @@ footwork.apply(shot)  # (the feet planted where they come down, stepping after t
 
 # The book: out of the dark, turning over, past the lamp, into the snow (a drift-limited fall, near 7 studs a second).
 book = shot.prop("Grimoire", show=(FALL[0][0], LENGTH))
-spins = [(20, 0, 10), (190, 80, 50), (205, 88, 54), (250, 112, 70), (262, 118, 74), (360, 25, 0)]
+
+
+def cover_to(eye, at, tip=0.0, turn=0.0, tilt=0.0):
+    """The book's turn (degrees) with its cover to a lens at `eye`, its skull upright in that frame; then rolled by `tilt`,
+    turned by `turn` and tipped by `tip`. (The cover is the book's +y, its head its +z.)"""
+    out = np.array(eye, float) - np.array(at, float)
+    out /= np.linalg.norm(out)
+    side = np.cross((0.0, 1.0, 0.0), out)  # the frame's right
+    side /= np.linalg.norm(side)
+    frame = np.column_stack([-side, out, np.cross(out, side)])
+    return posekit.euler(frame @ posekit.ry(tilt) @ posekit.rx(tip) @ posekit.rz(turn))
+
+
+# (as it hangs in the lamp's light the lens creeps in on its cover: it turns there, but the skull stays the right way up; and
+# it lands with its head away from the lens in the snow)
+HANG = ((31.8, 18.2, -97.9), (BOOK_X, 17.3, BOOK_Z))
+spins = [(20, 0, 10), cover_to(*HANG, -52, 30, -46), cover_to(*HANG, -34, 26, -30), cover_to(*HANG, 6, -12, 8), cover_to(*HANG, 12, -18, 14), (0, -34, 0)]
 # (it lies still once down: its last key keeps the landing's turn, or it unwinds a whole turn on the ground)
 for (t, y), rot in zip(FALL, spins):
     book.at(t, (BOOK_X + 0.4 * math.sin(t), y, BOOK_Z), rot, "linear" if t < LANDS else "in")

@@ -550,13 +550,16 @@ throne.build()
 # (the Manual's pivot is its closed middle; open, its page block lies left of the spine, x = +0.974 in the model,
 # and the board on the right: the pivot sits so the spread is centred, tilted up to his face)
 _BOOK_SCALE = 1.7 / 3.022
-_BOOK_PIVOT = (PAGE[0] - 0.974 * _BOOK_SCALE + 0.55, PAGE[1], PAGE[2])
+# (turned half round about the page they write on, 0.16 up from the pivot: the head of the page away from them, the board on
+# their left, the cover upright to whoever is in front)
+_BOOK_PIVOT = tuple((PAGE[0] - 0.974 * _BOOK_SCALE + 0.55, PAGE[1], PAGE[2])[i]
+                    + 0.32 * _down[i] * _BOOK_SCALE for i in range(3))
 _PEN_PIVOT = tuple(PAGE[i] + (-0.35 * (1.0, 0.0, 0.0)[i]) + (-0.3) * _down[i] + 0.5 * _n[i] for i in range(3))
 HOLDS = {
     "appleToss/Apple": ("Right Arm", {"rShoulder": TOSS_HAND}, (0.72, 0.62, -1.6), (0, 0, 0)),
-    "furiousScribbling/Grimoire": ("Left Arm", {"lShoulder": BOOK_HAND}, _BOOK_PIVOT, (BOOK_TILT, 0, 0)),
+    "furiousScribbling/Grimoire": ("Left Arm", {"lShoulder": BOOK_HAND}, _BOOK_PIVOT, (BOOK_TILT, 180, 0)),
     "furiousScribbling/Pen": ("Right Arm", {"rShoulder": _pen(-0.35, -0.3)}, _PEN_PIVOT, (BOOK_TILT + 15, 0, -10)),
-    "furiousScribbling/Grimoire2": ("Left Arm", {"lShoulder": BOOK_HAND}, _BOOK_PIVOT, (BOOK_TILT, 0, 0)),
+    "furiousScribbling/Grimoire2": ("Left Arm", {"lShoulder": BOOK_HAND}, _BOOK_PIVOT, (BOOK_TILT, 180, 0)),
     "furiousScribbling/Pen2": ("Right Arm", {"rShoulder": _pen(-0.35, -0.3)}, _PEN_PIVOT, (BOOK_TILT + 15, 0, -10)),
     "appleToss/Apple2": ("Right Arm", {"rShoulder": TOSS_HAND}, (0.72, 0.62, -1.6), (0, 0, 0)),
     "strawberryOnTop/CakeSlice": ("Left Arm", {"lShoulder": PLATE}, (-0.45, 0.62, -2.02), (0, 0, 0)),

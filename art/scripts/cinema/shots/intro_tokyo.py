@@ -58,6 +58,7 @@ INCLINE = 10.9  # he tips forward over his feet
 KNEES = (11.45, 11.95)  # the legs give .. the knees on the floor
 TIP, TIP_LEAN = 11.97, 52.0  # and straight on over, from that lean
 SHUT = (16.25, 16.85)  # the book shut
+FACE_UP = 17.1  # the cut from it to his face
 
 
 def ride(actor, x_in_car, z, yaw, y=FLOOR + 0.1):
@@ -200,6 +201,9 @@ HAND = (-0.05, -0.55, -1.45)  # (torso frame) the left fist under the open book,
 READ_L = reach(-1, HAND, direction=(0.3, -0.55, -0.75))
 LOW_L = reach(-1, (-0.75, -0.95, -1.0), direction=(0.2, -0.8, -0.55))  # the shut book lowered to his side
 BOOK_AT = (HAND[0] - MANUAL_W / 2, HAND[1] + 0.6 * UP[1], HAND[2] + 0.6 * UP[2])  # the spread centred over the fist
+# (The book's head is its +z and its board opens to its +x: turned half round it reads upright to him, the board on his
+# left, and its cover reads upright to whoever stands in front of him. Its middle, open, is 0.95 out and 0.16 up the page.)
+BOOK_TURNED = tuple(BOOK_AT[i] + (1.9 * (1.0, 0.0, 0.0)[i] + 0.32 * DEPTH[i]) * MANUAL_SCALE for i in range(3))
 
 
 def on_page(x, d, above=0.5):
@@ -213,8 +217,8 @@ def pen_at(x, d, above=0.8):
     return reach(1, on_page(x, d, above), direction=(-0.35, -0.6, -0.7))
 
 
-OVER_R = reach(1, on_page(MANUAL_W / 2, 0.0, 0.45), direction=(-0.6, -0.35, -0.7))  # the hand over the open board
-SHUT_R = reach(1, (BOOK_AT[0] + 0.3, BOOK_AT[1] + 0.55, BOOK_AT[2] + 0.2), direction=(-0.8, -0.2, -0.6))  # pressing it
+OVER_R = reach(1, on_page(-MANUAL_W * 0.7, 0.0, 0.5), direction=(-0.75, -0.3, -0.6))  # the hand over the open board, on his left
+SHUT_R = reach(1, on_page(MANUAL_W / 2, 0.0, 0.62), direction=(-0.5, -0.4, -0.75))  # pressing it
 READING = dict(root=(-3, 0, 0), neck=(-30, 4, 0))
 WRITING = dict(root=(-5, 0, 0), neck=(-34, 6, 0))
 
@@ -242,16 +246,18 @@ w.key(HIT + 0.5, "sine", root=(-5, 0, 0), neck=(-34, -8, 0), rShoulder=pen_at(0.
 w.key(SHUT[0] - 0.55, root=(-5, 0, 0), neck=(-34, -8, 2), rShoulder=pen_at(0.75, 0.1, 1.35), lShoulder=READ_L)
 w.key(SHUT[0], "sine", root=(-5, 0, 0), neck=(-34, -8, 4), rShoulder=OVER_R, lShoulder=READ_L)
 w.key(SHUT[1], "sine", root=(-6, 0, 2), neck=(-36, -8, 12), rShoulder=SHUT_R, lShoulder=READ_L)  # shut; the head tilts
-w.key(SHUT[1] + 0.4, "sine", root=(-6, 0, 2), neck=(-36, -8, 12), rShoulder=SHUT_R, lShoulder=READ_L)
+w.key(FACE_UP - 0.001, "sine", root=(-6, 0, 2), neck=(-36, -8, 12), rShoulder=SHUT_R, lShoulder=READ_L)
 # Then the head comes up from him, slowly, to look straight out (at us), the smile on.
-w.key(SHUT[1] + 0.7, "sine", root=(-5, 0, 2), neck=(-35, -8, 12), rShoulder=STAND_R, lShoulder=LOW_L)
+w.key(FACE_UP, "linear", root=(-5, 0, 2), neck=(-35, -8, 12), rShoulder=STAND_R, lShoulder=LOW_L)
 w.key(17.9, "sine", root=(-2, 0, 1), neck=(-8, -2, 8), rShoulder=STAND_R, lShoulder=LOW_L)
 w.key(LENGTH, root=(-2, 0, 1), neck=(-7, -2, 8), rShoulder=STAND_R, lShoulder=LOW_L)
 soft(w, head=2.4, arms=2.0)
 w.plant(stance=0.06)
 alive(w, 0.25, seed=5)
 w.build()
-MANUAL_GRIP = hold("Left Arm", {"lShoulder": READ_L}, BOOK_AT, (TILT, 0.0, 0.0))
+MANUAL_GRIP = hold("Left Arm", {"lShoulder": READ_L}, BOOK_TURNED, (TILT, 180.0, 0.0))
+# Shut and lowered: upright against his front in the same hand, its cover out.
+MANUAL_SHUT = hold("Left Arm", {"lShoulder": LOW_L}, (-0.45, -0.45, -1.15), (-78.0, 0.0, 6.0))
 
 
 def pen_grip():
@@ -360,7 +366,8 @@ for t, lean in FALL_KEYS:
     victim.mark(t, (VICTIM[0], FLOOR, VICTIM[1] + SLIDE * u), 180.0, "linear")
 watcher = shot.actor("watcher", w)
 watcher.hold("Grimoire", "Left Arm", MANUAL_GRIP[0]["p"], MANUAL_GRIP[1]["r"], scale=MANUAL_SCALE,
-             open=[(0.0, 1.0), (SHUT[0], 1.0), (SHUT[1], 0.0)])
+             open=[(0.0, 1.0), (SHUT[0], 1.0), (SHUT[1], 0.0)], t1=FACE_UP)
+watcher.hold("Grimoire", "Left Arm", MANUAL_SHUT[0]["p"], MANUAL_SHUT[1]["r"], scale=MANUAL_SCALE, t0=FACE_UP, open=[(0.0, 0.0)])
 watcher.hold("Pen", "Right Arm", PEN_GRIP[0]["p"], PEN_GRIP[1]["r"])
 ride(watcher, CAR_DOOR + WATCHER[0] - DOOR_X, WATCHER[1], 0.0)
 for k, dx in enumerate((-4.6, 4.6)):  # the long seat's two halves either side of the doorway, along the far wall
@@ -413,13 +420,13 @@ shot.cam(5.0, (DOOR_X - 13.5, FLOOR + 5.4, -63.0), (DOOR_X + 0.4, FLOOR + 3.4, -
 # B: on the platform behind his shoulder, up into the open doors: the man there is writing.
 shot.pan(5.0, 7.4, "watcher", (DOOR_X - 2.8, FLOOR + 4.6, -60.2), aim="Head", dy=-0.6, fov=38, cut=True,
          drift=(0.5, -0.15, 1.3), operator=True, seed=1)  # (pushing in past his shoulder)
-# W: the insert, high from the doorway on his left (his writing arm on the far side), down onto the page: the pen
+# W: the insert, down onto the page from over it, the frame turned to how he sees it: the pen
 # finishes the name and lifts.
 page = framing.part(shot, "watcher", WRITE[1] - 0.2, "lhand")
 look_w = (float(page[0]) + 0.8, float(page[1]) + 0.45, float(page[2]) + 0.1)
 shot.subjects.append((7.4, JOLT, None, True))
-shot.cam(7.4, (look_w[0] - 0.9, look_w[1] + 2.6, look_w[2] - 1.4), look_w, fov=34, cut=True)
-shot.cam(JOLT, (look_w[0] - 0.6, look_w[1] + 1.8, look_w[2] - 0.9), look_w, fov=30, ease="in")  # (in on the nib)
+shot.cam(7.4, (look_w[0] - 0.7, look_w[1] + 2.7, look_w[2] - 1.1), look_w, fov=36, roll=180.0, cut=True)
+shot.cam(JOLT, (look_w[0] - 0.5, look_w[1] + 1.95, look_w[2] - 0.8), look_w, fov=32, roll=180.0, ease="in")  # (in on the nib)
 # C: hard cut on the jolt, from the side by the glass: the freeze, then gasping, folded over.
 shot.pan(JOLT, FACE_CU, "victim", (DOOR_X + 9.4, FLOOR + 4.0, -53.8), aim="Torso", dy=-0.4, fov=52, cut=True,
          drift=(-0.6, 0.0, -0.2), operator=True, seed=2)
@@ -433,14 +440,14 @@ shot.pan(INCLINE, 14.6, "victim", (DOOR_X + 7.6, FLOOR + 2.6, -55.6), aim="Torso
 # E: low behind him on the platform, along his body to the writer looking down at him; tilted.
 shot.pan(14.6, 16.0, "watcher", (DOOR_X + 1.8, FLOOR + 3.8, -60.6), aim="Head", dy=-1.4, fov=40, cut=True,
          drift=(-0.2, 0.1, 0.3), roll=-7.0)
-# I: the insert, from the doorway down over the book in his hand: the other hand comes over and shuts it.
+# I: the insert, from over the book, the frame turned to how he sees it, the book the right way up: the other hand comes over and shuts it.
 book = framing.part(shot, "watcher", SHUT[0] + 0.3, "lhand")
-look = (float(book[0]) - 0.2, float(book[1]) + 0.45, float(book[2]) + 0.1)
-shot.subjects.append((16.0, 17.2, None, True))
-shot.cam(16.0, (look[0] + 0.3, look[1] + 2.7, look[2] - 1.45), look, fov=36, roll=4.0, cut=True)
-shot.cam(17.2, (look[0] + 0.2, look[1] + 2.0, look[2] - 1.0), look, fov=34, roll=4.0, ease="in")  # (in as it shuts)
+look = (float(book[0]) + 0.05, float(book[1]) + 0.5, float(book[2]))
+shot.subjects.append((16.0, FACE_UP, None, True))
+shot.cam(16.0, (look[0] + 0.2, look[1] + 2.8, look[2] - 1.05), look, fov=40, roll=184.0, cut=True)
+shot.cam(FACE_UP, (look[0] + 0.15, look[1] + 2.3, look[2] - 0.85), look, fov=38, roll=184.0, ease="in")  # (in as it shuts)
 # F: close on the writer through the doorway, tilted the other way: his head comes up from the body to us, smiling.
-shot.pan(17.2, 18.6, "watcher", (DOOR_X - 0.3, FLOOR + 4.3, -54.6), aim="Head", dy=-0.3, fov=36, cut=True,
+shot.pan(FACE_UP, 18.6, "watcher", (DOOR_X - 0.3, FLOOR + 4.3, -54.6), aim="Head", dy=-0.3, fov=36, cut=True,
          drift=(-0.1, 0.0, 1.1), roll=5.0)  # (pushing in on the smile)
 # H: low on the car's floor, out through the doorway at him lying there reaching; the doors close; black.
 shot.pan(18.6, BLACK, "victim", (DOOR_X + 1.3, FLOOR + 0.6, -47.6), aim="Head", dy=0.5, fov=46, cut=True,

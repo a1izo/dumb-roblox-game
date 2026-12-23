@@ -248,14 +248,14 @@ key(T_TAKE, "out", -11, turn=-2, neck=(LOOKUP + 4, 0, 0), left=L_CASE, right=("r
 key(T_TAKE + 0.1, "sine", -11, turn=-2, neck=(LOOKUP + 4, 0, 0), left=L_CASE, right=("rest", -10, -4))
 # 6.5 the case comes down out of the locker and the body turns to the room with it, the head following it down
 key(T_TURN0, "sine", -12, turn=2, neck=(-8, -4, 0), left=L_READ_B, right=("rest", 6, 4))
-key(T_READ, "smooth", -8, turn=4, neck=(-24, 0, 3), left=L_READ)
-key(8.4, "sine", -8, turn=4, neck=(-26, 0, 4), left=L_READ)
+key(T_READ, "smooth", -8, turn=4, neck=(-13, 0, 3), left=L_READ)
+key(8.4, "sine", -8, turn=4, neck=(-14, 0, 4), left=L_READ)
 # 8.5 the case lifted to the light (the insert)
-key(T_FLIP, "out", -9, turn=3, neck=(-26, -4, 4), left=L_UP, right=SIDE_R)
-key(9.35, "sine", -8, turn=3, neck=(-24, -4, 3), left=L_UP, right=SIDE_R)
-key(9.85, "sine", -8, turn=3, neck=(-26, 0, 4), left=L_READ_C, right=SIDE_R)
+key(T_FLIP, "out", -9, turn=3, neck=(-12, -4, 4), left=L_UP, right=SIDE_R)
+key(9.35, "sine", -8, turn=3, neck=(-11, -4, 3), left=L_UP, right=SIDE_R)
+key(9.85, "sine", -8, turn=3, neck=(-13, 0, 4), left=L_READ_C, right=SIDE_R)
 # 10.0 a breath, the case drawn in to the chest, patted in
-key(10.05, "sine", -7, turn=2, neck=(-20, 0, 2), left=L_READ_C.shift(0.1, -0.2, 0.3), right=None)
+key(10.05, "sine", -7, turn=2, neck=(-14, 0, 2), left=L_READ_C.shift(0.1, -0.2, 0.3), right=None)
 key(T_AWAY, "sine", -6, turn=2, neck=(-16, 0, 0), left=L_POCKET, right=None)
 key(10.65, "out", -9, turn=2, neck=(-14, 0, 0), left=L_POCKET_IN, right=None)  # the pat: a little sink
 key(10.95, "sine", -5, turn=0, neck=(-8, 0, 0), left=L_POCKET, right=None)
@@ -377,7 +377,7 @@ PITCH_KEYS = [(0.0, 90.0), (T_TAKE, 90.0), (T_TAKE + 0.4, 8.0), (T_READ, 0.0), (
 # (the shield's yaw once turned: FACING + 180 faces the room, the camera; then a tilt either way as the light moves across it)
 # (the camera of the insert stands along the holding forearm's own line, a little out to his right: the arm is behind the
 # case, never in front of it; the case is turned to face that camera)
-ARM_LINE = np.array([1.1, 0.0, -1.0]) / np.linalg.norm([1.1, 0.0, -1.0])
+ARM_LINE = np.array([0.42, 0.0, -1.0]) / np.linalg.norm([0.42, 0.0, -1.0])
 _hold = sampled(op, 9.0, 9.0)[0][1]
 # (where the case really is in the insert: on the left fist as it is baked, 0.72 above it)
 CASE_HELD = np.array(world(tuple((_hold["Left Arm"] @ FIST)[:3]), FACING, P1)) + np.array([0.0, 0.72, 0.0])
@@ -388,9 +388,9 @@ def _vec(c):
     return np.array(world(tuple(c), FACING, (0.0, 0.0)))
 
 
-# (from above the arm: its end face is no backdrop, the dark suit and the tie are)
-CAM_C0 = tuple(CASE_HELD + _vec(3.0 * ARM_LINE + np.array([0.0, 0.75, 0.0])))
-CAM_C1 = tuple(CASE_HELD + _vec((2.1, 0.55, -2.1)))
+# (from in front, level with the case, under a hat's brim: whatever hair, hat or mask they wear is behind the case, never before it)
+CAM_C0 = tuple(CASE_HELD + _vec(3.1 * ARM_LINE + np.array([0.0, 0.12, 0.0])))
+CAM_C1 = tuple(CASE_HELD + _vec((0.75, 0.05, -2.9)))
 TILT_KEYS = [(T_FLIP - 0.1, 0.0), (T_FLIP + 0.3, 0.0), (9.2, 24.0), (9.6, -22.0), (10.0, 14.0), (T_AWAY, 0.0)]
 case = shot.prop("BureauBadge", show=(0.0, T_AWAY + 0.15))
 for t, parts in sampled(op, 0.0, T_AWAY + 0.15):
@@ -436,7 +436,7 @@ shot.pan(2.8, 5.2, "self", (369.6, 5.2, 0.8), aim="Head", dy=-0.5, fov=42, cut=T
 # E: from behind on the right: the case taken off the shelf and the turn to the room
 shot.pan(5.2, 7.7, "self", (367.4, 4.6, 2.2), aim="Torso", dy=0.5, fov=46, cut=True, drift=(-0.8, 0.0, 0.9), operator=True, seed=5,
          shake=0.5, fov_to=42, ease_move=True)
-# C: the badge insert, from the room on his right (the holding arm is the far one), a slow arc round the case under a raking light
+# C: the badge insert, from the room in front of him, a slow arc round the case under a raking light
 framing.dolly(shot, 7.7, 10.1, CAM_C0, CAM_C1, (CASE_HELD[0], CASE_HELD[1] + 0.05, CASE_HELD[2]),
               (CASE_HELD[0], CASE_HELD[1], CASE_HELD[2]), fov0=24, fov1=18, shake=0.3, seed=3)
 # D: from the front, straight on: the case goes inside the jacket, the jacket settled
