@@ -699,10 +699,17 @@ def lay(obj, picked, rect, u, v, span=None):
     return set(picked)
 
 
-def unwrap(obj, margin=0.02, angle=60, laid=None, into=(0.0, 0.0, 1.0, 1.0), least=0.0):
+# The gap between two islands of a prop's map, in texels of its colour map (half of it each side is the bake's margin).
+ISLAND_GAP = 5
+
+
+def unwrap(obj, margin=0.02, angle=60, laid=None, into=(0.0, 0.0, 1.0, 1.0), least=0.0, texels=None):
     """laid: a function (obj) -> the faces it gave UVs by hand (lay); the others are unwrapped into the
     part `into` of the texture. least: the smallest island kept as unwrapped, a share of the UV square (see
-    _snap_slivers)."""
+    _snap_slivers).
+    texels: the size of the map it will be baked to. The islands are then packed tight, ISLAND_GAP texels apart. (A gap of
+    a fiftieth of the square round each one, whatever their number, was most of the map: the case stations' hundreds of
+    parts shared a fifth of theirs and came out a blur, found 2026-12-23.)"""
     # Faces with a zero-length edge go first (where a lathe's profile touches its axis, a whole ring of
     # points is one point): they have no direction for a normal map to be measured against, and baked
     # as random tilts, which showed as smears on a polished table top.
@@ -724,7 +731,12 @@ def unwrap(obj, margin=0.02, angle=60, laid=None, into=(0.0, 0.0, 1.0, 1.0), lea
         for face in edit.faces:
             face.select_set(face.index not in kept)
         bmesh.update_edit_mesh(obj.data)
-    bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=margin, area_weight=0.0)
+    bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=0.0 if texels else margin, area_weight=0.0)
+    if texels:
+        bpy.ops.uv.select_all(action="SELECT")
+        gap = ISLAND_GAP / (texels * max(1e-3, min(into[2] - into[0], into[3] - into[1])))
+        bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", scale=True, margin_method="FRACTION", margin=gap,
+                                shape_method="CONCAVE")
     bpy.ops.object.mode_set(mode="OBJECT")
     if kept or tuple(into) != (0.0, 0.0, 1.0, 1.0):
         layer = obj.data.uv_layers.active
@@ -950,9 +962,9 @@ def bake(obj, size=1024, ao_strength=0.6, samples=24, where="prop", exact=False,
     scene.render.bake.margin = 8
 
     def pad(img):
-        """(the margin grown round each island: 8 texels in a 1024 map, as many in proportion in a smaller one, where
-        8 texels reach over the gap into the next island and mark it)"""
-        return max(2, img.size[0] // 128)
+        """(the margin grown round each island: half the gap between two of them, in this map's texels, so neither
+        marks the other)"""
+        return max(1, int(ISLAND_GAP / 2 * img.size[0] / size))
 
     scene.render.bake.use_pass_direct = False
     scene.render.bake.use_pass_indirect = False

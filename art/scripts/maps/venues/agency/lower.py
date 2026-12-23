@@ -267,7 +267,7 @@ def break_room(s):
         fit.table(s, x, z, 5.0, 3.0, 0, Y)
         fit.chairs_round(s, x, z, 5.0, 3.0, 0, Y)
     s.sheet(80.0, 2.8, -58.0)
-    s.prop("Sofa", 88.0, -44.2, 180)
+    s.prop("Sofa", 88.0, -49.6, 180)  # on the rug's far edge, a step back from the news (it was jammed under it)
     s.prop("Plant", 97.2, -43.2, 0)
     s.box("BlackMetal", (88.0, 8.6, -40.45), (7.6, 4.6, 0.3))  # on the wall's face (-40.3), not in it
     s.screen((88.0, 8.6, -40.65), 0, 7.0, 4.0, "news")
@@ -328,8 +328,13 @@ def lobby(s):
         s.collider((x, 3.9, 7.4), (0.4, 7.8, 2.2), 0, True, None)
     s.prop("XRayScanner", 22.5, 7.6, 90)
     # Reception: the front desk (the Entrance Cam) facing the lifts; seats for visitors.
-    s.station("Camera", "Entrance Cam", 18.0, 26.0, 0, prop="StationReception")
-    s.light("point", (15.9, 4.1, 26.85), fit.LAMP, 14, 0.9)  # at the desk lamp's bulb (StationReception)
+    # (An island, finished on every side: the hotel desk that stood here turned its bare key wall to the benches. The game's
+    # own block under a station is 5 by 2.4: the desk's ends and its officer's side are blocked here.)
+    s.station("Camera", "Entrance Cam", 18.0, 26.0, 0, prop="BureauReception")
+    for x in (14.25, 21.75):
+        s.collider((x, 1.8, 26.1), (1.6, 3.6, 3.4), 0, True, None)
+    s.prop("OfficeChair", 18.5, 28.9, 0)
+    s.light("point", (15.9, 4.1, 26.85), fit.LAMP, 14, 0.9)  # at the desk lamp's bulb (BureauReception)
     for x in (10.0, 30.0):
         s.prop("PlatformBench", x, 34.2, 180)
     for x, z in ((46.8, 12.0), (-13.4, 0.2)):
@@ -434,8 +439,8 @@ def bullpen(s):
     top = fit.table(s, -86.0, 46.0, 8.0, 4.0, 0, Y)
     fit.chairs_round(s, -86.0, 46.0, 8.0, 4.0, 0, Y)
     s.sheet(-85.0, top, 46.0)
-    s.prop("Whiteboard", -76.0, 40.5, -90)
-    s.prop("Whiteboard", -30.0, 5.0, 0)
+    s.prop("Whiteboard", -76.6, 44.5, 90)  # facing the squad's table
+    s.prop("Whiteboard", -30.0, 5.0, 180)  # facing the desks
     for z in (-44.4, -41.9, -39.4):
         s.prop("FilingCabinet", -97.9, z, -90)
     for z in (66.5, 69.0):  # against the sergeant's wall, clear of its door (z 58 to 62), fronts to the room
@@ -443,12 +448,12 @@ def bullpen(s):
     top = fit.counter(s, -17.5, 68.5, 90, 8.0, d=2.2, top="Wood", body="WoodPanel")
     s.prop("CoffeeMachine", -17.6, 67.0, 90, 1.0, top)
     s.prop("WaterCooler", -17.4, 55.0, 90)
-    s.prop("Photocopier", -22.0, -44.0, -90)
+    s.prop("Photocopier", -22.0, -46.2, 180)  # its back to the wall
     for x, z in ((-96.8, 50.0), (-19.0, 50.0), (-50.0, 71.6)):
         s.prop("Plant", x, z, 30)
-    for x, z in ((-66.0, -45.5), (-96.0, 38.0), (-26.0, -24.0)):
+    for x, z in ((-66.0, -46.5), (-97.0, 38.0), (-17.4, -24.0)):
         s.prop("CoatStand", x, z, 0)
-    for x, z in ((-80.0, -24.0), (-52.0, 10.0), (-80.0, 29.0), (-24.0, 30.0)):
+    for x, z in ((-72.0, -26.0), (-44.0, 6.0), (-72.0, 34.0), (-44.0, 34.0)):
         s.prop("TrashCan", x, z, 0)
     # After hours: panels on over the print scanner, the squad's table, the coffee corner and down the middle aisle
     # (the desk lamps light the desks), and the row along the west glass dead. The sergeant's room is not the

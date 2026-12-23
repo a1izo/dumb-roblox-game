@@ -755,7 +755,7 @@ def tin_front(s, e, style, rng):
                 ceiling="RoomLitCeiling")
         # the door's frame (posts and head in dark timber) and its two sliding leaves
         for u in (a - 0.12, b + 0.12):
-            e.box(s, "Wood", u, 3.9, 0.05, (0.26, 7.8, 0.3))
+            e.box(s, "Wood", u, 3.9, 0.05, (0.34, 7.8, 0.3))  # (0.05 into the opening: 0.01 off the niche's side they flickered)
         e.box(s, "Wood", mid, 7.9, 0.1, (half * 2 + 0.6, 0.3, 0.4))
         e.box(s, "Wood", mid, 0.08, 0.0, (half * 2 + 0.2, 0.16, 0.5))  # the sill
         e.box(s, "Wood", mid, 3.8, -0.22, (0.16, 7.6, 0.12))  # the leaves' meeting stiles

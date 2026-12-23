@@ -16,11 +16,12 @@ GY = P.GALLERY_Y
 def science(s):
     # The corridor: notices between the doors, a bench by the forensic lab, a water cooler, the
     # founder's bust at the far end.
-    for z in (48.0, 84.0):
-        s.prop("NoticeBoard", 50.2, z, -90)
+    # (cork boards on the wall between the windows: the snow-roofed NoticeBoard belongs outdoors)
+    for z in (40.8, 88.5):
+        s.prop("PinBoard", 49.54, z, -90, 1.0, 5.4)
     s.prop("Bench", 67.0, 45.0, 90)
     s.prop("WaterCooler", 66.9, 64.0, 90)
-    s.prop("BustStatue", 62.2, 106.4, 180)  # (beside the stair's landing, not in it)
+    s.prop("HallBust", 62.2, 106.4, 180)  # (beside the stair's landing, not in it)
     s.prop("Plant", 65.4, 104.6, 0)
     # The forensic lab: two fume hoods on the south wall, a second microscope table, a whiteboard.
     for x in (80.0, 96.0):
@@ -33,7 +34,7 @@ def science(s):
     # The chemistry lab: specimen shelves on the north wall, a whiteboard by the door.
     for x in (116.0, 122.0, 128.0):
         s.prop("SpecimenShelf", x, 71.0, 0)
-    s.prop("Whiteboard", 109.6, 66.0, 90)
+    s.prop("Whiteboard", 109.6, 66.0, -90)  # (facing the lab: at 90 it faced the wall)
 
 
 def library(s):
@@ -46,9 +47,8 @@ def library(s):
 
 
 def law(s):
-    s.prop("NoticeBoard", -97.2, -78.0, -90)
     s.prop("Bench", -96.8, -100.0, -90)
-    s.prop("BustStatue", -95.6, -106.6, 0)  # (beside the stair's landing, not in it)
+    s.prop("HallBust", -95.6, -106.6, 0)  # (beside the stair's landing, not in it)
     # The seminar room: a lectern at the chalkboard, a coat stand by the door.
     s.prop("Lectern", -145.0, -86.0, -90)
     s.prop("CoatStand", -123.4, -85.4, 0)

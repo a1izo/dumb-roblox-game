@@ -248,7 +248,7 @@ def cafeteria(s):
     # The serving counter closes off the kitchen.
     fit.counter(s, (FX0 + FX1) / 2, 97.2, 0, FX1 - FX0, d=2.4, h=3.5, top=STEEL, body="WhiteTrim")
     s.prop("TrayReturn", -73.0, 94.8, 0)
-    s.prop("RecycleBins", -62.0, 95.2, 0)
+    s.prop("HallBins", -62.0, 95.2, 0)
     s.prop("MealTicketMachine", -68.0, 60.5, 180)
     s.prop("MealTicketMachine", -52.0, 60.5, 180)
     s.prop("UmbrellaStand", -65.0, 61.0, 0)

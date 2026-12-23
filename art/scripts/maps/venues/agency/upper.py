@@ -209,7 +209,7 @@ def canteen(s):
     top = fit.counter(s, 97.8, -14.0, 90, 30.0, d=1.6, h=3.5, y=Y, top="Wood", body="BlackTrim")
     for k in range(8):
         prop(s, "BarStool", 95.6, -27.0 + k * 3.7, -90, 1.0, Y)
-    prop(s, "WaterCooler", 50.9, 12.4, 0)
+    prop(s, "WaterCooler", 51.4, 12.4, -90)
     # Over the serving counter and the tables; the bar along the glass stays dark.
     fit.ceiling_lights(s, P.ROOMS_L2["canteen"], C, "panel",
                        [(70.0, -44.0), (62.0, -27.0), (84.0, -20.0), (62.0, -6.0)],
@@ -308,7 +308,7 @@ def training(s):
     s.box("BlackMetal", (-91.5, Y + 2.2, 44.5), (1.6, 4.4, 1.2), collide=True)  # the lectern
     top = fit.table(s, -58.0, 57.0, 3.0, 4.0, 0, Y)
     s.box("BlackMetal", (-58.0, top + 0.3, 57.0), (1.2, 0.6, 1.4))  # the projector
-    prop(s, "Whiteboard", -40.0, 70.0, 180)
+    prop(s, "Whiteboard", -36.0, 70.0, 0)  # facing the four desks (clutter.upper)
     # Dim over the seats (the pull-down screen is the room's light), off at the back.
     fit.ceiling_lights(s, P.ROOMS_L2["training"], C, "panel", [(-84.0, 57.0), (-66.0, 57.0), (-48.0, 57.0), (-36.0, 69.0)],
                        spacing=12.0, dead=[(-24.0, 57.0)], brightness=1.45, range_=19, shadows=[(-66.0, 57.0)])
@@ -339,7 +339,7 @@ def ops(s):
         prop(s, "PinBoard", -15.55, z, -90, 1.0, Y + 7.4)
     for x, z in ((-12.0, 72.0), (56.0, 72.0), (46.0, 22.0), (-12.0, 2.0)):
         prop(s, "Plant", x, z, 45)
-    prop(s, "WaterCooler", 47.5, 36.0, -90)
+    prop(s, "WaterCooler", 58.6, 22.0, 90)  # against the director's wall (it stood out on the open floor)
     # Downlights over the two rows of command desks and the map table (the atrium's pendants light the hole and the
     # video wall its face), and one by each balcony end; the deck between stays in the screens' glow.
     for x, z in ((4.0, 45.0), (30.0, 45.0), (17.0, 62.0), (44.0, 10.0), (-10.0, 10.0)):

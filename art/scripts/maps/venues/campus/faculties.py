@@ -273,8 +273,8 @@ def forensic(s):
     kit.pipe_run(s, (67.7, 38.2), (67.7, 107.4), C - 1.1, (-1.0, 0.0), seed=12, sheet="grime")
     fit.notice(s, 107.7, 51.6, (-1.0, 0.0), 6.0, 1.0)
     fit.notice(s, 91.8, 71.7, (0.0, -1.0), 6.0, 1.0)
-    s.prop("PinBoard", 107.6, 63.5, 90, 1.0, 6.2)
-    kit.wall_clock(s, 107.7, 7.4, 68.8, 90, 0.6)
+    s.prop("PinBoard", 107.6, 67.3, 90, 1.0, 6.2)  # (the chalkboard stood in front of it at 63.5)
+    kit.wall_clock(s, 107.7, 9.4, 67.3, 90, 0.6)
 
 
 def chemistry(s):

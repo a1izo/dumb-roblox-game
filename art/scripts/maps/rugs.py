@@ -155,6 +155,7 @@ def lay(s, x, z, w, d, rot=0.0, y=0.0, field="RugField", border="RugBorder"):
     def at(lx, lz, h):
         return (x + lx * ca + lz * sa, y + h, z - lx * sa + lz * ca)
 
+    s.rugs.append((x, z, w, d, rot, y))  # (contact.py lays its soft dark over a rug, not in it)
     top = HEIGHT
     hw, hd = w / 2, d / 2
     iw, id_ = hw - band, hd - band

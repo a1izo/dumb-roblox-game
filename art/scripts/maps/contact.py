@@ -15,7 +15,7 @@ up a version and the owner has to import its new FBX (a venue's CONTACT_DARKNESS
 
 import math
 
-from maps import catalog
+from maps import catalog, rugs
 
 LOOK = "ContactDark"
 LIFT = 0.04  # over the floor, the first layer; each further one a hair higher
@@ -36,6 +36,18 @@ def looks_like_furniture(key):
     return any(word in key for word in FURNITURE_WORDS)
 
 
+def _on_rug(s, x, z, reach, floor):
+    """Whether something of half-size reach at (x, z) stands on a rug: its layers then go over the rug, or the two
+    flicker where they lie in one plane."""
+    for rx, rz, w, d, rot, y in s.rugs:
+        a = math.radians(rot)
+        dx, dz = x - rx, z - rz
+        lx, lz = dx * math.cos(a) - dz * math.sin(a), dx * math.sin(a) + dz * math.cos(a)
+        if abs(y - floor) < 0.1 and abs(lx) < w / 2 + reach and abs(lz) < d / 2 + reach:
+            return True
+    return False
+
+
 def under_props(s, levels, keys=None):
     """A stack of layers under each piece of furniture that stands on one of `levels` (the floors' heights). Returns how
     many pieces got one."""
@@ -52,8 +64,9 @@ def under_props(s, levels, keys=None):
         w, d = w * sc, d * sc
         if w * d < 1.5 or h * sc < 1.2:
             continue
+        lift = LIFT + (rugs.HEIGHT if _on_rug(s, x, z, max(w, d) / 2, floor) else 0.0)
         for k, grow in enumerate(FURNITURE):
-            s.box(LOOK, (x, floor + LIFT + STEP * k, z), (w + 2 * grow, 0.02, d + 2 * grow), rot, skip=FLAT_ONLY)
+            s.box(LOOK, (x, floor + lift + STEP * k, z), (w + 2 * grow, 0.02, d + 2 * grow), rot, skip=FLAT_ONLY)
         done += 1
     return done
 

@@ -398,6 +398,11 @@ def _split_surfaces(main, key):
 VENUE_SETS = ("Agency", "Campus", "Tokyo", "Meeting")
 
 
+def _texels(obj, spec, where):
+    """The size of the colour map obj will be baked to (modelkit.bake decides it the same way), for its unwrap's gaps."""
+    return spec["texture"] if spec.get("exact") else mk.texture_size(obj, spec["texture"], where)
+
+
 def build_one(key):
     spec = props.BUILDERS[key]
     mk.new_build()
@@ -435,9 +440,10 @@ def build_one(key):
         pieces.update(_split_surfaces(main, key))
     elif pieces:
         # Faces that carry pictures are laid by hand, where the builder's own coordinates still hold.
-        mk.unwrap(main, laid=more.get("laid"), into=more.get("into", (0.0, 0.0, 1.0, 1.0)), least=_sliver(spec))
+        mk.unwrap(main, laid=more.get("laid"), into=more.get("into", (0.0, 0.0, 1.0, 1.0)), least=_sliver(spec), texels=_texels(main, spec, where))
         for name, piece in more["pieces"].items():
-            mk.unwrap(pieces[name], laid=piece["laid"], into=piece["into"], least=_sliver(spec))
+            mk.unwrap(pieces[name], laid=piece["laid"], into=piece["into"], least=_sliver(spec),
+                      texels=_texels(pieces[name] if piece["own"] else main, spec, where))
         shift, whole_size = _settle(spec["pivot"], [main, *pieces.values()])
         for high in highs.values():
             high.data.transform(Matrix.Translation(shift))
@@ -463,7 +469,7 @@ def build_one(key):
         # prop is centred)
         laid_early = bool(more.get("laid"))
         if laid_early:
-            mk.unwrap(main, laid=more["laid"], into=more.get("into", (0.0, 0.0, 1.0, 1.0)), least=_sliver(spec))
+            mk.unwrap(main, laid=more["laid"], into=more.get("into", (0.0, 0.0, 1.0, 1.0)), least=_sliver(spec), texels=_texels(main, spec, where))
         shift = mk.ground(main) if spec["pivot"] == "bottom" else mk.centre(main)
         if fit_to is not None:
             have = Vector(mk.dimensions(main))
@@ -477,7 +483,7 @@ def build_one(key):
         for high in highs.values():
             high.data.transform(Matrix.Translation(shift))
         if not laid_early:
-            mk.unwrap(main, least=_sliver(spec))
+            mk.unwrap(main, least=_sliver(spec), texels=_texels(main, spec, where))
         mk.bake(main, size=spec["texture"], where=where, ao_strength=spec.get("ao", 0.6), exact=spec.get("exact", False),
                 high=highs.get(None), normal_full=bool(spec.get("detail")), normal_size=spec.get("normal"),
                 finish=more.get("finish"))
@@ -581,8 +587,9 @@ def reskin_one(key):
     if "custom_normal" not in mesh.attributes:
         mk.weighted_normals(main)
     spec = props.BUILDERS[key]
-    mk.unwrap(main, least=_sliver(spec))
-    mk.bake(main, size=spec["texture"], where="venue" if spec.get("set") in VENUE_SETS else "prop")
+    where = "venue" if spec.get("set") in VENUE_SETS else "prop"
+    mk.unwrap(main, least=_sliver(spec), texels=_texels(main, spec, where))
+    mk.bake(main, size=spec["texture"], where=where)
     glow_objs = _glow_objects(key)
     main["tris"] = mk.triangles(main) + sum(mk.triangles(o) for o in glow_objs)
     info = {"size": [round(v, 3) for v in mk.dimensions(main)], "tris": main["tris"]}

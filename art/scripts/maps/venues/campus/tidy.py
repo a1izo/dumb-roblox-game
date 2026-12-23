@@ -156,9 +156,9 @@ def science(s):
     mug(s, 76.7, 2.85, 81.9, 70)
     books(s, 75.2, 2.85, 81.1, 80, 223, 3)
     # The hall: a coat rail on the west wall, a satchel on the floor in front of the bench.
-    hook_rail(s, 49.5, 6.9, 47.6, (1.0, 0.0), 4.8)
-    lab_coat(s, 49.5, 6.75, 46.4, (1.0, 0.0), 1.3, 2.8)
-    lab_coat(s, 49.5, 6.75, 48.8, (1.0, 0.0), 1.2, 2.5)
+    hook_rail(s, 49.4, 6.9, 50.5, (1.0, 0.0), 4.8)  # (on the pier: at 47.6 it hung over the window)
+    lab_coat(s, 49.4, 6.75, 49.3, (1.0, 0.0), 1.3, 2.8)
+    lab_coat(s, 49.4, 6.75, 51.7, (1.0, 0.0), 1.2, 2.5)
     satchel(s, 53.6, 60.6, 100)
 
 

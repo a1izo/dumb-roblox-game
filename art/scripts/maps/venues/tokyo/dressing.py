@@ -398,7 +398,7 @@ def alley_ac(s, x, y=5.4):
     wall (as decor.air_conditioner makes them on the other alleys)."""
     z = ALLEY_WALL[x]
     s.box("WhiteTrim", (x, y, z + 0.5), (2.2, 1.6, 0.9), 3, collide=True, query=False)
-    s.box("DarkMetal", (x - 0.2, y, z + 0.96), (1.1, 1.1, 0.04), 3)
+    s.box("DarkMetal", (x - 0.2, y, z + 0.98), (1.1, 1.1, 0.06), 3)
     for side in (-0.8, 0.8):
         s.box("BlackMetal", (x + side, y - 0.86, z + 0.5), (0.08, 0.12, 1.0), 3)
     s.tube("CreamTrim", (x + 1.1, y + 0.2, z + 0.35), (x + 1.6, y + 0.2, z + 0.18), 0.09, 6)

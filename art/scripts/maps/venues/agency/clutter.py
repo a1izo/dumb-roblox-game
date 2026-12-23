@@ -46,7 +46,7 @@ def upper(s):
         p(s, "SpecimenShelf", x, -49.2, 0, 1.0, y)
     # (The lab island in the middle is the room's own: a microscope on it, a chair at it.)
     p(s, "Microscope", -79.0, -58.6, 180, 1.0, y + 3.5)
-    p(s, "OfficeChair", -79.0, -55.6, 180, 1.0, y)
+    p(s, "OfficeChair", -79.0, -55.6, 0, 1.0, y)  # (facing the scope: at 180 it turned its back on it)
     p(s, "Whiteboard", -97.7, -55.0, -90, 1.0, y)
     # The lock-up: boxes of evidence waiting to be logged.
     p(s, "Crate", -45.5, -51.2, 0, 0.6, y)
@@ -59,7 +59,7 @@ def upper(s):
     # The operations deck: the briefing table in its north-east corner, a sideboard on its east wall.
     fit.table(s, 46.0, 62.0, 10.0, 5.0, 0, y)
     fit.chairs_round(s, 46.0, 62.0, 10.0, 5.0, 0, y)
-    p(s, "Sideboard", 58.4, 46.0, -90, 1.0, y)
+    p(s, "Sideboard", 58.4, 46.0, 90, 1.0, y)  # (its doors to the deck: at -90 they faced the wall)
     # The corridor round the core: a bench and a cooler against the outer walls. (The plant at its south-west corner
     # stood in the gap to the interview hall; a wall stands there now, 2026-10-27: lower.interviews.)
     p(s, "Bench", 48.85, -18.0, 90, 0.9, y)

@@ -194,3 +194,6 @@
 - [Never hide to fix clipping](never-hide-to-fix-clipping.md): the owner had the accessory guard taken out; move the camera, hand or prop instead
 - [Manual, which way up](manual-which-way-up.md): cover +Y, skull's top +Z, spine +X; half a turn for whoever holds it
 - [Spots among racks do nothing](spots-among-racks-do-nothing.md): a point lamp by the lens lit the face where aimed spots did not
+- [Placement pass 2026-12-23](placement-pass-2026-12-23.md): what stood wrong on the three maps, the new finder, one map render at a time
+- [Prop textures packed](prop-textures-packed.md): why props of many parts were blurry, and what a rebuild does and does not fix
+- [Studio minimised, no 3D](studio-minimised-no-3d.md): flat dark captures mean the window is minimised
