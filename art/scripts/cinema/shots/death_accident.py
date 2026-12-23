@@ -335,14 +335,14 @@ def make():
         t = F + (G - F) * i / n
         eye = Machine.at(t, (0.35, 6.7, 0.3))
         shot.cam(t, w(*eye), w(0.0, 3.5 - 0.3 * i / n, KNEEL + 0.15), fov=52 + 8 * ease(i / n), roll=-5 + 9 * i / n, ease="linear", cut=i == 0)
-    framing.dolly(shot, G, LENGTH, w(3.7, 1.25, 12.4), w(4.3, 4.3, 11.9), w(0.9, 2.3, 5.5), w(2.9, 0.75, 7.9), fov0=50, fov1=46, shake=0.5, seed=6)
+    framing.dolly(shot, G, LENGTH, w(3.7, 1.25, 12.4), w(4.3, 4.3, 11.9), w(0.9, 2.3, 5.5), w(2.9, 0.1, 7.9), fov0=50, fov1=46, shake=0.5, seed=6)
 
     shot.grade = (0.14, 0.0, -0.05, (226, 226, 255))
     # the machine's own light on the face (cold, from its window), the pink of the sign from the street behind, a lift for the room
-    # (points: in the game a spot this close to the face left it black)
-    shot.light("point", w(-1.0, 4.7, 1.0), color=(226, 238, 255), brightness=2.8, range=8, shadows=False, show=(0.0, C))
+    # (tuned in the game on Bot5: the lamp stands well in front of the face, on the camera's side, or it only grazes it)
+    shot.light("point", w(-1.0, 4.7, 0.45), color=(226, 238, 255), brightness=5.5, range=8, shadows=False, show=(0.0, C))
     shot.light("point", w(-0.4, 5.6, 0.9), color=(226, 238, 255), brightness=1.3, range=8, shadows=False, show=(C, D + 0.3))
-    shot.light("point", w(-1.2, 2.0, 1.0), color=(226, 238, 255), brightness=2.2, range=8, shadows=False, show=(E, G))
+    shot.light("point", w(-1.3, 2.1, 0.8), color=(226, 238, 255), brightness=3.4, range=8, shadows=False, show=(E, G))
     shot.light("spot", w(-2.5, 8.8, 11.6), w(-0.5, 2.5, 3.5), color=(255, 120, 186), brightness=4.5, range=18, angle=60)
     shot.light("spot", w(3.4, 9.6, 7.6), w(0.0, 2.2, 3.4), color=(220, 232, 255), brightness=2.6, range=18, angle=64)
     shot.light("point", w(2.2, 3.6, 9.8), color=(236, 226, 244), brightness=1.3, range=9, shadows=False, show=(D, LENGTH))

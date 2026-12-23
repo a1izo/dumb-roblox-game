@@ -181,10 +181,6 @@ local function during(seconds: number, every: number, fn: () -> ())
 	end)
 end
 
-local function screenFlash(color: Color3, brightness: number, seconds: number)
-	Vfx.Screen.flash(color, brightness, seconds)
-end
-
 -- The deaths ------------------------------------------------------------------------------------------------------
 
 local BEATS: { [string]: { Beat } } = {}
@@ -307,7 +303,7 @@ BEATS.collapseAccident = {
 					{ color = WHITE, scale = 0.55, ground = true, shake = true }
 				)
 			end
-			screenFlash(WHITE, 0.35, 0.12)
+			-- (no flash of the whole screen: it went off on every screen, over the death's own scene)
 			dust(b, at, 0.8)
 		end,
 	},
