@@ -338,7 +338,7 @@ def make():
 
     framing.dolly(shot, 0.0, B, w(4.9, 1.7, 31.4), w(4.6, 2.1, 30.4), w(1.6, 3.7, 14), w(2.0, 3.9, 22), fov0=40, fov1=42, shake=0.5, seed=1, cut=False)
     framing.dolly(shot, B, C, p(-4.3, 3.2, 5.3), p(-3.8, 3.0, 5.2), p(5.0, 0.9, 3.2), p(8.0, 0.8, 2.7), fov0=44, fov1=39, shake=0.5, seed=2)
-    framing.dolly(shot, C, D, w(eye[0] + 0.36, 4.75, eye[1] + 0.48), w(eye[0] + 0.4, 4.72, eye[1] + 0.54), w(V[0] - 1.3, 4.0, V[1] + 0.8), w(V[0] - 1.0, 4.2, V[1] + 0.6), fov0=44,
+    framing.dolly(shot, C, D, w(eye[0] + 0.36, 4.75, eye[1] + 0.48), w(eye[0] + 0.4, 4.72, eye[1] + 0.54), w(V[0] - 1.3, 5.2, V[1] + 0.8), w(V[0] - 1.0, 5.3, V[1] + 0.6), fov0=44,
                   fov1=38, shake=0.8, seed=3)
     framing.dolly(shot, D, E, p(5.4, -0.9, 4.3), p(4.7, -0.95, 4.25), p(0.3, 0.25, 4.0), p(-0.4, 0.1, 4.0), fov0=40, fov1=42, shake=0.5, seed=4)
     framing.dolly(shot, E, F, p(-3.4, 8.7, 3.0), p(-2.4, 7.7, 3.1), p(-0.8, 0, 3.4), p(0.2, 0, 3.5), fov0=46, fov1=42, shake=1.2, seed=5)
@@ -346,7 +346,7 @@ def make():
     framing.dolly(shot, G, H, p(-7.4, -2.2, 0.8), p(-8.0, -2.4, 0.7), p(0, 0, 4.3), p(0, 0, 4.9), fov0=52, fov1=56, shake=1.4, seed=7)
     k = (rests[0], rests[1])
     lens = lambda a, s, y: w(k[0] + TO[0] * a - TO[1] * s, y, k[1] + TO[1] * a + TO[0] * s)  # noqa: E731
-    framing.dolly(shot, H, LENGTH, lens(2.0, 0.45, 0.6), lens(1.75, 0.4, 0.55), lens(-2.0, -0.25, 0.75), lens(-2.0, -0.25, 0.7), fov0=48, fov1=44,
+    framing.dolly(shot, H, LENGTH, lens(2.5, 0.45, 1.25), lens(2.2, 0.4, 1.15), lens(-1.5, -0.25, 0.42), lens(-1.5, -0.25, 0.4), fov0=48, fov1=44,
                   shake=0.3, seed=8)
 
     shot.grade = (0.12, -0.04, -0.02, (238, 244, 248))
@@ -354,16 +354,23 @@ def make():
     # the tubes on them (the set's own lamps are the room); after the rows go out only the red of their own car is left
     shot.light("spot", w(1.0, 10.6, 24.0), w(2.2, 3.0, 20.0), color=cold, brightness=2.4, range=20, angle=70, show=(0.0, B))
     shot.light("spot", p(1.4, -2.4, 10.4), p(0.2, 0, 3.4), color=cold, brightness=2.6, range=16, angle=66, show=(B, OUT[2]))
-    shot.light("point", p(3.4, -1.6, 4.6), color=cold, brightness=1.6, range=8, shadows=False, show=(D, OUT[2]))
+    shot.light("point", p(3.4, -1.6, 4.6), color=cold, brightness=0.8, range=8, shadows=False, show=(D, OUT[2]))
+    shot.light("point", w(eye[0] + 1.0, 5.6, eye[1] + 1.2), color=(110, 230, 215), brightness=1.6, range=5, shadows=False, show=(C, D))  # (the scan, on the hand)
     for side in (-1.55, 1.55):  # the car's tail lamps
         lamp = (13.6 - 0.9, 34.0 + side)
         for t0, t1 in ((PRESS + 0.08, PRESS + 0.22), (PRESS + 0.34, PRESS + 0.5), (HELLO, HELLO + 0.16), (HELLO + 0.3, HELLO + 0.5)):
             shot.light("point", w(lamp[0], 2.0, lamp[1]), color=(255, 150, 40), brightness=5.0, range=15, shadows=False, show=(t0, t1))
-        shot.light("point", w(lamp[0], 2.0, lamp[1]), color=red, brightness=3.6, range=15, shadows=False, show=(RED, H))
-    shot.light("point", p(3.0, -0.6, 3.6), color=red, brightness=1.1, range=9, shadows=False, show=(RED, G))
-    shot.light("spot", p(-7.0, 3.0, 9.6), p(0, 0, 3.4), color=(150, 190, 210), brightness=1.8, range=20, angle=50, shadows=False, show=(OUT[2], H))
-    shot.light("point", p(0, 0, 0.6), color=red, brightness=7.0, range=18, shadows=False, show=(G, H))
-    shot.light("spot", p(2.0, 3.4, 8.0), p(1.6, 0, 0.4), color=(170, 206, 226), brightness=2.2, range=16, angle=52, show=(H, LENGTH))
+        shot.light("point", w(lamp[0], 2.0, lamp[1]), color=red, brightness=3.2, range=15, shadows=False, show=(RED, OUT[2]))
+        shot.light("point", w(lamp[0], 2.0, lamp[1]), color=red, brightness=1.3, range=13, shadows=False, show=(OUT[2], H))
+    shot.light("point", p(3.0, -0.6, 3.6), color=red, brightness=0.7, range=9, shadows=False, show=(RED, G))
+    # (what light is left of the street comes down the ramp: cold, on the faces, so the red ones stay red and they do not)
+    street = (176, 212, 236)
+    shot.light("spot", p(-5.5, 6.5, 8.6), p(0, 0, 3.6), color=street, brightness=5.5, range=26, angle=58, shadows=False, show=(OUT[2], G))
+    shot.light("point", p(-1.2, 3.2, 5.4), color=street, brightness=1.5, range=8, shadows=False, show=(F, G))
+    shot.light("spot", p(-9.0, 4.0, 7.0), p(0, 0, 4.0), color=street, brightness=2.5, range=24, angle=50, shadows=False, show=(G, H))
+    shot.light("point", p(1.8, 0.4, 0.8), color=red, brightness=4.0, range=16, shadows=False, show=(G, H))
+    shot.light("spot", p(3.6, 3.6, 8.5), p(1.6, 0, 0.4), color=street, brightness=5.0, range=24, angle=64, show=(H, LENGTH))
+    shot.light("point", lens(0.8, -1.4, 2.2), color=street, brightness=1.0, range=6, shadows=False, show=(H, LENGTH))
 
     shot.event(G + 0.05, "fx", name="shake", strength=1.0, dur=0.8)
     shot.event(LENGTH - 2.4, "card", key="death", dur=2.4)

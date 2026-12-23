@@ -65,7 +65,7 @@ local function corrupt(model: Model)
 	end
 	local edge = Instance.new("Highlight")
 	edge.FillColor = RED
-	edge.FillTransparency = 0.55
+	edge.FillTransparency = 0.72
 	edge.OutlineColor = RED
 	edge.OutlineTransparency = 0
 	edge.DepthMode = Enum.HighlightDepthMode.Occluded
@@ -209,7 +209,7 @@ local function build(ctx)
 	end
 
 	-- Through the other one's eye: the world goes dark green, they are outlined, and it is written over their head.
-	ctx:grade(SCAN, SCAN_END, {
+	ctx:grade(SCAN, SCAN_END - 0.06, {
 		Saturation = -0.65,
 		Contrast = 0.2,
 		Brightness = -0.05,
@@ -241,7 +241,7 @@ local function build(ctx)
 			BackgroundTransparency = 0.25,
 			BorderSizePixel = 0,
 			AnchorPoint = Vector2.new(0.5, 1),
-			Size = UDim2.fromScale(0.16, 0.16),
+			Size = UDim2.fromScale(0.13, 0.13),
 			SizeConstraint = Enum.SizeConstraint.RelativeYY,
 		})
 		ui(sign, "UIStroke", { Color = RED, Thickness = 2 })
@@ -267,7 +267,9 @@ local function build(ctx)
 			FontFace = Font.fromName("Michroma", Enum.FontWeight.Bold),
 			TextScaled = true,
 			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = RED,
+			TextColor3 = Color3.new(1, 1, 1),
+			TextStrokeColor3 = Color3.fromRGB(150, 10, 20),
+			TextStrokeTransparency = 0,
 			Text = "",
 		})
 		local under = ui(sign, "TextLabel", {
@@ -284,7 +286,7 @@ local function build(ctx)
 		ctx:during(SCAN, SCAN_END, function(t)
 			local head = if body then ctx:limb(body, "Head") else nil
 			local at = ctx:screen(
-				if head then head.Position + Vector3.new(0, 1.9, 0) else ctx:world(Vector3.new(3.4, 6.5, 27))
+				if head then head.Position + Vector3.new(0, 1.5, 0) else ctx:world(Vector3.new(3.4, 6.5, 27))
 			)
 			sign.Position = UDim2.fromScale(at.X, at.Y)
 			local u = math.clamp((t - SCAN - 0.35) / 1.2, 0, 1)
@@ -304,27 +306,45 @@ local function build(ctx)
 	end)
 
 	-- The tubes go, a row at a time, the farthest first. (Their glass is one mesh with every other row's: a dark cover.)
-	for k, row in ipairs(OUT) do
-		ctx:at(row[1], function()
-			for _, x in ipairs({ -16, 0, 16 }) do
-				ctx:part({
-					size = Vector3.new(0.62, 0.17, 5.1),
-					at = Vector3.new(x, 11.7, row[2]),
-					color = Color3.fromRGB(40, 42, 44),
-					cast = false,
-				})
-			end
-			for _, lamp in ipairs(if set then set:GetChildren() else {}) do
-				if lamp.Name == "Lamp" and lamp:IsA("BasePart") then
-					local at = ctx.origin:PointToObjectSpace(lamp.Position)
-					local light = lamp:FindFirstChildWhichIsA("Light")
-					if light and math.abs(at.Z - row[2]) < 4 then
-						light.Enabled = false
-					end
+	local covers: { [number]: { BasePart } } = {}
+	local function row(z: number, on: boolean)
+		for _, cover in ipairs(covers[z] or {}) do
+			cover.Transparency = if on then 1 else 0
+		end
+		for _, lamp in ipairs(if set then set:GetChildren() else {}) do
+			if lamp.Name == "Lamp" and lamp:IsA("BasePart") then
+				local light = lamp:FindFirstChildWhichIsA("Light")
+				if light and math.abs(ctx.origin:PointToObjectSpace(lamp.Position).Z - z) < 4 then
+					light.Enabled = on
 				end
 			end
+		end
+	end
+	for k, out in ipairs(OUT) do
+		covers[out[2]] = {}
+		for _, x in ipairs({ -16, 0, 16 }) do
+			local cover = ctx:part({
+				size = Vector3.new(0.62, 0.17, 5.1),
+				at = Vector3.new(x, 11.7, out[2]),
+				color = Color3.fromRGB(40, 42, 44),
+				alpha = 1,
+				cast = false,
+			})
+			table.insert(covers[out[2]], cover)
+		end
+		ctx:at(out[1], function()
+			row(out[2], false)
 			if k < 4 then
 				Sfx.play("mapBreakerClunk", { volume = 0.5 + 0.25 * k, pitch = 1.15 - 0.12 * k })
+			end
+		end)
+	end
+	-- ... and when it is over the row above them comes back on, as if nothing had been the matter.
+	for k, t in ipairs({ 11.62, 11.68, 11.8, 11.86, 11.94 }) do
+		ctx:at(t, function()
+			row(30, k % 2 == 1)
+			if k == 1 or k == 5 then
+				Sfx.play("mapBreakerClunk", { volume = 0.35, pitch = 1.5 })
 			end
 		end)
 	end
@@ -438,7 +458,7 @@ local function build(ctx)
 			end
 			h.FillTransparency = 0.1
 			h.OutlineTransparency = 0
-			ctx:tween(h, 0.4, { FillTransparency = 0.95 - 0.12 * k, OutlineTransparency = 0.8 - 0.25 * k })
+			ctx:tween(h, 0.4, { FillTransparency = 1, OutlineTransparency = 0.8 - 0.25 * k })
 			Vfx.Screen.shake(0.5 + 0.2 * k, 0.25)
 			Vfx.Emit.burst(chest.CFrame, {
 				tex = "VfxChunk",
@@ -466,14 +486,16 @@ local function build(ctx)
 	ctx:at(LIGHT, function()
 		local chest = torso("victim")
 		local at = if chest then ctx.origin:PointToObjectSpace(chest.Position) else Vector3.new(3.4, 3, 27.4)
-		local foot = CFrame.new(ctx:world(Vector3.new(at.X, 0.05, at.Z)))
-		Fresh.pillar(foot, { ramp = Palette.DANGER, height = 11.9, radius = 1.15, seconds = 1.05, lead = 0.06 })
+		-- (it stands behind them from where it is seen: they are the dark shape in the light)
+		local away = workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)
+		local foot = CFrame.new(ctx:world(Vector3.new(at.X, 0.05, at.Z)) + away.Unit * 1.7)
+		Fresh.pillar(foot, { ramp = Palette.DANGER, height = 11.9, radius = 1.5, seconds = 1.05, lead = 0.06 })
 		Vfx.Screen.shake(1.3, 0.7)
 		if ctx.victim == game:GetService("Players").LocalPlayer.UserId then
 			Vfx.Screen.flash(Color3.fromRGB(255, 200, 196), 0.45, 0.35)
 		end
 		if inner then
-			ctx:tween(inner, 0.2, { FillTransparency = 0.35, OutlineTransparency = 0 })
+			ctx:tween(inner, 0.2, { FillTransparency = 0.8, OutlineTransparency = 0 })
 		end
 		Vfx.Emit.burst(foot, {
 			tex = "VfxSparks",
