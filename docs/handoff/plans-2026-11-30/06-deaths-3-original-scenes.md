@@ -58,3 +58,4 @@ Shares the Scenes venue, Animations.blend and the Fx file with plan 05.
 | Date | Who | What |
 |---|---|---|
 | 2026-12-22 | a1izo coordinator | Frozen Where They Stood, first piece, on `claude/partner-plans`, waits for the owner's yes. They follow footprints in the snow and the prints are their own; hard cut to morning, frozen in the same pose; from above, one ring of prints under their name (14.4 s: the scene ends on the name, the body in the case is not shown after it). Shot `DeathFrost`, notes in `art/refs/cinema/DeathFrost.toml`. Seen in the game from real deaths: a bot, a bot with brown skin, the player themself. Found and fixed on the way, for every death with a scene: the dead player's own screen had "You died" over the scene, and their ghost standing up took the camera away before its end. |
+| 2026-12-23 | a1izo coordinator | Frozen Where They Stood: the owner said yes to it from its clip out of the game. On main. |
