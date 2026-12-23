@@ -36,3 +36,4 @@ After an Open Cloud import Studio packs each SurfaceAppearance's pictures online
   `DeathsGambitModels_Meeting/<prop>`.
 
 Related: [[imports-by-open-cloud]], [[studio-mcp]].
+- Models Meeting v10 (2026-12-23): the five gloves too, as `DeathsGambitModels_Meeting/SnapGlove`, `SnapGloveDone`, `SnapGloveBurnt`, `WarGlove`, `WarGloveDone`.

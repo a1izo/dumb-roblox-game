@@ -204,3 +204,4 @@
 - [One player cast twice in a shot](scene-copies-of-one-player.md): ghosts and doubles; a bot's copy hid the lead (fixed); light column behind a body; where import versions live
 - [Black and white over a scene](black-and-white-over-a-scene.md): colour effects add up; past -1 the colours turn round; light reach, bars, sound cap
 - [References stay references](references-stay-references.md): never swap a nod to a film or game for a story of your own (the owner on the snap, 2026-12-23)
+- [Held props draw late](held-props-draw-late.md): black pictures, a bare hand at a swap, lamps that seem to go out at a cut (2026-12-23)
