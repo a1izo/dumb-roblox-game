@@ -199,3 +199,4 @@
 - [Studio minimised, no 3D](studio-minimised-no-3d.md): flat dark captures mean the window is minimised
 - [Look at a room without an upload](look-at-a-room-without-upload.md) - a new room drawn from thin wedges in a play test (2026-12-23, the clinic)
 - [A lamp close to a face](shot-lamp-close-to-a-face.md): level with the face it only grazes it; put it in front at 5 to 6 and tune it live in slow motion; no full-screen flash in DeathVfx
+- [Legs and held props](legs-and-held-props.md): face the way you walk, fall over the heels, one grip per prop, no jumps (the owner on Accident, 2026-12-23)

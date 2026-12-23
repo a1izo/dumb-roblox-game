@@ -83,3 +83,6 @@ Animations.blend and the Fx file.
   with Bot5 and with the owner's own character as the victim, the face lamps tuned in the game, the last camera tilted so the bar lies clear of the
   name card, and the old clip's full-screen white flash taken out of `DeathVfx` (it showed over the scene on every screen). The room's real surfaces
   have not been seen in the game.
+- 2026-12-23 (a1izo): "the legs move a bit weird and the chocolate too, fix that and move on withoout waiting for aproval". Fixed: they face where they
+  walk, the fall goes back over the heels onto the seat, a braced stance for the shaking, the bar in one grip from the flap until the hand opens, then a
+  drop and a slide. Accident goes on main and in the place. A Broken Heart next.
