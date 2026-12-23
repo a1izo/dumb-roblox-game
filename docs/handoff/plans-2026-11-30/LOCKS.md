@@ -13,10 +13,10 @@ more than 24 hours with no push from its holder may be questioned through the hu
 
 | Shared file | Held by (who, since when, plan) |
 |---|---|
-| The place (imports, script syncs, saves) | a1izo coordinator, 2026-12-23 UTC, plan 04 (Accident) |
-| `art/blend/Animations.blend` (clip builds, `run_anims.py`) | a1izo, plan 04 (Accident), 2026-12-23 |
+| The place (imports, script syncs, saves) | |
+| `art/blend/Animations.blend` (clip builds, `run_anims.py`) | |
 | Scenes venue export (death sets) | |
-| Sets venue export (win rooms) | a1izo, plan 04 (Accident), 2026-12-23 |
+| Sets venue export (win rooms) | |
 | Agency venue export | |
 | Campus venue export | |
 | Tokyo venue export | |
@@ -34,6 +34,7 @@ then a play test and a save (never a publish). Anyone may add a line; the keeper
 
 | Asked by | When (UTC) | What (commit on main, files to import, why) | Done (place version, date) |
 |---|---|---|---|
+| a1izo coordinator | 2026-12-23 | Script sync of main at 18ce116a and the import of Maps Sets v24 (asset 138817864622984): the Accident death and its coin laundry; the clinic's plant off the wall. | Done: place v703, 2026-12-23 (the death watched in an HQ match in its real room, 632 specs 0 failed, saved not published, the old Sets copy deleted) |
 | a1izo coordinator | 2026-12-23 | Script sync of main at 6f0532de and the import of Maps Sets v22 (asset 92146818442462): the Disease death and its clinic. | Done: place v701, 2026-12-23 (the death watched in an HQ match in its real room, the other cutscene rooms looked at, 632 specs 0 failed, saved not published, the old Sets copy deleted) |
 | a1izo coordinator | 2026-12-23 | Script sync of main at ba61aeb7 and six imports: Models Agency v19 (124160972346987), Models Campus v17 (106871750004481), Maps Agency v46 (134182798421078), Maps Campus v44 (76502531847982), Maps Tokyo v51 A (73683460557619) and B (131097627500370). The new office desk, the Bureau's ending, the placement fixes. | Done: place v699, 2026-12-23 (all three maps looked at in a match, 632 specs 0 failed, saved not published, old copies deleted). Five new props (BureauReception, BustStatue, HallBust, HallBins, HallSignStand) wear their plain picture; their SurfaceAppearances wait in ServerStorage.DG_PackWaiting until Roblox has built the texture packs |
 | a1izo coordinator | 2026-12-23 | Script sync of main at cbf6f941 with the four Campus scripts, and the import of Maps Campus v43 (asset 110563474821391): Voted out, Diavolo's ending, Eyes deal, Frozen Where They Stood, Let's dance!, the University kitchen, morgue doors and lights. | Done: place v694, 2026-12-23 (HQ and University matches played, 636 specs 0 failed, saved not published; the map's surfaces are the v41 import's, see import-surfaces-white) |
