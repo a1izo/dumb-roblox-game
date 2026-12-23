@@ -361,10 +361,10 @@ local function build(ctx)
 					0.07
 				)
 			end
-			Sfx.play("stoneIn", { volume = 0.7 + i * 0.06, pitch = 0.8 + i * 0.07 })
+			Sfx.play("stoneIn", { volume = 1.5 + i * 0.12, pitch = 0.8 + i * 0.07 })
 		end)
 	end
-	loop(LIT + 0.3, SNAP2, "stoneHum", { volume = 0.7 })
+	loop(LIT + 0.3, SNAP2, "stoneHum", { volume = 1.1 })
 	-- All of them at once is more than an arm can hold: it crawls over the arm, the dust runs toward it, stones leave the floor.
 	local nextBolt = 0
 	ctx:during(LIT + 6 * EACH, SNAP2, function(t)
@@ -418,7 +418,7 @@ local function build(ctx)
 	end)
 
 	-- The snap. One small dry sound, no air in the room, white; then it arrives.
-	sound(SNAP2, "fingerSnap", { volume = 2, pitch = 0.92 })
+	sound(SNAP2, "fingerSnap", { volume = 1.15, pitch = 0.92 })
 	ctx:at(SNAP2 + 0.05, function()
 		Cinema.flash(WHITE, 1, 1.15)
 		local hand = limb("victim", "Right Arm")

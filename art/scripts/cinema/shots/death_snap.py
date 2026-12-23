@@ -165,7 +165,7 @@ def make():
     m = victim()
     m.build()
     me = shot.actor("victim", m)
-    me.mark(0.0, w(0, 0, 0), 0.0, "linear").mark(G - 0.002, w(0, 0, 0), 0.0, "linear")
+    me.mark(0.0, w(0, 0, 0), 0.0, "linear").mark(G - 0.0005, w(0, 0, 0), 0.0, "linear")
     me.mark(G, w(SIT[0], 0, SIT[1]), 6.0, "linear").mark(LENGTH, w(SIT[0], 0, SIT[1]), 6.0, "linear")
     # (a new thing in a hand takes the engine a fifth of a second to draw: the old one stays on that long)
     me.hold("SnapGlove", "Right Arm", t1=SNAP2 + 0.2, **READY)
