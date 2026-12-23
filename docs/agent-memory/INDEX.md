@@ -181,6 +181,7 @@
 - [Victory references](victory-references-2026-12-22.md) - Gojo floating, Reze's pin, the pool: beats and times
 - [The arrest is in the war room](arrest-is-in-the-war-room.md) - only in a meeting, so it is staged at the table
 - [Sound picks](sound-picks.md): library sounds for empty slots are in SoundPicks.luau, an id in Assets.luau always wins
+- [Ground marks inside out](ground-marks-inside-out.md): a mirrored frame hid every scorch mark; also thin props that bake blank, and where a sound really cracks
 - [Shop pictures](shop-pictures.md): the Premium tab's pictures, how to render, upload and check them
 - [Studio recordings lie](studio-recordings-lie.md): the recorder is too dark, bundles are cached by name, warm far sets
 - [Suit painted on the body](suit-painted-on-body.md): the match suit since 2026-12-22, and what repaints or lumps it

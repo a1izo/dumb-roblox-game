@@ -165,7 +165,7 @@ local function build(ctx)
 			Vector3.yAxis,
 			"VfxScorch",
 			7,
-			Color3.fromRGB(20, 17, 14),
+			Color3.fromRGB(116, 108, 98),
 			8,
 			{ transparency = 0.05 }
 		)
@@ -174,7 +174,7 @@ local function build(ctx)
 			Vector3.yAxis,
 			"VfxCrack",
 			9,
-			Color3.fromRGB(34, 28, 20),
+			Color3.fromRGB(90, 80, 66),
 			8,
 			{ transparency = 0.25 }
 		)
@@ -186,7 +186,7 @@ local function build(ctx)
 	-- Burnt black, from the club down.
 	ctx:at(STRUCK + 0.1, function()
 		if victim then
-			Skin.over(ctx, victim, { color = SOOT, material = Enum.Material.Slate, alpha = 0.2, head = 0.62 })
+			Skin.over(ctx, victim, { color = SOOT, material = Enum.Material.Slate, alpha = 0.2, head = 0.46 })
 		end
 	end)
 	-- the last of the current in them

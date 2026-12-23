@@ -49,7 +49,8 @@ function Ground.mark(
 	local up = normal.Unit
 	local side = up:Cross(if math.abs(up.Y) < 0.95 then Vector3.yAxis else Vector3.xAxis).Unit
 	local look = side:Cross(up)
-	local cf = CFrame.fromMatrix(at + up * 0.03, side, up, -look)
+	-- (side, up, look turn the right way round: with -look the pad was inside out and no mark ever showed, 2026-12-23)
+	local cf = CFrame.fromMatrix(at + up * 0.03, side, up, look)
 		* CFrame.Angles(0, math.rad(o.turn or math.random() * 360), 0)
 	local pad = Emit.point(cf, Vector3.new(size, 0.02, size))
 	local decal = Instance.new("Decal")
