@@ -45,3 +45,5 @@ Shares Animations.blend if bodies are acted.
 |---|---|---|
 | 2026-12-22 | a1izo coordinator | Both watched in the game. A table sweep with empty chairs, the same shots for both sides, the last shot an empty staircase. Proposed pilot: Diavolo's outro. Waits for the owner. |
 - 2026-12-22 (a1izo): Diavolo's ending, first piece built (shot OutroDiavolo, reference: The Usual Suspects 1995). Seen in the game after forced wins: with and without a win cutscene before it, with a name in the Manual, with few alive. Not seen: a win by votes or deaths alone, or with several real players. The who-won banner no longer covers win cutscenes. Clip sent; on the branch only, waits for the owner's yes. The Bureau's ending still goes the old way.
+
+2026-12-23, a1izo coordinator: Diavolo's ending: the owner said yes to it from its clip out of the game. On main.
