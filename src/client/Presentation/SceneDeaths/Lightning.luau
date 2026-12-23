@@ -23,6 +23,7 @@ local FEET = HOLE + Vector3.new(-0.55, 0, 4.5)
 local TAP, STOPPED, STRUCK, NEAR, COUGH, TIP, DOWN, DROP = 4.15, 6.7, 10.4, 10.95, 11.45, 12.2, 12.9, 13.2
 local SHAKES = { 9.14, 9.41, 9.68 }
 local NAMED = 14.3
+local LIFT = Vector3.new(0, 0.07, 0) -- marks lie this much over the grass, or it covers them
 local CLUB = CFrame.new(0, -1.34, -0.04) -- from the putter's middle to its head
 
 local WHITE = Color3.new(1, 1, 1)
@@ -159,8 +160,24 @@ local function build(ctx)
 		if ctx.victim == Players.LocalPlayer.UserId then
 			Vfx.Screen.flash(WHITE, 0.4, 0.3)
 		end
-		Vfx.Ground.mark(FEET, Vector3.yAxis, "VfxScorch", 6.5, Color3.fromRGB(20, 17, 14), 8, { transparency = 0.05 })
-		Vfx.Ground.mark(FEET, Vector3.yAxis, "VfxCrack", 8.5, Color3.fromRGB(34, 28, 20), 8, { transparency = 0.25 })
+		Vfx.Ground.mark(
+			FEET + LIFT,
+			Vector3.yAxis,
+			"VfxScorch",
+			7,
+			Color3.fromRGB(20, 17, 14),
+			8,
+			{ transparency = 0.05 }
+		)
+		Vfx.Ground.mark(
+			FEET + LIFT,
+			Vector3.yAxis,
+			"VfxCrack",
+			9,
+			Color3.fromRGB(34, 28, 20),
+			8,
+			{ transparency = 0.25 }
+		)
 	end)
 	if not Motion.flashesOff() then
 		ctx:grade(STRUCK, STRUCK + 0.4, { Brightness = -0.24, Contrast = 0.25, Saturation = -0.2 }, 0.02)
@@ -169,7 +186,7 @@ local function build(ctx)
 	-- Burnt black, from the club down.
 	ctx:at(STRUCK + 0.1, function()
 		if victim then
-			Skin.over(ctx, victim, { color = SOOT, material = Enum.Material.Slate, alpha = 0.2, head = 0.3 })
+			Skin.over(ctx, victim, { color = SOOT, material = Enum.Material.Slate, alpha = 0.2, head = 0.62 })
 		end
 	end)
 	-- the last of the current in them
@@ -265,13 +282,13 @@ local function build(ctx)
 				{
 					{
 						tex = "VfxEmber",
-						color = Color3.fromRGB(86, 128, 52),
-						size = { { 0, 0.12 }, { 1, 0.09 } },
+						color = Color3.fromRGB(126, 150, 74),
+						size = { { 0, 0.2 }, { 1, 0.14 } },
 						squash = -1.4,
 						face = "along",
 						alpha = { { 0, 0 }, { 0.8, 0 }, { 1, 1 } },
 						life = { 0.4, 0.8 },
-						speed = { 4, 11 },
+						speed = { 8, 17 },
 						spread = 75,
 						accel = Vector3.new(0, -34, 0),
 						light = 0,

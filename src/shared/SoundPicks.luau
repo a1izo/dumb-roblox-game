@@ -156,7 +156,7 @@ SoundPicks.sfx = {
 	boltZap = { id = "9114277402", volume = 0.9, start = 0.12 }, -- Electric Zaps 6 (ProSoundEffects)
 	sizzleOut = { id = "9119166424", volume = 0.8, start = 0.15 }, -- Sizzle Short And Explosive Sear 11 (ProSoundEffects)
 	coughSmoke = { id = "9113948417", volume = 1.6 }, -- Cough Human Male Reflex 1 (ProSoundEffects)
-	boardCreak = { id = "9117979625", volume = 6 }, -- Purse Creak 7 (ProSoundEffects)
+	boardCreak = { id = "9117979625", volume = 5 }, -- Purse Creak 7 (ProSoundEffects)
 	grassFall = { id = "9113470020", volume = 0.4, start = 0.5 }, -- Body Fall Hay 2 (ProSoundEffects)
 	ballCup = { id = "9117475241", volume = 0.45 }, -- Plastic Cup 5 (ProSoundEffects)
 	choked = { id = "9113800060", volume = 0.9 }, -- Choking Vocal 15 (ProSoundEffects)

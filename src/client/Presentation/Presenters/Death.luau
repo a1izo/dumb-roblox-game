@@ -31,6 +31,7 @@ local Cinema = require(script.Parent.Parent.Cinema)
 local DeathFx = require(script.Parent.Parent.DeathFx)
 local Fallen = require(script.Parent.Parent.Fallen)
 local ShotSolver = require(script.Parent.Parent.ShotSolver)
+local LightingController = require(script.Parent.Parent.Parent.World.LightingController)
 local ShotPlayer = require(script.Parent.Parent.ShotPlayer)
 local StageLight = require(script.Parent.Parent.StageLight)
 local SceneDeaths = require(script.Parent.Parent.SceneDeaths)
@@ -123,6 +124,9 @@ return function(cue)
 		local ahead = shot or SceneDeaths.shot(scene)
 		if ahead then
 			ShotPlayer.warm(ahead, ManualTiming.BOOK + 0.8)
+		end
+		if scene and not shot then
+			LightingController.warmSky(scene)
 		end
 		bookToken = CameraDirector.take(ManualTiming.BOOK + 0.8)
 		Cinema.letterbox(true)

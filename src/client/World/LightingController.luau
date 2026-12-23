@@ -7,6 +7,7 @@
 -- table, lamps dying in a blackout, a blackout around the verdict's spotlight.
 
 local CollectionService = game:GetService("CollectionService")
+local ContentProvider = game:GetService("ContentProvider")
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -608,6 +609,25 @@ function LightingController.scene(key: string?)
 	end
 	sceneKey = key
 	update(true)
+end
+
+-- Loads the sky a scene is about to stand under, while something else is on the screen: a sky shown for the first time
+-- comes up a second late, over a plain colour.
+function LightingController.warmSky(key: string)
+	local look = LightingPresets.scenes[key]
+	if not (look and look.sky) then
+		return
+	end
+	local faces = {}
+	for _, face in ipairs(SKY_FACES) do
+		local id = Assets.texture("Sky" .. look.sky .. face)
+		if id ~= "" then
+			table.insert(faces, id)
+		end
+	end
+	task.spawn(function()
+		pcall(ContentProvider.PreloadAsync, ContentProvider, faces)
+	end)
 end
 
 -- The scene look in force (LightingPresets.scenes key), nil when none: a shot that sets one and clears it later (the
