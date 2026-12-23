@@ -14,13 +14,13 @@ more than 24 hours with no push from its holder may be questioned through the hu
 | Shared file | Held by (who, since when, plan) |
 |---|---|
 | The place (imports, script syncs, saves) | |
-| `art/blend/Animations.blend` (clip builds, `run_anims.py`) | |
+| `art/blend/Animations.blend` (clip builds, `run_anims.py`) | a1izo, plan 06 (A Broken Heart), 2026-12-23 |
 | Scenes venue export (death sets) | |
-| Sets venue export (win rooms) | |
+| Sets venue export (win rooms) | a1izo, plan 06 (A Broken Heart), 2026-12-23 |
 | Agency venue export | |
 | Campus venue export | |
 | Tokyo venue export | |
-| `art/blend/Props.blend`, the Agency and Campus prop sets | |
+| `art/blend/Props.blend`, the Agency and Campus prop sets | a1izo, plan 06 (A Broken Heart), 2026-12-23 |
 | Core props export (Ryuk, badge, suits) | |
 | Fx props export (effect textures) | |
 
