@@ -1,6 +1,6 @@
 """The hall of the Bureau's Godhood win cutscene (src/shared/Cinema/WinCuts.luau checkmate; the owner, 2026-10-26:
 "build extremely high quality and rendered scenes in which every cutscene sits"): a vast stone hall at night, the
-cutscene's chessboard (eight squares of 6, laid by the game) sunk level in a floor of black marble, in a carved walnut
+cutscene's chessboard (eight squares of 6) sunk level in a floor of black marble, in a carved walnut
 frame inlaid with brass. Two rows of fluted black columns carry the dark vault; between them tall windows let the
 moon in, and at the far end a great window behind the giant king throws it long across the board; crimson banners
 hang either side of it; mist lies over the floor. The star's mark is the room's origin (plan.HALL), on the board's
@@ -34,6 +34,10 @@ def build(s):
     for centre, size in (((cx, 0.16, bz0 - f + 0.08), (w + 2 * f, 0.02, 0.12)), ((cx, 0.16, bz1 + f - 0.08), (w + 2 * f, 0.02, 0.12)),
                          ((bx0 - f + 0.08, 0.16, cz), (0.12, 0.02, d + 2 * f)), ((bx1 + f - 0.08, 0.16, cz), (0.12, 0.02, d + 2 * f))):
         s.box("Brass", centre, size)
+    # The board itself: 64 squares of 6, their tops level with the floor (the piece at the star's left hand stands on white).
+    for i in range(8):
+        for j in range(8):
+            s.box("MarbleWhite" if (i + j) % 2 == 0 else "MarbleBlack", (bx0 + 3.0 + 6.0 * i, -0.13, bz0 + 3.0 + 6.0 * j), (5.96, 0.26, 5.96))
     # The walls: tall windows down both sides between the columns, a great one at the far end behind the king.
     side = [{"at": at, "w": 5.0, "bottom": 10.0, "top": 34.0, "kind": "window", "frame": "Stone", "mullions": "BlackMetal",
              "cols": 1, "rows": 4, "sill": "Stone", "glass": "GlassDark"} for at in (14.5, 27.5, 40.5, 53.5, 66.5, 79.5)]
@@ -58,6 +62,17 @@ def build(s):
     for x in (-16.0, 16.0):
         s.box("FabricRed", (OX + x, 25.0, OZ + Z0 + 0.62), (5.0, 26.0, 0.1))
         s.tube("Brass", (OX + x - 3.0, 38.2, OZ + Z0 + 0.7), (OX + x + 3.0, 38.2, OZ + Z0 + 0.7), 0.14, 8)
+    # Three more on the wall behind the star, where most of the scene looks (2026-12-23: it was bare).
+    for x in (-19.0, 0.0, 19.0):
+        s.box("FabricRed", (OX + x, 23.0, OZ + Z1 - 0.62), (7.0, 30.0, 0.1))
+        s.box("Brass", (OX + x, 8.3, OZ + Z1 - 0.68), (7.0, 0.5, 0.1))
+        s.tube("Brass", (OX + x - 4.2, 38.2, OZ + Z1 - 0.7), (OX + x + 4.2, 38.2, OZ + Z1 - 0.7), 0.16, 8)
+    # A low brass bowl at the foot of every column, a lamp in it that shines up the flutes.
+    for x in (-28.4, 28.4):
+        for z in range(-50, 31, 13):
+            s.tube("Brass", (OX + x, 0.0, OZ + z), (OX + x, 0.55, OZ + z), 0.5, 16)
+            s.tube("Brass", (OX + x, 0.55, OZ + z), (OX + x, 1.05, OZ + z), 0.85, 20)
+            s.tube("PanelWarm", (OX + x, 1.0, OZ + z), (OX + x, 1.07, OZ + z), 0.72, 20)
     # Mist over the floor, dust high in the moonlight.
     s.emitter("mist", (OX, 1.5, OZ - 9.0), 0, (76.0, 3.0, 88.0))
     s.emitter("dust", (OX, 24.0, OZ - 20.0), 0, (40.0, 30.0, 60.0))

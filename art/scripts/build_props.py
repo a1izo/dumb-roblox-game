@@ -395,7 +395,7 @@ def _split_surfaces(main, key):
 
 # The sets whose props bake at the maps' density (lookbook.DENSITY "venue"): the lobby's scene has no memory to spare
 # and Core is loaded in every scene.
-VENUE_SETS = ("Agency", "Campus", "Tokyo", "Meeting")
+VENUE_SETS = ("Agency", "Campus", "Tokyo", "Meeting", "Scenes")
 
 
 def _texels(obj, spec, where):
