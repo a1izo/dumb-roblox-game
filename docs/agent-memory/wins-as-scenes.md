@@ -18,3 +18,8 @@ Seen on Case Closed (2026-12-23): the set's own lamps and the lamp props (Banker
 of the shot's lights and every wall comes out the same grey. Turn them down while the scene plays (`dim` in
 SceneDeaths/WinCaseClosed.luau) before touching the shot's own lights. To find which lamp does it, turn on one at a time in a
 running scene and film it. A win with somebody else in it: `pair = true` in WinCuts, and the scene gets them as `ctx.saluter`.
+
+A player's face on something in a scene: `rbxthumb://type=AvatarHeadShot&id=..&w=420&h=420` on a SurfaceGui, preloaded; bots
+have no picture, so draw a shadow (`face` in SceneDeaths/WinCaseClosedCoven.luau). A set's own prop that a shot moves itself
+(a door) is put away with LocalTransparencyModifier while the scene plays. A flat prop with a pin or a knob on it: its pivot
+"centre" is the middle of the whole box, pin included, so the card sits behind that point (CasePhoto: 0.08).
