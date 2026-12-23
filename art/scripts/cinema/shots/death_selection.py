@@ -177,9 +177,9 @@ def make():
     dolly(shot, C, D, mine(-3.5, 3.6, -3.5), mine(-3.1, 3.3, -3.0), mine(0.1, 4.45, 0), mine(0, 4.85, 0), fov0=42, fov1=40, shake=0.5, seed=3)
     # D: behind them, the angel over their shoulder; up; and back down
     eye, eye2, eye3 = mine(3.0, 3.0, 5.8), mine(2.8, 2.6, 5.4), mine(4.3, 4.7, 3.9)
-    dolly(shot, D, 8.45, eye, eye2, w(-2.7, 5.4, 11.0), w(-17.0, 46.0, 9.0), fov0=58, fov1=62, shake=0.5, seed=4)
-    dolly(shot, 8.45, 9.95, eye2, eye2, w(-17.0, 46.0, 9.0), w(-16.0, 47.0, 9.0), fov0=62, fov1=62, shake=0.5, seed=4, cut=False)
-    dolly(shot, 9.95, 10.65, eye2, eye3, w(-16.0, 47.0, 9.0), w(-2.9, 4.4, 10.6), fov0=62, fov1=54, shake=0.5, seed=4, cut=False)
+    dolly(shot, D, 8.45, eye, eye2, w(-2.7, 5.4, 11.0), w(-17.0, 52.0, 4.0), fov0=58, fov1=62, shake=0.5, seed=4)
+    dolly(shot, 8.45, 9.95, eye2, eye2, w(-17.0, 52.0, 4.0), w(-16.0, 53.0, 4.0), fov0=62, fov1=62, shake=0.5, seed=4, cut=False)
+    dolly(shot, 9.95, 10.65, eye2, eye3, w(-16.0, 53.0, 4.0), w(-2.9, 4.4, 10.6), fov0=62, fov1=54, shake=0.5, seed=4, cut=False)
     dolly(shot, 10.65, E, eye3, mine(4.1, 4.8, 3.4), w(-2.9, 4.4, 10.6), w(-2.9, 4.4, 10.6), fov0=54, fov1=52, shake=0.5, seed=4, cut=False)
     # E
     p0, p1 = phone + lens * 1.85, phone + lens * 1.65
