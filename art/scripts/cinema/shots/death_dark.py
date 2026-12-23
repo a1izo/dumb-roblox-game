@@ -352,8 +352,8 @@ def make():
     # the lamps, lit when the lever is up
     for a, b in LIT:
         for k, z in enumerate(hall.LAMPS):
-            shot.light("point", w(0, 7.2, z), color=warm, brightness=1.15 if k == 0 else 1.0, range=17, shadows=False, show=(a, b))
-        shot.light("spot", w(0.0, 7.5, -3.4), w(1.7, 3.6, 0.2), color=warm, brightness=1.3, range=13, angle=100, show=(a, b))
+            shot.light("point", w(0, 7.2, z), color=warm, brightness=0.8 if k == 0 else 1.0, range=17, shadows=False, show=(a, b))
+        shot.light("spot", w(0.0, 7.5, -3.4), w(1.7, 3.6, 0.2), color=warm, brightness=0.8, range=13, angle=100, show=(a, b))
     # the moon down the hall, from the window
     shot.light("spot", w(0.0, 8.4, -32.2), w(0.0, 0.0, -14.0), color=moon, brightness=5.0, range=46, angle=70)
     shot.light("point", w(0.0, 6.0, -31.2), color=moon, brightness=1.4, range=12, shadows=False)
@@ -361,8 +361,10 @@ def make():
     dark = [(1.3, 3.05), (5.0, 6.05), (6.75, 7.3), (8.3, 9.3), (12.1, F)]
     for a, b in dark:
         shot.light("spot", w(-0.9, 6.4, -6.4), w(1.7, 4.2, 0.4), color=moon, brightness=2.5, range=14, angle=55, shadows=False, show=(a, b))
+    # (the wall behind it, so that it stands out black)
+    shot.light("spot", w(-0.4, 5.6, 5.6), w(-0.3, 5.8, 11.0), color=moon, brightness=3.2, range=12, angle=120, shadows=False, show=(OFFS[3], ONS[3]))
     shot.light("spot", w(-2.6, 7.6, 5.0), w(1.6, 6.0, 2.4), color=moon, brightness=3.0, range=12, angle=60, shadows=False, show=(OFFS[3], ONS[3]))
-    shot.light("spot", w(-0.5, 6.8, -4.0), w(3.6, 4.4, -0.7), color=(255, 220, 176), brightness=0.6, range=11, angle=50, shadows=False, show=(E, LIT[4][1]))
+    shot.light("spot", w(-0.5, 6.8, -4.0), w(3.6, 4.4, -0.7), color=(255, 220, 176), brightness=0.4, range=11, angle=50, shadows=False, show=(E, LIT[4][1]))
     shot.light("spot", w(-2.0, 6.0, -7.0), w(0.6, 1.0, -2.0), color=moon, brightness=2.6, range=16, angle=80, shadows=False, show=(F, BEAM))
     shot.event(THUD, "fx", name="shake", strength=0.6, dur=0.3)
     shot.event(YANK, "fx", name="shake", strength=0.5, dur=0.25)
