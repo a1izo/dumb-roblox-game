@@ -85,11 +85,11 @@ def victim():
         m.key(t, how, offset=shift, neck=neck, rShoulder=right, lShoulder=free, **joints)
 
     # A: slow, the free hand out in the dark, a look over the shoulder that finds nothing
-    film(0.0, "smooth", -8, (4, 14, 0), left=(-1.0, 3.2, -1.5))
-    film(0.6, "smooth", -10, (2, 10, 3), left=(-1.15, 3.35, -1.65))
-    film(1.1, "smooth", -7, (0, 34, 0), left=(-0.9, 3.1, -1.55), turn=6)
-    film(1.65, "smooth", -8, (2, -16, -3), left=(-1.1, 3.4, -1.65), turn=-3)
-    film(2.2, "smooth", -7, (3, 0, 0), left=(-1.0, 3.2, -1.5))
+    film(0.0, "smooth", -8, (4, 14, 0), left=(-1.3, 2.75, -1.2))
+    film(0.6, "smooth", -10, (2, 10, 3), left=(-1.45, 2.9, -1.3))
+    film(1.1, "smooth", -7, (0, 34, 0), left=(-1.2, 2.65, -1.25), turn=6)
+    film(1.65, "smooth", -8, (2, -16, -3), left=(-1.4, 2.95, -1.3), turn=-3)
+    film(2.2, "smooth", -7, (3, 0, 0), left=(-1.25, 2.75, -1.2))
     film(B, "smooth", -6, (3, 0, 0), left=(-1.0, 3.1, -1.4))
     film(C - 0.05, "smooth", -4, (4, 0, 0), left=(-0.95, 2.9, -1.2))
     # C: what was that? The camera goes down, the head comes up over it
@@ -112,12 +112,19 @@ def victim():
     held(GRAB + 0.16, "out", 1.0, 20, (-14, 0, -8), J((120, 0, 22)), J((118, 0, -26)), (46, 0, 8), (20, 0, -10), 8)
 
     def claw(t, how, up, k, lean=10.0, neck=(16, 0, 0), legs=(20, -24)):
-        """Both hands at whatever is round the neck."""
+        """One hand at whatever is round the neck, the arm nearer the lens thrown about (so the face stays in the picture)."""
         joints = dict(root=(lean, 5 * k, 3 * k))
         shift = (0.0, up, 0.0)
         y = 3.75 + up
         r = body_reach(1, joints, shift, (0.42, y, -0.72 + 0.05 * k), (-0.55, 0.5, -0.5))
         li = body_reach(-1, joints, shift, (-0.42, y + 0.05, -0.72 - 0.05 * k), (0.55, 0.5, -0.5))
+        if t < F:
+            r = J((-14 + 34 * k, 0, 58 + 14 * k))
+            neck = (neck[0], neck[1] - 24, neck[2])
+        else:
+            r = J((10 + 22 * k, 0, 40 + 8 * k))  # (the strength going out of them)
+            li = J((6 - 22 * k, 0, -44 + 8 * k))
+            neck = (neck[0] - 4, neck[1] + 30, neck[2])
         m.key(t, how, offset=shift, neck=neck, rShoulder=r, lShoulder=li, rHip=J((legs[0], 0, 5)), lHip=J((legs[1], 0, -5)), **joints)
 
     claw(GRAB + 0.45, "smooth", 1.75, 1, 12, (18, 0, 6), (44, -30))
@@ -312,7 +319,9 @@ def make():
     shot.light("spot", w(-5.8, 7.6, 4.0), w(0, 4.4, 8.3), color=cold, brightness=5.0, range=20, angle=66, show=(E, F))
     shot.light("spot", w(2.4, 8.4, 14.4), w(0, 4.6, 8.3), color=cold, brightness=5.0, range=20, angle=60, show=(E, F))
     for t0, t1, at in ((B, C, eye), (D, E, eye)):  # (the camera's own lamp, that eyes do not see)
-        shot.light("point", w(at[0], at[1] + 0.3, at[2] - 0.2), color=(255, 255, 255), brightness=2.6, range=24, shadows=False, show=(t0, t1))
+        shot.light("point", w(at[0], at[1] + 0.3, at[2] - 0.2), color=(255, 255, 255), brightness=2.2, range=15, shadows=False, show=(t0, t1))
+        # (its reach ends short of the far wall: the room behind falls dark, and whatever stands in it does not)
+        shot.light("spot", w(at[0], at[1] + 0.2, at[2]), w(0.2, 3.6, -11.0), color=(255, 255, 255), brightness=5.0, range=21, angle=50, shadows=False, show=(t0, t1))
     shot.light("point", w(REST[0] - 0.6, 3.6, REST[1] - 1.2), color=(255, 255, 255), brightness=1.6, range=20, shadows=False, show=(F, FLAT))
 
     shot.event(GRAB, "fx", name="shake", strength=0.8, dur=0.4)

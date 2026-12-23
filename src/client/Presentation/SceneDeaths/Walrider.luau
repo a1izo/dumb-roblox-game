@@ -260,8 +260,15 @@ local function build(ctx)
 			Size = UDim2.fromScale(1, 1 / 180),
 		})
 	end
+	-- (the static stays inside the picture, off the black bars)
+	local plate = ui(film, "Frame", {
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		Position = UDim2.fromScale(0, 0.11),
+		Size = UDim2.fromScale(1, 0.78),
+	})
 	local function grain(alpha: number, tile: number): any
-		return ui(film, "ImageLabel", {
+		return ui(plate, "ImageLabel", {
 			BackgroundTransparency = 1,
 			Image = Textures.id("UiGrain"),
 			ImageTransparency = alpha,
@@ -278,8 +285,8 @@ local function build(ctx)
 			BackgroundColor3 = Color3.new(0, 0, 0),
 			BorderSizePixel = 0,
 			AnchorPoint = Vector2.new(side / 180, 0),
-			Position = UDim2.fromScale(side / 180, 0),
-			Size = UDim2.fromScale(0.28, 1),
+			Position = UDim2.fromScale(side / 180, 0.11),
+			Size = UDim2.fromScale(0.28, 0.78),
 		})
 		ui(edge, "UIGradient", {
 			Rotation = side,
@@ -349,7 +356,7 @@ local function build(ctx)
 	-- (a tear across the picture while the static is on it)
 	local tears = {}
 	for k = 1, 5 do
-		tears[k] = ui(film, "Frame", {
+		tears[k] = ui(plate, "Frame", {
 			BackgroundColor3 = INK,
 			BackgroundTransparency = 0.5,
 			BorderSizePixel = 0,
@@ -359,7 +366,7 @@ local function build(ctx)
 	end
 	for _, span in ipairs(FILM) do
 		ctx:grade(span[1], span[2], {
-			Saturation = -1,
+			Saturation = -0.62, -- (with the shot's own that is all of it; past it the colours come back turned round)
 			Contrast = 0.34,
 			Brightness = 0.04,
 			TintColor = Color3.fromRGB(150, 255, 176),
@@ -398,7 +405,7 @@ local function build(ctx)
 		coarse.ImageTransparency = if rough then 0.1 else 1
 		for _, tear in ipairs(tears) do
 			tear.Visible = rough or (not calm and math.random() < 0.012)
-			tear.Position = UDim2.fromScale(0, 0.14 + math.random() * 0.7)
+			tear.Position = UDim2.fromScale(0, math.random())
 			tear.Size = UDim2.fromScale(1, 0.004 + math.random() * (if rough then 0.05 else 0.006))
 			tear.BackgroundTransparency = 0.35 + math.random() * 0.5
 		end

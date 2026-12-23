@@ -117,7 +117,7 @@ SoundPicks.sfx = {
 	ghostIn = { id = "9125522066", volume = 2.2 }, -- Electric Whoosh Bys Singles Low End Synth Bu (ProSoundEffects)
 	gateOpen = { id = "9114314399", volume = 0.45 }, -- Energy Blasts 4 (ProSoundEffects)
 	-- Walrider
-	filmBeep = { id = "9118777239", volume = 7 }, -- Scanner Beeps 5 (ProSoundEffects)
+	filmBeep = { id = "9118777239", volume = 5 }, -- Scanner Beeps 5 (ProSoundEffects)
 	filmZoom = { id = "9119015058", volume = 2.6 }, -- Servo Short Bursts Whir Mostly Slow Jerky 1 (ProSoundEffects)
 	filmHiss = { id = "9126160908", volume = 0.5 }, -- Video Static Distortion Buzzy Glitchy (ProSoundEffects)
 	filmStatic = { id = "9120425687", volume = 0.6 }, -- Video Static Distortion Short Bursts Rizzy 2 (ProSoundEffects)

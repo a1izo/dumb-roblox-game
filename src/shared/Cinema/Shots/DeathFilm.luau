@@ -17,8 +17,10 @@ return {
 		{ kind = "spot", p = { 1996.4, 7.4, 4.4 }, aim = { 2000, 4, 8.4 }, color = { 176, 206, 232 }, brightness = 4.5, range = 18, angle = 60, shadows = true, show = { 5, 6.7 } },
 		{ kind = "spot", p = { 1994.2, 7.6, 4 }, aim = { 2000, 4.4, 8.3 }, color = { 176, 206, 232 }, brightness = 5, range = 20, angle = 66, shadows = true, show = { 8.1, 10.4 } },
 		{ kind = "spot", p = { 2002.4, 8.4, 14.4 }, aim = { 2000, 4.6, 8.3 }, color = { 176, 206, 232 }, brightness = 5, range = 20, angle = 60, shadows = true, show = { 8.1, 10.4 } },
-		{ kind = "point", p = { 2000.4, 4.9, 4.3 }, color = { 255, 255, 255 }, brightness = 2.6, range = 24, angle = 45, shadows = false, show = { 2.4, 5 } },
-		{ kind = "point", p = { 2000.4, 4.9, 4.3 }, color = { 255, 255, 255 }, brightness = 2.6, range = 24, angle = 45, shadows = false, show = { 6.7, 8.1 } },
+		{ kind = "point", p = { 2000.4, 4.9, 4.3 }, color = { 255, 255, 255 }, brightness = 2.2, range = 15, angle = 45, shadows = false, show = { 2.4, 5 } },
+		{ kind = "spot", p = { 2000.4, 4.8, 4.5 }, aim = { 2000.2, 3.6, -11 }, color = { 255, 255, 255 }, brightness = 5, range = 21, angle = 50, shadows = false, show = { 2.4, 5 } },
+		{ kind = "point", p = { 2000.4, 4.9, 4.3 }, color = { 255, 255, 255 }, brightness = 2.2, range = 15, angle = 45, shadows = false, show = { 6.7, 8.1 } },
+		{ kind = "spot", p = { 2000.4, 4.8, 4.5 }, aim = { 2000.2, 3.6, -11 }, color = { 255, 255, 255 }, brightness = 5, range = 21, angle = 50, shadows = false, show = { 6.7, 8.1 } },
 		{ kind = "point", p = { 1994.2, 3.6, 2.7 }, color = { 255, 255, 255 }, brightness = 1.6, range = 20, angle = 45, shadows = false, show = { 10.4, 14.3 } },
 	},
 	camera = {
