@@ -149,10 +149,10 @@ def victim():
     # A: a palm on the board, a hand at the chin; the eyes go down the string, and the hand after them
     chin = ((0.2, 4.02, -0.98), (-0.7, 0.62, -0.35))
     think = lambda dy=0.0: ("own", (chin[0][0], chin[0][1] + dy, chin[0][2]), chin[1])  # noqa: E731
-    pose(0.0, "smooth", -8, 6, 0, (6, 20, 0), step=5, right=think(), left=palm)
-    pose(0.7, "smooth", -8, 6, 0, (8, 23, 4), step=5, right=think(0.03), left=palm)
-    pose(1.05, "smooth", -8, 4, 0, (8, 4, 2), step=5, right=think(0.03), left=palm)
-    pose(1.6, "smooth", -8, 2, 0, (6, -10, 0), step=5, right=think(), left=palm)
+    pose(0.0, "smooth", -8, 6, 0, (6, 2, 0), step=5, right=think(), left=palm)
+    pose(0.7, "smooth", -8, 6, 0, (8, -2, 4), step=5, right=think(0.03), left=palm)
+    pose(1.05, "smooth", -8, 4, 0, (8, -12, 2), step=5, right=think(0.03), left=palm)
+    pose(1.6, "smooth", -8, 2, 0, (6, -24, 0), step=5, right=think(), left=palm)
     pose(2.0, "smooth", -7, -4, 0, (3, -34, -3), step=5, right=think(0.02), left=palm)
     pose(2.4, "smooth", -7, -6, 0, (0, -46, -5), step=5, right=J((60, 0, 6)), left=J((40, 0, -10)))
     pose(B - 0.01, "smooth", -7, -8, 0, (0, -50, -5), step=5, right=J((74, 0, 14)), left=J((20, 0, -10)))
@@ -495,19 +495,19 @@ def make():
     # I: past their shoulder, at the one with the lamp
     dolly(shot, I, L, w(1.7, 5.0, -1.4), w(1.3, 4.9, -1.6), w(-2.6, 4.15, -3.0), w(-2.7, 4.2, -3.2), fov0=46, fov1=43, shake=0.2, seed=9)
     # L: across the wrist, at them
-    dolly(shot, L, LENGTH, w(-0.2, 4.4, -5.4), w(-0.4, 4.4, -5.1), w(-2.75, 4.15, -1.6), w(-2.7, 4.25, -1.5), fov0=44, fov1=41, shake=0.15, seed=10)
+    dolly(shot, L, LENGTH, w(-0.2, 5.0, -5.4), w(-0.45, 5.0, -5.1), w(-2.75, 3.95, -1.6), w(-2.75, 4.05, -1.5), fov0=44, fov1=41, shake=0.15, seed=10)
 
     shot.grade = (0.0, 0.0, 0.0, (255, 253, 248))
     warm, moon, bulb = (255, 226, 186), (160, 184, 236), (255, 214, 160)
     # the room: the desk's lamp, the standing lamp, the moon through the blinds, a lamp's worth of nothing so no wall is black
-    shot.light("point", w(0.7, 4.3, 1.7), color=bulb, brightness=0.5, range=11, shadows=False)
-    shot.light("point", w(S1[0], 5.6, S1[2] + 0.2), color=bulb, brightness=0.55, range=13, shadows=False)
-    shot.light("spot", w(-7.6, 8.4, -1.0), w(1.0, 1.0, -1.0), color=moon, brightness=1.4, range=22, angle=70)
-    shot.light("point", w(1.5, 9.4, -4.6), color=warm, brightness=0.35, range=18, shadows=False)
-    shot.light("point", w(-1.5, 9.4, 3.6), color=moon, brightness=0.3, range=18, shadows=False)
+    shot.light("point", w(0.7, 4.3, 1.7), color=bulb, brightness=0.35, range=8, shadows=False)
+    shot.light("point", w(S1[0], 5.6, S1[2] + 0.2), color=bulb, brightness=0.45, range=9, shadows=False)
+    shot.light("spot", w(-7.6, 8.4, -1.0), w(1.0, 1.0, -1.0), color=moon, brightness=1.0, range=22, angle=60)
+    shot.light("point", w(1.5, 9.4, -4.6), color=warm, brightness=0.1, range=18, shadows=False)
+    shot.light("point", w(-1.5, 9.4, 3.6), color=moon, brightness=0.12, range=18, shadows=False)
     # them, coming down the string; the two of them at the end of it
     shot.light("point", w(4.2, 5.4, 6.2), color=bulb, brightness=0.45, range=12, shadows=False, show=(C, D))
-    shot.light("spot", w(-7.4, 7.4, 1.0), w(-2.6, 3.8, -2.4), color=moon, brightness=1.1, range=14, angle=60, shadows=False, show=(G, LENGTH))
+    shot.light("spot", w(-7.4, 7.4, 1.0), w(-2.6, 3.8, -2.4), color=moon, brightness=0.8, range=14, angle=60, shadows=False, show=(G, LENGTH))
     shot.light("point", w(-1.4, 4.7, -2.9), color=warm, brightness=0.35, range=7, shadows=False, show=(HH, I))
     # what the board throws back at a face
     shot.light("point", w(1.9, 5.2, -7.1), color=warm, brightness=0.45, range=7, shadows=False, show=(0.0, C))

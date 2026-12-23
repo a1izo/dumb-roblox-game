@@ -2426,7 +2426,9 @@ function WinCinema.play(name: string, options: Options?): () -> ()
 	elseif cut then
 		set = (roomMark(cut) or WinCinema.ORIGIN).Position
 	end
-	if not cut or not set or not camera or (camera.CFrame.Position - set).Magnitude < FAR then
+	-- (a rebuilt win always has its black, however near: its props are drawn behind it)
+	local near = camera and set and (camera.CFrame.Position - set).Magnitude < FAR
+	if not cut or not set or not camera or (near and not cut.scene) then
 		return perform(name, options)
 	end
 	local zero = (opts.at or workspace:GetServerTimeNow()) + Config.SCENE_LEAD

@@ -96,7 +96,7 @@ local function build(ctx)
 		end
 		lay(thread(n), points)
 	end
-	around(POLE, 0.11, 3, 0.12)
+	around(POLE, 0.1, 2, 0.13)
 	around(COAT, 0.66, 2, 0.16)
 
 	local function hand(model: Model?, side: string, along: number): Vector3?
@@ -209,7 +209,7 @@ local function build(ctx)
 	beam.Face = Enum.NormalId.Front
 	beam.Angle = 66
 	beam.Range = 26
-	beam.Brightness = 2.1
+	beam.Brightness = 3
 	beam.Color = LAMP
 	beam.Shadows = true
 	beam.Parent = mouth
