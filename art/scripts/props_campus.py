@@ -1539,7 +1539,8 @@ def tennis_net():
     return parts, []
 
 
-@prop("BustStatue", pivot="bottom", material="Slate", collide=True, texture=1024, set="Campus")
+# (512 since 2026-12-23: packed tight it is as sharp, and the campus was over its texture budget)
+@prop("BustStatue", pivot="bottom", material="Slate", collide=True, texture=512, set="Campus")
 def bust_statue():
     """The founder's bronze bust on a granite plinth, the plaque on its face, snow on his head and
     shoulders and on the plinth's top. The bust sculpted as one surface: an old man's head (the domed crown,

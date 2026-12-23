@@ -1568,5 +1568,9 @@ return {
 	-- the searchlight helicopter's flight for the client: its path, where its light points, how often
 	helicopter = nil,
 	-- clock faces whose hands the client turns: the middle of the dial, facing rot, its radius
-	clocks = {},
+	clocks = {
+		{ at = { -120.28, -10.6, -64.7 }, rot = -90, radius = 0.9, wall = true },
+	},
+	-- roller blinds the game makes and the client sways: the middle of the top edge, facing rot, width, how far it hangs
+	blinds = {},
 }

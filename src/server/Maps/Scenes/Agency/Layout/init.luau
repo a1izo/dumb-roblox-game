@@ -7,7 +7,7 @@ return {
 		{ id = "CCTV Wall", type = "Camera", name = "CCTV Wall", x = -80, y = 0, z = -71.2, rot = 180, prop = "StationCRTBank" },
 		{ id = "Wiretap Console", type = "Phone", name = "Wiretap Console", x = -47.8, y = 0, z = -66, rot = 90, prop = "StationReelToReel" },
 		{ id = "Call Log Desk", type = "Phone", name = "Call Log Desk", x = 88, y = 0, z = -29, rot = 0, prop = "StationPhoneDesk" },
-		{ id = "Entrance Cam", type = "Camera", name = "Entrance Cam", x = 18, y = 0, z = 26, rot = 0, prop = "StationReception" },
+		{ id = "Entrance Cam", type = "Camera", name = "Entrance Cam", x = 18, y = 0, z = 26, rot = 0, prop = "BureauReception" },
 		{ id = "Print Scanner", type = "Fingerprint", name = "Print Scanner", x = -40, y = 0, z = -10, rot = 180, prop = "StationPrintKit" },
 		{ id = "Print Analyzer", type = "Fingerprint", name = "Print Analyzer", x = -86, y = 14, z = -70.8, rot = 180, prop = "StationPrintKit" },
 		{ id = "Trace Analysis Bench", type = "Forensics", name = "Trace Analysis Bench", x = -66, y = 14, z = -70.8, rot = 180, prop = "StationLabBench" },
