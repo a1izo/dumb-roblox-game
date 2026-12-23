@@ -632,7 +632,7 @@ function SceneDeaths.play(name: string, options: Options?): () -> ()
 		veil.Size = UDim2.fromScale(1, 1)
 		veil.ZIndex = 50
 		veil.Parent = gui
-		task.delay(0.3, function()
+		task.delay(0.5, function()
 			if veil.Parent then
 				TweenService:Create(veil, TweenInfo.new(0.45, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 })
 					:Play()
