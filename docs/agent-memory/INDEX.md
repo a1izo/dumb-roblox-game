@@ -202,3 +202,4 @@
 - [New props black at first](new-props-black-at-first.md): ShotPlayer.warm shows each prop during the book; glass material makes dark lumps; Studio recordings have sound
 - [Legs and held props](legs-and-held-props.md): face the way you walk, fall over the heels, one grip per prop, no jumps (the owner on Accident, 2026-12-23)
 - [One player cast twice in a shot](scene-copies-of-one-player.md): ghosts and doubles; a bot's copy hid the lead (fixed); light column behind a body; where import versions live
+- [Black and white over a scene](black-and-white-over-a-scene.md): colour effects add up; past -1 the colours turn round; light reach, bars, sound cap
