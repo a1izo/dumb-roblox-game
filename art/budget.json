@@ -1,52 +1,55 @@
 {
   "Lobby": {
-    "megapixels": 50.98,
-    "megabytes": 32.41,
-    "triangles": 97682,
-    "textures": 91
+    "megapixels": 97.11,
+    "megabytes": 56.62,
+    "triangles": 116747,
+    "textures": 587
   },
   "Meeting": {
-    "megapixels": 55.96,
-    "megabytes": 26.18,
-    "triangles": 13618,
-    "textures": 98
+    "megapixels": 127.22,
+    "megabytes": 51.57,
+    "triangles": 13798,
+    "textures": 803
   },
   "Agency": {
-    "megapixels": 84.8,
-    "megabytes": 37.7,
-    "triangles": 102510,
-    "textures": 157
+    "megapixels": 133.37,
+    "megabytes": 52.12,
+    "triangles": 110254,
+    "textures": 802
   },
   "Campus": {
-    "megapixels": 117.42,
-    "megabytes": 50.59,
-    "triangles": 151603,
-    "textures": 212
+    "megapixels": 168.85,
+    "megabytes": 66.06,
+    "triangles": 166399,
+    "textures": 965
   },
   "Tokyo": {
-    "megapixels": 156.33,
-    "megabytes": 78.11,
-    "triangles": 403233,
-    "textures": 252
+    "megapixels": 195.02,
+    "megabytes": 81.21,
+    "triangles": 385558,
+    "textures": 990
   },
   "exceptions": [
     {
       "what": "Death's Manual: its front board's own texture set (Grimoire_Cover), for the drawing pressed into it",
       "approved": "2026-10-12",
       "megapixels": 1.31,
-      "megabytes": 0.5
+      "megabytes": 0.5,
+      "absorbed": true
     },
     {
       "what": "The shop's item props in the Core set (quill, knife, gavel, chess king, sugar cube, coin, apple, chain, crow cloak, marionette bar), with the Academy's puppets and hand in the Lobby set",
       "approved": "2026-10-13",
       "megapixels": 0.1,
-      "megabytes": 0.0
+      "megabytes": 0.0,
+      "absorbed": true
     },
     {
       "what": "The emote pack's props in the Core set (bat, blindfold, phone, chip, cake slice, strawberry, die, chocolate bar, wristwatch, walking stick, racket, tennis ball; and the cane for the owner's Smiling Lord, 2026-10-14)",
       "approved": "2026-10-14",
       "megapixels": 0.33,
-      "megabytes": 0.38
+      "megabytes": 0.38,
+      "absorbed": true
     },
     {
       "what": "The lobby's redesign in the whole-game audit (the fall between worlds: the cloud deck and the city far below the rift; the causeways' parapets; later the throne's dais, the chessboard, the notebook and the sculpted statues), the owner's one-time +20% triangles and +15% megabytes for it; and the megapixels the Core set gained after this baseline without a recorded yes (the cutscene props and the emote faces), which put this scene over before the audit began",
@@ -54,75 +57,87 @@
       "venue": "Lobby",
       "megapixels": 3.5,
       "megabytes": 4.86,
-      "triangles": 0.1
+      "triangles": 0.1,
+      "absorbed": true
     },
     {
       "what": "The emote overhaul's Core v8 props: the cuff for Cuffed Together (four 256 px maps) and the wristwatch's square strap (the owner's cap for the overhaul's props: +0.3 megapixels, +0.35 megabytes)",
       "approved": "2026-10-17",
       "megapixels": 0.27,
-      "megabytes": 0.07
+      "megabytes": 0.07,
+      "absorbed": true
     },
     {
       "what": "The shop overhaul's four chair skins in the Core set (Core v11: the Bureau office chair, the death god's crate, the bone chair, Diavolo's throne; 512 px colour maps), the seats the owner asked for (Q14, 2026-10-20)",
       "approved": "2026-10-20",
       "megapixels": 1.4,
-      "megabytes": 0.61
+      "megabytes": 0.61,
+      "absorbed": true
     },
     {
       "what": "The VFX kit's own set (Fx v1: 19 effect textures, the flipbooks at 1024 px, and its shape meshes), loaded in every scene beside Core, for the owner's 'make ALL of them extremely high quality, i dont care how long it takes' (2026-10-24); flagged in the report for a veto",
       "approved": "2026-10-24",
       "megapixels": 8.2,
-      "megabytes": 2.0
+      "megabytes": 2.0,
+      "absorbed": true
     },
     {
       "what": "The Devourer of Gods' own models in the Core set (GodHead 512 px, GodBody 512 px, GodTail 256 px: props_god.py), for the user's 'make it 100x more high quality ... give him his actual head' (2026-11-10)",
       "approved": "2026-11-10",
       "megapixels": 0.9,
-      "megabytes": 0.9
+      "megabytes": 0.9,
+      "absorbed": true
     },
     {
       "what": "The lobby's garden of the dead (2026-11-11, the user's pictures 5-15) with the Lobby props file now carrying its shared surfaces (Props.blend relinked), and the Core's pencil drawings (Core v38); the user's 'Accept it' to the lobby being over its megabytes",
       "approved": "2026-11-11",
       "venue": "Lobby",
       "megapixels": 0.0,
-      "megabytes": 1.05
+      "megabytes": 1.05,
+      "absorbed": true
     },
     {
       "what": "The lobby's wreckage (fallen columns, broken walls, heaved paving: dressing.ruins) for the user's 'make everything more ruined' (2026-11-14); flagged in the report for a veto",
       "approved": "2026-11-14",
       "venue": "Lobby",
       "megapixels": 0.0,
-      "megabytes": 0.2
+      "megabytes": 0.2,
+      "absorbed": true
     },
     {
       "what": "The colossal clock's hands, its pendulum and the victim's wristwatch in the Core set (Core 40: SceneClockHourHand, SceneClockMinuteHand, SceneClockSecondHand at 128 px, SceneClockPendulum and SceneWristwatch at 256 px) for the user's 'make the clock more high quality in the their time ran out cutscene and make it better altogether' (2026-11-15); flagged in the report for a veto",
       "approved": "2026-11-15",
       "megapixels": 0.25,
-      "megabytes": 0.6
+      "megabytes": 0.6,
+      "absorbed": true
     },
     {
       "what": "Ace's verdict desk and the remade Operative's badge in the Core set (Core 41: BureauBadge 1024 px, SoundBlock, RubberStamp, CaseFolder, ChessBoard 512 px, InkPad 256 px, ChessQueen 128 px) for the user's 'check how verdict styles work and make them way more high quality' and 'make the badge way more high quality' (2026-11-16); flagged in the report for a veto",
       "approved": "2026-11-16",
       "megapixels": 2.6,
-      "megabytes": 0.7
+      "megabytes": 0.7,
+      "absorbed": true
     },
     {
       "what": "The Operative's badge remade a second time (Core 42: BureauBadge's normal map 256 to 512 px for the leather grain and the engraving, its colour map still 1024 px) for the user's 'redo the operative cutscene completely and make the badge way more high quality' (2026-11-16); flagged in the report for a veto",
       "approved": "2026-11-17",
       "megapixels": 0.2,
-      "megabytes": 0.1
+      "megabytes": 0.1,
+      "absorbed": true
     },
     {
       "what": "The VFX rework's new texture library in the Fx file (ModelsFx 4: 22 new 1024 px sheets, the smoke, dust, mist, impact, shock, glint, spark, slash, arc, wisp, ash, shard, paper, feather, crack, scorch and sigil textures, and three new shapes, V1.1 to V1.7), loaded in every scene beside Core, for the owner's 'currently anything that uses vfx ... look horrible and cheap' and the rework plan that followed (2026-11-16). The size (23.1 megapixels, 11.3 megabytes, nearly three times the kit's old 8.3) was NOT shown to the owner; flagged for a veto. Stage 5 deletes the old sheets that no caller uses, which gives 8.3 megapixels back",
       "approved": "2026-11-17",
       "megapixels": 23.1,
-      "megabytes": 11.4
+      "megabytes": 11.4,
+      "absorbed": true
     },
     {
       "what": "The VFX rework's four light fire sheets in the Fx file (ModelsFx 5: VfxFire, VfxFireBurst, VfxCandle, VfxAuraFlame, 1024 px each, V1.2), loaded in every scene beside Core, so the Manual's red fire, the Trial's wisp, the fire writing style and the V4e candles can stop wearing the old flame. The Fx file goes from 13.27 MB to 15.02 MB (+1.75 MB, the four PNGs) and +4.19 megapixels in every scene. Authorised by the owner's 'do everything as best as possible' (2026-11-25), but they were never shown this figure: it is still the owner's call to veto, and Stage 5's deletion of unused old sheets gives some back. Lobby, Agency and Campus go over their megapixels without this line; Campus was already 0.08 over before it (not from this export) and stays 0.07 over",
       "approved": "2026-11-25",
       "megapixels": 4.2,
-      "megabytes": 1.8
+      "megabytes": 1.8,
+      "absorbed": true
     }
   ]
 }

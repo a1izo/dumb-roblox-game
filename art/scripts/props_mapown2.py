@@ -61,57 +61,6 @@ VENDOR_LIGHT = [dict(at=(0, -2.325, 4.678), kind="spot", face="Front", angle=160
 COOLER_LIGHT = [dict(at=(0, -2.105, 4.0), kind="spot", face="Front", angle=160, color=(214, 232, 255), range=10.0, brightness=0.7)]
 
 
-@prop("SnackVendor", pivot="bottom", material="SmoothPlastic", collide=True, texture=512, set="Agency", exact=True, normal=128,
-      lights=VENDOR_LIGHT)
-def snack_vendor():
-    """The Bureau's snack machine in black steel: five shelves of bags and bars on steel spirals behind an open window, a lit
-    strip over them, the keypad, display, card reader and coin slot in the side panel, a push flap over the pick-up bay."""
-    steel = pk.metal("SVend_Steel", (22, 23, 26), (46, 48, 52), rough=0.45, metallic=0.6)
-    liner = mk.flat("SVend_Plastic", srgb(40, 44, 50), 0.5)
-    wire = pk.metal("SVend_Chrome", (120, 124, 130), (176, 180, 186), rough=0.3, metallic=1.0)
-    rail = mk.flat("SVendRail_Plastic", srgb(214, 214, 208), 0.5)
-    dark = mk.flat("SVendDark_Plastic", srgb(8, 8, 10), 0.6)
-    keys = lattice("SVend_Keys", (20, 21, 24), (170, 172, 176), 0.13, _axis("X"), _axis("Z"), share=0.34, roughness=0.5, square=True)
-    wraps = [mk.flat(f"SVendWrap{i}_Plastic", srgb(*c), 0.35) for i, c in enumerate(((168, 34, 34), (216, 170, 40), (34, 86, 150), (40, 120, 70),
-                                                                                     (210, 206, 196), (120, 60, 130)))]
-    rng = random.Random(4)
-    front = -1.5
-    parts = [mk.box("Body", (4.0, 2.2, 7.1), (0, 0.4, 3.55), mat=steel, bevel=0.03, segments=1),
-             mk.box("BackPanel", (2.76, 0.02, 4.7), (-0.5, -0.71, 4.3), mat=liner),
-             mk.box("SidePanel", (1.0, 0.82, 7.1), (1.5, -1.09, 3.55), mat=steel, bevel=0.02, segments=1),
-             mk.box("PillarL", (0.12, 0.82, 7.1), (-1.94, -1.09, 3.55), mat=steel, bevel=0.015, segments=1),
-             mk.box("PillarM", (0.1, 0.82, 7.1), (0.95, -1.09, 3.55), mat=steel, bevel=0.015, segments=1),
-             mk.box("Header", (2.8, 0.82, 0.46), (-0.5, -1.09, 6.87), mat=steel, bevel=0.015, segments=1),
-             mk.box("Lower", (2.8, 0.82, 1.9), (-0.5, -1.09, 0.95), mat=steel, bevel=0.015, segments=1),
-             mk.box("BayShadow", (2.3, 0.02, 0.62), (-0.5, front - 0.012, 1.2), mat=dark),
-             mk.box("Flap", (2.2, 0.04, 0.52), (-0.5, front - 0.03, 1.22), rot=(4, 0, 0), mat=liner, bevel=0.012, segments=1),
-             mk.box("FlapBar", (0.9, 0.05, 0.05), (-0.5, front - 0.06, 1.38), mat=wire, bevel=0.012, segments=1),
-             mk.box("Kick", (4.0, 0.06, 0.26), (0, front - 0.012, 0.13), mat=dark)]
-    for level in range(5):
-        z = 2.2 + level * 0.88
-        parts.append(mk.box("Shelf", (2.76, 0.76, 0.04), (-0.5, -1.09, z), mat=liner))
-        parts.append(mk.box("PriceRail", (2.76, 0.02, 0.09), (-0.5, front + 0.03, z - 0.02), mat=rail))
-        for col in range(5):
-            x = -1.58 + col * 0.54
-            coil = [(x + 0.13 * math.cos(a * 1.1), -0.76 - 0.052 * a, z + 0.16 + 0.13 * math.sin(a * 1.1)) for a in range(0, 13)]
-            parts.append(bar("Spiral", coil, 0.012, wire, sides=3))
-            wrap = rng.choice(wraps)
-            tall = rng.uniform(0.46, 0.6)
-            for y in (-1.28, -1.02):
-                parts.append(mk.box("Packet", (0.4, 0.09, tall), (x, y, z + 0.04 + tall / 2), rot=(0, 0, rng.uniform(-3, 3)), mat=wrap))
-    # The side panel.
-    px = 1.5
-    parts += [mk.box("ScreenBezel", (0.74, 0.03, 0.3), (px, front - 0.012, 5.7), mat=dark),
-              mk.box("Keypad", (0.6, 0.016, 0.8), (px, front - 0.008, 4.9), mat=keys),
-              mk.box("CardReader", (0.56, 0.08, 0.3), (px, front - 0.04, 4.2), mat=dark, bevel=0.012, segments=1),
-              mk.box("CoinSlot", (0.05, 0.02, 0.16), (px - 0.2, front - 0.01, 3.72), mat=wire),
-              mk.box("NoteSlot", (0.34, 0.02, 0.05), (px + 0.1, front - 0.01, 3.72), mat=wire),
-              mk.box("CoinReturn", (0.4, 0.05, 0.3), (px, front - 0.02, 1.4), mat=wire, bevel=0.012, segments=1)]
-    glows = [mk.box("Strip", (2.6, 0.06, 0.04), (-0.5, -1.36, 6.58), mat=pk.glow("SVend_Light", (226, 240, 255), 3)),
-             mk.box("Display", (0.64, 0.012, 0.2), (px, front - 0.03, 5.7), mat=pk.glow("SVend_Display", (90, 255, 140), 3))]
-    return parts, glows
-
-
 @prop("BureauCooler", pivot="bottom", material="Metal", collide=True, texture=512, set="Agency", exact=True, normal=128, lights=COOLER_LIGHT)
 def bureau_cooler():
     """The break room's three door drinks cooler: a stainless cabinet with aluminium door frames over white-lit shelves of water
@@ -163,108 +112,10 @@ def bureau_cooler():
     return parts, glows
 
 
-@prop("CanteenKiosk", pivot="bottom", material="Metal", collide=True, texture=512, set="Agency", exact=True, normal=128)
-def canteen_kiosk():
-    """The Bureau canteen's meal kiosk: a brushed steel pedestal on a floor plate, a raked touch screen in a black head, a badge
-    reader ringed in light, a card slot and a receipt printer."""
-    steel = pk.metal("CKiosk_Chrome", (110, 114, 120), (164, 168, 174), rough=0.34, metallic=0.9)
-    black = pk.metal("CKiosk_Iron", (14, 14, 16), (36, 36, 40), rough=0.4, metallic=0.5)
-    plastic = mk.flat("CKiosk_Plastic", srgb(26, 27, 30), 0.4)
-    bolt = pk.metal("CKiosk_Bolt", (110, 112, 118), (150, 152, 158), rough=0.4, metallic=1.0)
-    head = (0, -0.1, 4.46)
-    parts = [pk.rounded("Plate", (2.0, 1.7, 0.1), (0, 0, 0.05), black, r=0.03),
-             sk.wedge("Column", [(-0.46, 0.1), (0.46, 0.1), (0.42, 3.3), (0.1, 3.7), (-0.42, 3.5)], 1.3, 0.0, steel, bevel=0.02),
-             sk.wedge("Shoulder", [(-0.6, 3.0), (0.5, 3.0), (0.5, 3.6), (-0.6, 3.3)], 1.5, 0.0, black, bevel=0.02)]
-    screen = pk.rounded("Head", (2.5, 0.2, 1.9), head, black, r=0.05)
-    bezel = mk.box("Bezel", (2.2, 0.02, 1.56), (head[0], head[1] - 0.11, head[2]), mat=plastic)
-    lit = mk.box("Screen", (2.1, 0.012, 1.46), (head[0], head[1] - 0.122, head[2]), mat=pk.glow("CKiosk_Screen", (120, 180, 220), 2.2))
-    sk.tilt_about([screen, bezel, lit], head, 16)
-    parts += [screen, bezel]
-    parts.append(studs("Anchor", [(sx * 0.85, sy * 0.7, 0.1) for sx in (-1, 1) for sy in (-1, 1)], 0.05, 0.02, bolt))
-    # The shelf under the screen: the badge reader, a card slot, the printer.
-    parts += [sk.wedge("Ledge", [(-0.86, 3.28), (-0.56, 3.28), (-0.56, 3.5), (-0.86, 3.34)], 1.7, 0.0, black, bevel=0.01),
-              mk.box("Slot", (0.5, 0.02, 0.04), (-0.5, -0.74, 3.46), mat=bolt),
-              mk.box("Receipt", (0.56, 0.05, 0.1), (0.5, -0.74, 3.46), mat=bolt, bevel=0.012, segments=1)]
-    ring = mk.torus("BadgeRing", 0.17, 0.018, (0, -0.862, 3.1), rot=(90, 0, 0), mat=pk.glow("CKiosk_Ring", (120, 220, 170), 3), major_segments=14,
-                    minor_segments=4)
-    parts.append(mk.cylinder("BadgePad", 0.15, 0.02, (0, -0.48, 3.1), rot=(90, 0, 0), mat=plastic, verts=12))
-    ring.location = (0, -0.5, 3.1)
-    return parts, [lit, ring]
-
-
 @prop("BureauTape", pivot="centre", material="Plastic", collide=True, texture=256, set="Agency", exact=True)
 def bureau_tape():
     """The Bureau's barrier tape: navy ribbon with white diagonal bands, hung with a little sag."""
     return [tape("Ribbon", stripes("BTape_Band", (16, 24, 58), (222, 224, 228), 0.7))], []
-
-
-@prop("SecurityGate", pivot="bottom", material="Metal", collide=True, texture=512, set="Agency", exact=True, normal=128)
-def security_gate():
-    """A lobby security turnstile: a stainless pedestal with a black glass top, smoked flaps closed across the lane, a badge reader
-    and status lamp at the entry end, the arrow bars along its sides, a floor plinth."""
-    steel = pk.metal("SGate_Chrome", (116, 120, 126), (170, 174, 180), rough=0.32, metallic=0.9)
-    black = mk.noisy("SGate_Plastic", srgb(10, 11, 13), srgb(30, 32, 36), roughness=0.14)
-    smoke = mk.noisy("SGateFlap_Plastic", srgb(30, 36, 44), srgb(52, 62, 74), roughness=0.12)
-    dark = pk.metal("SGate_Iron", (14, 14, 16), (34, 34, 38), rough=0.5, metallic=0.5)
-    parts = [pk.rounded("Body", (1.1, 5.0, 3.1), (0, 0, 1.64), steel, r=0.1),
-             mk.box("Plinth", (1.0, 4.9, 0.1), (0, 0, 0.05), mat=dark),
-             pk.rounded("TopGlass", (1.2, 5.1, 0.12), (0, 0, 3.24), black, r=0.04),
-             pk.rounded("ReaderHead", (0.76, 0.86, 0.2), (0, -1.9, 3.38), dark, r=0.05)]
-    for sx in (-1, 1):
-        parts += [mk.box("Flap", (0.86, 0.06, 1.5), (sx * 0.98, 0.3, 2.1), mat=smoke, bevel=0.02, segments=1),
-                  mk.box("FlapHub", (0.1, 0.34, 1.6), (sx * 0.56, 0.3, 2.1), mat=dark, bevel=0.015, segments=1),
-                  mk.box("Seam", (0.012, 4.7, 0.03), (sx * 0.553, 0, 1.2), mat=dark)]
-    parts.append(mk.box("EndSeam", (0.9, 0.012, 0.03), (0, -2.503, 1.2), mat=dark))
-    glows = [mk.box("Reader", (0.5, 0.5, 0.02), (0, -1.9, 3.49), mat=pk.glow("SGate_Reader", (90, 170, 255), 3)),
-             mk.box("Lamp", (0.5, 0.012, 0.3), (0, -2.56, 2.7), mat=pk.glow("SGate_Lamp", (90, 255, 170), 3))]
-    for sx in (-1, 1):
-        glows.append(mk.box("Rail", (0.012, 3.0, 0.05), (sx * 0.556, -0.7, 2.94), mat=pk.glow("SGate_Rail", (90, 170, 255), 2)))
-    return parts, glows
-
-
-@prop("HonorCase", pivot="bottom", material="Metal", collide=True, texture=512, set="Agency", exact=True, normal=128)
-def honor_case():
-    """The Bureau's honours case: a black steel cabinet with an open brushed steel frame over charcoal felt, the fallen's badges in a
-    row, a folded flag, a bronze plaque on its easel, a strip light under the top rail. (Open: glass bakes solid.)"""
-    steel = pk.metal("HCase_Iron", (18, 19, 22), (44, 46, 50), rough=0.42, metallic=0.7)
-    bright = pk.metal("HCase_Chrome", (120, 124, 130), (172, 176, 182), rough=0.3, metallic=1.0)
-    felt = mk.noisy("HCase_Felt", srgb(24, 26, 32), srgb(44, 46, 54), roughness=0.9)
-    gold = pk.metal("HCase_Gold", (170, 134, 62), (226, 190, 104), rough=0.25, metallic=1.0)
-    bronze = pk.metal("HCase_Brass", (92, 66, 36), (140, 104, 62), rough=0.4, metallic=1.0)
-    flag = mk.flat("HCase_Cloth", srgb(22, 30, 66), 0.8)
-    star = mk.flat("HCaseStar_Cloth", srgb(216, 214, 206), 0.8)
-    wood = mk.wood("HCase_Wood", srgb(70, 44, 27), srgb(44, 27, 17), roughness=0.4)
-    parts = [pk.rounded("Cabinet", (5.96, 2.3, 2.2), (0, 0, 1.2), steel, r=0.03),
-             mk.box("Kick", (5.8, 2.2, 0.12), (0, 0, 0.06), mat=steel),
-             pk.rounded("TopBoard", (6.1, 2.46, 0.1), (0, 0, 2.34), wood, r=0.03),
-             mk.box("Felt", (5.8, 2.2, 0.04), (0, 0, 2.4), mat=felt)]
-    for k in range(3):
-        x = -2.0 + k * 2.0
-        parts.append(mk.box("Door", (1.86, 0.04, 1.8), (x, -1.165, 1.2), mat=steel, bevel=0.012, segments=1))
-        parts.append(mk.box("Pull", (0.6, 0.05, 0.05), (x, -1.2, 1.9), mat=bright, bevel=0.012, segments=1))
-    for x in (-3.0, 3.0):
-        for y in (-1.16, 1.16):
-            parts.append(mk.box("Corner", (0.08, 0.08, 1.06), (x, y, 2.93), mat=bright))
-        parts.append(mk.box("Rail", (0.08, 2.24, 0.08), (x, 0, 3.47), mat=bright))
-    for y in (-1.16, 1.16):
-        parts.append(mk.box("Rail", (6.08, 0.08, 0.08), (0, y, 3.47), mat=bright))
-    z = 2.42
-    # The badges, each a shield on the felt.
-    shield = [(-0.15, 0.12), (-0.17, -0.02), (-0.09, -0.15), (0.0, -0.2), (0.09, -0.15), (0.17, -0.02), (0.15, 0.12), (0.06, 0.1), (0.0, 0.18), (-0.06, 0.1)]
-    for k in range(7):
-        x = -1.9 + k * 0.5
-        parts.append(mk.extrude_shape("Badge", shield, 0.03, (x, -0.5, z + 0.015), mat=gold))
-        parts.append(mk.cylinder("BadgeSeal", 0.06, 0.012, (x, -0.5, z + 0.034), mat=bronze, verts=8))
-    # The folded flag and the plaque.
-    fold = mk.extrude_shape("FoldedFlag", [(-0.6, 0.0), (0.6, 0.0), (0.0, 0.62)], 0.2, (1.9, 0.35, z + 0.0), rot=(90, 0, 0), mat=flag)
-    parts.append(fold)
-    parts.append(studs("FlagStar", [(1.9 + dx, 0.24, z + dz) for dx, dz in ((0, 0.28), (-0.17, 0.12), (0.17, 0.12), (0, 0.12))], 0.05, 0.006, star,
-                       sides=5, facing=(0, -1, 0)))
-    parts += [mk.box("Plaque", (1.5, 0.05, 0.86), (-0.7, 0.4, z + 0.5), rot=(-12, 0, 0), mat=wood, bevel=0.012, segments=1),
-              mk.box("PlaquePlate", (1.26, 0.012, 0.64), (-0.7, 0.366, z + 0.5), rot=(-12, 0, 0), mat=bronze),
-              mk.box("PlaqueFoot", (0.8, 0.5, 0.05), (-0.7, 0.5, z + 0.025), mat=bright)]
-    glows = [mk.box("CaseLight", (5.6, 0.12, 0.04), (0, 0.9, 3.4), mat=pk.glow("HCase_Light", (240, 244, 255), 3))]
-    return parts, glows
 
 
 @prop("ForensicScope", pivot="bottom", material="SmoothPlastic", collide=False, texture=256, set="Agency", exact=True)
@@ -467,9 +318,10 @@ def range_target():
 # Kagegaoka University -----------------------------------------------------------------------------------
 
 
-def snow_on(parts, mat, cell=0.3, depth=0.16, flat=0.55, name="SnowCover"):
+def snow_on(parts, mat, cell=0.3, depth=0.16, flat=0.55, name="SnowCover", tuck=False, least=0):
     """A blanket of snow over whatever stands in `parts`: a grid let down from above lies wherever it lands on something
-    facing up, deepest in the middle of a patch and feathered out at its edges, so it rounds over a roof, a seat or a beam."""
+    facing up, deepest in the middle of a patch and feathered out at its edges, so it rounds over a roof, a seat or a beam. `tuck` sinks its
+    edges into what it lies on (no paper edge standing off it); patches of fewer than `least` points are left out."""
     verts, polys = [], []
     for obj in parts:
         if obj.type != "MESH":  # (a label's letters)
@@ -489,6 +341,22 @@ def snow_on(parts, mat, cell=0.3, depth=0.16, flat=0.55, name="SnowCover"):
             hit = tree.ray_cast(Vector((x0 + i * (x1 - x0) / nx, y0 + j * (y1 - y0) / ny, top)), Vector((0, 0, -1)), 200.0)
             if hit[0] is not None and abs(hit[1].z) >= flat:
                 rows[i, j] = hit[0].z
+    if least:
+        seen = set()
+        for start in list(rows):
+            if start in seen:
+                continue
+            patch, todo = {start}, [start]
+            while todo:
+                i, j = todo.pop()
+                for n in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                    if n in rows and n not in patch and abs(rows[n] - rows[i, j]) < cell * 1.2:
+                        patch.add(n)
+                        todo.append(n)
+            seen |= patch
+            if len(patch) < least:
+                for n in patch:
+                    rows.pop(n, None)
     # How far each point lies from the patch's edge (in cells), so the snow thins to nothing there.
     inner = {key: 1 for key in rows}
     for _ in range(3):
@@ -502,6 +370,8 @@ def snow_on(parts, mat, cell=0.3, depth=0.16, flat=0.55, name="SnowCover"):
     made = {}
     for (i, j), z in rows.items():
         thick = depth * (0.25 + 0.75 * (min(inner[i, j], 3) - 1) / 2) * rng.uniform(0.85, 1.15)
+        if tuck:
+            thick = -0.05 if inner[i, j] <= 1 else depth * (0.6 if inner[i, j] == 2 else 0.9 + 0.1 * math.sin(i * 0.7) * math.cos(j * 0.5))
         made[i, j] = bm.verts.new((x0 + i * (x1 - x0) / nx, y0 + j * (y1 - y0) / ny, z + 0.012 + thick))
     for (i, j), a in made.items():
         b, c, d = made.get((i + 1, j)), made.get((i + 1, j + 1)), made.get((i, j + 1))
@@ -784,28 +654,28 @@ def snow_cone():
     return parts + [snow_on(parts, snow("SConeS"), cell=0.06, depth=0.08, flat=0.3)], glows
 
 
-def parked(key, prefix, cell=0.24, depth=0.26):
+def parked(key, prefix, cell=0.18, depth=0.24):
     """A map's car left out overnight: the model the streets use with the snow lying on it."""
     parts, glows = list(BUILDERS[key]["build"]())[:2]
-    return parts + [snow_on(parts, snow(prefix), cell=cell, depth=depth, flat=0.76)], glows
+    return parts + [snow_on(parts, snow(prefix), cell=cell, depth=depth, flat=0.84, tuck=True, least=60)], glows
 
 
-@prop("SnowTaxi", pivot="bottom", material="SmoothPlastic", collide=True, texture=512, set="Campus", exact=True, normal=128)
+@prop("SnowTaxi", pivot="bottom", material="SmoothPlastic", collide=True, texture=1024, set="Campus", exact=True, normal=256)
 def snow_taxi():
     """A taxi waiting at the campus gate under a night's snow."""
     return parked("Taxi", "STaxi")
 
 
-@prop("SnowKeiTruck", pivot="bottom", material="SmoothPlastic", collide=True, texture=512, set="Campus", exact=True, normal=128)
+@prop("SnowKeiTruck", pivot="bottom", material="SmoothPlastic", collide=True, texture=1024, set="Campus", exact=True, normal=256)
 def snow_kei_truck():
     """A grounds staff kei truck, snowed in."""
     return parked("KeiTruck", "SKei")
 
 
-@prop("SnowPoliceCar", pivot="bottom", material="SmoothPlastic", collide=True, texture=512, set="Campus", exact=True, normal=128, lights=BUILDERS["PoliceCar"]["lights"])
+@prop("SnowPoliceCar", pivot="bottom", material="SmoothPlastic", collide=True, texture=1024, set="Campus", exact=True, normal=256, lights=BUILDERS["PoliceCar"]["lights"])
 def snow_police_car():
     """A police car at the campus edge with fresh snow on its roof and bonnet."""
-    return parked("PoliceCar", "SPolice")
+    return parked("PoliceCar", "SPolice", cell=0.21)
 
 
 @prop("SoapstoneHood", pivot="bottom", material="SmoothPlastic", collide=True, texture=512, set="Campus", exact=True, normal=128,
@@ -1092,27 +962,6 @@ def school_clock():
 
 
 # Tokyo --------------------------------------------------------------------------------------------------
-
-
-@prop("WaterServer", pivot="bottom", material="SmoothPlastic", collide=True, texture=256, set="Tokyo", exact=True)
-def water_server():
-    """A Japanese office water server: a slim white cabinet with a blue bottle on top, red and blue taps over a drip tray, a hot water lock and cup holder at its side."""
-    body = pk.plastic("WServer_Plastic", (226, 226, 222))
-    dark = mk.flat("WServerDark_Plastic", srgb(40, 42, 46), 0.4)
-    bottle = mk.noisy("WServerBottle_Plastic", srgb(86, 150, 210), srgb(150, 200, 236), roughness=0.14)
-    hot = pk.plastic("WServerHot_Plastic", (190, 30, 30))
-    cold = pk.plastic("WServerCold_Plastic", (30, 90, 180))
-    cup = mk.flat("WServer_Paper", srgb(232, 228, 214), 0.7)
-    parts = [pk.rounded("Cabinet", (1.2, 1.4, 3.4), (0, 0, 1.76), body, r=0.09),
-             mk.box("Recess", (0.9, 0.04, 0.9), (0, -0.7, 2.5), mat=dark),
-             mk.box("Tray", (0.9, 0.3, 0.06), (0, -0.74, 2.08), mat=dark, bevel=0.012, segments=1),
-             mk.soften(mk.lathe("Bottle", [(0.0, 3.46), (0.2, 3.46), (0.26, 3.6), (0.58, 3.82), (0.6, 4.04), (0.6, 4.86), (0.5, 5.1), (0.0, 5.14)], mat=bottle, segments=14)),
-             mk.lathe("Collar", [(0.0, 3.44), (0.4, 3.44), (0.42, 3.54), (0.0, 3.54)], mat=body, segments=14)]
-    for x, m in ((-0.22, hot), (0.22, cold)):
-        parts.append(mk.box("Tap", (0.2, 0.14, 0.22), (x, -0.76, 2.84), mat=m, bevel=0.03, segments=1))
-    parts.append(mk.cylinder("CupTube", 0.12, 1.1, (0.7, 0.2, 2.5), mat=body, verts=10))
-    parts.append(mk.soften(mk.lathe("CupStack", [(0.0, 1.9), (0.09, 1.9), (0.12, 2.0), (0.0, 2.0)], (0.7, 0.2, 0), mat=cup, segments=8)))
-    return parts, [mk.box("PowerLamp", (0.08, 0.012, 0.05), (0.34, -0.7, 3.1), mat=pk.glow("WServer_Lamp", (120, 220, 170), 3))]
 
 
 @prop("WardBoard", pivot="centre", material="Wood", collide=True, texture=512, set="Tokyo", exact=True, normal=128)

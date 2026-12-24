@@ -435,7 +435,7 @@ def feed(t0, t1, room, look=None, fov=None, keys=(), label=None):
     last = keys[-1] if keys else (t0, look, fov, "linear")
     if last[0] < t1 - 1e-3:
         shot.cam(t1, eye, last[1], fov=last[2], ease="linear")
-    shot.event(t0, "fx", name="cctv", dur=round(t1 - t0, 3), label=label or name)
+    shot.event(t0, "fx", name="cctv", dur=round(t1 - t0, 3), label=label or name, mild=True)
     shot.event(t0, "fx", name="focus")
 
 
@@ -477,15 +477,25 @@ for t in (0.0, CUTS[6], CUTS[8]):
 
 # The light: the security office dark, the feeds' cold glow on the two at the console; the evidence counter lit; and
 # from the alarm, a red beacon turning in every room (and on the faces). The grade: dark, cold.
-shot.grade = (0.22, -0.1, -0.05, (226, 234, 255))
+shot.grade = (0.1, -0.08, -0.02, (238, 242, 255))
 shot.light("spot", (-61.8, 7.6, -66.8), (-65.0, 4.8, -66.5), color=(150, 190, 255), brightness=1.4, range=10, angle=70,
            shadows=False, flicker=0.25)  # (the feeds on their faces)
 shot.light("spot", (COUNTER_BOOK[0], 24.0, COUNTER_BOOK[2] - 1.0), (COUNTER_BOOK[0], 17.6, COUNTER_BOOK[2]),
            color=(225, 232, 255), brightness=1.6, range=12, angle=45)  # (the evidence counter, lit)
+shot.light("point", (-61.6, 5.4, -66.5), color=(255, 186, 116), brightness=0.9, range=9, shadows=False,
+           show=(0.0, ALARM))  # (the console's little lamp: one warm thing in the blue room)
+shot.light("spot", (62.0, 4.3, -31.9), (62.0, 4.8, -34.7), color=(196, 220, 255), brightness=2.2, range=8, angle=80,
+           shadows=False)  # (his monitor on the face of the one working late)
+shot.light("spot", (64.0, 11.5, -27.0), (63.0, 2.5, -33.0), color=(214, 226, 255), brightness=1.5, range=18, angle=60)
+# (upstairs: the window's light behind the figure cuts its head and shoulders out of the dark, and lies along the aisle)
+shot.light("spot", (-47.5, 24.0, -27.5), (-43.2, 17.0, -37.0), color=(196, 216, 255), brightness=3.2, range=26, angle=48,
+           show=CORRIDOR)
+shot.light("spot", (-37.5, 23.0, -45.0), (-43.6, 16.6, -36.5), color=(150, 176, 230), brightness=1.1, range=18, angle=44,
+           shadows=False, show=CORRIDOR)
 BEACONS = [(-62.5, 10.5, -73.5), (74.0, 10.5, -58.0), (68.0, 10.5, -26.0), (8.0, 10.5, -62.0), (-82.0, 10.5, 44.0),
            (-42.0, 24.5, -40.0)]
 for b in BEACONS:
-    shot.light("point", b, color=(255, 30, 30), brightness=1.6, range=24, shadows=False, flicker=0.8, show=(ALARM, BLACK))
+    shot.light("point", b, color=(255, 24, 10), brightness=2.6, range=26, shadows=False, flicker=0.8, show=(ALARM, BLACK))
 
 # Sound and effects.
 shot.event(0.0, "sfx", slot="mapServerHum")

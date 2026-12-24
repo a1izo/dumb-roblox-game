@@ -475,12 +475,12 @@ shot.event(15.15, "fx", name="focus", slot="watcher", part="Head", radius=3.5, f
 # open, the car's light spilling out across the platform and over his back (a rim); the writer lit from below by
 # the pages in his hands (sinister), and a cold rim on him from the platform for the smile; a low spill on the man
 # on the floor for the end. The players' own faces throughout (no drawn faces: the owner).
-shot.grade = (0.2, -0.12, -0.03, (222, 232, 255))
+shot.grade = (0.1, -0.06, -0.07, (232, 242, 236))
 WX, WZ = WATCHER
-shot.light("spot", (DOOR_X + 1.2, FLOOR + 9.5, -57.5), (DOOR_X, FLOOR + 3.5, -55.2), color=(205, 220, 255),
-           brightness=2.2, range=16, angle=50)
-shot.light("spot", (DOOR_X + 0.3, FLOOR + 6.2, -48.4), (DOOR_X, FLOOR + 2.0, -56.5), color=(255, 236, 205),
-           brightness=2.5, range=20, angle=70, show=(DOORS_OPEN[0] + 0.2, BLACK))
+shot.light("spot", (DOOR_X + 1.2, FLOOR + 9.5, -57.5), (DOOR_X, FLOOR + 3.5, -55.2), color=(226, 238, 226),
+           brightness=1.7, range=16, angle=50)
+shot.light("spot", (DOOR_X + 0.3, FLOOR + 6.2, -48.4), (DOOR_X, FLOOR + 2.0, -56.5), color=(255, 226, 180),
+           brightness=2.8, range=20, angle=70, show=(DOORS_OPEN[0] + 0.2, BLACK))
 shot.light("spot", (WX, FLOOR + 2.6, WZ - 1.7), (WX, FLOOR + 4.7, WZ), color=(255, 205, 160), brightness=1.4,
            range=6, angle=70, shadows=False, show=(0.0, BLACK))
 shot.light("spot", (DOOR_X + 2.4, FLOOR + 6.5, -52.0), (WX, FLOOR + 4.6, WZ), color=(190, 210, 255),

@@ -660,7 +660,7 @@ local function runEvent(event: any, base: Vector3, token: number, options: Optio
 			)
 		elseif name == "cctv" then
 			-- what a hidden camera sees, for `dur` seconds (or to the shot's end)
-			local close = Cinema.cctv(event.label)
+			local close = Cinema.cctv(event.label, event.mild)
 			table.insert(closers, close)
 			if event.dur then
 				task.delay(event.dur, close)

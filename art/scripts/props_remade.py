@@ -16,7 +16,7 @@ import stationkit as sk
 from common import srgb
 from props import prop
 from props_campus import snow
-from props_mapown import _axis, bar, card_frame, cushion, lattice, loop, spline, studs, turned
+from props_mapown import _axis, bar, cushion, lattice, spline, studs, turned
 from props_mapown2 import snow_on, stripes
 
 LAMP_WARM = (255, 210, 150)
@@ -208,113 +208,6 @@ def upright_piano():
 # Bureau HQ ----------------------------------------------------------------------------------------------
 
 
-@prop("Whiteboard", pivot="bottom", material="SmoothPlastic", collide=True, texture=512, set="Agency", exact=True, normal=128)
-def whiteboard():
-    """A case board on wheels: an aluminium frame on braked castors, an enamel board with photographs under magnets, a marked timeline, names struck through and red
-    arrows between them, the marker tray at its foot with pens and a duster."""
-    alu = pk.metal("WBoard_Alu", (130, 134, 140), (176, 180, 186), rough=0.34, metallic=1.0)
-    enamel = mk.noisy("WBoard_Plastic", srgb(212, 216, 216), srgb(236, 238, 238), roughness=0.14)
-    photo = [mk.noisy(f"WBoardPhoto{i}_Paper", srgb(*c), srgb(*[v + 40 for v in c]), roughness=0.3) for i, c in enumerate(((40, 42, 46), (70, 64, 60), (54, 60, 66)))]
-    white = mk.flat("WBoardBack_Paper", srgb(232, 230, 222), 0.8)
-    pen = mk.flat("WBoardPen_Plastic", srgb(24, 28, 40), 0.5)
-    red = pk.plastic("WBoardRed_Plastic", (170, 26, 30))
-    blue = pk.plastic("WBoardBlue_Plastic", (36, 70, 150))
-    tyre = pk.rubber("WBoard_Tyre")
-    felt = mk.flat("WBoard_Felt", srgb(60, 60, 64), 0.9)
-    rng = random.Random(16)
-    cz, wide, tall = 3.8, 5.8, 3.8
-    parts = [mk.box("Board", (wide - 0.1, 0.05, tall - 0.1), (0, 0, cz), mat=enamel)]
-    for z in (cz + tall / 2 - 0.04, cz - tall / 2 + 0.04):
-        parts.append(mk.box("FrameRail", (wide, 0.11, 0.09), (0, 0, z), mat=alu, bevel=0.012, segments=1))
-    for x in (-wide / 2 + 0.04, wide / 2 - 0.04):
-        parts.append(mk.box("FrameSide", (0.09, 0.11, tall - 0.16), (x, 0, cz), mat=alu, bevel=0.012, segments=1))
-    for side in (-1, 1):
-        x = side * 3.08
-        parts += [mk.box("Post", (0.12, 0.12, 5.9), (x, 0, 3.0), mat=alu, bevel=0.015, segments=1),
-                  mk.box("Foot", (0.14, 2.0, 0.12), (x, 0, 0.3), mat=alu, bevel=0.015, segments=1),
-                  mk.cylinder("Pivot", 0.09, 0.3, (side * 2.96, 0, cz), rot=(0, 90, 0), mat=alu, verts=8)]
-        for y in (-0.9, 0.9):
-            parts.append(mk.soften(mk.cylinder("Castor", 0.12, 0.1, (x, y, 0.12), rot=(0, 90, 0), mat=tyre, verts=10)))
-            parts.append(mk.box("Brake", (0.1, 0.1, 0.1), (x, y, 0.26), mat=alu))
-    parts.append(mk.box("Cross", (6.0, 0.1, 0.12), (0, 0, 0.8), mat=alu, bevel=0.015, segments=1))
-    # The case laid out: photographs, the timeline, names and arrows.
-    face = -0.03
-    spots = [(-2.2, 4.9), (-0.9, 4.9), (0.5, 4.8), (1.9, 4.9), (-1.6, 3.1), (0.1, 3.0)]
-    pins = []
-    for k, (x, z) in enumerate(spots):
-        turn = rng.uniform(-3, 3)
-        parts.append(mk.box("PhotoBack", (0.86, 0.008, 1.08), (x, face - 0.002, z), rot=(0, turn, 0), mat=white))
-        parts.append(mk.box("Photo", (0.74, 0.006, 0.76), (x, face - 0.009, z + 0.1), rot=(0, turn, 0), mat=photo[k % 3]))
-        parts.append(mk.box("Caption", (0.56, 0.004, 0.05), (x, face - 0.008, z - 0.42), rot=(0, turn, 0), mat=pen))
-        pins.append((x, face - 0.012, z + 0.48))
-    parts.append(studs("Magnet", pins, 0.08, 0.03, red, facing=(0, -1, 0)))
-    parts.append(mk.box("Timeline", (4.8, 0.004, 0.05), (0, face - 0.002, 4.05), mat=pen))
-    for k in range(7):
-        parts.append(mk.box("Tick", (0.05, 0.004, 0.2), (-2.3 + k * 0.76, face - 0.002, 4.05), mat=pen))
-    # Struck through suspects, arrows.
-    for x, z in ((1.7, 3.3), (1.7, 2.9), (2.2, 3.1)):
-        parts.append(mk.box("NameLine", (0.9, 0.004, 0.07), (x, face - 0.002, z), mat=blue))
-    for x, z in ((1.7, 3.3), (2.2, 3.1)):
-        parts.append(mk.box("Strike", (1.0, 0.004, 0.04), (x, face - 0.004, z), rot=(0, 7, 0), mat=red))
-    for a, b in (((-2.2, 4.3), (-1.6, 3.7)), ((-0.9, 4.3), (0.1, 3.6)), ((0.5, 4.3), (1.7, 3.5))):
-        (ax, az), (bx, bz) = a, b
-        length = math.hypot(bx - ax, bz - az)
-        angle = -math.degrees(math.atan2(bz - az, bx - ax))
-        parts.append(mk.box("Arrow", (length, 0.004, 0.05), ((ax + bx) / 2, face - 0.002, (az + bz) / 2), rot=(0, angle, 0), mat=red))
-    # The tray.
-    tray = cz - tall / 2 - 0.05
-    parts.append(mk.box("Tray", (4.6, 0.3, 0.05), (0, -0.2, tray), mat=alu, bevel=0.012, segments=1))
-    parts.append(mk.box("TrayLip", (4.6, 0.03, 0.09), (0, -0.34, tray + 0.05), mat=alu))
-    for x, m in ((-1.4, pen), (-1.1, red), (-0.8, blue)):
-        parts.append(mk.cylinder("Marker", 0.045, 0.56, (x, -0.2, tray + 0.07), rot=(90, 0, 0), mat=m, verts=6))
-    parts.append(pk.rounded("Duster", (0.56, 0.22, 0.12), (1.2, -0.2, tray + 0.09), felt, r=0.03))
-    return parts, []
-
-
-@prop("Photocopier", pivot="bottom", material="SmoothPlastic", collide=True, texture=512, set="Agency", exact=True, normal=128)
-def photocopier():
-    """The office's big copier: a two tone cabinet on castors with three labelled paper drawers, a document feeder on top with originals in its tray, a tilted touch panel,
-    the side catch tray of copies, vents and an access door."""
-    shell = pk.plastic("Copier_Plastic", (206, 206, 200))
-    dark = pk.plastic("CopierDark_Plastic", (54, 56, 60))
-    black = mk.flat("CopierBlack_Plastic", srgb(14, 14, 16), 0.5)
-    vent = lattice("CopierVent_Plastic", (54, 56, 60), (14, 14, 16), 0.09, _axis("Y"), _axis("Z"), share=0.5, roughness=0.5, square=True)
-    paper = mk.noisy("Copier_Paper", srgb(222, 220, 212), srgb(242, 240, 232), roughness=0.9)
-    tyre = pk.rubber("Copier_Tyre")
-    glass = mk.noisy("CopierGlass_Plastic", srgb(20, 30, 38), srgb(40, 56, 66), roughness=0.1)
-    rng = random.Random(6)
-    front = -1.2
-    parts = [pk.rounded("Cabinet", (3.6, 2.4, 2.2), (-0.5, 0, 1.3), shell, r=0.05),
-             mk.box("Plinth", (3.4, 2.2, 0.2), (-0.5, 0, 0.12), mat=dark),
-             pk.rounded("Body", (3.6, 2.4, 0.5), (-0.5, 0, 2.66), dark, r=0.04),
-             pk.rounded("Feeder", (3.0, 2.0, 0.34), (-0.6, 0.1, 3.08), shell, r=0.06),
-             mk.box("Platen", (2.6, 1.6, 0.02), (-0.6, 0.1, 2.92), mat=glass)]
-    for k in range(3):
-        z = 0.56 + k * 0.62
-        parts += [mk.box("Drawer", (3.3, 0.05, 0.54), (-0.5, front - 0.02, z), mat=shell, bevel=0.012, segments=1),
-                  mk.box("DrawerPull", (0.9, 0.05, 0.1), (-0.5, front - 0.05, z + 0.12), mat=dark, bevel=0.012, segments=1),
-                  mk.box("SizeTag", (0.26, 0.008, 0.14), (0.7, front - 0.05, z), mat=paper)]
-    for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-        parts.append(mk.soften(mk.cylinder("Castor", 0.09, 0.08, (-0.5 + sx * 1.56, sy * 0.96, 0.09), rot=(0, 90, 0), mat=tyre, verts=8)))
-    # The panel on its arm.
-    panel_at = (0.72, -0.86, 3.04)
-    panel = pk.rounded("Panel", (1.2, 0.76, 0.1), panel_at, black, r=0.03)
-    panel.rotation_euler = (math.radians(24), 0, 0)
-    parts.append(panel)
-    parts.append(mk.box("PanelArm", (0.5, 0.5, 0.2), (0.72, -0.8, 2.92), mat=dark))
-    lit = mk.box("Screen", (0.9, 0.5, 0.012), (panel_at[0], panel_at[1], panel_at[2] + 0.056), rot=(24, 0, 0), mat=pk.glow("Copier_Screen", (120, 220, 170), 2))
-    # The feeder's tray of originals, the catch tray of copies.
-    parts.append(sk.wedge("FeedTray", [(0.5, 3.26), (1.2, 3.54), (1.22, 3.6), (0.52, 3.34)], 2.2, -0.6, shell))
-    for k in range(5):
-        parts.append(mk.box("Original", (1.8, 0.66, 0.012), (-0.6, 0.86, 3.4 + k * 0.016), rot=(21, 0, 0), mat=paper))
-    parts.append(sk.wedge("Catch", [(-0.9, 1.5), (0.9, 1.5), (0.9, 1.6), (-0.9, 1.64)], 1.2, 1.9, dark))
-    for k in range(8):
-        parts.append(mk.box("Copy", (1.04, 1.5, 0.012), (1.9 + rng.uniform(-0.02, 0.02), rng.uniform(-0.02, 0.02), 1.66 + k * 0.016), mat=paper))
-    parts.append(mk.box("Vent", (0.012, 1.4, 0.7), (-2.306, 0.1, 1.5), mat=vent))
-    parts.append(mk.box("DoorSeam", (3.4, 0.008, 0.02), (-0.5, front - 0.002, 2.2), mat=black))
-    return parts, [lit]
-
-
 @prop("FumeHood", pivot="bottom", material="SmoothPlastic", collide=True, texture=512, set="Agency", exact=True, normal=128,
       lights=[dict(at=(0, -0.3, 6.6), kind="point", color=(220, 236, 255), range=10, brightness=0.8)])
 def fume_hood():
@@ -405,51 +298,6 @@ def executive_desk():
     phone, lamps = sk.desk_phone("Phone", -0.9, 0.9, h + 0.016, dark, gilt, dark, yaw=180)
     parts += phone
     glows = [mk.box("LampGlow", (1.0, 0.14, 0.03), (lx, ly - 0.3, h + 1.18), mat=pk.glow("Exec_Bulb", LAMP_WARM, 4))] + lamps
-    return parts, glows
-
-
-@prop("XRayScanner", pivot="bottom", material="SmoothPlastic", collide=True, texture=512, set="Agency", exact=True, normal=128)
-def xray_scanner():
-    """The lobby's baggage X-ray: a rounded steel tunnel over a rubber belt, slatted lead curtains at both mouths, roller tables on legs running out each end, the operator's screen and
-    keyboard on an arm, warning plates, a stack of grey trays waiting at the entrance."""
-    grey = pk.plastic("Xray_Plastic", (176, 178, 182))
-    panel = pk.plastic("XrayPanel_Plastic", (92, 96, 104))
-    dark = pk.metal("Xray_Iron", (26, 26, 30), (46, 46, 52), rough=0.5, metallic=0.5)
-    belt = pk.rubber("Xray_Rubber")
-    curtain = mk.noisy("Xray_Leather", srgb(22, 22, 26), srgb(46, 46, 52), roughness=0.8)
-    tray = pk.plastic("XrayTray_Plastic", (66, 72, 84))
-    roller = pk.chrome("Xray_Chrome")
-    yellow = mk.flat("XrayWarn_Plastic", srgb(226, 180, 30), 0.5)
-    print_ = mk.flat("Xray_Print", srgb(20, 20, 22), 0.7)
-    keys = lattice("Xray_Keys", (12, 12, 14), (64, 66, 72), 0.1, _axis("X"), _axis("Y"), share=0.4, roughness=0.5, square=True)
-    parts = [pk.rounded("Tunnel", (3.3, 3.6, 3.3), (0, 0, 3.0), grey, r=0.3),
-             mk.box("Skirt", (3.1, 3.5, 2.0), (0, 0, 1.0), mat=panel, bevel=0.02, segments=1),
-             pk.rounded("Bed", (2.5, 9.6, 0.34), (0, 0, 2.38), panel, r=0.05),
-             mk.box("Belt", (2.0, 9.4, 0.04), (0, 0, 2.57), mat=belt),
-             mk.box("TunnelMouth", (2.3, 0.06, 1.7), (0, -1.79, 3.42), mat=dark),
-             mk.box("TunnelMouth", (2.3, 0.06, 1.7), (0, 1.79, 3.42), mat=dark)]
-    for sy in (-1, 1):
-        for k in range(7):
-            parts.append(mk.box("CurtainStrip", (0.3, 0.03, 1.5), (-0.96 + k * 0.32, sy * 1.84, 3.42), mat=curtain))
-        for k in range(5):
-            parts.append(mk.soften(mk.cylinder("Roller", 0.08, 2.1, (0, sy * (2.5 + k * 0.5), 2.6), rot=(0, 90, 0), mat=roller, verts=8)))
-        parts.append(mk.box("SideRailL", (0.08, 3.0, 0.16), (-1.14, sy * 3.3, 2.66), mat=dark))
-        parts.append(mk.box("SideRailR", (0.08, 3.0, 0.16), (1.14, sy * 3.3, 2.66), mat=dark))
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            parts.append(mk.box("Leg", (0.2, 0.2, 2.2), (sx * 1.0, sy * 4.3, 1.1), mat=dark))
-            parts.append(mk.cylinder("LegFoot", 0.16, 0.05, (sx * 1.0, sy * 4.3, 0.025), mat=dark, verts=8))
-    # The warning plate over the entrance, the operator's station.
-    parts += [mk.box("WarnPlate", (1.5, 0.02, 0.34), (0, -1.81, 4.42), mat=yellow), mk.box("WarnPrint", (1.1, 0.006, 0.12), (0, -1.824, 4.42), mat=print_)]
-    parts += [bar("ScreenArm", spline([(1.2, -3.0, 2.4), (1.6, -3.0, 3.2), (1.9, -3.0, 4.4)], 2), 0.06, dark, sides=5),
-              pk.rounded("Monitor", (1.44, 0.14, 1.0), (1.98, -3.1, 4.96), dark, r=0.03),
-              mk.box("KeyShelf", (0.7, 1.1, 0.05), (1.84, -3.0, 3.34), mat=dark),
-              mk.box("KeyTops", (0.52, 0.86, 0.02), (1.84, -3.0, 3.38), mat=keys)]
-    for k in range(4):
-        parts.append(mk.box("Tray", (1.7, 1.3, 0.18), (0, -4.1, 2.74 + k * 0.17), mat=tray, bevel=0.03, segments=1))
-    parts[-1].scale = (1.03, 1.03, 1)
-    glows = [mk.box("Picture", (1.26, 0.012, 0.84), (1.98, -3.176, 4.96), mat=pk.glow("Xray_Picture", (120, 170, 230), 2)),
-             mk.box("Beacon", (0.8, 0.1, 0.1), (0, -1.0, 4.66), mat=pk.glow("Xray_Warn", (255, 190, 60), 3))]
     return parts, glows
 
 

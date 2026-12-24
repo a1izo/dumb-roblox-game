@@ -80,6 +80,12 @@ def measure():
     for venue in VENUES:
         files = [EXPORT / f"DeathsGambitMaps_{venue}.fbx", EXPORT / f"DeathsGambitModels_{venue}.fbx",
                  EXPORT / "DeathsGambitModels_Core.fbx"]
+        # (the cars of the two maps with a street in a file of their own, from 2026-12-24)
+        if venue in ("Tokyo", "Campus") and (EXPORT / "DeathsGambitModels_Cars.fbx").exists():
+            files.append(EXPORT / "DeathsGambitModels_Cars.fbx")
+        # (Tokyo's machines and shop stock, split off the same day: its own file had passed the 20 MB an upload may have)
+        if venue == "Tokyo" and (EXPORT / "DeathsGambitModels_Shops.fbx").exists():
+            files.append(EXPORT / "DeathsGambitModels_Shops.fbx")
         # (the VFX kit's file, loaded everywhere like Core, from 2026-10-24)
         if (EXPORT / "DeathsGambitModels_Fx.fbx").exists():
             files.append(EXPORT / "DeathsGambitModels_Fx.fbx")

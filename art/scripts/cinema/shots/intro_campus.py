@@ -400,9 +400,12 @@ for t in (0.0, 9.6, 13.6):
 # key on him from the lamp over his desk; once he turns, the cold light from the door on his face; outside, the
 # lamp's warm pool on the snow and a cold fill on the night. The grade: cool, a little drained.
 HEAD = (NOTICER_DESK[0], 4.9, NOTICER_DESK[1] + SEAT_BACK)
-shot.grade = (0.18, -0.1, -0.02, (232, 238, 255))
-shot.light("spot", (12.0, 10.0, -97.0), HEAD, color=(255, 214, 160), brightness=1.6, range=12, angle=45)
-shot.light("spot", (23.8, 6.0, -94.0), HEAD, color=(190, 210, 255), brightness=1.5, range=14, angle=35,
+shot.grade = (0.08, -0.24, 0.0, (240, 243, 255))
+shot.light("spot", (12.0, 10.0, -97.0), HEAD, color=(255, 220, 176), brightness=1.8, range=12, angle=45)
+# (a soft key from the lens's side, low over the stage's edge: his face, whatever its colour, is what the scene is about)
+shot.light("spot", (17.6, 6.6, -102.0), HEAD, color=(255, 226, 190), brightness=2.4, range=12, angle=38, shadows=False,
+           show=(6.8, BLACK))
+shot.light("spot", (23.8, 6.0, -94.0), HEAD, color=(190, 210, 255), brightness=2.6, range=14, angle=40,
            show=(TURN, BLACK))
 # (a cold rim from behind him, opposite the lens in every close shot of him, so his head and shoulder come off the dark
 # rows behind; on again for the stare and the last wide)

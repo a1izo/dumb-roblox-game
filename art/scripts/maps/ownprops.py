@@ -71,6 +71,7 @@ OWN = {
         "SpecimenShelf": "EvidenceRack",
         "FloorLamp": "BureauFloorLamp",
         "Mannequin": "RangeTarget",
+        "ServerRack": "BureauRack",
     },
     "Tokyo": {
         "Bench": "StreetBench",

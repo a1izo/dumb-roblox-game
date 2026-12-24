@@ -623,84 +623,6 @@ def _snow_on(parts, snowy, sn, rng, min_r=0.12, steep=0.85):
                              verts=5))
 
 
-@prop("GinkgoBare", pivot="bottom", material="SmoothPlastic", collide=False, texture=1024, set="Campus", anchor=(0, 0))
-def ginkgo_bare():
-    """A winter ginkgo of the avenue, its leaves long gone: a tall straight trunk with limbs all
-    the way up it, rising steeply and shorter towards the top (the ginkgo's columnar crown),
-    snow lying along the flatter limbs, a snowy ring round its foot."""
-    rng = random.Random(29)
-    bark = mk.noisy("Gnk_Bark", srgb(52, 46, 42), srgb(92, 84, 76), scale=10, roughness=0.9, stretch=(1, 1, 0.25))
-    sn = snow("Gnk")
-    parts, snowy, tips = [], [], []
-    trunk_h, trunk_r = 24.0, 0.95
-    parts.append(mk.cylinder("Flare", trunk_r * 1.6, 0.8, (0, 0, 0.4), mat=bark, verts=10, radius2=trunk_r))
-    parts.append(mk.tube("Trunk", (0, 0, 0.7), (0.2, -0.1, trunk_h), trunk_r, 0.28, mat=bark, verts=10))
-    levels = 11
-    for k in range(levels):
-        t = k / (levels - 1)
-        zz = 7.0 + t * (trunk_h - 8.0)
-        yaw = k * 2.4 + rng.uniform(-0.3, 0.3)
-        pitch = 0.55 + t * 0.5
-        d = (math.cos(pitch) * math.cos(yaw), math.cos(pitch) * math.sin(yaw), math.sin(pitch))
-        r = trunk_r * (0.5 - 0.28 * t)
-        length = 7.0 - 4.2 * t
-        start = (0.2 * zz / trunk_h, -0.1 * zz / trunk_h, zz)
-        _limb(parts, snowy, rng, start, d, length, r, 2, bark, 0.4, 0.35, 0.1, tips)
-    _snow_on(parts, snowy, sn, rng)
-    for tip in tips[::3]:
-        parts.append(mk.sphere("TipSnow", 0.22, (tip[0], tip[1], tip[2] + 0.1), scale=(1, 1, 0.6), mat=sn, segments=6,
-                               rings=4))
-    parts.append(mk.cylinder("FootSnow", 1.9, 0.2, (0, 0, 0.1), mat=sn, verts=16, radius2=1.4))
-    return parts, []
-
-
-@prop("PineYukizuri", pivot="bottom", material="SmoothPlastic", collide=False, solids=True, texture=1024, set="Campus", anchor=(0, 0))
-def pine_yukizuri():
-    """A black pine in its winter yukizuri: a leaning, twisting trunk with its needles in flat
-    dark pads on long level branches, snow on every pad, and over it all the straw ropes fanned
-    down from a bamboo mast to hold the branches up under the snow."""
-    rng = random.Random(41)
-    bark = mk.noisy("Pine_Bark", srgb(46, 38, 34), srgb(84, 70, 60), scale=12, roughness=0.9)
-    needles = [mk.noisy("Pine_Needle1", srgb(20, 40, 28), srgb(40, 64, 42), scale=30, roughness=0.8),
-               mk.noisy("Pine_Needle2", srgb(24, 46, 30), srgb(48, 72, 48), scale=30, roughness=0.8)]
-    sn = snow("Pine")
-    bamboo = mk.noisy("Pine_Bamboo", srgb(150, 132, 84), srgb(186, 168, 112), scale=20, roughness=0.6)
-    rope = mk.noisy("Pine_Rope", srgb(170, 150, 100), srgb(206, 188, 136), scale=30, roughness=0.9)
-    parts = [mk.cylinder("Flare", 1.1, 0.6, (0, 0, 0.3), mat=bark, verts=10, radius2=0.7),
-             mk.tube("Trunk1", (0, 0, 0.5), (0.8, 0.3, 5.0), 0.7, 0.55, mat=bark, verts=9),
-             mk.tube("Trunk2", (0.8, 0.3, 5.0), (0.2, 0.6, 10.0), 0.55, 0.38, mat=bark, verts=9),
-             mk.tube("Trunk3", (0.2, 0.6, 10.0), (0.5, 0.4, 13.5), 0.38, 0.2, mat=bark, verts=8)]
-    pads = []
-    for k in range(9):
-        t = k / 8
-        zz = 3.5 + t * 9.5
-        yaw = k * 2.2 + rng.uniform(-0.3, 0.3)
-        length = 6.5 - 3.8 * t + rng.uniform(-0.5, 0.5)
-        sx = 0.8 - 0.6 * t
-        start = (sx, 0.3 + 0.3 * t, zz)
-        end = (start[0] + math.cos(yaw) * length, start[1] + math.sin(yaw) * length, zz + rng.uniform(-0.3, 0.8))
-        parts.append(mk.tube("Branch", start, end, 0.28 - 0.15 * t, 0.12, mat=bark, verts=6))
-        pads.append((end, 2.2 - 1.1 * t))
-        mid = ((start[0] + end[0]) / 2, (start[1] + end[1]) / 2, (start[2] + end[2]) / 2 + 0.3)
-        pads.append((mid, 1.4 - 0.6 * t))
-    pads.append(((0.5, 0.4, 13.8), 1.4))
-    for (cx, cy, cz), r in pads:
-        parts.append(mk.sphere("Pad", r, (cx, cy, cz), scale=(1, 1, 0.38), mat=rng.choice(needles), segments=9, rings=5))
-        parts.append(mk.sphere("PadSnow", r * 0.85, (cx, cy, cz + r * 0.22), scale=(1, 1, 0.22), mat=sn, segments=9,
-                               rings=4))
-    # The yukizuri: a bamboo mast from the trunk head, ropes fanned down to the pads and to a ring.
-    top = (0.5, 0.4, 19.5)
-    parts.append(mk.tube("Mast", (0.5, 0.4, 12.0), top, 0.12, 0.09, mat=bamboo, verts=6))
-    parts.append(mk.cylinder("MastCap", 0.3, 0.5, (top[0], top[1], top[2] + 0.2), mat=rope, verts=8, radius2=0.05))
-    for (cx, cy, cz), r in pads[::2]:
-        parts.append(mk.tube("Rope", top, (cx, cy, cz + r * 0.3), 0.035, mat=rope, verts=3))
-    for k in range(10):
-        a = 2 * math.pi * k / 10
-        parts.append(mk.tube("Rope", top, (0.5 + math.cos(a) * 6.5, 0.4 + math.sin(a) * 6.5, 3.0), 0.035, mat=rope, verts=3))
-    parts.append(mk.cylinder("FootSnow", 1.6, 0.2, (0, 0, 0.1), mat=sn, verts=16, radius2=1.2))
-    return parts, []
-
-
 @prop("ShrubSnow", pivot="bottom", material="SmoothPlastic", collide=True, texture=512, set="Campus")
 def shrub_snow():
     """A clipped azalea mound under snow: dozens of small clumps of dark leaves crowded over a dark core (so it reads
@@ -765,32 +687,6 @@ def snowman():
         parts.append(mk.box("Brow", (0.28, 0.06, 0.07), (sx * 0.34, -0.9, 3.45), rot=(0, sx * 12, 0), mat=coal))
     for k in range(3):
         parts.append(mk.sphere("Button", 0.1, (0, -1.35, 1.0 + k * 0.4), mat=coal, segments=8, rings=6))
-    return parts, []
-
-
-@prop("SnowTools", pivot="bottom", material="SmoothPlastic", collide=True, texture=512, set="Campus")
-def snow_tools():
-    """Snow clearing kit by a door: two wide plastic snow scoops and a shovel leaning on a stack of
-    de-icing salt bags."""
-    red = pk.plastic("STool_Red", (190, 50, 44))
-    blue = pk.plastic("STool_Blue", (50, 90, 170))
-    wood = mk.wood("STool_Wood", srgb(170, 130, 84), srgb(120, 88, 54), scale=5)
-    bag = mk.noisy("STool_Bag", srgb(214, 214, 206), srgb(236, 236, 228), scale=20, roughness=0.8)
-    ink = pk.plastic("STool_Ink", (40, 70, 150))
-    steel = pk.metal("STool_Steel", (110, 114, 118), (150, 154, 158), rough=0.4, metallic=0.6)
-    sn = snow("STool")
-    parts = []
-    for k in range(3):
-        parts.append(pk.rounded(f"Bag{k}", (2.2, 1.4, 0.6), (0, 0.3, 0.3 + k * 0.58), bag, r=0.2,
-                                rot=(0, 0, (k - 1) * 6)))
-    parts += pk.label("BagText", "融雪剤", 0.3, (0, -0.42, 1.45), ink)
-    for k, (m, x) in enumerate(((red, -0.9), (blue, 0.2))):
-        parts += [mk.box(f"Blade{k}", (1.7, 0.1, 1.5), (x, -0.75, 0.9), rot=(18, 0, 4), mat=m, bevel=0.04),
-                  mk.tube(f"Shaft{k}", (x, -0.55, 1.6), (x + 0.1, -0.1, 4.2), 0.07, mat=wood, verts=6),
-                  mk.box(f"Grip{k}", (0.6, 0.12, 0.12), (x + 0.1, -0.1, 4.25), mat=m)]
-    parts += [mk.box("Spade", (0.8, 0.08, 1.0), (1.3, -0.6, 0.6), rot=(12, 0, -6), mat=steel, bevel=0.03),
-              mk.tube("SpadeShaft", (1.3, -0.5, 1.1), (1.4, 0.0, 3.5), 0.06, mat=wood, verts=6),
-              cap("BagSnow", (2.0, 1.2, 0.18), (0, 0.3, 1.82), sn)]
     return parts, []
 
 
@@ -1065,20 +961,6 @@ def exam_sign_stand():
              mk.tube("BackLegR", (1.0, 0.8, 6.2), (1.0, 2.2, 0.05), 0.08, mat=wood, verts=6),
              mk.box("Brace", (2.0, 0.08, 0.08), (0, 1.5, 3.0), mat=wood),
              cap("TopSnow", (2.6, 0.5, 0.18), (0, 0.55, 6.82), sn)]
-    return parts, []
-
-
-@prop("QueuePosts", pivot="bottom", material="Metal", collide=False, texture=256, set="Campus")
-def queue_posts():
-    """Two queue stanchions with the red belt pulled between them (6 studs apart)."""
-    chrome = pk.chrome("Queue_Chrome")
-    dark = pk.metal("Queue_Dark", (26, 26, 28), (44, 44, 48), rough=0.5, metallic=0.3)
-    belt = pk.plastic("Queue_Belt", (170, 30, 36))
-    parts = [mk.box("Belt", (6.0, 0.04, 0.25), (0, 0, 3.0), mat=belt)]
-    for sx in (-1, 1):
-        parts += [mk.cylinder("Base", 0.55, 0.12, (sx * 3.0, 0, 0.06), mat=dark, verts=16),
-                  mk.cylinder("Post", 0.1, 3.1, (sx * 3.0, 0, 1.6), mat=chrome, verts=10),
-                  mk.cylinder("Head", 0.16, 0.3, (sx * 3.0, 0, 3.2), mat=chrome, verts=10)]
     return parts, []
 
 

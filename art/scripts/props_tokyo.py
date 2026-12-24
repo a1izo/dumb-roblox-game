@@ -243,24 +243,6 @@ def road_sign():
     return parts, []
 
 
-@prop("GuardRail", pivot="bottom", material="Metal", collide=True, texture=512, set="Tokyo")
-def guard_rail():
-    """A pedestrian guard rail 8 long: white-painted posts, a round top rail, a flat mid rail and
-    vertical bars, feet set in the kerb."""
-    paint = pk.paint("GR_White", (222, 222, 216), wear=26)
-    parts = [mk.tube("Top", (-4.0, 0, 2.9), (4.0, 0, 2.9), 0.11, mat=paint, verts=10),
-             mk.box("Mid", (8.0, 0.08, 0.28), (0, 0, 1.4), mat=paint, bevel=0.02)]
-    for x in (-3.9, -1.3, 1.3, 3.9):
-        parts.append(mk.box("Post", (0.2, 0.2, 2.9), (x, 0, 1.45), mat=paint, bevel=0.03))
-        parts.append(mk.box("Foot", (0.34, 0.34, 0.12), (x, 0, 0.06), mat=paint))
-    x = -3.6
-    while x < 3.7:
-        if all(abs(x - p) > 0.3 for p in (-3.9, -1.3, 1.3, 3.9)):
-            parts.append(mk.cylinder("Bar", 0.045, 2.6, (x, 0, 1.55), mat=paint, verts=6))
-        x += 0.38
-    return parts, []
-
-
 @prop("Bollard", pivot="bottom", material="Metal", collide=True, texture=256, set="Tokyo")
 def bollard():
     """A steel bollard: a domed top, a band of reflective yellow and a chain eye."""
@@ -303,29 +285,6 @@ def post_box():
     parts += pk.label("Mark", "〒", 0.5, (0, -0.78, 1.72), white)
     parts.append(mk.box("Door", (1.5, 0.05, 2.4), (0, 0.77, 2.8), mat=red, bevel=0.03))
     parts.append(mk.cylinder("Lock", 0.1, 0.08, (0.55, 0.8, 3.3), rot=(90, 0, 0), mat=dark, verts=10))
-    return parts, []
-
-
-@prop("RecycleBins", pivot="bottom", material="SmoothPlastic", collide=True, texture=1024, set="Tokyo")
-def recycle_bins():
-    """Three steel recycling bins in a frame: cans (blue), bottles (green), PET (orange), each lid
-    with its shaped hole and its label."""
-    steel = pk.metal("RB_Steel", (160, 162, 164), (196, 198, 200), rough=0.35, metallic=0.4)
-    dark = pk.metal("RB_Dark", (40, 40, 44), (60, 60, 64))
-    ink = pk.plastic("RB_Ink", (250, 250, 246))
-    parts = [mk.box("Plinth", (3.6, 1.4, 0.16), (0, 0, 0.08), mat=dark)]
-    for k, (rgb, word, hole) in enumerate((((40, 90, 180), "カン", "round"), ((40, 140, 80), "ビン", "round"),
-                                           ((220, 120, 30), "ペット", "slot"))):
-        x = -1.15 + k * 1.15
-        lid = pk.plastic(f"RB_Lid{k}", rgb)
-        parts += [pk.rounded("Bin", (1.05, 1.2, 2.7), (x, 0, 1.5), steel, r=0.06),
-                  mk.box("Lid", (1.1, 1.26, 0.22), (x, 0, 2.95), mat=lid, bevel=0.05),
-                  mk.box("Band", (1.07, 0.04, 0.5), (x, -0.61, 2.4), mat=lid)]
-        if hole == "round":
-            parts.append(mk.cylinder("Hole", 0.22, 0.05, (x, -0.1, 3.07), mat=dark, verts=14))
-        else:
-            parts.append(mk.box("Hole", (0.6, 0.18, 0.05), (x, -0.1, 3.07), mat=dark))
-        parts += pk.label("Word", word, 0.2, (x, -0.64, 2.4), ink)
     return parts, []
 
 
@@ -662,27 +621,6 @@ def police_tape():
         parts += pk.label("Words", "立入禁止 KEEP OUT", 0.2, (x, -0.02, 0), ink)
         parts += pk.label("WordsB", "立入禁止 KEEP OUT", 0.2, (x, 0.02, 0), ink, rot=(90, 0, 180))
     return parts, []
-
-
-@prop("PoliceCar", pivot="bottom", material="SmoothPlastic", collide=True, texture=1024, set="Tokyo",
-      lights=[dict(at=(0, 0, 6.2), kind="point", color=(255, 40, 40), range=14, brightness=1.2)])
-def police_car():
-    """A patrol car in black and white, front to -Y: its light bar lit red, the 警視庁 lettering on
-    the doors, lamps, mirrors, wheels with hub caps."""
-    import props_tokyo_transit as tr
-
-    parts, glows = tr.car_body("PC_", length=16.4, width=6.2, height=5.4, lower=(236, 236, 232), upper=(20, 20, 24),
-                               split=2.9)
-    white = pk.plastic("PC_Letters", (240, 240, 236))
-    ink = pk.plastic("PC_Ink", (20, 20, 24))
-    parts += [mk.box("BarBase", (4.2, 1.2, 0.2), (0, -0.2, 5.55), mat=pk.metal("PC_Bar", (40, 40, 44), (60, 60, 64)))]
-    for sx in (-1, 1):
-        parts += pk.label("Door", "警視庁", 0.5, (sx * 3.115, -0.6, 2.4), ink, rot=(90, 0, 90 * sx))
-        parts += pk.label("Door2", "POLICE", 0.3, (sx * 3.115, -0.6, 1.8), ink, rot=(90, 0, 90 * sx))
-    parts += pk.label("Hood", "POLICE", 0.4, (0, -6.6, 3.0), white, rot=(60, 0, 0))
-    glows += [mk.box("BarRed", (1.8, 1.0, 0.45), (-1.0, -0.2, 5.85), mat=pk.glow("PC_Red", (255, 30, 30), 5)),
-              mk.box("BarRed", (1.8, 1.0, 0.45), (1.0, -0.2, 5.85), mat=pk.glow("PC_Red", (255, 30, 30), 5))]
-    return parts, glows
 
 
 @prop("Crow", pivot="bottom", material="SmoothPlastic", collide=False, texture=512, set="Tokyo")

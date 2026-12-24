@@ -13,7 +13,17 @@ local Maps = script.Parent.Parent:WaitForChild("Maps")
 local SceneBuilder = require(Maps:WaitForChild("SceneBuilder"))
 
 local VENUES = { "Lobby", "Meeting", "Agency", "Campus", "Tokyo" }
-local SETS = { Core = true, Tokyo = true, Agency = true, Campus = true, Lobby = true, Meeting = true, Scenes = true }
+local SETS = {
+	Core = true,
+	Tokyo = true,
+	Agency = true,
+	Campus = true,
+	Lobby = true,
+	Meeting = true,
+	Scenes = true,
+	Cars = true,
+	Shops = true,
+}
 
 return function(t)
 	local describe, it, expect = t.describe, t.it, t.expect

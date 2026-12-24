@@ -395,7 +395,7 @@ def _split_surfaces(main, key):
 
 # The sets whose props bake at the maps' density (lookbook.DENSITY "venue"): the lobby's scene has no memory to spare
 # and Core is loaded in every scene.
-VENUE_SETS = ("Agency", "Campus", "Tokyo", "Meeting", "Scenes")
+VENUE_SETS = ("Agency", "Campus", "Tokyo", "Meeting", "Scenes", "Cars", "Shops")
 
 
 def _texels(obj, spec, where):
@@ -617,8 +617,9 @@ def preview(key, path=None, angle=35, height_factor=0.6):
     size = json.loads(obj["size"]) if obj.get("size") else mk.dimensions(obj)
     radius = max(size) * 0.75 + 0.3
     target = (0, 0, size[2] / 2 if obj.get("pivot") == "bottom" else 0)
+    glows = _glow_objects(key)
     for other in bpy.data.objects:
-        other.hide_render = (other.type == "MESH" and other.name not in (key, key + "_Glow")
+        other.hide_render = (other.type == "MESH" and other.name != key and other not in glows
                              and other.get("dg_part") != key)
     common.setup_preview(target=target, distance=radius * 2.6, height=radius * height_factor, angle_deg=angle)
     path = path or os.path.join(common.PREVIEWS, "prop_" + key + ".png")

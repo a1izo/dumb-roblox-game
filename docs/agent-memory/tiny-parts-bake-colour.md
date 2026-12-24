@@ -21,3 +21,8 @@ colours.
 16 px a stud, the CRT bank among them; the others not yet rebuilt include the Tree, BoneThrone, TrainHead, TrainMiddle,
 ShoeLockers, Bus, BeerCrates and SnowTaxi. When you rebuild one, look at close renders of its small parts, and expect
 them to change colour.
+
+2026-12-24: long thin islands (ropes, piping, the strokes of small letters) had the same trouble though their area was big
+enough: they count as slivers by their width now (`NARROW`), the size is measured on the map really baked, the lender is an
+open face (one in a hollow lent its shade), and the borrowing faces are moved out of the map while it is baked (`_set_aside`):
+before that they painted over the middle of the face they borrowed from, grey squares on a whiteboard.

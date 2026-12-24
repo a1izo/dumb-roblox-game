@@ -812,15 +812,16 @@ function Cinema.vignette(color: Color3?, strength: number?): () -> ()
 	end
 end
 
+local cctvStart = -math.huge
 -- What a hidden security camera sees (the last shot of Diavolo's study): the picture black and white and flat,
 -- dark at the corners, scan lines over it, a red REC light blinking and the time ticking in the corner. Returns a
--- remover (safe to call twice).
-function Cinema.cctv(label: string?): () -> ()
+-- remover (safe to call twice). `mild`: less contrast, for a dark building (the Bureau's night watch).
+function Cinema.cctv(label: string?, mild: boolean?): () -> ()
 	local grade = Create("ColorCorrectionEffect", {
 		Name = "CinemaCctv",
 		Saturation = -1,
-		Contrast = 0.3,
-		Brightness = 0.03,
+		Contrast = if mild then 0.12 else 0.3,
+		Brightness = if mild then 0.05 else 0.03,
 		TintColor = Color3.fromRGB(222, 240, 228),
 		Parent = workspace.CurrentCamera,
 	})
@@ -856,10 +857,15 @@ function Cinema.cctv(label: string?): () -> ()
 	rec.TextColor3 = Color3.fromRGB(235, 40, 40)
 	local clock = text("Clock", UDim2.fromScale(0.96, 0.86), Vector2.new(1, 1), Enum.TextXAlignment.Right)
 	local start = os.clock()
+	-- (one night, one clock: it runs on from feed to feed)
+	if start - cctvStart > 60 then
+		cctvStart = start
+	end
+	local since = cctvStart
 	local open = true
 	task.spawn(function()
 		while open do
-			local seconds = 23 * 3600 + 41 * 60 + 7 + (os.clock() - start)
+			local seconds = 3 * 3600 + 12 * 60 + 7 + (os.clock() - since)
 			clock.Text = string.format(
 				"%02d:%02d:%02d:%02d",
 				math.floor(seconds / 3600) % 24,

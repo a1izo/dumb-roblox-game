@@ -373,30 +373,6 @@ def plant():
     return parts, []
 
 
-@prop("Car", pivot="bottom", material="SmoothPlastic", collide=True, texture=1024)
-def car():
-    """A black saloon, chrome-trimmed: its body from a side profile, a dark glass cabin on its pillars, door seams and
-    handles, mirrors, bumpers, plates and spoked wheels in their arches (Tokyo's cars' own body,
-    props_tokyo_transit.car_body), drawn at a car's size and fitted into the box the Campus's parking was laid out round
-    (build_props.FIT_TO_KEPT); its head and tail lamps lit."""
-    import propkit as pk
-    import props_tokyo_transit as transit
-
-    length, width, split = 14.6, 6.4, 2.8
-    parts, glows = transit.car_body("CR_", length=length, width=width, height=4.7, lower=(16, 16, 20),
-                                    upper=(16, 16, 20), split=split, hood=4.0, boot=2.9, glass_tint=(18, 22, 30))
-    half = length / 2
-    chrome = pk.chrome("CR_Strip")
-    for sx in (-1, 1):
-        # (a chrome strip down each flank, under the windows' line)
-        parts.append(mk.box("Strip", (0.04, length - 2.2, 0.07), (sx * (width / 2 + 0.01), 0.2, split - 0.35), mat=chrome))
-        glows += [pk.rounded("Headlight", (1.1, 0.1, 0.32), (sx * (width / 2 - 0.9), -half - 0.07, 2.05),
-                             pk.glow("Car_Head", (255, 236, 200), 5), r=0.05),
-                  pk.rounded("Tail", (1.0, 0.1, 0.36), (sx * (width / 2 - 0.8), half + 0.1, split - 0.7),
-                             pk.glow("Car_Tail", (220, 30, 36), 4), r=0.05)]
-    return parts, glows
-
-
 # Offices ------------------------------------------------------------------------------------------------
 
 

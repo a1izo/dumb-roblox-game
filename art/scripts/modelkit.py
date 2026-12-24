@@ -14,6 +14,7 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Euler, Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 import common
 import lookbook
@@ -423,6 +424,9 @@ def _coord(nodes, links):
 SCANS = {
     "plastic": ("Plastic001", 0.3, 0.003, 0.0, 0.3, 0.3),
     "metal": ("metal_plate_02", 2.0, 0.005, 0.5, 0.4, 0.4),
+    # clean sheet steel (a lift's doors, a machine's panels): the same scan, hardly there, or a big plain face looks like
+    # concrete (the owner's quality pass, 2026-12-24)
+    "brushed": ("metal_plate_02", 2.0, 0.002, 0.3, 0.1, 0.12),
     "paint": ("blue_metal_plate", 2.5, 0.005, 0.8, 0.4, 0.4),
     "matte": ("beige_wall_001", 3.0, 0.004, 0.2, 0.4, 0.4),
     "rubber": ("rubber_tiles", 2.0, 0.01, 0.0, 0.5, 0.5),
@@ -453,7 +457,8 @@ WORDS = {
     "bark": ("bark",),
     "rubber": ("tyre", "rubber"),
     "metal": ("steel", "iron", "brass", "gold", "alu", "galv", "chrome", "rust", "metal", "rim", "cymbal"),
-    "plastic": ("plastic", "resin", "bezel", "button"),
+    "brushed": ("brushed",),
+    "plastic": ("plastic", "resin", "bezel", "button", "enamel"),
 }
 _stats = {}
 
@@ -746,7 +751,26 @@ def unwrap(obj, margin=0.02, angle=60, laid=None, into=(0.0, 0.0, 1.0, 1.0), lea
                     uv = layer.data[loop].uv
                     layer.data[loop].uv = (into[0] + uv.x * (into[2] - into[0]), into[1] + uv.y * (into[3] - into[1]))
     if least > 0.0:
-        _snap_slivers(obj, kept, least)
+        # (measured on the map it is really baked to, which may be smaller than the prop's largest)
+        _snap_slivers(obj, kept, max(least, 4.0 / texels ** 2) if texels else least)
+
+
+# How narrow (of the side of the smallest island that may stand alone) an island may be before it counts as a sliver.
+NARROW = 1.1
+# (marks the faces that wear another's texels: they are kept out of the bake, or they would paint over the lender)
+LENT = "dg_lent"
+
+
+def _set_aside(obj, by):
+    """Moves the UVs of the faces that only borrow texels `by` squares along (out of the map while it is baked, and back)."""
+    marks = obj.data.attributes.get(LENT)
+    layer = obj.data.uv_layers.active
+    if marks is None or layer is None:
+        return
+    for poly in obj.data.polygons:
+        if marks.data[poly.index].value:
+            for loop in poly.loop_indices:
+                layer.data[loop].uv.x += by
 
 
 def _snap_slivers(obj, kept, least):
@@ -757,9 +781,11 @@ def _snap_slivers(obj, kept, least):
     the map, black specks on the bone. A small part on its own (nothing bigger next to it in the mesh: a keyboard's
     keys, each a fifth of a texel in the CRT bank's map) is laid in the biggest face of the nearest island of its own
     material that is big enough, so it takes its own colour (2026-11-04: the bank's keys came out black or beige by
-    chance)."""
+    chance). An island long and big enough but narrower than about a texel and a half (a rope, a strip of piping, a thin
+    letter's stroke) is a sliver too: the bake reached only bits of it and the rest came out black or white (2026-12-24)."""
     bm = bmesh.new()
     bm.from_mesh(obj.data)
+    lent = bm.faces.layers.int.get(LENT) or bm.faces.layers.int.new(LENT)
     uv = bm.loops.layers.uv.active
     faces = [f for f in bm.faces if f.index not in kept]
     parent = {f.index: f.index for f in faces}
@@ -796,23 +822,52 @@ def _snap_slivers(obj, kept, least):
         area[root] = area.get(root, 0.0) + uv_area(face)
         members.setdefault(root, []).append(face)
 
+    # (how wide each island is in the map: twice its area over the length round it, about, for a strip)
+    rim = {}
+    for edge in bm.edges:
+        roots = [find(f.index) for f in edge.link_faces if f.index in parent]
+        for face, root in zip([f for f in edge.link_faces if f.index in parent], roots):
+            if len(roots) < 2 or roots[0] != roots[1]:
+                loop = next(lp for lp in face.loops if lp.edge is edge)
+                rim[root] = rim.get(root, 0.0) + (loop[uv].uv - loop.link_loop_next[uv].uv).length
+    narrow = math.sqrt(least) * NARROW
+    sliver = {root for root in members if area[root] < least or 2.0 * area[root] / max(rim.get(root, 0.0), 1e-9) < narrow}
+
     def middle_of(group):
         return sum((f.calc_center_median() for f in group), Vector()) / len(group)
 
     # (the islands big enough to lend their colour, by material: where each lies, and its biggest face)
+    # A face in a hollow is dark with the shade baked into it: only the open ones lend, unless a material has none.
     donors = {}
-    for root, group in members.items():
-        if area[root] >= least:
-            donors.setdefault(group[0].material_index, []).append((middle_of(group), max(group, key=uv_area)))
+    if sliver:
+        tree = BVHTree.FromBMesh(bm)
+        around = [Vector((math.cos(math.tau * k / 6) * 0.75, math.sin(math.tau * k / 6) * 0.75, 0.66)) for k in range(6)] + [Vector((0, 0, 1))]
+
+        def open_share(face):
+            turn = face.normal.to_track_quat("Z", "Y")
+            start = face.calc_center_median() + face.normal * 0.004
+            return sum(tree.ray_cast(start, turn @ d, 1.5)[0] is None for d in around) / len(around)
+
+        needed = {group[0].material_index for root, group in members.items() if root in sliver}
+        for root, group in members.items():
+            if root not in sliver and group[0].material_index in needed:
+                # (its best face: big and open)
+                tried = [(open_share(f), uv_area(f), f) for f in sorted(group, key=uv_area, reverse=True)[:4]]
+                share, _, face = max(tried, key=lambda t: (round(t[0], 1), t[1]))
+                donors.setdefault(group[0].material_index, []).append((middle_of(group), face, share))
+        for index, near in donors.items():
+            top = max(d[2] for d in near)
+            donors[index] = [d for d in near if d[2] >= min(0.85, top)]
     snapped = 0
     for root, group in members.items():
-        if area[root] >= least:
+        if root not in sliver:
             continue
         best, best_area = None, least
         for face in group:
             for edge in face.edges:
                 for other in edge.link_faces:
-                    if other.index in parent and area[find(other.index)] > best_area:
+                    if (other.index in parent and other.material_index == face.material_index
+                            and find(other.index) not in sliver and area[find(other.index)] > best_area):
                         best, best_area = other, area[find(other.index)]
         if best is None:
             # (a small part on its own: the nearest island of its own material lends it its colour)
@@ -824,6 +879,7 @@ def _snap_slivers(obj, kept, least):
         corners = [loop[uv].uv.copy() for loop in best.loops]
         middle = sum(corners, corners[0] * 0) / len(corners)
         for face in group:
+            face[lent] = 1
             for k, loop in enumerate(face.loops):
                 loop[uv].uv = middle + (corners[k % len(corners)] - middle) * 0.3
         snapped += 1
@@ -966,6 +1022,7 @@ def bake(obj, size=1024, ao_strength=0.6, samples=24, where="prop", exact=False,
         marks the other)"""
         return max(1, int(ISLAND_GAP / 2 * img.size[0] / size))
 
+    _set_aside(obj, 4.0)
     scene.render.bake.use_pass_direct = False
     scene.render.bake.use_pass_indirect = False
     scene.render.bake.use_pass_color = True
@@ -994,6 +1051,10 @@ def bake(obj, size=1024, ao_strength=0.6, samples=24, where="prop", exact=False,
         bsdf.inputs["Emission Strength"].default_value = 1.0
     aim(metal_img)
     bpy.ops.object.bake(type="EMIT", margin=pad(metal_img), **onto)
+    _set_aside(obj, -4.0)
+    marks = obj.data.attributes.get(LENT)
+    if marks is not None:
+        obj.data.attributes.remove(marks)
     for mat, bsdf, colour, strength, sources in glows:
         bsdf.inputs["Emission Color"].default_value = colour
         bsdf.inputs["Emission Strength"].default_value = strength

@@ -1304,37 +1304,6 @@ def oak_lockers():
     return parts, []
 
 
-@prop("StaffLockers", pivot="bottom", material="Metal", collide=True, texture=512, set="Agency", exact=True, normal=128)
-def staff_lockers():
-    """The Bureau's changing room lockers: five full height doors in gunmetal steel with a sloped top that sheds dust, slotted
-    vents top and bottom, a keypad lock, a recessed pull and a typed name card."""
-    body = pk.metal("SLock_Steel", (44, 48, 54), (72, 76, 84), rough=0.42, metallic=0.6)
-    door = pk.metal("SLockDoor_Steel", (54, 58, 66), (84, 88, 96), rough=0.4, metallic=0.6)
-    vent = lattice("SLock_Vent", (54, 58, 66), (8, 8, 10), 0.09, _axis("X"), _axis("Z"), share=0.36, roughness=0.45, metallic=0.5, square=True)
-    pad = lattice("SLock_Keys", (20, 21, 24), (150, 152, 158), 0.09, _axis("X"), _axis("Z"), share=0.34, roughness=0.5, square=True)
-    dark = pk.metal("SLock_Iron", (14, 14, 16), (34, 34, 38), rough=0.55, metallic=0.6)
-    bright = pk.metal("SLock_Chrome", (126, 130, 134), (176, 180, 184), rough=0.3, metallic=1.0)
-    card = mk.noisy("SLock_Card", srgb(214, 208, 190), srgb(238, 232, 214), roughness=0.9)
-    typed = mk.flat("SLock_Print", srgb(26, 26, 30), 0.8)
-    front = -1.26
-    parts = [mk.box("Carcass", (5.9, 2.5, 6.1), (0, 0.04, 3.45), mat=body),
-             mk.box("Kick", (5.8, 2.4, 0.4), (0, 0.06, 0.2), mat=dark),
-             sk.wedge("SlopeTop", [(-1.3, 6.5), (1.32, 6.5), (1.32, 6.8), (-1.3, 6.54)], 6.0, 0.0, body, bevel=0.012)]
-    wide = 1.12
-    for k in range(5):
-        x = -2.36 + k * 1.18
-        parts += [mk.box("Door", (wide, 0.05, 5.96), (x, front - 0.025, 3.45), mat=door, bevel=0.014, segments=1),
-                  mk.box("VentTop", (0.64, 0.01, 0.46), (x, front - 0.054, 5.9), mat=vent),
-                  mk.box("VentLow", (0.64, 0.01, 0.46), (x, front - 0.054, 1.0), mat=vent),
-                  mk.box("PullShadow", (0.2, 0.01, 0.62), (x + 0.36, front - 0.054, 3.3), mat=dark),
-                  mk.box("PullLip", (0.26, 0.05, 0.05), (x + 0.36, front - 0.075, 3.6), mat=bright, bevel=0.012, segments=1),
-                  mk.box("KeyPlate", (0.3, 0.04, 0.4), (x + 0.36, front - 0.07, 4.14), mat=dark, bevel=0.01, segments=1),
-                  mk.box("Keys", (0.2, 0.008, 0.27), (x + 0.36, front - 0.092, 4.14), mat=pad)]
-        parts += card_frame("Name", x, front - 0.05, 4.86, bright, card, w=0.62, h=0.2)
-        parts.append(mk.box("Typed", (0.36, 0.005, 0.04), (x, front - 0.063, 4.86), mat=typed))
-    return parts, []
-
-
 @prop("EvidenceCrate", pivot="bottom", material="Plastic", collide=True, texture=512, set="Agency", exact=True, normal=128)
 def evidence_crate():
     """A sealed evidence transit case on its pallet: a ribbed black case with steel corners, butterfly latches, carry handles,

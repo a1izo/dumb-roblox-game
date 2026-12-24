@@ -42,9 +42,9 @@ local RULES: { [string]: { Rule } } = {
 		{ key = "CoffeeMachine", color = { 255, 60, 40 }, mode = "blink", period = 2.6, duty = 0.3, low = 0.1 },
 		{ key = "FaxMachine", color = { 120, 220, 140 }, mode = "blink", period = 3.4, duty = 0.5, low = 0.15 },
 		{ key = "SnackVendor", color = { 90, 255, 140 }, mode = "blink", period = 3, duty = 0.55, low = 0.15 },
-		{ key = "ServerRack", color = { 255, 170, 60 }, mode = "blink", period = 0.8, duty = 0.5, low = 0.2 },
-		{ key = "ServerRack", color = { 80, 170, 255 }, mode = "blink", period = 1.3, duty = 0.6, low = 0.2 },
-		{ key = "ServerRack", color = { 60, 255, 120 }, mode = "blink", period = 2.1, duty = 0.55, low = 0.2 },
+		{ key = "BureauRack", color = { 255, 170, 60 }, mode = "blink", period = 0.8, duty = 0.5, low = 0.2 },
+		{ key = "BureauRack", color = { 80, 170, 255 }, mode = "blink", period = 1.3, duty = 0.6, low = 0.2 },
+		{ key = "BureauRack", color = { 60, 255, 120 }, mode = "blink", period = 2.1, duty = 0.55, low = 0.2 },
 	},
 	TokyoDistrict = {
 		{ key = "VendingBlue", color = { 120, 230, 255 }, mode = "cycle", palette = DISPLAY, hold = 3.5, fade = 0.7 },

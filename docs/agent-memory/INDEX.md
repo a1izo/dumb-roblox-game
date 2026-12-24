@@ -14,6 +14,7 @@
 - [UI direction: concept A](ui-direction-2026-10-28.md) — paper/ink/blood UI built 2026-10-29: Boil, Pointer, Paper, OMORI buttons; rejected looks; Kit/Pencil pencil lines; text boil back to headers + hover only 2026-11-13 (all-text boil was overload)
 - [Station world feel](station-world-fx.md) — station screens/light/sounds/acting are client-side from Busy/BusySince only; a hack must look like work
 - [Station puzzles](station-puzzles.md) — 16 case-file puzzles drawn with Puzzles/Common; ink-ramp colours only, misses lock picks, bots need minSeconds <= 3
+- [Props remake 2026-12](props-remake-2026-12.md) - the old props remade in the owner's quality pass: where, the 10-second look, brushed steel, tucked snow, the Cars pack (20 MB)
 - [Station props rebuilt](station-props-2026-11.md) — 17 station looks remade from stationkit.py inside their old boxes and screen slots; anchor maths, Station must stay depth-symmetric
 - [Lighting rework 2026-11](lighting-rework-2026-11.md) — owner's noir lighting decisions: fewer lights, held shadow keys, window-only lightning, room-aligned fittings; HQ first
 - [Lighting sweep 2026-11](lighting-sweep-2026-11.md) — room-by-room light measure (room_light.py), outliers evened (Campus pendants, Tokyo alleys/minami/store), dark spots kept on purpose
