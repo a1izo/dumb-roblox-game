@@ -47,3 +47,4 @@ what players actually see.
 | Date | Who | What |
 |---|---|---|
 | 2026-12-22 | a1izo coordinator | The debug panel's Intro plays the map's own intro; players never see the plain fallback. Waits for the owner: which intro was meant, and may the unused fallback go. |
+| 2026-12-24 | a1izo coordinator | All three openings gone over, cuts, lengths and stories kept (the owner's word: no gate per piece). Office: calmer brighter feeds, a red alarm, the last shot ends on the figure turning round with the Manual. Campus: the hall in wood and warm light, the stare lit, the book lands in powder snow. Tokyo: calmer platform, both faces lit, and the metro remade (`props_train.py`). Filmed and looked at on all three maps; 632 tests pass; saved as place v799. Not seen: Reduce motion, a phone, several real players. |

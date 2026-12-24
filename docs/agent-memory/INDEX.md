@@ -215,3 +215,4 @@
 - [The first draw is slow](first-draw-is-slow.md): props black or white for a scene's first seconds, a loading screen that never ends (2026-12-23)
 - [particle-squash-sign.md](particle-squash-sign.md): rain and streaks need `Squash` under 0, or they lie across their fall.
 - [A win as a scene](wins-as-scenes.md): how to build and test one, no requires from the command bar, handwriting cut short (2026-12-23)
+- [run_anims writes old emotes back](run-anims-writes-old-emotes.md) - after --add for a cutscene, check out src/shared/Anim/Clips; new uploads can draw black for minutes
