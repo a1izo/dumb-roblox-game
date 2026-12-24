@@ -4,10 +4,12 @@ import math
 
 import posekit
 from animlib import J
-from emotes.kit import reach
+from emotes.groove import breathe, feet, sway
+from emotes.kit import akimbo, reach
 from motion import Motion
 
-REST = dict(root=(0, 0, 0), neck=(0, 0, 0), rShoulder=J((0, 0, 3)), lShoulder=J((0, 0, -3)))
+# How a body stands before and after: loose, the weight on one leg (never to attention: emotes/groove.py)
+REST = dict(root=(1, -4, 4), neck=(-1, 5, -4), rShoulder=J((-4, 0, 8)), lShoulder=J((8, 0, -6)))
 
 # Just As Planned (clip justAsPlanned, item emote_just_as_planned; Diavolo's mastery) ----------------------
 # Death Note's "keikaku doori" moment (the anime, once Light has his memories back): he turns his head slowly,
@@ -73,7 +75,9 @@ plan.key(7.35, root=(-1, 0, 0), neck=(-6, 0, 0), rShoulder=tie_pull, lShoulder=h
 plan.key(7.75, "sine", root=(-2, 15, 0), neck=(-8, 38, 3), rShoulder=hang_r, lShoulder=hang_l)
 plan.key(8.5, root=(-2, 16, 0), neck=(-9, 40, 3), rShoulder=hang_r, lShoulder=hang_l)
 plan.key(9.2, "sine", **REST)
-plan.follow("neck", 1.8, 0.8).follow(("rShoulder", "lShoulder"), 2.8, 0.72).plant(stance=0.06)
+plan.follow("neck", 1.8, 0.8).follow(("rShoulder", "lShoulder"), 2.8, 0.72)
+breathe(plan, 1.6, period=3.0)
+feet(plan, right=(0.66, 0.1), left=(-0.72, -0.18))
 plan.build()
 
 
@@ -140,7 +144,8 @@ for t, side, breath, tilt in ((0.0, 1, 0.0, 0), (1.0, 1, 1.0, 1), (2.0, -1, 0.0,
     win.key(t, "sine", offset=(0.07 * side, -0.03 - 0.015 * breath, 0), root=(5 + 1.5 * breath, 8 * side, 4 * side),
             neck=(9 - 2 * breath, -10 * side + 4 * tilt, -4 * side + 6 * tilt), rShoulder=POCKET_R, lShoulder=POCKET_L)
 win.follow("neck", 1.4, 0.75)
-win.plant(stance=0.12)
+sway(win, period=2.0, x=0.2, roll=7, twist=4, dip=0.1, arms=0, late=0.2)
+feet(win, right=(0.75, -0.1), left=(-0.75, 0.15), out=(-20, 16))
 win.build()
 
 # Jawline Check (clip jawlineCheck, item emote_jawline_check) -----------------------------------------------
@@ -152,16 +157,17 @@ jaw = Motion("jawlineCheck", 3.2, note="Mewing: chin up, the head turned to show
 JAW_EAR = reach(1, (0.8, 1.2, -0.45), direction=(-0.15, 0.95, -0.25))  # the arm up beside the face, not across it
 JAW_CHIN = reach(1, (0.5, 1.1, -0.8), direction=(-0.3, 0.85, -0.4))
 jaw.key(0.0, "smooth", **REST)
-jaw.key(0.45, "out", offset=(0.02, 0, 0.03), root=(3, -6, 0), neck=(14, 28, 0), rShoulder=JAW_EAR, lShoulder=HANG_L)
-jaw.key(1.05, "smooth", offset=(0.02, 0, 0.03), root=(3, -4, 0), neck=(16, 10, 0), rShoulder=JAW_CHIN, lShoulder=HANG_L)
-jaw.key(1.55, "smooth", offset=(-0.02, 0, 0.03), root=(3, 4, 0), neck=(16, -26, 0), rShoulder=JAW_CHIN, lShoulder=HANG_L)
+jaw.key(0.45, "out", offset=(0.02, 0, 0.03), root=(3, -6, 0), neck=(14, 28, 0), rShoulder=JAW_EAR, lShoulder=akimbo(-1))
+jaw.key(1.05, "smooth", offset=(0.02, 0, 0.03), root=(3, -4, 0), neck=(16, 10, 0), rShoulder=JAW_CHIN, lShoulder=akimbo(-1))
+jaw.key(1.55, "smooth", offset=(-0.02, 0, 0.03), root=(3, 4, 0), neck=(16, -26, 0), rShoulder=JAW_CHIN, lShoulder=akimbo(-1))
 jaw.key(1.8, "snap", offset=(-0.02, 0, 0.02), root=(2, 2, 0), neck=(13, -8, 2),
-        rShoulder=reach(1, (0.55, 1.05, -1.25), direction=(0.3, 0.5, -0.8)), lShoulder=HANG_L)  # the flick
-jaw.key(2.5, "smooth", offset=(0, 0, 0.01), root=(1, 0, 0), neck=(10, -2, 4), rShoulder=J((10, 0, 6)), lShoulder=HANG_L)
+        rShoulder=reach(1, (0.55, 1.05, -1.25), direction=(0.3, 0.5, -0.8)), lShoulder=akimbo(-1))  # the flick
+jaw.key(2.5, "smooth", offset=(0, 0, 0.01), root=(1, 0, 0), neck=(10, -2, 4), rShoulder=J((10, 0, 6)), lShoulder=akimbo(-1))
 jaw.key(3.2, "smooth", offset=(0, 0, 0), **REST)
 jaw.follow(("rShoulder", "lShoulder"), 3.4, 0.75)
 jaw.follow("neck", 2.4, 0.8)
-jaw.plant(stance=0.06)
+sway(jaw, period=1.6, x=0.16, roll=5, twist=3, arms=0, late=0.18)
+feet(jaw, right=(0.66, 0.1), left=(-0.72, -0.18))
 jaw.build()
 
 # The Eyebrow (clip theEyebrow, item emote_the_eyebrow) -----------------------------------------------------
@@ -172,14 +178,15 @@ brow = Motion("theEyebrow", 3.4, note="The Rock's eyebrow: a lean in, the head t
               "the hip, held with a slow nod.")
 HIP_L = J((14, 0, -34), (0.12, 0.1, 0.06))
 brow.key(0.0, "smooth", **REST)
-brow.key(0.8, "sine", offset=(0.03, -0.03, -0.04), root=(-6, 8, 0), neck=(-8, 14, 9), rShoulder=HANG_R, lShoulder=HIP_L)
-brow.key(1.5, "sine", offset=(0.03, -0.03, -0.04), root=(-6, 8, 0), neck=(-12, 16, 10), rShoulder=HANG_R, lShoulder=HIP_L)
-brow.key(2.1, "sine", offset=(0.03, -0.03, -0.04), root=(-6, 8, 0), neck=(-6, 16, 10), rShoulder=HANG_R, lShoulder=HIP_L)
-brow.key(2.7, "smooth", offset=(0.03, -0.03, -0.04), root=(-5, 8, 0), neck=(-9, 16, 10), rShoulder=HANG_R, lShoulder=HIP_L)
+brow.key(0.5, "out", offset=(0.22, -0.12, -0.16), root=(-12, 12, 8), neck=(-2, 16, 12), rShoulder=HANG_R, lShoulder=HIP_L)
+brow.key(1.5, "sine", offset=(0.22, -0.12, -0.16), root=(-12, 12, 8), neck=(-9, 20, 15), rShoulder=HANG_R, lShoulder=HIP_L)
+brow.key(2.1, "sine", offset=(0.22, -0.12, -0.16), root=(-12, 12, 8), neck=(2, 20, 16), rShoulder=HANG_R, lShoulder=HIP_L)
+brow.key(2.7, "smooth", offset=(0.22, -0.12, -0.16), root=(-10, 12, 8), neck=(-6, 20, 15), rShoulder=HANG_R, lShoulder=HIP_L)
 brow.key(3.4, "smooth", offset=(0, 0, 0), **REST)
 brow.follow("neck", 1.8, 0.8)
 brow.follow(("rShoulder", "lShoulder"), 2.6, 0.75)
-brow.plant(stance=0.08)
+breathe(brow, 1.5, period=1.7)
+feet(brow, right=(0.7, -0.35), left=(-0.7, 0.2), out=(-16, 22))
 brow.build()
 
 # It's You (clip itsYou, item emote_its_you; Ace's mastery) -------------------------------------------------
@@ -188,20 +195,19 @@ brow.build()
 you = Motion("itsYou", 2.6, note="Jotaro's point: a sharp turn and step, the arm thrown out straight, a hand at the brim, "
              "chin down.")
 you.key(0.0, "smooth", **REST)
-you.key(0.1, "in", offset=(0, -0.04, 0), root=(-2, 8, 0), neck=(-4, -6, 0), rShoulder=J((-14, 0, 8)),
+you.key(0.1, "in", offset=(0.1, -0.2, 0.12), root=(-2, 26, 4), neck=(-4, -6, 0), rShoulder=J((-14, 0, 8)),
         lShoulder=J((10, 0, -6)))  # the wind-up
-you.key(0.24, "snap", offset=(0.05, -0.08, -0.12), root=(-4, -24, 0), neck=(-12, 20, 0),
+you.key(0.24, "snap", offset=(0.0, -0.3, -0.34), root=(-9, -28, -5), neck=(-9, 24, 8),
         rShoulder=reach(1, (0.9, 1.1, -2.4), direction=(0.05, 0.05, -1.0)), lShoulder=BRIM_L)
-you.key(0.5, "smooth", offset=(0.05, -0.07, -0.12), root=(-3, -24, 0), neck=(-11, 19, 0),
+you.key(0.5, "smooth", offset=(0.0, -0.26, -0.3), root=(-6, -28, -4), neck=(-7, 23, 7),
         rShoulder=reach(1, (0.9, 1.05, -2.4), direction=(0.05, 0.03, -1.0)), lShoulder=BRIM_L)
-you.key(2.0, "smooth", offset=(0.05, -0.08, -0.12), root=(-4, -24, 0), neck=(-12, 20, 0),
+you.key(2.0, "smooth", offset=(0.0, -0.3, -0.34), root=(-9, -28, -5), neck=(-9, 24, 8),
         rShoulder=reach(1, (0.9, 1.1, -2.4), direction=(0.05, 0.05, -1.0)), lShoulder=BRIM_L)
 you.key(2.6, "smooth", offset=(0, 0, 0), **REST)
 you.follow(("rShoulder", "lShoulder"), 4.0, 0.6)
 you.follow("neck", 2.6, 0.8)
-you.plant(0.0, 0.18, stance=0.06)
-you.plant(0.18, 2.4, stance=0.2, forward=(0.0, 0.35))  # the left foot stepped forward into the point
-you.plant(2.4, 2.6, stance=0.06)
+breathe(you, 1.6, period=1.3, t0=0.3, t1=2.3)
+feet(you, right=(0.75, 0.55), left=(-0.62, 0.05), out=(-30, 6), steps=((-1, 0.08, 0.24, (-0.55, -0.85), 0.3, None), (-1, 2.05, 2.35, (-0.7, 0.0), 0.15, 14.0)))
 you.build()
 
 # Menacing Pose (clip menacingPose; NEXT POSE: menacingPose2, menacingPose3, back to the first) ---------------
@@ -217,21 +223,21 @@ you.build()
 #   6  Kira's: side-on, the left hand raised flat beside the face, the right arm hanging, the head tipped to it.
 # NEXT POSE (any time) snaps into the next one, round and round (4 to 6: the owner, 2026-10-24, "more poses").
 JOJO = {
-    "menacingPose": dict(off=(0.1, -0.12, 0), root=(-4, 30, -10), neck=(6, -40, 12), r=J((-30, 0, 40)),
+    "menacingPose": dict(off=(-0.25, -0.26, 0), root=(-4, 34, -17), neck=(6, -40, 12), r=J((-30, 0, 40)),
                          l=J((132, 0, 42), (0.3, 0.2, -0.2)), stance=0.3, forward=(0.3, -0.2)),
-    "menacingPose2": dict(off=(-0.06, -0.08, 0), root=(0, -18, 6), neck=(-6, 12, 14),
+    "menacingPose2": dict(off=(0.3, -0.16, 0), root=(3, -20, 14), neck=(-6, 12, 14),
                           r=reach(1, (-0.2, 0.75, -1.1), direction=(-0.75, 0.55, -0.35)), l=HIP_L, stance=0.22,
                           forward=(-0.25, 0.2)),
-    "menacingPose3": dict(off=(0.04, -0.1, 0.08), root=(10, 16, -4), neck=(16, -14, -6),
+    "menacingPose3": dict(off=(-0.12, -0.2, 0.25), root=(18, 18, -11), neck=(16, -14, -6),
                           r=J((150, 0, 40), (0, 0.15, 0)), l=J((20, 0, -24), (0.1, 0.05, 0.05)), stance=0.32,
                           forward=(0.2, -0.3)),
-    "menacingPose4": dict(off=(0.0, -0.08, 0.16), root=(17, 6, 0), neck=(26, -6, 0),
+    "menacingPose4": dict(off=(0.0, -0.28, -0.3), root=(30, 6, 0), neck=(26, -6, 0),
                           r=J((-24, 0, 62), (0, 0.05, 0)), l=J((-24, 0, -62), (0, 0.05, 0)), stance=0.36,
                           forward=(0.35, -0.15)),
-    "menacingPose5": dict(off=(0.02, -0.06, -0.05), root=(-6, -14, 0), neck=(-8, 16, 0),
+    "menacingPose5": dict(off=(0.05, -0.22, -0.25), root=(-9, -20, -6), neck=(-8, 16, 0),
                           r=reach(1, (0.7, 1.25, -2.35), direction=(0.08, 0.06, -1.0)),
                           l=J((8, 0, -14), (0.05, 0.05, -0.08)), stance=0.26, forward=(0.3, 0.05)),
-    "menacingPose6": dict(off=(0.06, -0.1, 0), root=(4, 46, -8), neck=(-6, -50, 18),
+    "menacingPose6": dict(off=(-0.25, -0.18, 0), root=(6, 50, -15), neck=(-6, -50, 18),
                           r=J((-6, 0, 10)), l=J((128, 0, -8), (0.05, 0.15, -0.15)), stance=0.28,
                           forward=(0.15, -0.3)),
 }
@@ -244,7 +250,8 @@ for clip, p in JOJO.items():
               neck=(neck[0] - 2 * b, neck[1] + 3 * b, neck[2]), rShoulder=p["r"], lShoulder=p["l"])
     m.follow("neck", 1.4, 0.8)
     m.follow(("rShoulder", "lShoulder"), 2.0, 0.8)
-    m.plant(stance=p["stance"], forward=p["forward"])
+    breathe(m, 1.7, period=2.0)
+    feet(m, right=(0.62 + p["stance"], -1.8 * p["forward"][0]), left=(-0.62 - p["stance"], -1.8 * p["forward"][1]), out=(-24, 24))
     m.build()
 
 # Low Battery (clip lowBattery; CHARGE plays lowBatteryCharge) ----------------------------------------------
@@ -265,7 +272,7 @@ low.key(2.15, "snap", offset=(0, -0.4, 0), root=(-16, 0, 4), neck=(-30, 0, 6), r
         lShoulder=J((12, 0, -2)))  # the knees go (the legs slide up into the body)
 low.key(2.3, "smooth", offset=(0, -0.34, 0), root=(-15, 0, 4), neck=(-29, 0, 6), rShoulder=J((11, 0, 2)),
         lShoulder=J((11, 0, -2)), rHip=J((15, 0, 3), (0, 0.34, 0)), lHip=J((15, 0, -3), (0, 0.34, 0)))
-low.plant(0.0, 2.29, stance=0.06)
+low.plant(0.0, 2.29, stance=0.2, forward=(0.0, 0.2))
 _floor_key(low, 2.52, "in", (-12, 0, 5), neck=(-30, 0, 7), rShoulder=J((14, 0, 4)), lShoulder=J((14, 0, -4)),
            rHip=J((34, 0, 5), (0, 0.34, 0)), lHip=J((34, 0, -5), (0, 0.34, 0)))
 # down onto the floor: the legs swing out in front as the body drops onto them
@@ -321,7 +328,8 @@ for t, look, side, thumb in ((0.0, 0, 1, THUMB), (0.6, 14, 1, THUMB), (1.1, 14, 
                rShoulder=thumb, lShoulder=POCKET_L)
 deduce.follow("neck", 2.2, 0.85)
 deduce.follow(("rShoulder", "lShoulder"), 3.0, 0.7)
-deduce.plant(stance=0.16)
+sway(deduce, period=2.0, x=0.16, roll=5, twist=5, dip=0.1, arms=0, late=0.22)
+feet(deduce, right=(0.72, 0.15), left=(-0.68, -0.3), out=(-22, 6))
 deduce.build()
 
 # Reaper's Cackle (clip reapersCackle, item emote_reapers_cackle; Muerto's mastery) -------------------------
@@ -333,13 +341,13 @@ cackle = Motion("reapersCackle", 1.6, loop=True, note="Ryuk's laugh: hunched, sh
 for i in range(4):
     t = i * 0.4
     side = 1 if i % 2 == 0 else -1
-    cackle.key(round(t, 4), "out", offset=(0.04 * side, -0.04, 0), root=(-12, 6 * side, 5 * side), neck=(28, -8 * side, 6 * side),
+    cackle.key(round(t, 4), "out", offset=(0.2 * side, -0.02, 0.05), root=(-4, 9 * side, 11 * side), neck=(28, -8 * side, 6 * side),
                rShoulder=J((34, 0, 14), (0, 0.32, -0.06)), lShoulder=J((34, 0, -14), (0, 0.32, -0.06)))  # the burst
-    cackle.key(round(t + 0.22, 4), "in", offset=(0.01 * side, -0.16, 0), root=(-26, 2 * side, 1 * side),
+    cackle.key(round(t + 0.22, 4), "in", offset=(0.05 * side, -0.42, 0.1), root=(-34, 3 * side, 2 * side),
                neck=(-4, -2 * side, 0), rShoulder=J((12, 0, -6), (0, 0.02, -0.03)), lShoulder=J((12, 0, 6), (0, 0.02, -0.03)))
 cackle.follow(("rShoulder", "lShoulder"), 5.0, 0.4)
 cackle.follow("neck", 4.0, 0.5)
-cackle.plant(stance=0.16)
+feet(cackle, right=(0.9, 0.1), left=(-0.9, -0.1), out=(-24, 24))
 cackle.build()
 
 # Final Breakdown (clip finalBreakdown, item emote_final_breakdown) -----------------------------------------
@@ -371,7 +379,8 @@ breakdown.key(4.6, "smooth", offset=(0, -0.1, -0.05), root=(-24, 0, 0), neck=(-1
 breakdown.key(5.4, "smooth", offset=(0, 0, 0), **REST)
 breakdown.follow(("rShoulder", "lShoulder"), 3.6, 0.6)
 breakdown.follow("neck", 3.0, 0.7)
-breakdown.plant(stance=0.2, forward=(0.1, -0.1))
+sway(breakdown, period=0.9, x=0.16, roll=6, twist=6, dip=0.06, arms=4)
+feet(breakdown, right=(0.85, 0.2), left=(-0.8, -0.2), out=(-22, 18))
 breakdown.build()
 
 # New World (clip newWorld, item emote_new_world) -----------------------------------------------------------
@@ -400,7 +409,8 @@ world.key(5.6, "smooth", offset=(0, 0.02, 0.04), root=(5, 0, 0), neck=(14, 0, 0)
 world.key(6.5, "sine", offset=(0, 0, 0), **REST)
 world.follow(("rShoulder", "lShoulder"), 2.4, 0.8)
 world.follow("neck", 1.8, 0.85)
-world.plant(stance=0.12)
+breathe(world, 1.3, period=3.2)
+feet(world, right=(0.66, 0.1), left=(-0.72, -0.18))
 world.build()
 
 # Reaper's Eyes (clip reapersEyes, item emote_reapers_eyes) -------------------------------------------------
@@ -420,7 +430,8 @@ eyes.key(2.5, "smooth", root=(-3, 0, 0), neck=(-14, 0, 0), rShoulder=J((10, 0, 1
 eyes.key(3.2, "smooth", root=(-2, 0, 0), neck=(-15, 0, 0), rShoulder=HANG_R, lShoulder=HANG_L)
 eyes.follow("neck", 1.6, 0.9)
 eyes.follow(("rShoulder", "lShoulder"), 3.0, 0.75)
-eyes.plant(stance=0.06)
+breathe(eyes, 2.0, period=1.6)
+feet(eyes, right=(0.66, 0.1), left=(-0.72, -0.18))
 eyes.build()
 
 # Foot Scratch (clip footScratch, item emote_foot_scratch) --------------------------------------------------
@@ -429,12 +440,12 @@ eyes.build()
 # one foot, the head down watching. A 2 s loop (also a stance).
 scratch = Motion("footScratch", 2.0, loop=True, note="L on one leg, the bare foot rubbing up and down the other shin, "
                  "swaying to balance.")
-rub_low, rub_high = J((10, 0, -12), (-0.22, 0.34, -0.1)), J((12, 0, -14), (-0.22, 0.62, -0.1))
+rub_low, rub_high = J((10, 0, -12), (-0.3, 0.2, -0.12)), J((26, 0, -20), (-0.3, 0.62, -0.1))
 for t, high, sway in ((0.0, 0, 0.0), (0.5, 1, 1.0), (1.0, 0, 0.0), (1.5, 1, -1.0)):
-    scratch.key(t, "sine", offset=(-0.08 + 0.02 * sway, -0.05, 0), root=(-10, 4, -3 + 2 * sway), neck=(-20, 4, 2 * sway),
+    scratch.key(t, "sine", offset=(-0.32 + 0.1 * sway, -0.06 - 0.05 * high, 0.05), root=(-13, 6, -9 + 8 * sway), neck=(-14, 6, 9 - 10 * sway),
                 rShoulder=POCKET_R, lShoulder=POCKET_L, rHip=rub_high if high else rub_low)
 scratch.follow("neck", 1.6, 0.7)
-scratch.plant(stance=0.0)
+feet(scratch, left=(-0.38, 0.0), out=(0, 16), only=(-1,))
 scratch.build()
 
 # Hair Twirl (clip hairTwirl, item emote_hair_twirl) --------------------------------------------------------
@@ -444,11 +455,14 @@ scratch.build()
 twirl = Motion("hairTwirl", 2.4, loop=True, note="Near on the floor, legs out, twisting a lock of hair round a finger, "
                "the head tilted.")
 TW_R, TW_L = J((84, 0, 14)), J((84, 0, -10))
-for i in range(4):
-    t = i * 0.6
-    a = 2 * math.pi * i / 4
-    _floor_key(twirl, t, "sine", (-12 + 2 * math.sin(a), 6, 0), neck=(-8, 12, 10 + 3 * math.sin(a)),
-               rShoulder=reach(1, (0.95 + 0.06 * math.cos(a), 1.75 + 0.06 * math.sin(a), -0.35), direction=(-0.1, 0.9, -0.4)),
-               lShoulder=J((-24, 0, -22), (0, -0.05, 0.1)), rHip=TW_R, lHip=TW_L)
-twirl.follow("neck", 1.6, 0.8)
+for i in range(8):
+    t = i * 0.3
+    a = 2 * math.pi * i / 4  # the finger goes round twice; the body rolls over once, the head after it
+    b = math.pi * i / 4
+    _floor_key(twirl, t, "smooth", (-14 + 5 * math.sin(b), 6 + 5 * math.cos(b), 9 * math.sin(b)),
+               neck=(-6 - 4 * math.cos(b), 14 + 6 * math.sin(b - 0.6), 8 - 13 * math.sin(b - 0.7)),
+               rShoulder=reach(1, (0.95 + 0.14 * math.cos(a), 1.7 + 0.14 * math.sin(a), -0.35), direction=(-0.1, 0.9, -0.4)),
+               lShoulder=J((-24 - 3 * math.sin(b), 0, -22 - 8 * math.sin(b)), (0, -0.05, 0.1)),
+               rHip=J((84, 0, 16 + 8 * max(0.0, math.sin(b)))), lHip=J((84, 0, -12 + 8 * min(0.0, math.sin(b)))))
+twirl.follow("neck", 1.8, 0.7)
 twirl.build()

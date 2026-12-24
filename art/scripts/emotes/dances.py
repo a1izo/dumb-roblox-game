@@ -10,6 +10,7 @@ import math
 import posekit
 from animlib import J
 from emotes import mocap
+from emotes.groove import feet, punch, sway
 from emotes.kit import Clock, beats, reach
 from motion import Motion
 
@@ -51,6 +52,7 @@ clock = Clock(4.0, 173)
 at = clock.at
 bye = Motion("puppetPop", 22 * B, loop=True, note="Bye Bye Bye: the chorus routine (arm flicks, palms out, hips, the fist).", unwrap=True)
 mocap.capture(bye, "puppetPop", clock.start, 0.0, at(4.0 + 20 * B))
+punch(bye, beats(173), gain=1.3, hit=0.6)
 bye.build()
 
 # The Classic (clip theClassic, item emote_the_classic) ---------------------------------------------------------
@@ -64,6 +66,7 @@ at = clock.at
 classic = Motion("theClassic", 10 * beats(100), loop=True, note="Fortnite's Default Dance: the pumping arms, the "
                  "rolls, the hands up, the swing, the thumb.", unwrap=True, floor=True)
 mocap.capture(classic, "theClassic", clock.start, 0.0, at(5.6))
+punch(classic, beats(100) / 2, gain=1.35, hit=0.6)
 classic.build()
 
 # Take the L (clip takeTheL, item emote_take_the_l) ---------------------------------------------------------
@@ -74,6 +77,7 @@ classic.build()
 take_l = Motion("takeTheL", 4 * beats(150), loop=True, note="Fortnite's Take the L: the L at the forehead, hopping "
                 "foot to foot, kicking out.", unwrap=True, floor=True)
 mocap.capture(take_l, "takeTheL", 0.0, 0.0, 1.5)
+punch(take_l, beats(150), gain=1.35, hit=0.45, arms=1.0)
 take_l.build()
 
 # Bounce Pump (clip bouncePump, item emote_bounce_pump) -----------------------------------------------------
@@ -86,31 +90,47 @@ at = clock.at
 pump = Motion("bouncePump", 16 * beats(148), loop=True, note="Fortnite's Orange Justice: low swings across the body, "
               "the leg out, hands up, the crossed pump.", unwrap=True, floor=True)
 mocap.capture(pump, "bouncePump", clock.start, 0.0, at(8.7))
+punch(pump, beats(148), gain=1.25, hit=0.5)
 pump.build()
 
 # Bunny Ears (clip bunnyEars, item emote_bunny_ears) --------------------------------------------------------
-# Caramelldansen (the 2008 anime meme dance), danced by a real dancer from the front (refs: bunnyEars.toml,
-# mocap/bunnyEars.json, 15 frames a second over 4.0-7.2 s): both hands up on the head, flapping like ears on every
-# beat, the hips swaying side to side over two. At the song's 165 bpm, 4 beats loop (from 4.2 s, the first tracked
-# frame being off), the last frame flowing back into the first.
-clock = Clock(4.2, 165)
-at = clock.at
-bunny = Motion("bunnyEars", 4 * beats(165), loop=True, note="Caramelldansen: hands on the head flapping like ears, "
-               "the hips swaying.", unwrap=True, floor=True)
-mocap.capture(bunny, "bunnyEars", clock.start, 0.0, at(4.2 + 4 * beats(165) - 1 / 15))
+# Caramelldansen (the 2008 anime meme dance; refs: bunnyEars.toml, a real dancer from the front): both hands up on the
+# head, flapping like ears on every beat, the hips thrown from side to side. Keyed on the reference's beats since 2026-12-24:
+# the capture had the hips barely moving, and the hips are the dance. 4 beats at the song's 165 bpm.
+B = beats(165)
+bunny = Motion("bunnyEars", 4 * B, loop=True, note="Caramelldansen: hands on the head flapping like ears, the hips thrown "
+               "from side to side.")
+EAR_R, EAR_L = reach(1, (1.12, 2.2, -0.2), direction=(-0.15, 1.0, -0.1)), reach(-1, (-1.12, 2.2, -0.2), direction=(0.15, 1.0, -0.1))
+FLAP_R, FLAP_L = reach(1, (1.75, 1.85, -0.5), direction=(0.45, 0.8, -0.5)), reach(-1, (-1.75, 1.85, -0.5), direction=(-0.45, 0.8, -0.5))
+for i in range(4):
+    s = 1 if i % 2 == 0 else -1
+    bunny.key(round(i * B, 4), "out", offset=(0, -0.2, 0), root=(-5, 0, 0), neck=(4, 0, 0),
+              rShoulder=EAR_R if s > 0 else FLAP_R, lShoulder=FLAP_L if s > 0 else EAR_L)
+    bunny.key(round((i + 0.5) * B, 4), "smooth", offset=(0, -0.04, 0), root=(0, 0, 0), neck=(-2, 0, 0), rShoulder=FLAP_R, lShoulder=FLAP_L)
+sway(bunny, period=2 * B, x=0.42, roll=13, twist=9, dip=0.05, head=0.45, late=0.05, arms=0, phase=0.25, sharp=0.6)
+feet(bunny, right=(0.62, 0), left=(-0.62, 0), out=(-10, 10))
 bunny.build()
 
 # Jackpot Shuffle (clip jackpotShuffle, item emote_jackpot_shuffle) -----------------------------------------
-# Hakari's dance (Jujutsu Kaisen, to "Tuca Donka"), danced by a real dancer from the front (refs:
-# jackpotShuffle.toml, mocap/jackpotShuffle.json, 10 frames a second over 0.3-5.8 s): feet planted wide, both
-# fists raised over the head, the hips swung side to side under them with a little double bounce. The sway from
-# 0.3 s comes back to the same pose at 3.0 s; that stretch loops (7 beats at 150 bpm). The tutorial's second
-# move, arms held out in front, is nearly still and left out.
-clock = Clock(0.3, 150)
-at = clock.at
-jackpot = Motion("jackpotShuffle", 7 * beats(150), loop=True, note="Hakari's dance: fists up over the head, the hips "
-                 "swung side to side, a double bounce.", unwrap=True, floor=True)
-mocap.capture(jackpot, "jackpotShuffle", clock.start, 0.0, at(3.0))
+# Hakari's dance (Jujutsu Kaisen, to "Tuca Donka"; refs: jackpotShuffle.toml, a real dancer from the front): feet planted
+# wide, both fists up beside the head, the hips swung hard to a side with a double bounce, then to the other, the fists pumping
+# against them. Keyed on the reference's beats since 2026-12-24 (the capture's hips barely moved). 8 beats at 150 bpm.
+B = beats(150)
+jackpot = Motion("jackpotShuffle", 8 * B, loop=True, note="Hakari's dance: fists up by the head, the hips swung hard side to "
+                 "side with a double bounce.")
+for i in range(8):
+    s = 1 if (i // 2) % 2 == 0 else -1  # two bounces to a side
+    first = i % 2 == 0
+    fist = 0.0 if first else 0.16
+    jackpot.key(round(i * B, 4), "out" if first else "smooth", offset=(0.5 * s if first else 0.4 * s, -0.34 if first else -0.26, 0),
+                root=(-6, 16 * s, 15 * s if first else 11 * s), neck=(5, -14 * s, -5 * s),
+                rShoulder=reach(1, (1.35 - 0.12 * s, 2.1 + 0.2 * s - fist, -0.45), direction=(-0.15, 1.0, -0.25)),
+                lShoulder=reach(-1, (-1.35 - 0.12 * s, 2.1 - 0.2 * s - fist, -0.45), direction=(0.15, 1.0, -0.25)))
+    jackpot.key(round((i + 0.5) * B, 4), "smooth", offset=(0.36 * s if first else 0.05 * s, -0.08, 0), root=(1, 8 * s, 8 * s if first else 0),
+                neck=(-1, -8 * s, -3 * s if first else 0),
+                rShoulder=reach(1, (1.35, 2.25, -0.4), direction=(-0.1, 1.0, -0.2)), lShoulder=reach(-1, (-1.35, 2.25, -0.4), direction=(0.1, 1.0, -0.2)))
+jackpot.follow("neck", 4.0, 0.6).follow(("rShoulder", "lShoulder"), 6.0, 0.6)
+feet(jackpot, right=(1.0, 0.02), left=(-1.0, 0.02), out=(-18, 18))
 jackpot.build()
 
 # Rat Dance (clip ratDance, item emote_rat_dance) -----------------------------------------------------------
@@ -123,6 +143,7 @@ at = clock.at
 rat = Motion("ratDance", 2 * beats(106), loop=True, note="The Rat Dance: paws at the chest, the cross-step, the wide "
              "bounce.", unwrap=True, floor=True)
 mocap.capture(rat, "ratDance", clock.start, 0.0, at(13.2 + 2 * beats(106) - 1 / 15))
+punch(rat, beats(106) / 2, gain=1.35, hit=0.55)
 rat.build()
 
 # Goal Celebration (clip goalCelebration, item emote_goal_celebration) --------------------------------------
@@ -150,9 +171,9 @@ for t, yaw, lead in ((0.2, 55, 1), (0.4, 115, -1), (0.58, 172, 1)):
 goal.key(0.74, "in", floor=True, root=(-14, 180, 0), neck=(-6, 0, 0), rShoulder=J((-48, 0, 14)),
          lShoulder=J((-48, 0, -14)), rHip=J((-6, 0, 6), (0, 0.32, 0)), lHip=J((-6, 0, -6), (0, 0.32, 0)))
 # in the air: up with the arms swung over the head, the half turn, coming down with them opening out
-goal.key(0.96, "out", offset=(0, 1.55, 0), root=(4, 268, 0), neck=(10, 0, 0), rShoulder=J((150, 0, 36), (0, 0.12, 0)),
+goal.key(0.96, "out", offset=(0, 2.1, 0), root=(4, 268, 0), neck=(10, 0, 0), rShoulder=J((150, 0, 36), (0, 0.12, 0)),
          lShoulder=J((150, 0, -36), (0, 0.12, 0)), rHip=J((34, 0, 8), (0, 0.18, 0)), lHip=J((12, 0, -6)))
-goal.key(1.14, "in", offset=(0, 0.7, 0), root=(2, 340, 0), neck=(8, 0, 0), rShoulder=J((70, 0, 70)),
+goal.key(1.14, "in", offset=(0, 0.95, 0), root=(2, 340, 0), neck=(8, 0, 0), rShoulder=J((70, 0, 70)),
          lShoulder=J((70, 0, -70)), rHip=J((6, 0, 18)), lHip=J((6, 0, -18)))
 # the landing, wide, and the shout
 goal.key(1.26, "snap", floor=True, root=(-4, 360, 0), neck=(4, 0, 0), rShoulder=THRUST_R, lShoulder=THRUST_L,
@@ -168,6 +189,7 @@ goal.key(3.0, "smooth", floor=True, root=(0, 360, 0), neck=(0, 0, 0), rShoulder=
          rHip=STAND_R, lHip=STAND_L)
 goal.follow(("rShoulder", "lShoulder"), 3.2, 0.62)
 goal.follow("neck", 2.6, 0.7)
+punch(goal, 1.0, gain=1.25, arms=1.0, head=1.2, hit=0, wide=1.3)
 goal.build()
 
 # Boat Aura (clip boatAura, item emote_boat_aura) -----------------------------------------------------------
@@ -218,7 +240,8 @@ boat.key(5.9, offset=(0, -0.04, 0), root=(3, 0, _rock(5.9)), neck=(14, 0, 0),
 # (the head and the arms trail the body a little, as every emote of then did)
 boat.follow("neck", 2.0, 0.72)
 boat.follow(("rShoulder", "lShoulder"), 2.6, 0.62)
-boat.plant(stance=0.32)
+sway(boat, period=1.6, x=0.2, roll=6, twist=6, dip=0.12, arms=4)
+feet(boat, right=(0.95, 0.1), left=(-0.95, -0.15))
 boat.build()
 
 # Office Party (clip officeParty, item emote_office_party) --------------------------------------------------
@@ -233,6 +256,7 @@ party = Motion("officeParty", 6.4, loop=True, note="The I Want You Back office t
                "turn, the pump, arms out.", unwrap=True, floor=True)
 mocap.capture(party, "officeParty", clock.start, 0.0, at(7.8))
 _close_turn(party)
+punch(party, 0.2, gain=1.25, hit=0.3)
 party.build()
 
 # Animatronic Welcome (clip animatronicWelcome, item emote_sus_lean) ----------------------------------------
@@ -277,7 +301,8 @@ for beat, root, neck, right, left in BOT_POSES:
     bot.key(round(t + B * 0.4, 4), "snap", neck=neck)
     bot.key(round(t + B * 0.95, 4), "hold", root=root, rShoulder=right, lShoulder=left, neck=neck, offset=(0, 0, 0))
 _close_turn(bot)
-bot.plant(stance=0.12)
+sway(bot, period=2 * B, x=0.16, roll=6, twist=0, dip=0.12, head=0.5, late=0.06, arms=0, phase=0.2, sharp=1.0)
+feet(bot, right=(0.72, 0.05), left=(-0.72, 0.05))
 bot.build()
 
 # Excuse Me, Sir (clip excuseMeSir, item emote_jumpstyle; LOOK UP plays excuseMeSirUp) -----------------------
@@ -299,7 +324,8 @@ for i in range(8):  # every half beat
             rShoulder=J((-10 + (6 if side > 0 else -4), 0, 7)), lShoulder=J((-10 + (6 if side < 0 else -4), 0, -7)))
 sir.follow(("rShoulder", "lShoulder"), 2.4, 0.6)
 sir.follow("neck", 1.8, 0.75)
-sir.plant(stance=0.14)
+sway(sir, period=2 * B, x=0.24, roll=8, twist=9, dip=0.1, head=0.8, arms=16)
+feet(sir, right=(0.7, 0.1), left=(-0.72, -0.18))
 sir.build()
 
 up = Motion("excuseMeSirUp", 2.8, note="Excuse me, sir: the face tipped back to the sky with the grin, the body "
@@ -320,7 +346,8 @@ up.key(2.2, "smooth", offset=(0, -0.02, 0), root=(10, 0, 0), neck=(50, 0, 0), rS
        lShoulder=J((-12, 0, -9)))
 up.key(2.8, "smooth", offset=(0, 0, 0), root=(0, 0, 0), neck=(0, 0, 0), rShoulder=J((0, 0, 4)), lShoulder=J((0, 0, -4)))
 up.follow(("rShoulder", "lShoulder"), 3.0, 0.5)
-up.plant(stance=0.14)
+sway(up, period=0.8, x=0.12, roll=3, arms=6, t0=0.1, t1=2.6)
+feet(up, right=(0.7, 0.1), left=(-0.72, -0.18))
 up.build()
 
 
@@ -345,18 +372,15 @@ PAW_L_UP = reach(-1, (-0.85, 0.35, -1.3), direction=(0.1, -0.25, -0.95))
 for i in range(8):
     side = 1 if i % 2 == 0 else -1  # the right foot steps on even beats
     t = i * B
-    lift_r = J((24, 0, 4), (0, 0.18, -0.04)) if side > 0 else J((-4, 0, 5))
-    lift_l = J((24, 0, -4), (0, 0.18, -0.04)) if side < 0 else J((-4, 0, -5))
-    # the step: one foot up, the body tipped over the other, the paw on that side pumped up
-    _stand(dog, t + B * 0.25, "out", root=(4, 4 * side, 6 * side), neck=(-6, -6 * side, -10 * side),
-           rShoulder=PAW_R_UP if side > 0 else PAW_R, lShoulder=PAW_L_UP if side < 0 else PAW_L, rHip=lift_r, lHip=lift_l)
-    # down on it, the knees giving
-    _stand(dog, t + B, "in", root=(6, 2 * side, 2 * side), neck=(2, -2 * side, -4 * side), rShoulder=PAW_R,
-           lShoulder=PAW_L, rHip=J((-2, 0, 4), (0, 0.08, 0)), lHip=J((-2, 0, -4), (0, 0.08, 0)))
-_stand(dog, 0.0, "in", root=(6, -2, -2), neck=(2, 2, 4), rShoulder=PAW_R, lShoulder=PAW_L,
-       rHip=J((-2, 0, 4), (0, 0.08, 0)), lHip=J((-2, 0, -4), (0, 0.08, 0)))
+    # the step: one foot up, the body tipped over the other, the paw on that side pumped up; then down on it, the knees giving
+    dog.key(round(t + B * 0.3, 4), "out", offset=(-0.26 * side, -0.02, 0), root=(3, 7 * side, 11 * side), neck=(-4, -8 * side, -17 * side),
+            rShoulder=PAW_R_UP if side > 0 else PAW_R, lShoulder=PAW_L_UP if side < 0 else PAW_L)
+    dog.key(round((t + B) % (8 * B), 4), "in", offset=(0.02 * side, -0.2, 0), root=(-4, 2 * side, 2 * side), neck=(6, -2 * side, -6 * side),
+            rShoulder=PAW_R, lShoulder=PAW_L)
 dog.follow(("rShoulder", "lShoulder"), 4.0, 0.55)
 dog.follow("neck", 3.0, 0.6)
+feet(dog, right=(0.6, 0.05), left=(-0.6, 0.05), steps=[(1 if i % 2 == 0 else -1, i * B + 0.01, (i + 1) * B - 0.02,
+     ((0.6 if i % 2 == 0 else -0.6), (-0.15, -0.15, 0.05, 0.05)[(i // 2) % 4]), 0.5, None) for i in range(8)])
 dog.build()
 
 # Glitch Step (clip glitchStep, item emote_glitch_step) -----------------------------------------------------
@@ -383,6 +407,7 @@ for k, n in enumerate(ORDER):
         for j, jit in enumerate((3, -3, 2)):
             _stand(glitch, t + 0.05 * (j + 1), "hold", root=(root[0], root[1] + jit, root[2]),
                    neck=(neck[0], neck[1] - jit, neck[2] + jit), rShoulder=ra, lShoulder=la, rHip=rl, lHip=ll)
+punch(glitch, 0.2, gain=1.7, arms=1.0, head=1.4, hit=0, wide=1.35)
 glitch.build()
 
 # Two Weeks' Notice (clip twoWeeksNotice, item emote_two_weeks_notice) --------------------------------------
@@ -422,4 +447,43 @@ _stand(quit_, 3.2, "smooth", root=(-10, 0, 0), neck=(-22, 0, 0), rShoulder=J((-4
        rHip=J((2, 0, 6), (0, 0.28, 0)), lHip=J((2, 0, -6), (0, 0.28, 0)))
 quit_.follow(("rShoulder", "lShoulder"), 3.0, 0.6)
 quit_.follow("neck", 2.6, 0.6)
+punch(quit_, 0.17, gain=1.4, arms=1.05, head=1.15, hit=0, wide=1.35)
 quit_.build()
+
+# The Smiling Lord (clip smilingLord, item emote_floss; refs: smilingLord.toml, the Lord Verity dance): a showman with a cane
+# (in the left hand). Rebuilt 2026-12-24 on the same eight beats of 0.6 s: the brim touched with a hip cocked, the hip popped the
+# other way, a lean on the cane with both hands and four pops of the hips, the cane flicked out with a kick behind, a turn on
+# the spot with an arm out, the arms flung wide leaning back.
+lord = Motion("smilingLord", 4.8, loop=True, note="A showman with a cane: hat tip, hip pops, a lean on the cane, a kick, a turn, arms wide.")
+HAT = J((150, 0, -30), (-0.2, 0.24, -0.1))
+CANE_DOWN = J((14, 0, -14))
+lord.key(0.0, "smooth", offset=(0.3, -0.16, 0), root=(-2, 8, 12), neck=(-4, 4, -12), rShoulder=HAT, lShoulder=CANE_DOWN)
+lord.key(0.3, "smooth", offset=(0.32, -0.12, 0), root=(1, 10, 13), neck=(5, 2, -15), rShoulder=HAT, lShoulder=J((18, 0, -24)))
+lord.key(0.6, "snap", offset=(-0.32, -0.16, 0), root=(-2, -8, -12), neck=(-4, -6, 12), rShoulder=HAT, lShoulder=J((10, 0, -26)))
+lord.key(0.95, "smooth", offset=(-0.3, -0.1, 0), root=(2, -10, -13), neck=(6, -4, 15), rShoulder=J((120, 0, 24), (0, 0.16, 0)), lShoulder=J((16, 0, -20)))
+for i, s_ in enumerate((1, -1, 1, -1)):
+    lord.key(round(1.2 + 0.3 * i, 3), "out", offset=(0.34 * s_, -0.3, -0.05), root=(-15, 12 * s_, 11 * s_), neck=(8, -10 * s_, -13 * s_),
+             rShoulder=J((52, 0, -28), (-0.22, 0.04, -0.2)), lShoulder=J((49, 0, 12), (0.16, 0.02, -0.2)))
+lord.key(2.4, "snap", offset=(-0.2, -0.02, -0.1), root=(-14, -20, -8), neck=(14, 26, 8), rShoulder=J((70, 0, 40)), lShoulder=J((44, 0, -70)))
+lord.key(2.95, "smooth", offset=(0, -0.18, 0), root=(-4, -14, 4), neck=(0, 10, 0), rShoulder=J((90, 0, 40)), lShoulder=J((10, 0, -16)))
+for i in range(1, 5):  # the turn, all the way round on both toes, the head coming round late
+    lord.key(round(2.95 + 0.15 * i, 3), "linear", offset=(0, 0.02, 0), root=(3, 90 * i, 0), neck=(0, -26 if i < 4 else 4, 0),
+             rShoulder=J((90, 0, 62)), lShoulder=J((10, 0, -34)))
+lord.key(3.95, "out", offset=(0, -0.34, -0.16), root=(22, 366, 0), neck=(20, 0, 0), rShoulder=J((112, 0, 88)), lShoulder=J((104, 0, -84)))
+lord.key(4.35, "smooth", offset=(0, -0.28, -0.14), root=(18, 360, 4), neck=(16, -4, -6), rShoulder=J((104, 0, 84)), lShoulder=J((112, 0, -88)))
+lord.key(4.8, "smooth", offset=(0.3, -0.16, 0), root=(-2, 368, 12), neck=(-4, 4, -12), rShoulder=HAT, lShoulder=CANE_DOWN)
+lord.follow("neck", 4.0, 0.65).follow(("rShoulder", "lShoulder"), 4.5, 0.62)
+
+
+def _cos(d):
+    return 0.6 * math.cos(math.radians(d)), -0.6 * math.sin(math.radians(d))
+
+
+_W = (0.78, 0.05)
+feet(lord, right=_W, left=(-0.78, -0.05), out=(-20, 20),
+     steps=((-1, 2.2, 2.6, (-0.6, 0.35), 0.75, 10.0, (-0.75, 1.35)), (1, 2.75, 2.95, (0.6, 0.0), 0.12, -20.0),
+            *[(1, 2.95 + 0.15 * i, 3.1 + 0.15 * i, _cos(90 * (i + 1)), 0.05, -20.0 + 90 * (i + 1)) for i in range(4)],
+            *[(-1, 2.95 + 0.15 * i, 3.1 + 0.15 * i, tuple(-v for v in _cos(90 * (i + 1))), 0.05, 10.0 + 90 * (i + 1)) for i in range(4)],
+            (1, 3.62, 3.92, (1.0, -0.2), 0.2, 336.0), (-1, 3.62, 3.92, (-1.0, 0.1), 0.2, 384.0),
+            (1, 4.4, 4.75, _W, 0.15, 340.0), (-1, 4.4, 4.75, (-0.78, -0.05), 0.15, 380.0)))
+lord.build()

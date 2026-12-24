@@ -792,7 +792,7 @@ return {
 			},
 		},
 		-- (the stick runs out of the fist over the arm to the shoulder)
-		allow = { { prop = 1, part = "Right Arm", from = 0, to = 3 } },
+		allow = { { prop = 1, part = "Right Arm", from = 0, to = 4 } },
 	},
 	fortySeconds = {
 		props = {

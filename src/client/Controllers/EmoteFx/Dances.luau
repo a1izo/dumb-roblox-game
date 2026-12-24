@@ -151,7 +151,7 @@ end)
 
 local LUCK = Color3.fromRGB(70, 230, 120)
 local LUCK_LIGHT = Color3.fromRGB(196, 255, 210)
-local JACKPOT_TURN = 7 * 60 / 150
+local JACKPOT_TURN = 8 * 60 / 150
 -- (the four suits, DRAWN from plain shapes: typed, ♠ ♥ ♣ ♦ come out as coloured emoji, and the user's rule of
 -- 2026-11-12 is no emojis anywhere)
 local SUITS = { "spade", "heart", "club", "diamond" }

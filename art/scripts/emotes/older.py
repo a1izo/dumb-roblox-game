@@ -7,7 +7,8 @@ import math
 from animlib import J
 import posekit
 from emotes import classic
-from emotes.kit import reach
+from emotes.groove import breathe, feet, punch, sway
+from emotes.kit import akimbo, reach
 from motion import Motion
 
 # Groove (clip dance2): Roblox's classic /e dance2 for R6 (rbxassetid 182436842), recorded from Roblox's own
@@ -16,6 +17,7 @@ groove = Motion("dance2", 2.1667, loop=True, note="Roblox's classic dance2: a si
                 unwrap=True, floor=True)
 _, own = classic.frames("dance2")
 classic.key_span(groove, "dance2", 0.0, own, 0.0)
+punch(groove, 2.1667 / 4, gain=1.5, arms=1.1, head=1.4, hit=0.45, wide=1.2)
 groove.build()
 
 # Spin (clip dance3): a dancer's turn on one leg, after "Spin on One Leg - Easy Beginner Guide"
@@ -115,7 +117,8 @@ chip.key(2.4, "smooth", root=(2, -7, 0), neck=(6, -18, -5), rShoulder=RAISED, lS
 chip.key(2.9, "smooth", root=(0, -2, 0), neck=(-4, -6, 0), rShoulder=LOWERED, lShoulder=BAG_LOW)
 chip.key(3.4, "smooth", root=(0, 0, 0), neck=(-2, 0, 0), rShoulder=LOWERED, lShoulder=BAG_LOW)
 chip.follow(("rShoulder",), 3.5, 0.8)
-chip.plant(stance=0.05)
+sway(chip, period=1.7, x=0.16, roll=5, twist=4, arms=0, late=0.18)
+feet(chip, right=(0.66, 0.1), left=(-0.72, -0.18))
 chip.build()
 
 eat = Motion("chipEat", 2.2, note="...and eat it: the chip thrust into the mouth, the crunch, a smirking chew.")
@@ -129,7 +132,8 @@ for i, t in enumerate((0.62, 0.86, 1.1, 1.34)):  # the chew: the jaw's work show
             rShoulder=reach(1, (0.7, 0.45, -0.95), direction=(0.2, 0.3, -0.9)), lShoulder=BAG_LOW)
 eat.key(2.2, "smooth", offset=(0, 0, 0), root=(0, 0, 0), neck=(0, 0, 0), rShoulder=(0, 0, 0), lShoulder=BAG_LOW)
 eat.follow(("rShoulder",), 3.5, 0.8)
-eat.plant(stance=0.05)
+sway(eat, period=1.1, x=0.14, roll=5, twist=4, arms=0, t0=0.3, t1=2.2)
+feet(eat, right=(0.66, 0.1), left=(-0.72, -0.18))
 eat.build()
 
 # The R6 crouch (the owner's drawing, 2026-10-20): the legs out in front along the floor (pitched about 80 degrees
@@ -153,34 +157,30 @@ think = Motion("think", 4.0, loop=True, note="L's crouch: legs out, hunched, the
 THUMB = reach(1, (0.12, 0.85, -0.85), direction=(-0.45, 0.75, -0.5))
 THUMB_IN = reach(1, (0.1, 0.88, -0.8), direction=(-0.45, 0.75, -0.5))  # the thumb pressed in at the lip
 OVER_KNEES = reach(-1, (-0.35, -0.55, -1.5), direction=(0.3, -0.35, -0.9))
-for t, breath, thumb, neck in (
-    (0.0, 0.0, THUMB, (-2, 0, 0)),
-    (0.55, 0.5, THUMB_IN, (-2, 1, -1)),
-    (0.8, 0.7, THUMB, (-2, 2, -2)),
-    (1.0, 1.0, THUMB, (-1, 4, -4)),
-    (1.5, 0.6, THUMB, (-1, 7, -9)),  # the head tilts: something does not add up
-    (2.0, 0.0, THUMB, (-1, 7, -9)),
-    (2.55, 0.5, THUMB_IN, (-1, 7, -9)),
-    (2.8, 0.7, THUMB, (-1, 6, -8)),
-    (3.0, 1.0, THUMB, (-1, 5, -6)),
-    (3.5, 0.5, THUMB, (-2, 2, -2)),
-):
-    _crouch_key(think, t, "smooth", (-14 + 2 * breath, 0, 0), rise=0.02 * breath, z=0.0, neck=neck,
-                rShoulder=thumb, lShoulder=OVER_KNEES)
-think.follow("neck", 1.5, 0.72)
-think.follow(("rShoulder", "lShoulder"), 2.2, 0.7)
+for k in range(8):  # a rock from side to side every two seconds, the thumb pressed in on each, the head cocked over and back
+    a = math.pi * k / 2
+    side, press = math.sin(a), (THUMB_IN if k % 2 else THUMB)
+    cock = (-6, -16, -20, -16, -4, 9, 12, 6)[k]
+    _crouch_key(think, k * 0.5, "smooth", (-14 + 5 * abs(side), 3 * side, 7 * side), rise=0.03 * abs(side), z=0.0,
+                neck=(-3 - 3 * abs(side), (0, 8, 12, 9, 0, -10, -12, -6)[k], cock), rShoulder=press,
+                lShoulder=reach(-1, (-0.35, -0.55 + 0.12 * side, -1.5), direction=(0.3, -0.35, -0.9)),
+                rHip=J((80, 0, 5 + 5 * max(0.0, side))), lHip=J((80, 0, -5 + 5 * min(0.0, side))))
+think.follow("neck", 2.0, 0.62)
+think.follow(("rShoulder", "lShoulder"), 3.0, 0.65)
 think.build()
 
 # Ace's Crouch (clip aceCrouch): L sitting low on his legs with his hands hung over his knees (art/refs/emotes/
 # aceCrouch.toml): rocking slowly back and forward, the head tilting one way on the way back and the other on the
 # way forward, watching. A 4 s loop: two rocks.
 crouch = Motion("aceCrouch", 4.0, loop=True, note="L crouched, hands over his knees, rocking, watching.")
-for t, back, tilt in ((0.0, 0.0, -1), (1.0, 1.0, 0), (2.0, 0.0, 1), (3.0, 1.0, 0)):
-    _crouch_key(crouch, t, "sine", (-10 + 7 * back, 0, 0), neck=(4 - 4 * back, 7 * tilt, 4 * tilt),
-                rShoulder=reach(1, (0.75, -0.45 + 0.1 * back, -1.45 + 0.1 * back), direction=(0.05, -0.4, -0.9)),
-                lShoulder=reach(-1, (-0.75, -0.45 + 0.1 * back, -1.45 + 0.1 * back), direction=(-0.05, -0.4, -0.9)))
-crouch.follow("neck", 1.4, 0.72)
-crouch.follow(("rShoulder", "lShoulder"), 1.8, 0.62)
+for k in range(8):  # two rocks, no two alike: back and over to a side, the toes lifting; then in, the head hung out in front
+    t, back, side = k * 0.5, (0, 0.8, 1, 0.5, 0, 0.7, 0.9, 0.4)[k], (0, 0.6, 1, 0.6, 0, -0.6, -1, -0.6)[k]
+    _crouch_key(crouch, t, "smooth", (-15 + 19 * back, 4 * side, 7 * side), neck=(6 - 12 * back, 12 * side, -14 * side),
+                rShoulder=reach(1, (0.75, -0.5 + 0.2 * back + 0.1 * side, -1.45 + 0.15 * back), direction=(0.05, -0.4, -0.9)),
+                lShoulder=reach(-1, (-0.75, -0.5 + 0.2 * back - 0.1 * side, -1.45 + 0.15 * back), direction=(-0.05, -0.4, -0.9)),
+                rHip=J((80, 0, 5 + 7 * back)), lHip=J((80, 0, -5 - 7 * back)))
+crouch.follow("neck", 1.8, 0.6)
+crouch.follow(("rShoulder", "lShoulder"), 2.2, 0.5)
 crouch.build()
 
 # Coin Flip (clip coinFlip): the gambler's call, heads or tails (art/refs/emotes/coinFlip.toml): the coin loaded
@@ -213,7 +213,8 @@ coin.key(2.5, "smooth", offset=(0, -0.04, 0), root=(-5, 0, 0), neck=(-12, 2, 0),
 coin.key(3.0, "smooth", offset=(0, 0, 0), root=(0, 0, 0), neck=(0, 0, 0), rShoulder=LOAD, lShoulder=HANG_L)
 coin.follow("neck", 2.4, 0.72)
 coin.follow(("rShoulder", "lShoulder"), 3.4, 0.75)
-coin.plant(stance=0.08)
+sway(coin, period=1.5, x=0.16, roll=5, twist=4, arms=0)
+feet(coin, right=(0.66, 0.1), left=(-0.72, -0.18))
 coin.build()
 
 # Apple Bite (clip appleBite): Ryuk and his apple (Death Note, episode 1; art/refs/emotes/appleBite.toml): the
@@ -224,25 +225,26 @@ APPLE_HIP = reach(1, (1.35, -0.75, -0.55), direction=(0.1, -1.0, -0.4))
 APPLE_LOOK = reach(1, (0.62, 0.05, -1.45), direction=(-0.25, 0.45, -0.85))  # held out at the chest, eyed
 APPLE_MOUTH = reach(1, (0.3, 0.72, -0.9), direction=(-0.45, 0.6, -0.65))  # the apple at the open mouth
 APPLE_CHEW = reach(1, (0.62, 0.15, -1.3), direction=(-0.2, 0.45, -0.85))  # drawn away again to chew
-apple.key(0.0, "smooth", offset=(0, 0, 0), root=(0, 0, 0), neck=(0, 0, 0), rShoulder=APPLE_HIP, lShoulder=(4, 0, -4))
+apple.key(0.0, "smooth", offset=(0, 0, 0), root=(0, 0, 0), neck=(0, 0, 0), rShoulder=APPLE_HIP, lShoulder=akimbo(-1))
 apple.key(0.45, "out", offset=(0.05, -0.08, 0), root=(-8, 4, 0), neck=(-14, 6, 4), rShoulder=APPLE_LOOK,
           lShoulder=J((10, 0, -10)))  # hunched over it, eyeing it
 apple.key(0.78, "in", offset=(0.05, -0.04, 0), root=(-4, 2, 0), neck=(8, 2, 0), rShoulder=APPLE_MOUTH,
           lShoulder=J((14, 0, -16)))  # the head drawn back: the mouth opens
-apple.key(0.9, "snap", offset=(0.03, -0.14, 0), root=(-12, 0, 0), neck=(-5, 0, 0), rShoulder=APPLE_MOUTH,
+apple.key(0.9, "snap", offset=(0.03, -0.32, 0.05), root=(-22, 0, 4), neck=(-8, 0, 6), rShoulder=APPLE_MOUTH,
           lShoulder=J((22, 0, -22)))  # CRUNCH
 for i, t in enumerate((1.12, 1.34, 1.56, 1.78)):  # the chew, the shoulders working with the jaw
     up = i % 2 == 0
     apple.key(t, "smooth", offset=(0.02, -0.08 if up else -0.12, 0), root=(-9 if up else -11, 2 if up else -2, 0),
               neck=(-6 if up else -12, 4 if up else -4, 0), rShoulder=APPLE_CHEW, lShoulder=J((16, 0, -16)))
-apple.key(2.05, "out", offset=(0, 0.02, 0), root=(4, 0, 3), neck=(14, 0, 6), rShoulder=APPLE_CHEW,
+apple.key(2.05, "out", offset=(0, 0.02, -0.08), root=(12, 0, 8), neck=(20, 0, 10), rShoulder=APPLE_CHEW,
           lShoulder=J((8, 0, -26)))  # the shiver of delight, leaning back
-apple.key(2.2, "smooth", offset=(0, 0, 0), root=(2, 0, -3), neck=(8, 0, -5), rShoulder=APPLE_CHEW,
+apple.key(2.2, "smooth", offset=(0, -0.04, -0.05), root=(9, 0, -8), neck=(14, 0, -10), rShoulder=APPLE_CHEW,
           lShoulder=J((8, 0, -20)))
 apple.key(2.8, "smooth", offset=(0, 0, 0), root=(0, 0, 0), neck=(0, 0, 0), rShoulder=APPLE_HIP, lShoulder=(4, 0, -4))
 apple.follow("neck", 2.6, 0.7)
 apple.follow(("rShoulder", "lShoulder"), 3.2, 0.72)
-apple.plant(stance=0.08)
+sway(apple, period=1.4, x=0.16, roll=6, twist=5, arms=0)
+feet(apple, right=(0.8, 0.15), left=(-0.76, -0.2), out=(-24, 20))
 apple.build()
 
 # Puppet Dance (clip puppetDance): danced like a marionette (art/refs/emotes/puppetDance.toml): nothing moves by
@@ -279,6 +281,7 @@ for n, (joint, up, loll) in enumerate(pulls):
     puppet.key(_pt(t0 + 0.44), "in", floor=True, root=J((-2, 0, -2 * loll)), neck=J((-10, 0, -10 * loll)), **sag)
     # the little bounce at the bottom of the drop, where the next string pulls
     puppet.key(_pt(t0 + 0.5), "out", floor=True, root=J((0, 0, -loll)), neck=J((-6, 0, -6 * loll)), **rest)
+punch(puppet, 0.5, gain=1.8, arms=1.1, head=1.5, hit=0, wide=1.35)
 puppet.build()
 
 # Write in the Air (clip writeAir): Kira writing a name, with nothing but a finger (art/refs/emotes/writeAir.toml):
@@ -297,28 +300,29 @@ def _finger(x, y, z=-1.65, forward=(0.0, 0.2, -1.0)):
 
 air.key(0.0, "smooth", offset=(0, 0, 0), root=(0, 0, 0), neck=(0, 0, 0), rShoulder=AIR_REST, lShoulder=(4, 0, -4))
 air.key(0.35, "out", offset=(-0.06, 0, 0), root=(0, -10, -2), neck=(-6, 12, 0), rShoulder=_finger(-0.1, 0.8),
-        lShoulder=(6, 0, -6))  # the finger raised where the name starts, the eyes on it
+        lShoulder=akimbo(-1))  # the finger raised where the name starts, the eyes on it
 # the letters: the fingertip travels right, a small loop up and down for each, the body leaning after it
 for i in range(6):
     t = 0.45 + i * 0.22
     x = -0.1 + i * 0.24
     y = 0.8 + (0.12 if i % 2 == 0 else -0.08)
     air.key(round(t, 3), "smooth", offset=(-0.06 + 0.024 * i, 0, 0), root=(0, -10 + 4 * i, -2 + 0.8 * i),
-            neck=(-6 + (2 if i % 2 else 0), 12 - 4 * i, 0), rShoulder=_finger(x, y), lShoulder=(6, 0, -6))
+            neck=(-6 + (2 if i % 2 else 0), 12 - 4 * i, 0), rShoulder=_finger(x, y), lShoulder=akimbo(-1))
 # the underline: a swoop back to the left, low
 air.key(1.95, "out", offset=(-0.04, -0.06, 0), root=(-3, -8, -1), neck=(-10, 10, 0), rShoulder=_finger(-0.15, 0.48),
-        lShoulder=(6, 0, -6))
+        lShoulder=akimbo(-1))
 # the full stop: drawn back, then jabbed in
 air.key(2.2, "in", offset=(0.02, 0, 0.04), root=(2, 6, 1), neck=(-2, -6, 0), rShoulder=_finger(1.2, 0.7, -1.2),
-        lShoulder=(6, 0, -6))
-air.key(2.3, "snap", offset=(0.04, -0.04, -0.06), root=(-5, 6, 1), neck=(-6, -6, 0), rShoulder=_finger(1.2, 0.7, -1.9),
-        lShoulder=(6, 0, -6))
+        lShoulder=akimbo(-1))
+air.key(2.3, "snap", offset=(0.04, -0.2, -0.16), root=(-13, 10, 4), neck=(-6, -6, 0), rShoulder=_finger(1.2, 0.7, -1.9),
+        lShoulder=akimbo(-1))
 air.key(2.55, "smooth", offset=(0.02, 0, 0), root=(-1, 3, 4), neck=(4, -4, 8), rShoulder=_finger(1.15, 0.66, -1.75),
-        lShoulder=(6, 0, -6))  # the satisfied tilt
+        lShoulder=akimbo(-1))  # the satisfied tilt
 air.key(3.0, "smooth", offset=(0, 0, 0), root=(0, 0, 0), neck=(0, 0, 0), rShoulder=AIR_REST, lShoulder=(4, 0, -4))
 air.follow("neck", 2.4, 0.72)
 air.follow(("lShoulder",), 2.2, 0.62)
-air.plant(stance=0.1)
+sway(air, period=1.5, x=0.12, roll=5, twist=3, arms=0)
+feet(air, right=(0.66, 0.1), left=(-0.72, -0.18))
 air.build()
 
 # Where the props sit (solve_holds.py writes them into EmoteMeta): the bag upright in the left fist at the hip,

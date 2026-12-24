@@ -721,68 +721,14 @@ watch_.build()
 # plays instead of its own walk and run while the stroll lasts (LocomotionController). The standing clips are here;
 # the walks are the game's own cycles (locomotion.Cycle), in emotes/strolls.py.
 
-# The Long Climb (Subaru's stair climb: the owner's Q24/Q38, after JJS's "Aura monster"): climbing an endless
-# stair that is not there, on level ground, the walk going by itself (emotes/strolls.py); the knees coming up high,
-# the body leaning into the climb and rising onto each step, both arms pumping against the legs, a blank stare (the
-# face). Its green steps under each footfall and the giant image behind are its effect (Controllers/EmoteFx).
-climb = Motion("theLongClimb", 1.84, loop=True, note="Climbing a stair on the spot: high knees, rising onto each "
-               "step, the arms pumping, a blank stare.")
-for i in range(4):
-    t = i * 0.46
-    up = i % 2 == 0
-    climb.key(t, offset=(0, 0.12 if up else -0.02, 0), root=(-9, 0, 0), neck=(-4, 0, 0),
-              rShoulder=J((10 + (28 if up else -24), 0, 5)), lShoulder=J((10 - (28 if up else -24), 0, -5)))
-raise_leg(climb, "rHip", 0.0, 0.23, 0.32, 0.55, J((62, 0, 4), (0, 0.66, -0.14)))
-raise_leg(climb, "lHip", 0.92, 1.15, 1.24, 1.47, J((62, 0, -4), (0, 0.66, -0.14)))
-soft(climb, head=1.6, arms=1.4).plant(stance=0.06)
-climb.build()
+# The Long Climb and Mushroom Stroll: rebuilt 2026-12-24, in emotes/strolls.py.
 
 # Griddy (griddy, griddyWalk): rebuilt 2026-10-17 from the dance itself, in emotes/strolls.py.
-
-# Mushroom Stroll: an easy, unbothered walk with a stick over the shoulder (a mushroom tied to it), the
-# other arm swinging a little; standing, swaying, looking about.
-STICK_ARM = J((72, 0, -14), (-0.15, 0.1, -0.1))
-mushroom = Motion("mushroomStroll", 3.0, loop=True, note="Standing easy with a stick over the shoulder, swaying, looking about.")
-for t, look in ((0.0, 0), (1.0, 14), (2.0, -4)):  # (a glance to the stick side would put the head into it)
-    mushroom.key(t, offset=(0.04 * math.sin(t * 2), -0.02, 0), root=(-1, 0, 2 * math.sin(t * 2)), neck=(2, look, 0),
-                 rShoulder=STICK_ARM, lShoulder=J((4, 0, -6)))
-soft(mushroom, head=1.4, arms=1.4).plant(stance=0.08)
-mushroom.build()
 
 
 # The owner's replacements (2026-10-14) -------------------------------------------------------------------
 
-# The Smiling Lord (in the place of Floss; the Lord Verity dance): a showman with a cane. A touch of the hat
-# brim with the hip cocked and a knee turned in, a pop of the hip the other way, a lean on the cane with
-# both hands and a sway, the cane flicked out with a kick behind, a turn on the spot with an arm out, the
-# arms flung wide leaning back, and the hat again. 8 beats of 0.6 s; the cane is in the left hand
-# (Anim/EmoteProps).
-lord = Motion("smilingLord", 4.8, loop=True, note="A showman with a cane: hat tip, hip pops, a lean on the cane, a kick, a turn, arms wide.")
-HAT = J((150, 0, -30), (-0.2, 0.24, -0.1))
-CANE_DOWN = J((14, 0, -14))
-lord.key(0.0, offset=(0.1, -0.04, 0), root=(0, 0, -4), neck=(-6, 6, 0), rShoulder=HAT, lShoulder=CANE_DOWN)
-lord.key(0.6, "snap", offset=(-0.1, -0.04, 0), root=(0, 0, 4), neck=(-6, -6, 0), rShoulder=HAT, lShoulder=CANE_DOWN)
-for i, s in enumerate((1, -1, 1, -1)):
-    t = 1.2 + 0.3 * i
-    lord.key(t, offset=(0.12 * s, -0.14, -0.05), root=(-10, 6 * s, -3 * s), neck=(4, -4 * s, 0),
-             rShoulder=J((42, 0, -26), (-0.22, 0.02, -0.2)), lShoulder=J((40, 0, 12), (0.16, 0.0, -0.2)))
-lord.key(2.4, "snap", offset=(0, 0, 0), root=(4, -12, 0), neck=(6, 18, 0), rShoulder=J((60, 0, 20)), lShoulder=J((34, 0, -66)))
-lord.key(2.95, offset=(0, 0, 0), root=(2, 0, 0), neck=(0, 0, 0), rShoulder=J((90, 0, 56)), lShoulder=J((10, 0, -16)))
-for i in range(1, 5):  # the turn, linear, all the way round
-    lord.key(2.95 + 0.15 * i, "linear", offset=(0, 0, 0), root=(2, 90 * i, 0), neck=(0, -10 if i < 4 else 0, 0),
-             rShoulder=J((90, 0, 56)), lShoulder=J((10, 0, -16)))
-lord.key(3.95, "out", offset=(0, -0.06, 0.12), root=(12, 360, 0), neck=(18, 0, 0), rShoulder=J((110, 0, 82)),
-         lShoulder=J((110, 0, -82)))
-lord.key(4.35, offset=(0, -0.06, 0.12), root=(12, 360, 0), neck=(18, 0, 0), rShoulder=J((108, 0, 80)), lShoulder=J((108, 0, -80)))
-lord.key(4.8, offset=(0.1, -0.04, 0), root=(0, 360, -4), neck=(-6, 6, 0), rShoulder=HAT, lShoulder=CANE_DOWN)
-lift(lord, "lHip", ((0.0, 1, J((12, 0, 12), (0.08, 0.14, -0.04))), (0.5, 1, J((12, 0, 12), (0.08, 0.14, -0.04))), (0.7, 0, J((0, 0, 0)))))
-lift(lord, "rHip", ((0.55, 0, J((0, 0, 0))), (0.75, 1, J((12, 0, -12), (-0.08, 0.14, -0.04))), (1.1, 1, J((12, 0, -12), (-0.08, 0.14, -0.04))),
-                    (1.25, 0, J((0, 0, 0)))))
-raise_leg(lord, "rHip", 2.2, 2.4, 2.6, 2.85, J((-40, 0, 4), (0, 0.12, 0.06)))
-lord.plant(0.0, 2.9, stance=0.1)
-lord.plant(3.9, 4.8, stance=0.1)
-lord.follow("neck", 4.0, 0.7).follow(ARMS, 4.5, 0.62)
-lord.build()
+# The Smiling Lord: rebuilt 2026-12-24, in emotes/dances.py.
 
 # Animatronic Welcome (in the place of Sus Lean; the animatronic family dance): stiff, jerky, held between
 # moves like a stage robot, a wide grin (the face). A hand cupped to the ear, a spread hand waving by the

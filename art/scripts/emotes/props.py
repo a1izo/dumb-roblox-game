@@ -6,10 +6,12 @@ import math
 
 import posekit
 from animlib import J
-from emotes.kit import reach
+from emotes.groove import breathe, feet, fidget, punch, sway
+from emotes.kit import akimbo, reach
 from motion import Motion
 
-REST = dict(root=(0, 0, 0), neck=(0, 0, 0), rShoulder=J((0, 0, 3)), lShoulder=J((0, 0, -3)))
+# How a body stands before and after: loose, the weight on one leg (never to attention: emotes/groove.py)
+REST = dict(root=(1, -4, 4), neck=(-1, 5, -4), rShoulder=J((-4, 0, 8)), lShoulder=J((8, 0, -6)))
 
 # Diavolo's Potato Chip (clip chipAndPen, item emote_chip_and_pen) ---------------------------------------
 # Death Note, episode 8 ("Glare"): under L's cameras Light studies at his desk, and in the bag of crisps on it is a
@@ -104,6 +106,10 @@ chip.key(9.05, "out", offset=(0, 0, 0), root=(-4, 0, 0), neck=(-22, 0, 0), rShou
 chip.key(9.9, "sine", root=(-3, 0, 0), neck=(-26, 0, 0), rShoulder=J((2, 0, 5)), lShoulder=J((2, 0, -5)), **standing)
 chip.key(10.4, "sine", **REST, **standing)
 chip.follow("neck", 3.0, 0.75).follow(("lShoulder",), 3.0, 0.8)
+sway(chip, period=1.5, x=0.12, roll=4, twist=3, t0=0.0, t1=2.0)
+sway(chip, period=1.5, x=0.12, roll=4, twist=3, t0=9.0, t1=10.4)
+feet(chip, right=(0.66, 0.1), left=(-0.72, -0.18), t1=1.95)
+feet(chip, right=(0.66, 0.1), left=(-0.72, -0.18), t0=9.05)
 chip.build()
 
 # S12 (2026-10-21): the prop emotes, each rebuilt from its reference (art/refs/emotes/<clip>.toml). ------------
@@ -133,12 +139,13 @@ OVER_KNEES = reach(-1, (-0.35, -0.55, -1.5), direction=(0.3, -0.35, -0.9))
 SEAT_TOP = 1.745  # the Chair's seat (its shape in emotemeta.SHAPES), the chair 0.15 behind the root
 perch = Motion("chairPerch", 4.0, loop=True, note="L crouched on his chair: legs along the seat, thumb at the lip, "
                "rocking, thinking.")
-for t, breath, neck, rock in ((0.0, 0.0, (-2, 0, 0), 0.0), (1.0, 1.0, (-1, 4, -4), 1.0), (2.0, 0.0, (-1, 7, -9), 0.0),
-                              (3.0, 1.0, (-1, 3, -3), 1.0)):
-    _low(perch, t, "sine", (-12 + 2 * breath + 3 * rock, 0, 0), rise=0.02 * breath, z=0.12, seat=SEAT_TOP, neck=neck,
-         rShoulder=THUMB_LIP, lShoulder=OVER_KNEES)
-perch.follow("neck", 1.5, 0.72)
-perch.follow(("rShoulder", "lShoulder"), 2.2, 0.7)
+for k in range(8):  # back onto the chair's back legs and in again, over to one side and then the other, the head cocked
+    back, side = (0, 0.7, 1, 0.5, 0, 0.6, 0.9, 0.4)[k], (0, 0.7, 1, 0.7, 0, -0.7, -1, -0.7)[k]
+    _low(perch, k * 0.5, "smooth", (-16 + 9 * back, 4 * side, 6 * side), z=0.12, seat=SEAT_TOP,
+         neck=(2 - 6 * back, 12 * side, (-3, -14, -19, -12, 0, 10, 14, 8)[k]), rShoulder=THUMB_LIP,
+         lShoulder=reach(-1, (-0.35, -0.55 + 0.12 * side, -1.5), direction=(0.3, -0.35, -0.9)))
+perch.follow("neck", 2.0, 0.62)
+perch.follow(("rShoulder", "lShoulder"), 3.0, 0.65)
 perch.build()
 
 # Sugar Tower (clip sugarTower; ADD ONE: sugarTowerAdd, or sugarTowerTopple) -------------------------------------
@@ -173,6 +180,7 @@ _low(sugar, 5.1, "smooth", (-10, -4, -3), neck=(-12, -10, -6), rShoulder=THUMB_L
 _low(sugar, 6.0, "smooth", (-10, -4, -3), rise=0.01, neck=(-10, -12, -8), rShoulder=THUMB_LIP, lShoulder=OVER_KNEES)
 sugar.follow("neck", 2.0, 0.75)
 sugar.follow(("rShoulder", "lShoulder"), 3.0, 0.75)
+fidget(sugar, period=1.6, head=5, arm=("lShoulder", 7), legs=9, toes=(-1,))
 sugar.build()
 
 for clip, falls in (("sugarTowerAdd", False), ("sugarTowerTopple", True)):
@@ -192,6 +200,7 @@ for clip, falls in (("sugarTowerAdd", False), ("sugarTowerTopple", True)):
         _low(m, 3.4, "smooth", (-9, -4, -3), rise=0.01, neck=(-6, -12, -12), rShoulder=THUMB_LIP, lShoulder=OVER_KNEES)
     m.follow("neck", 2.0, 0.75)
     m.follow(("rShoulder", "lShoulder"), 3.0, 0.7)
+    fidget(m, period=1.7, head=5, arm=("lShoulder", 7), legs=9, toes=(-1,))
     m.build()
 
 # Dice Tower (clip diceTower; ADD ONE: diceTowerAdd, or diceTowerTopple) -----------------------------------------
@@ -223,6 +232,7 @@ _sat(dice, 5.2, "sine", (-2, 6, 0), neck=(0, 8, 6), rShoulder=J((20, 0, 10)), lS
 _sat(dice, 6.0, "smooth", (-2, 6, 0), neck=(0, 10, 8), rShoulder=J((20, 0, 10)), lShoulder=PROP_BACK)
 dice.follow("neck", 2.0, 0.75)
 dice.follow(("rShoulder", "lShoulder"), 3.0, 0.75)
+fidget(dice, period=1.4, head=6, arm=("lShoulder", 3), legs=8)
 dice.build()
 
 for clip, falls in (("diceTowerAdd", False), ("diceTowerTopple", True)):
@@ -242,6 +252,7 @@ for clip, falls in (("diceTowerAdd", False), ("diceTowerTopple", True)):
         _sat(m, 3.4, "smooth", (-2, 6, 0), rise=0.01, neck=(4, 10, 10), rShoulder=J((20, 0, 10)), lShoulder=PROP_BACK)
     m.follow("neck", 2.0, 0.75)
     m.follow(("rShoulder", "lShoulder"), 3.0, 0.7)
+    fidget(m, period=1.7, head=6, arm=("lShoulder", 3), legs=8)
     m.build()
 
 # Furious Scribbling (clip furiousScribbling, a loop; WRITE IT: furiousScribblingSlash) -------------------------
@@ -270,13 +281,14 @@ for i in range(12):
     along = (i % 4) / 3  # along the line, then back to the next
     stroke = 1 if i % 2 == 0 else -1
     line = (i // 4) % 3
-    fury.key(round(t, 4), "smooth", offset=(0.02 * stroke, -0.03, 0), root=(-8, 4 - 4 * along, 0),
-             neck=(-30 + 3 * stroke, 6 - 10 * along, 0), lShoulder=BOOK_HAND,
+    fury.key(round(t, 4), "smooth", offset=(0.02 * stroke, -0.03, 0), root=(-15, 10 - 16 * along, 0),
+             neck=(-24 + 5 * stroke, 8 - 14 * along, 0), lShoulder=BOOK_HAND,
              rShoulder=_pen(-0.35 + 0.6 * along, -0.3 + 0.2 * line, 0.03 * (1 + stroke)))
 fury.follow("neck", 4.0, 0.6)
 fury.follow("rShoulder", 7.0, 0.55)
 fury.follow("lShoulder", 2.0, 0.85)
-fury.plant(stance=0.08)
+sway(fury, period=0.8, x=0.16, roll=6, twist=0, dip=0.1, arms=0, late=0.08)
+feet(fury, right=(0.8, 0.15), left=(-0.78, -0.25), out=(-24, 18))
 fury.build()
 
 slash = Motion("furiousScribblingSlash", 2.4, note="WRITE IT: the last name written huge, slashed across, the book "
@@ -286,16 +298,16 @@ slash.key(0.0, "smooth", offset=(0, -0.03, 0), root=(-8, 4, 0), neck=(-30, 6, 0)
 for i, (x, line) in enumerate(((-0.4, 0.1), (-0.15, -0.25), (0.1, 0.15), (0.3, -0.2))):  # the name, big letters
     slash.key(round(0.2 + 0.18 * i, 4), "smooth", offset=(0, -0.04, 0), root=(-10, 6 - 4 * i, 0),
               neck=(-32, 8 - 6 * i, 0), lShoulder=BOOK_HAND, rShoulder=_pen(x, line))
-slash.key(1.05, "in", offset=(0.04, -0.02, 0), root=(-4, -10, 0), neck=(-20, -10, 0), lShoulder=BOOK_HAND,
+slash.key(1.05, "in", offset=(0.24, -0.05, 0.04), root=(2, -20, -5), neck=(-20, -10, 0), lShoulder=BOOK_HAND,
           rShoulder=_pen(0.55, -0.45, 0.35))  # drawn back, up off the page
-slash.key(1.2, "snap", offset=(-0.04, -0.08, 0), root=(-12, 14, 0), neck=(-30, 10, 0), lShoulder=BOOK_HAND,
+slash.key(1.2, "snap", offset=(-0.26, -0.3, -0.05), root=(-20, 26, 8), neck=(-30, 10, 0), lShoulder=BOOK_HAND,
           rShoulder=_pen(-0.45, 0.25, 0.08))  # SLASHED across
 slash.key(1.6, "out", offset=(0, -0.02, 0), root=(-2, 0, 0), neck=(-8, 0, 0),
           lShoulder=reach(-1, (-0.45, 0.0, -1.2), direction=(0.4, -0.2, -0.85)), rShoulder=_pen(0.2, 0.0, 0.3))
 slash.key(2.4, "smooth", offset=(0, 0, 0), **REST)
 slash.follow("neck", 3.0, 0.7)
 slash.follow(("rShoulder", "lShoulder"), 4.0, 0.6)
-slash.plant(stance=0.08)
+feet(slash, right=(0.8, 0.15), left=(-0.78, -0.25), out=(-24, 18))
 slash.build()
 
 # Forty Seconds (clip fortySeconds, item emote_forty_seconds) -------------------------------------------------
@@ -315,12 +327,13 @@ for k in range(7):
     side = 1 if k < 3 else -1
     watch_.key(round(t, 4), "smooth", offset=(0.03 * side, -0.01 * (k % 2), 0), root=(-4, -8, 0),
                neck=(-28 if k % 2 == 0 else -22, -12, 0), lShoulder=WRIST, rShoulder=POCKET_R)
-watch_.key(3.45, "snap", offset=(-0.02, 0.01, 0), root=(3, 0, 0), neck=(6, 0, 0),
+watch_.key(3.45, "snap", offset=(-0.02, 0.01, 0), root=(9, 6, -6), neck=(12, -4, 9),
            lShoulder=J((30, 0, -32)), rShoulder=POCKET_R)  # (dropped out to the side)
-watch_.key(4.6, "smooth", offset=(-0.02, 0, 0), root=(3, 2, 0), neck=(4, 4, 4), lShoulder=J((8, 0, -16)), rShoulder=POCKET_R)
+watch_.key(4.6, "smooth", offset=(-0.02, 0, 0), root=(5, 6, -6), neck=(6, 0, 12), lShoulder=J((8, 0, -16)), rShoulder=POCKET_R)
 watch_.follow("neck", 2.6, 0.7)
 watch_.follow(("rShoulder", "lShoulder"), 2.6, 0.75)
-watch_.plant(stance=0.08)
+sway(watch_, period=1.52, x=0.12, roll=4, twist=3, arms=0)
+feet(watch_, right=(0.7, -0.15), left=(-0.68, 0.12), steps=[(1, 0.85 + 0.38 * k, 1.05 + 0.38 * k, (0.7, -0.15), 0.16, None) for k in range(7)])  # the toe tapping the seconds
 watch_.build()
 
 
@@ -330,10 +343,11 @@ watch_.build()
 # hair, the head lifting as the eyes open (they light blue), then the hand comes down to his sign before the chest.
 blind = Motion("blindfoldLift", 4.0, loop=True, note="Gojo at ease: blindfold on, hands in pockets, a lazy sway.")
 for t, side, tilt in ((0.0, 1, 0), (1.0, 1, 1), (2.0, -1, 0), (3.0, -1, -1)):
-    blind.key(t, "sine", offset=(0.06 * side, -0.03, 0), root=(3, 6 * side, 3 * side), neck=(4, -6 * side, -3 * side + 6 * tilt),
+    blind.key(t, "sine", offset=(0.06 * side, -0.03, 0), root=(9, 8 * side, 3 * side), neck=(3, -8 * side, 9 * tilt),
               rShoulder=POCKET_R, lShoulder=POCKET_L)
 blind.follow("neck", 1.4, 0.75)
-blind.plant(stance=0.12)
+sway(blind, period=2.0, x=0.2, roll=6, twist=0, arms=0, late=0.24, phase=0.1)
+feet(blind, right=(0.72, -0.35), left=(-0.68, 0.2), out=(-22, 10))
 blind.build()
 
 HOOK = reach(1, (0.25, 1.75, -0.65), direction=(-0.35, 0.85, -0.4))  # two fingers at the blindfold's lower edge
@@ -342,14 +356,15 @@ SIGN = reach(1, (0.15, 0.55, -1.2), direction=(-0.3, 0.85, -0.45))  # the hand r
 up = Motion("blindfoldLiftUp", 3.2, note="LIFT: the blindfold pushed up into the hair, the eyes open, the sign.")
 up.key(0.0, "smooth", offset=(0.06, -0.03, 0), root=(3, 6, 3), neck=(4, -6, -3), rShoulder=POCKET_R, lShoulder=POCKET_L)
 up.key(0.45, "smooth", offset=(0.03, -0.02, 0), root=(1, 2, 1), neck=(-4, -2, 0), rShoulder=HOOK, lShoulder=POCKET_L)
-up.key(0.85, "out", offset=(0.03, -0.01, 0), root=(3, 0, 0), neck=(10, 0, 0), rShoulder=PUSHED, lShoulder=POCKET_L)
+up.key(0.85, "out", offset=(0.03, -0.01, 0), root=(9, 0, 4), neck=(12, 0, 5), rShoulder=PUSHED, lShoulder=POCKET_L)
 up.key(1.15, "smooth", offset=(0.03, -0.01, 0), root=(3, 0, 0), neck=(8, 0, 0), rShoulder=PUSHED, lShoulder=POCKET_L)
-up.key(1.55, "out", offset=(0.02, -0.04, 0), root=(-2, -8, 0), neck=(-4, 6, 0), rShoulder=SIGN, lShoulder=POCKET_L)
-up.key(2.7, "smooth", offset=(0.02, -0.04, 0), root=(-2, -8, 0), neck=(-6, 6, 0), rShoulder=SIGN, lShoulder=POCKET_L)
+up.key(1.55, "out", offset=(0.02, -0.04, 0), root=(-4, -16, -5), neck=(-4, 6, 0), rShoulder=SIGN, lShoulder=POCKET_L)
+up.key(2.7, "smooth", offset=(0.02, -0.04, 0), root=(-4, -16, -5), neck=(-6, 6, 0), rShoulder=SIGN, lShoulder=POCKET_L)
 up.key(3.2, "smooth", offset=(0.04, -0.03, 0), root=(2, 2, 2), neck=(2, -2, 0), rShoulder=POCKET_R, lShoulder=POCKET_L)
 up.follow("neck", 2.0, 0.75)
 up.follow(("rShoulder", "lShoulder"), 3.2, 0.7)
-up.plant(stance=0.12)
+breathe(up, 2.0, period=1.6)
+feet(up, right=(0.72, -0.35), left=(-0.68, 0.2), out=(-22, 10))
 up.build()
 
 # Apple Toss (clip appleToss; TOSS: appleTossThrow) -------------------------------------------------------------
@@ -363,32 +378,33 @@ toss = Motion("appleToss", 3.6, note="The apple tossed up and caught twice, the 
               "unseen.")
 toss.key(0.0, "smooth", **REST)
 for up_t, back in ((0.5, 1.25), (1.55, 2.3)):
-    toss.key(up_t - 0.15, "in", offset=(0, -0.08, 0), root=(-3, 0, 0), neck=(-8, 0, 0), rShoulder=TOSS_HAND,
-             lShoulder=HANG_L)  # the dip
-    toss.key(up_t, "snap", offset=(0, 0.01, 0), root=(1, 0, 0), neck=(12, 0, 0), rShoulder=TOSS_FLICK, lShoulder=HANG_L)
+    toss.key(up_t - 0.15, "in", offset=(0.1, -0.3, 0), root=(-8, 6, 5), neck=(-8, 0, 0), rShoulder=TOSS_HAND,
+             lShoulder=akimbo(-1))  # the dip
+    toss.key(up_t, "snap", offset=(-0.05, 0.02, 0), root=(6, -6, -5), neck=(12, 0, 0), rShoulder=TOSS_FLICK, lShoulder=akimbo(-1))
     toss.key((up_t + back) / 2, "smooth", offset=(0, 0, 0), root=(2, 0, 0), neck=(26, 0, 0), rShoulder=TOSS_HAND,
-             lShoulder=HANG_L)  # watching it at the top
-    toss.key(back, "in", offset=(0, -0.06, 0), root=(-1, 0, 0), neck=(0, 0, 0), rShoulder=TOSS_HAND, lShoulder=HANG_L)
-toss.key(2.85, "out", offset=(0.03, 0, 0), root=(0, 12, 0), neck=(2, 18, 0), rShoulder=OFFER, lShoulder=HANG_L)
-toss.key(3.6, "smooth", offset=(0.03, 0, 0), root=(0, 12, 0), neck=(2, 18, 2), rShoulder=OFFER, lShoulder=HANG_L)
+             lShoulder=akimbo(-1))  # watching it at the top
+    toss.key(back, "in", offset=(0.12, -0.28, 0), root=(-7, 4, 6), neck=(0, 0, 0), rShoulder=TOSS_HAND, lShoulder=akimbo(-1))
+toss.key(2.85, "out", offset=(0.05, -0.12, -0.2), root=(-4, 18, -6), neck=(2, 18, 0), rShoulder=OFFER, lShoulder=akimbo(-1))
+toss.key(3.6, "smooth", offset=(0.05, -0.12, -0.2), root=(-4, 18, -6), neck=(2, 12, 14), rShoulder=OFFER, lShoulder=akimbo(-1))
 toss.follow("neck", 3.0, 0.7)
 toss.follow(("rShoulder", "lShoulder"), 3.6, 0.7)
-toss.plant(stance=0.08)
+breathe(toss, 1.6, period=1.8)
+feet(toss, right=(0.66, 0.1), left=(-0.72, -0.18), steps=((1, 2.45, 2.8, (0.6, -0.5), 0.2, -6.0),))
 toss.build()
 
 throw = Motion("appleTossThrow", 2.0, note="TOSS: wound back and thrown up over the shoulder, taken by an unseen death "
                "god.")
-throw.key(0.0, "smooth", offset=(0.03, 0, 0), root=(0, 12, 0), neck=(2, 18, 0), rShoulder=OFFER, lShoulder=HANG_L)
-throw.key(0.35, "in", offset=(-0.03, -0.08, 0.03), root=(-6, -14, 0), neck=(-6, -10, 0),
+throw.key(0.0, "smooth", offset=(0.05, -0.12, -0.2), root=(-4, 18, -6), neck=(2, 18, 0), rShoulder=OFFER, lShoulder=HANG_L)
+throw.key(0.35, "in", offset=(0.2, -0.34, 0.2), root=(-14, -28, 8), neck=(-6, -10, 0),
           rShoulder=J((-30, 0, 20), (0, 0.05, 0)), lShoulder=J((20, 0, -10)))  # wound back low
-throw.key(0.55, "snap", offset=(0.04, 0.02, -0.04), root=(6, 16, 0), neck=(24, 12, 0),
+throw.key(0.55, "snap", offset=(-0.05, 0.02, -0.25), root=(10, 30, -9), neck=(24, 12, 0),
           rShoulder=J((165, 0, 30), (0, 0.18, 0)), lShoulder=J((-10, 0, -14)))  # thrown up and over
 throw.key(1.2, "smooth", offset=(0.02, 0, -0.02), root=(5, 14, 0), neck=(34, 20, 0), rShoulder=J((150, 0, 30), (0, 0.15, 0)),
           lShoulder=HANG_L)  # watching it go up, and vanish
 throw.key(2.0, "smooth", offset=(0, 0, 0), root=(0, 4, 0), neck=(4, 8, 4), rShoulder=HANG_R, lShoulder=HANG_L)
 throw.follow("neck", 2.6, 0.7)
 throw.follow(("rShoulder", "lShoulder"), 3.6, 0.6)
-throw.plant(stance=0.1)
+feet(throw, right=(0.6, -0.5), left=(-0.72, -0.18), out=(-6, 14), steps=((1, 0.12, 0.35, (0.8, 0.45), 0.2, -26.0), (1, 0.42, 0.6, (0.6, -0.4), 0.3, -4.0), (1, 1.4, 1.75, (0.66, 0.1), 0.14, -14.0)))
 throw.build()
 
 # Strawberry on Top (clip strawberryOnTop, item emote_strawberry_on_top) ------------------------------------------
@@ -408,13 +424,14 @@ straw.key(1.0, "snap", offset=(0, -0.06, 0), root=(-9, 4, 0), neck=(-20, 4, 0), 
           rShoulder=reach(1, (-0.2, 0.8, -1.5), direction=(-0.45, 0.4, -0.8)))  # plucked
 straw.key(1.6, "smooth", offset=(0, -0.02, 0), root=(-2, -4, 0), neck=(8, -10, 4), lShoulder=PLATE, rShoulder=ADMIRE)
 straw.key(2.35, "smooth", offset=(0, -0.02, 0), root=(-1, -4, 0), neck=(10, -12, 8), lShoulder=PLATE, rShoulder=ADMIRE)
-straw.key(2.7, "in", offset=(0, -0.01, 0.03), root=(4, 0, 0), neck=(26, 0, 0), lShoulder=PLATE, rShoulder=INTO_MOUTH)
+straw.key(2.7, "in", offset=(0, -0.05, -0.12), root=(13, 0, 0), neck=(26, 0, 0), lShoulder=PLATE, rShoulder=INTO_MOUTH)
 straw.key(3.1, "smooth", offset=(0, -0.04, 0), root=(-4, 0, 0), neck=(-6, 0, 6), lShoulder=PLATE, rShoulder=J((20, 0, 6)))
 straw.key(3.6, "smooth", offset=(0, -0.04, 0), root=(-5, 0, 0), neck=(-4, 4, 10), lShoulder=PLATE, rShoulder=J((14, 0, 4)))
 straw.key(4.0, "smooth", offset=(0, -0.03, 0), root=(-4, 0, 0), neck=(-6, 2, 6), lShoulder=PLATE, rShoulder=HANG_R)
 straw.follow("neck", 2.4, 0.75)
 straw.follow(("rShoulder", "lShoulder"), 3.0, 0.75)
-straw.plant(stance=0.1)
+sway(straw, period=1.6, x=0.16, roll=5, twist=4, arms=0)
+feet(straw, right=(0.72, 0.15), left=(-0.68, -0.25), out=(-20, 6))
 straw.build()
 
 # Chocolate Snap (clip chocolateSnap, item emote_chocolate_snap) -----------------------------------------------
@@ -426,19 +443,19 @@ choc = Motion("chocolateSnap", 3.2, note="Mello's chocolate: weight on a hip, a 
               "head, chewed with attitude.")
 choc.key(0.0, "smooth", **REST)
 for bite, away in ((0.75, 0.95), (1.95, 2.15)):
-    choc.key(bite - 0.3, "smooth", offset=(0.06, -0.02, 0), root=(0, 6, 4), neck=(2, 8, 4), rShoulder=BAR_UP,
-             lShoulder=HANG_L)
-    choc.key(bite, "snap", offset=(0.06, -0.04, 0), root=(-3, -6, 4), neck=(-6, -26, 12), rShoulder=BAR_UP,
-             lShoulder=HANG_L)  # SNAP
-    choc.key(away, "snap", offset=(0.06, -0.03, 0), root=(-2, -4, 4), neck=(-4, -16, 6), rShoulder=BAR_DOWN,
-             lShoulder=HANG_L)
+    choc.key(bite - 0.3, "smooth", offset=(0.26, -0.1, 0), root=(3, 8, 10), neck=(2, 8, 4), rShoulder=BAR_UP,
+             lShoulder=akimbo(-1))
+    choc.key(bite, "snap", offset=(0.32, -0.16, 0), root=(-6, -14, 14), neck=(-4, -28, 16), rShoulder=BAR_UP,
+             lShoulder=akimbo(-1))  # SNAP
+    choc.key(away, "snap", offset=(0.28, -0.12, 0), root=(-2, -9, 11), neck=(-4, -16, 6), rShoulder=BAR_DOWN,
+             lShoulder=akimbo(-1))
     for k, nod in enumerate((4, -2, 4, -2)):
-        choc.key(round(away + 0.15 + 0.15 * k, 4), "smooth", offset=(0.06, -0.03, 0), root=(-2, -2, 4),
-                 neck=(-4 + nod, -10, 4), rShoulder=BAR_DOWN, lShoulder=HANG_L)
-choc.key(3.2, "smooth", offset=(0.04, -0.01, 0), root=(0, 2, 2), neck=(0, -4, 2), rShoulder=BAR_DOWN, lShoulder=HANG_L)
+        choc.key(round(away + 0.15 + 0.15 * k, 4), "smooth", offset=(0.26, -0.1 - 0.04 * (k % 2), 0), root=(-1, -5, 9 + 2 * (k % 2)),
+                 neck=(-4 + nod, -10, 4), rShoulder=BAR_DOWN, lShoulder=akimbo(-1))
+choc.key(3.2, "smooth", offset=(0.04, -0.01, 0), root=(0, 2, 2), neck=(0, -4, 2), rShoulder=BAR_DOWN, lShoulder=akimbo(-1))
 choc.follow("neck", 3.0, 0.6)
 choc.follow(("rShoulder", "lShoulder"), 4.0, 0.7)
-choc.plant(stance=0.12)
+feet(choc, right=(0.62, 0.15), left=(-0.9, -0.3), out=(-10, 24))
 choc.build()
 
 # Pre-Dawn Bonk (clip preDawnBonk, item emote_pre_dawn_bonk) ---------------------------------------------------
@@ -467,6 +484,7 @@ bonk.key(3.05, "smooth", offset=(0, -0.16, 0), root=(-12, 0, 0), neck=(-10, 0, 0
          lShoulder=J((22, 0, -20)), rHip=J((-5, 0, 7), (0, 0.16, 0)), lHip=J((-5, 0, -7), (0, 0.16, 0)))
 bonk.key(3.6, "smooth", offset=(0, 0, 0), **REST, rHip=STAND_R, lHip=STAND_L)
 bonk.follow(("rShoulder", "lShoulder"), 4.0, 0.7)
+punch(bonk, 0.5, gain=1.5, arms=1.0, head=1.3, hit=0, wide=1.35)
 bonk.build()
 
 # Two-Finger Grip (clip twoFingerGrip, item emote_two_finger_grip) ---------------------------------------------
@@ -481,7 +499,8 @@ for t, side in ((0.0, 1), (1.5, -1)):
              rShoulder=J((118 + side, 0, -16 + 2 * side), (-0.08, 0.12, -0.12)), lShoulder=POCKET_L)
 grip.follow("neck", 1.5, 0.75)
 grip.follow(("rShoulder", "lShoulder"), 1.5, 0.6)
-grip.plant(stance=0.16)
+sway(grip, period=1.5, x=0.18, roll=6, twist=4, arms=0, late=0.18)
+feet(grip, right=(0.72, 0.15), left=(-0.68, -0.25), out=(-22, 6))
 grip.build()
 
 
@@ -526,11 +545,11 @@ throne.key(2.95, "snap", offset=_throne_sit((-4, 0, 0)), root=(-4, 0, 0), neck=(
            lShoulder=LEFT_REST, rHip=SIT_LEG_RT, lHip=SIT_LEG_LT)  # landed
 throne.key(3.2, "sine", offset=_throne_sit((-1, 0, 0), rise=0.05), root=(-1, 0, 0), neck=(4, 0, 0), rShoulder=ARM_REST,
            lShoulder=LEFT_REST, rHip=SIT_LEG_RT, lHip=SIT_LEG_LT)  # the settle
-throne.key(3.9, "sine", offset=_throne_sit((0, 0, 0)), root=(0, 0, 0), neck=(10, 0, 0), rShoulder=ARM_REST,
+throne.key(3.9, "sine", offset=_throne_sit((2, 6, 9)), root=(2, 6, 9), neck=(8, -4, -6), rShoulder=ARM_REST,
            lShoulder=FIST_CHEEK, rHip=SIT_LEG_RT, lHip=SIT_LEG_LT)  # the fist to the cheek
-throne.key(4.8, "sine", offset=_throne_sit((1, 0, 0)), root=(1, 0, 0), neck=(18, -6, 3), rShoulder=ARM_REST,
+throne.key(4.8, "sine", offset=_throne_sit((5, 8, 11)), root=(5, 8, 11), neck=(12, -12, -11), rShoulder=ARM_REST,
            lShoulder=FIST_CHEEK, rHip=SIT_LEG_RT, lHip=SIT_LEG_LT)  # the chin up, looking down the room
-throne.key(5.8, "sine", offset=_throne_sit((0, 0, 0)), root=(0, 0, 0), neck=(16, 9, -3), rShoulder=ARM_REST,
+throne.key(5.8, "sine", offset=_throne_sit((2, 6, 9)), root=(2, 6, 9), neck=(12, 10, -4), rShoulder=ARM_REST,
            lShoulder=FIST_CHEEK, rHip=SIT_LEG_RT, lHip=SIT_LEG_LT)  # a slow look the other way
 throne.key(6.5, "sine", offset=_throne_sit((-3, 0, 0)), root=(-3, 0, 0), neck=(12, 0, 0), rShoulder=ARM_REST,
            lShoulder=LEFT_REST, rHip=SIT_LEG_RT, lHip=SIT_LEG_LT)  # done with them
@@ -542,6 +561,10 @@ throne.key(7.8, "sine", offset=(0, 0, THRONE_FRONT), root=(0, 0, 0), neck=(-10, 
            lShoulder=HANG_LT, **STAND)
 throne.key(8.4, "sine", offset=(0, 0, THRONE_FRONT), **REST, **STAND)
 throne.follow("neck", 2.0, 0.75).follow(("rShoulder", "lShoulder"), 2.2, 0.7)
+sway(throne, period=1.6, x=0.14, roll=5, twist=4, t0=0.0, t1=2.15)
+sway(throne, period=1.6, x=0.14, roll=5, twist=4, t0=7.6, t1=8.4)
+feet(throne, right=(0.68, THRONE_FRONT + 0.1), left=(-0.72, THRONE_FRONT - 0.18), t1=2.05)
+feet(throne, right=(0.68, THRONE_FRONT + 0.1), left=(-0.72, THRONE_FRONT - 0.18), t0=7.7)
 throne.build()
 
 
