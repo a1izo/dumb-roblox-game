@@ -4,6 +4,7 @@
 -- hall of the cutscene sets (maps/venues/sets/hall.py); the lamp's light, the dust and the sounds are here.
 -- The "victim" of the scene is its star; the one opposite is the match's own Diavolo (WinCuts.pair).
 
+local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Sfx = require(script.Parent.Parent.Parent.Audio.Sfx)
@@ -47,6 +48,10 @@ local function build(ctx)
 			at = ctx.zero,
 			cast = { victim = ctx.victim, ["agent:1"] = ctx.saluter },
 			onProp = function(prop: string, model: Instance)
+				-- (in the black before the scene: the little king stood white for its first second)
+				task.spawn(function()
+					ContentProvider:PreloadAsync({ model })
+				end)
 				if prop ~= "DuelLamp" then
 					return
 				end

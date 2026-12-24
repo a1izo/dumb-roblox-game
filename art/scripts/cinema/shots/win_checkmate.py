@@ -44,7 +44,7 @@ TIP = 15.75  # the king goes over
 # What is moved: kind, from, to (on the great board), the small one's time, the giant's (leaves, lands), how
 MOVES = [("RookW", (9, 6), (9, -12), (1.75, 2.4), (2.85, 4.7), "slide"), ("RookW", (-9, 6), (-9, -12), (6.75, 7.2), (7.3, 8.7), "slide"),
          ("KnightW", (15, 6), (9, -6), (9.45, 10.12), (10.3, 10.62), "drop"), ("QueenW", (21, -18), (3, -18), (12.35, 12.95), (13.1, 13.78), "slide")]
-STILL = [("KingW", (3, 12)), ("PawnW", (-3, 6)), ("PawnW", (3, 6)), ("PawnW", (-15, 0)), ("PawnW", (15, 0)), ("BishopW", (-9, 12)),
+STILL = [("KingW", (3, 12)), ("PawnW", (-3, 12)), ("PawnW", (3, 6)), ("PawnW", (-15, 0)), ("PawnW", (15, 0)), ("BishopW", (-9, 12)),
          ("PawnB", (-9, -18)), ("PawnB", (-3, -18)), ("PawnB", (-9, -6)), ("KnightB", (-15, -24)), ("RookB", (15, -30))]
 KING = (-3, -12)  # the little black king: the one who sits there is the big one
 LANDS = [(m[4][1], a) for m, a in zip(MOVES, (0.7, 0.6, 1.6, 1.0))]
@@ -209,10 +209,10 @@ def victim():
     wait(I + 0.3, (3, 0, 0))
     king = small(KING)
     head = lambda dx, dz, up=0.0: ("at", (king[0] + dx, TOP + 0.74 + up, king[2] + dz), (-0.2, -0.3, -0.93))  # noqa: E731
-    sit(I + 0.62, "smooth", -10, 2, 0, (-6, 4, 0), right=head(0.5, 1.0, 0.25), left=edge_l)
-    sit(TIP - 0.18, "smooth", -14, 8, 0, (-3, -2, 0), right=head(0.14, 0.62), left=edge_l)
-    sit(TIP, "smooth", -16, 10, 0, (2, -4, 0), right=head(0.1, 0.36), left=edge_l)
-    sit(TIP + 0.2, "smooth", -14, 8, 0, (5, -4, 0), right=head(0.14, 0.6, 0.1), left=edge_l)
+    sit(I + 0.62, "smooth", -10, 2, 0, (-6, 4, 0), right=head(0.95, 0.7, 0.25), left=edge_l)
+    sit(TIP - 0.18, "smooth", -14, 8, 0, (-3, -2, 0), right=head(0.82, 0.12), left=edge_l)
+    sit(TIP, "smooth", -16, 10, 0, (2, -4, 0), right=head(0.68, 0.0), left=edge_l)
+    sit(TIP + 0.2, "smooth", -14, 8, 0, (5, -4, 0), right=head(0.95, 0.15, 0.08), left=edge_l)
     wait(JJ, (6, 0, 4))
     sit(17.0, "smooth", 2, 0, 0, (4, 0, 0), right=J((44, 0, 4)), left=J((44, 0, -4)))
     sit(LENGTH, "smooth", 3, 0, 0, (5, 0, 0), right=J((44, 0, 4)), left=J((44, 0, -4)))
@@ -364,7 +364,7 @@ def things(shot):
                 big.at(t0 + (t1 - t0) * u, w(x, 0, z), (rock, yaw, rock * 0.6), "linear")
             big.at(t1 + 0.09, w(b[0], 0, b[1]), (0, yaw, 0), "out")
         big.at(LENGTH, w(b[0], 0, b[1]), (0, yaw, 0), "linear")
-    # the little king: over on its side, a roll
+    # the little king: over, towards the star (a bow: the other way stands its own pawn), a roll
     king = shot.prop("DuelKingB", scale=SMALL)
     k0 = small(KING)
     foot = 0.45 * SMALL
@@ -376,9 +376,9 @@ def things(shot):
     for k in range(1, 9):
         a = 88 * (k / 8) ** 2
         c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
-        king.at(TIP + 0.42 * k / 8, w(k0[0], k0[1] + foot * s_, k0[2] - foot + foot * c), (-a, 0, 0), "linear")
+        king.at(TIP + 0.42 * k / 8, w(k0[0], k0[1] + foot * s_, k0[2] + foot - foot * c), (a, 0, 0), "linear")
     for t, turn in ((TIP + 0.62, 16), (TIP + 0.9, -9), (TIP + 1.15, 4), (LENGTH, 0)):
-        king.at(t, w(k0[0], k0[1] + foot, k0[2] - foot), (-88, turn, 0), "smooth")
+        king.at(t, w(k0[0], k0[1] + foot, k0[2] + foot), (88, turn, 0), "smooth")
 
 
 def make():
@@ -404,7 +404,7 @@ def make():
     dolly(shot, F, G, w(-5.7, 3.0, -6.5), w(-5.4, 3.0, -6.8), w(4.0, 5.4, -6.3), w(4.0, 4.6, -7.4), fov0=66, fov1=62, shake=0.5, seed=6)
     dolly(shot, G, H, w(-1.9, 4.4, -4.6), w(-1.6, 4.35, -4.9), w(1.7, 3.6, -9.4), w(1.9, 3.7, -9.6), fov0=56, fov1=50, shake=0.3, seed=7)
     dolly(shot, H, I, w(3.6, 2.6, -27.0), w(3.4, 2.7, -26.0), w(2.8, 4.6, -14.0), w(2.8, 5.0, -16.0), fov0=44, fov1=44, shake=0.4, seed=8)
-    dolly(shot, I, JJ, w(-1.6, 4.1, -8.4), w(-1.3, 4.05, -8.0), w(0.0, 3.8, -4.6), w(0.0, 3.85, -4.6), fov0=46, fov1=43, shake=0.12, seed=9)
+    dolly(shot, I, JJ, w(-1.6, 4.3, -8.4), w(-1.5, 4.9, -8.9), w(0.0, 3.75, -4.6), w(-0.05, 3.35, -4.9), fov0=46, fov1=48, shake=0.12, seed=9)
     dolly(shot, JJ, LENGTH, w(2.2, 17.0, 4.0), w(3.6, 31.0, 5.0), w(1.4, 0.5, -10.2), w(1.2, 0.0, -11.0), fov0=48, fov1=48, shake=0.2, seed=10)
 
     shot.grade = (0.0, 0.0, 0.0, (255, 253, 248))
