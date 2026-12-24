@@ -26,8 +26,8 @@ local FAR = { { -52, -96, 24, 46 }, { 50, -110, 26, 52 }, { -58, -150, 28, 58 },
 -- (as in win_new_world_bureau.py)
 local SLAM, FOOT, PORTICO, STOPS = 8.26, 12.5, 14.98, 12.35
 local JAWS = Vector3.new(0, 1.2, 1.9)
-local GLASS = { Color3.fromRGB(226, 172, 102), Color3.fromRGB(240, 200, 136), Color3.fromRGB(168, 190, 218) }
-local FLAME = Color3.fromRGB(255, 214, 150)
+local GLASS = { Color3.fromRGB(196, 116, 58), Color3.fromRGB(206, 146, 92), Color3.fromRGB(150, 158, 170) }
+local FLAME = Color3.fromRGB(226, 158, 96)
 
 -- When a street comes on: 7 is the farthest, 0 the nearest; 8 the tower, 9 the blocks behind.
 local function street(i: number): number

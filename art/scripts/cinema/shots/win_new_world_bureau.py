@@ -258,7 +258,7 @@ def make():
     f.build()
     me = shot.actor("victim", m)
     me.path = InSet(STAR)
-    him = shot.actor("agent:1", f)
+    him = shot.actor("agent:1", f, show=(C, LENGTH))
     him.path = InSet(FOE)
     him.hold("Grimoire", "Left Arm", (0.05, -1.45, 0.0), (0, 0, 90), scale=0.55)
     for k, (x, z) in enumerate(WATCH):
@@ -279,34 +279,34 @@ def make():
     dolly(shot, B, C, w(-1.9, 5.7, -1.9), w(-1.6, 5.6, -1.5), w(0.05, 4.1, 2.3), w(0.05, 4.2, 2.3), fov0=50, fov1=46, shake=0.15, seed=2)
     dolly(shot, C, D, w(3.0, -5.3, -37.2), w(2.7, -5.2, -34.6), w(0.4, -3.5, -30.5), w(0.2, -2.2, -14), fov0=48, fov1=46, shake=0.12, seed=3)
     dolly(shot, D, E, w(-4.9, 2.7, -2.6), w(-4.5, 2.5, -2.2), w(0, 2.9, 2.2), w(0, 2.7, 3.2), fov0=50, fov1=48, shake=0.18, seed=4)
-    dolly(shot, E, F, w(-0.6, 8.6, 8.2), w(-0.3, 9.0, 6.6), w(0, 2.6, -30), w(0, 2.0, -30), fov0=58, fov1=54, shake=0.12, seed=5)
-    dolly(shot, F, G, w(-0.4, -3.7, -6.4), w(-0.2, -3.2, -7.2), w(0.45, -2.6, -20), w(0.5, -1.9, -15), fov0=46, fov1=42, shake=0.12, seed=6)
+    dolly(shot, E, F, w(-0.7, 8.8, 0.9), w(-0.2, 7.4, -2.6), w(0, 3.4, -34), w(0, 2.2, -34), fov0=62, fov1=56, shake=0.12, seed=5)
+    dolly(shot, F, G, w(-0.5, -1.7, -7.6), w(-0.2, -2.0, -8.4), w(0.45, -1.9, -20), w(0.5, -1.7, -15), fov0=50, fov1=46, shake=0.12, seed=6)
     dolly(shot, G, H, w(0.1, -1.7, -8.6), w(0.2, -1.6, -9.0), w(0.55, -1.75, -14.4), w(0.55, -1.75, -14.4), fov0=54, fov1=50, shake=0.12, seed=7)
-    dolly(shot, H, I, w(2.75, -1.9, -17.4), w(2.65, -1.8, -17.0), w(-0.5, 2.9, 2.7), w(-0.6, 3.1, 2.7), fov0=38, fov1=35, shake=0.12, seed=8)
+    dolly(shot, H, I, w(-1.35, -2.3, -18.0), w(-1.3, -2.2, -17.4), w(-0.55, 2.7, 2.7), w(-0.6, 2.9, 2.7), fov0=38, fov1=35, shake=0.12, seed=8)
     dolly(shot, I, LENGTH, w(0.7, 6.6, 6.0), w(0.9, 7.7, 6.8), w(0.1, 1.0, -14), w(0.2, 0.8, -16), fov0=56, fov1=60, shake=0.1, seed=9)
 
     shot.grade = (0.0, 0.0, 0.0, (252, 251, 255))
     moon, cold, torch, lamp, gold = (142, 170, 236), (110, 140, 214), (255, 232, 196), (255, 206, 142), (255, 214, 158)
     # the moon: over the landing from the left, along the avenue; what the torch on the stones throws up
-    shot.light("spot", w(-16, 17, -10), w(0, 2, 3), color=moon, brightness=1.5, range=40, angle=60, shadows=True)
+    shot.light("spot", w(-16, 17, -10), w(0, 2, 3), color=moon, brightness=1.1, range=40, angle=60, shadows=True)
     shot.light("spot", w(-10, 26, -36), w(1, -6, -22), color=cold, brightness=1.2, range=60, angle=85, shadows=False)
     shot.light("spot", w(1.8, 0.45, 3.4), w(-0.3, 4.2, 2.4), color=torch, brightness=1.1, range=13, angle=62, shadows=False)
     shot.light("point", w(3.2, -4.0, -26), color=cold, brightness=0.7, range=12, shadows=False, show=(C, D))
     # the streets
     for i in range(6):
         for s in (-1, 1):
-            shot.light("point", w(s * 9.2, 2.4, S.ROW_Z - S.ROW_STEP * i), color=lamp, brightness=1.0, range=20, shadows=False, show=(street(i), LENGTH))
+            shot.light("point", w(s * 9.2, 2.4, S.ROW_Z - S.ROW_STEP * i), color=lamp, brightness=0.8, range=20, shadows=False, show=(street(i), LENGTH))
     for x, z in S.LAMPS[-2:]:
-        shot.light("spot", w(x, 2.6, z), w(ROAD_X, -5.0, STOP_Z - 0.3), color=lamp, brightness=1.5, range=18, angle=95, shadows=False, show=(FOOT, LENGTH))
-        shot.light("point", w(x, 2.4, z + 0.5), color=lamp, brightness=0.6, range=14, shadows=False, show=(FOOT, LENGTH))
-    shot.light("spot", w(-1.6, 1.8, -8.6), w(ROAD_X, -2.6, STOP_Z), color=lamp, brightness=1.3, range=16, angle=60, shadows=False, show=(FOOT, LENGTH))
+        shot.light("spot", w(x, 2.6, z), w(ROAD_X, -5.0, STOP_Z - 0.3), color=lamp, brightness=0.7, range=18, angle=95, shadows=False, show=(FOOT, LENGTH))
+        shot.light("point", w(x, 2.4, z + 0.5), color=lamp, brightness=0.35, range=14, shadows=False, show=(FOOT, LENGTH))
+    shot.light("spot", w(-1.6, 1.8, -8.6), w(ROAD_X, -2.6, STOP_Z), color=lamp, brightness=0.6, range=16, angle=60, shadows=False, show=(FOOT, LENGTH))
     # the light on the star's face as the city comes on; the portico
     shot.light("spot", w(0, 5.0, -9.0), w(0, 3.6, 4.0), color=gold, brightness=0.5, range=20, angle=60, shadows=False, show=(street(4), LENGTH))
     for x in (-7.5, 0.0, 7.5):
-        shot.light("point", w(x, 10.4, 6.4), color=gold, brightness=0.5, range=16, shadows=False, show=(PORTICO, LENGTH))
+        shot.light("point", w(x, 10.4, 6.4), color=gold, brightness=0.32, range=16, shadows=False, show=(PORTICO, LENGTH))
     for s in (-1, 1):
         shot.light("point", w(s * 17.4, 5.7, -1.6), color=lamp, brightness=0.9, range=16, shadows=False, show=(PORTICO, LENGTH))
-    shot.light("spot", w(-3.2, 7.6, -4.0), w(-0.9, 4.0, 2.7), color=gold, brightness=0.7, range=16, angle=50, shadows=False, show=(PORTICO, LENGTH))
+    shot.light("spot", w(-3.2, 7.6, -4.0), w(-0.9, 4.0, 2.7), color=gold, brightness=0.45, range=16, angle=50, shadows=False, show=(PORTICO, LENGTH))
     shot.event(SLAM, "fx", name="shake", strength=0.6, dur=0.4)
     return shot
 
