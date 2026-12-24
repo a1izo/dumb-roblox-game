@@ -127,16 +127,16 @@ local function build(ctx)
 		e.Speed = NumberRange.new(74, 78)
 		e.Lifetime = NumberRange.new(fall / 76)
 		e.Rate = rate * (if quiet then 0.5 else 1)
-		e.Size = NumberSequence.new(0.2)
+		e.Size = NumberSequence.new(0.3)
 		e.Squash = NumberSequence.new(-9)
 		e.Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.1, 0.25),
-			NumberSequenceKeypoint.new(1, 0.4),
+			NumberSequenceKeypoint.new(0.1, 0.05),
+			NumberSequenceKeypoint.new(1, 0.2),
 		})
 		e.Color = ColorSequence.new(Color3.fromRGB(206, 216, 240))
 		e.LightInfluence = 0.12 -- (its own light: the sky behind it is black)
-		e.LightEmission = 0.35
+		e.LightEmission = 0.6
 		e.Orientation = Enum.ParticleOrientation.VelocityParallel
 		e.Shape = Enum.ParticleEmitterShape.Box
 		e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
@@ -168,6 +168,8 @@ local function build(ctx)
 		rain(Vector3.new(field[1], 18, field[2]), Vector3.new(field[3], 1, field[4]), 18, field[5])
 		rings(Vector3.new(field[1], 0.1, field[2]), Vector3.new(field[3], 0.05, field[4]), field[5] * 0.35)
 	end
+	rain(Vector3.new(0, 18, -7), Vector3.new(24, 1, 3), 18, 300) -- (the sheets the cameras look through)
+	rain(Vector3.new(0, 18, 7.4), Vector3.new(24, 1, 4), 18, 300)
 	rain(Vector3.new(-42, 24, -3), Vector3.new(18, 1, 20), 16, 360)
 	for k = 0, 7 do
 		local a = k * math.pi / 4
