@@ -23,3 +23,9 @@ A player's face on something in a scene: `rbxthumb://type=AvatarHeadShot&id=..&w
 have no picture, so draw a shadow (`face` in SceneDeaths/WinCaseClosedCoven.luau). A set's own prop that a shot moves itself
 (a door) is put away with LocalTransparencyModifier while the scene plays. A flat prop with a pin or a knob on it: its pivot
 "centre" is the middle of the whole box, pin included, so the card sits behind that point (CasePhoto: 0.08).
+
+Seen on Checkmate (2026-12-24): light in the game needs a third to a half of what looks right in the stills, and ivory burns out
+first. A set's own mist emitter thickens into a blue wall in a long scene: emitters off while it plays. New props for scenes go
+in the prop set "Scenes" (pack DeathsGambitModels_Scenes: the Meeting pack is at its 20 MB); a new set has to be named in
+build_props.py, maps/export.py and Tests/Scenes.spec.luau. Look at small falling things up close: the king fell through a pawn
+in a view where a hand hid it.
