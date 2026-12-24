@@ -3,35 +3,7 @@
 -- The solid parts: invisible colliders (shown in their look when the meshes are not imported) and walkable slopes.
 
 return {
-	looks = {
-		"BagBrown",
-		"BlackMetal",
-		"BookRed",
-		"BrickDark",
-		"BrickRed",
-		"CoatWhite",
-		"Concrete",
-		"ConcreteDark",
-		"CreamTrim",
-		"DarkMetal",
-		"FacadeTile",
-		"Ice",
-		"PipeSteel",
-		"PlasterCream",
-		"Shutter",
-		"Snow",
-		"SnowPath",
-		"Stone",
-		"TileChecker",
-		"TileMetroGrey",
-		"TileWhite",
-		"Vermilion",
-		"WhiteTrim",
-		"Wood",
-		"WoodFloor",
-		"WoodFloorDark",
-		"WoodPanel",
-	},
+	looks = { "BagBrown", "BlackMetal", "BookRed", "BrickDark", "BrickRed", "CoatWhite", "Concrete", "ConcreteDark", "CreamTrim", "DarkMetal", "FacadeTile", "Ice", "PipeSteel", "PlasterCream", "Shutter", "Snow", "SnowPath", "Stone", "TileChecker", "TileMetroGrey", "TileWhite", "Vermilion", "WhiteTrim", "Wood", "WoodFloor", "WoodFloorDark", "WoodPanel" },
 	-- x, y, z, size x, y, z, degrees about Y, blocks sight lines, look (index into looks, 0 = never shown)
 	colliders = {
 		{ -20, -1, 40, 24, 2, 140, 0, true, 17 },
