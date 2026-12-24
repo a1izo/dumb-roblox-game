@@ -1183,8 +1183,8 @@ function Card.setLive(self: Card, on: boolean)
 	end
 end
 
--- A ring of the tier's colour running out from a point of the face and fading (the effects kit's ring,
--- Presentation/FxKit, drawn in the UI); nothing under reduced motion.
+-- A ring of the tier's colour running out from a point of the face and fading (an effect's ring,
+-- drawn in the UI); nothing under reduced motion.
 local function burst(face: Frame, at: UDim2, from: number, to: number, color: Color3, delay: number?)
 	if Motion.isReduced() then
 		return

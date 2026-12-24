@@ -7,15 +7,12 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ManualBook = require(Shared:WaitForChild("ManualBook"))
 local Create = require(Shared:WaitForChild("Create"))
-local FxKit = require(script.Parent.Parent.Parent.Presentation.FxKit)
 local Vfx = require(script.Parent.Parent.Parent.Presentation.Vfx)
 local Fresh = require(script.Parent.Parent.Parent.Presentation.Vfx.Fresh)
 local Palette = require(script.Parent.Parent.Parent.Presentation.Vfx.Palette)
-local Pilot = require(script.Parent.Parent.Parent.Presentation.Vfx.Pilot)
 local Motion = require(script.Parent.Parent.Parent.UI.Core.Motion)
 
 local Common = require(script.Parent.Shared)
-local EmoteFx = Common.EmoteFx
 local nothing = Common.nothing
 local floorUnder = Common.floorUnder
 local mine = Common.mine
@@ -24,7 +21,6 @@ local after = Common.after
 local onBeats = Common.onBeats
 local burst = Common.burst
 local pieces = Common.pieces
-local lowerSole = Common.lowerSole
 local accent = Common.accent
 
 type Fx = Common.Fx
@@ -33,10 +29,7 @@ local FX: { [string]: Fx } = {}
 
 -- The prop emotes' accents (S12) -------------------------------------------------------------------------------
 
--- Pre-Dawn Bonk: chips of wood off the bat and dust at the feet with each knock; the last one from on high
--- cracks with a warm flash of dawn and a ring of dust.
-local WOOD = ColorSequence.new(Color3.fromRGB(170, 120, 70), Color3.fromRGB(110, 76, 44))
--- On the new kit (stage 4b second batch, Pilot.on.preDawnBonk; false = the old build). One sentence: three knocks on the head
+-- On the new kit (the VFX kit). One sentence: three knocks on the head
 -- and then one from on high that breaks the dawn over the floor, warm light and a ring of dust (motif: wood, dust, dawn light).
 -- The five moments, by the clip (knocks at 0.75, 1.25 and 1.75 s, the big one at 2.55 s):
 --   gather    2.29 to 2.55 s  specks of warm light drawn in to where the bat will land
@@ -52,7 +45,6 @@ FX.preDawnBonk = function(character, preview)
 	if preview or not root then
 		return nothing
 	end
-	local fresh = Pilot.on.preDawnBonk
 	local gone = false
 	local function over()
 		return gone
@@ -61,30 +53,13 @@ FX.preDawnBonk = function(character, preview)
 		local arm = character:FindFirstChild("Right Arm")
 		if arm and arm:IsA("BasePart") then
 			local tip = (arm.CFrame * CFrame.new(0, -1.0, -1.6)).Position
-			if fresh then
-				-- (the big blow's own chips come from Fresh.impact; under Reduce motion it is skipped, so the bat's chips stay)
-				if not big or Motion.isReduced() then
-					Common.pieces(tip, Color3.fromRGB(170, 120, 70), if big then 12 else 7, 0.22, 7)
-				end
-				if not big then
-					Fresh.tap(tip, { ramp = DAWN, scale = 0.7, sparks = 5, lite = true, light = false, lead = 0.04 })
-				end
-			else
-				burst(tip, {
-					color = WOOD,
-					count = if big then 18 else 8,
-					size = 0.22,
-					speed = NumberRange.new(4, 8),
-					life = NumberRange.new(0.3, 0.6),
-					spread = 80,
-					gravity = 24,
-					light = 0,
-				})
+			-- (the big blow's own chips come from Fresh.impact; under Reduce motion it is skipped, so the bat's chips stay)
+			if not big or Motion.isReduced() then
+				Common.pieces(tip, Color3.fromRGB(170, 120, 70), if big then 12 else 7, 0.22, 7)
 			end
-		end
-		local sole = lowerSole(character)
-		if sole and not fresh then
-			EmoteFx.thud(CFrame.new(sole), if big then 5 else 1.4)
+			if not big then
+				Fresh.tap(tip, { ramp = DAWN, scale = 0.7, sparks = 5, lite = true, light = false, lead = 0.04 })
+			end
 		end
 	end
 	for _, t in ipairs({ 0.75, 1.25, 1.75 }) do
@@ -92,7 +67,7 @@ FX.preDawnBonk = function(character, preview)
 			knock(false)
 		end)
 	end
-	if fresh and not Motion.isReduced() then
+	if not Motion.isReduced() then
 		-- (the blow lands on 2.55 s: the call comes BONK_LEAD earlier, so its gather draws in before the beat)
 		after(root, over, 2.55 - BONK_LEAD, function()
 			local ground =
@@ -108,29 +83,6 @@ FX.preDawnBonk = function(character, preview)
 	end
 	after(root, over, 2.55, function()
 		knock(true)
-		if Motion.isReduced() or fresh then
-			return
-		end
-		local ground = floorUnder((root :: BasePart).Position + (root :: BasePart).CFrame.LookVector * 1.6, character)
-		FxKit.rocks(ground, 1.8, 9)
-		FxKit.shape("dome", CFrame.new(ground), {
-			size = 5,
-			seconds = 0.35,
-			color = Color3.fromRGB(168, 150, 120),
-			material = Enum.Material.ForceField,
-			transparency = 0.3,
-		})
-		local glow = Create("PointLight", {
-			Color = Color3.fromRGB(255, 170, 90),
-			Range = 14,
-			Brightness = 5,
-			Shadows = false,
-			Parent = root,
-		}) :: PointLight
-		TweenService:Create(glow, TweenInfo.new(0.9, Enum.EasingStyle.Quad), { Brightness = 0 }):Play()
-		task.delay(1.0, function()
-			glow:Destroy()
-		end)
 	end)
 	return function()
 		gone = true
@@ -217,12 +169,8 @@ FX.blindfoldLiftUp = function(character, preview)
 	end
 end
 
--- The towers: a glint off each cube or die as it is set down; when one comes down, a puff of dust off the floor
--- and a scatter of sparkles.
-local SUGAR = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(230, 236, 255))
--- On the new kit for the Dice Tower (stage 4b second batch, Pilot.on.diceTower, passed as `useFresh`; false = the old build; the
--- Sugar Tower keeps its own). One sentence: each die set down clicks with a cold white star on its face and the tower, when it
--- falls, throws up a puff of dust (motif: dice, pale light). The five moments, by the clip (dice at 0.9 to 4.6 s, the topple 1.6 s
+-- The Dice Tower. One sentence: each die set down clicks with a cold white star on its face and the tower, when it falls,
+-- throws up a puff of dust (motif: dice, pale light). The five moments, by the clip (dice at 0.9 to 4.6 s, the topple 1.6 s
 -- after ADD ONE):
 --   gather    none (the die is already coming down by the clip's own hand)
 --   hit       each die (0.1 s after its time, as before): a four-point star, a ring and a few sparks on its top (Fresh.tap)
@@ -230,7 +178,7 @@ local SUGAR = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(23
 --   break-up  the dust thins out and the sparks fall
 --   residue   a faint thread of smoke and a few flakes where the tower stood, 2 to 3 s
 local DICE = Palette.pair(Color3.fromRGB(232, 236, 250), Color3.fromRGB(255, 255, 255))
--- On the new kit for the Sugar Tower (stage 4b third batch, Pilot.on.sugarTower, `sugar` below; false = the old build). One sentence:
+-- The Sugar Tower. One sentence:
 -- each sugar cube set down catches the light with a small crystal glint and the first with a bigger two-star one, and when the tower
 -- comes down a soft blow and a puff of white dust fly (motif: sugar crystals, pale light; the dice's is a click).
 --   gather    the first cube's glint draws specks in (0.2 s) before it lands
@@ -239,14 +187,7 @@ local DICE = Palette.pair(Color3.fromRGB(232, 236, 250), Color3.fromRGB(255, 255
 --   break-up  the sparks fall and the dust thins out
 --   residue   a faint haze and the last grains lying on the floor, 2 to 3 s
 local SUGAR_RAMP = Palette.pair(Color3.fromRGB(214, 224, 255), Color3.fromRGB(255, 255, 255))
-local function towerFx(
-	at: { number },
-	base: Vector3,
-	step: number,
-	topple: number?,
-	useFresh: (() -> boolean)?,
-	sugar: boolean?
-): Fx
+local function towerFx(at: { number }, base: Vector3, step: number, topple: number?, sugar: boolean?): Fx
 	return function(character, preview)
 		local root = character:FindFirstChild("HumanoidRootPart")
 		if preview or not root or not root:IsA("BasePart") then
@@ -256,7 +197,6 @@ local function towerFx(
 		local function over()
 			return gone
 		end
-		local fresh = useFresh ~= nil and useFresh()
 		local floor = floorUnder(root.Position, character)
 		local look = root.CFrame.LookVector
 		local yaw = math.atan2(-look.X, -look.Z)
@@ -265,9 +205,9 @@ local function towerFx(
 			-- (the first cube of a tower, or the one added, lands with the two-star glint and its gather; the rest with a small star)
 			local first = sugar == true and k == 1
 			local lead = if first then 0.2 else 0.06
-			after(root, over, t + 0.1 - (if fresh then lead else 0), function()
+			after(root, over, t + 0.1 - lead, function()
 				local top = (foot * CFrame.new(0, step * (k - 0.5), 0)).Position
-				if fresh and sugar == true then
+				if sugar == true then
 					if first then
 						Fresh.glint(top, { ramp = SUGAR_RAMP, scale = 0.55, lead = lead })
 					else
@@ -275,43 +215,17 @@ local function towerFx(
 					end
 					return
 				end
-				if fresh then
-					Fresh.tap(top, { ramp = DICE, scale = 0.55, sparks = 4, lead = 0.06 })
-					return
-				end
-				burst(top, {
-					color = SUGAR,
-					count = 4,
-					size = 0.25,
-					speed = NumberRange.new(0.5, 1.5),
-					life = NumberRange.new(0.25, 0.45),
-					spread = 180,
-					light = 1,
-				})
+				Fresh.tap(top, { ramp = DICE, scale = 0.55, sparks = 4, lead = 0.06 })
 			end)
 		end
 		if topple then
 			after(root, over, topple + 0.3, function()
-				if fresh then
-					Fresh.impact(CFrame.new(floor + Vector3.new(0, 0.05, 0)) * foot.Rotation, {
-						style = "soft",
-						ramp = if sugar == true then SUGAR_RAMP else DICE,
-						scale = 0.55,
-						ground = true,
-						lead = 0.04,
-					})
-					return
-				end
-				EmoteFx.thud(foot, 3)
-				burst((foot * CFrame.new(0, 0.4, 0)).Position, {
-					color = SUGAR,
-					count = 14,
-					size = 0.2,
-					speed = NumberRange.new(2, 4),
-					life = NumberRange.new(0.4, 0.7),
-					spread = 120,
-					gravity = 6,
-					light = 1,
+				Fresh.impact(CFrame.new(floor + Vector3.new(0, 0.05, 0)) * foot.Rotation, {
+					style = "soft",
+					ramp = if sugar == true then SUGAR_RAMP else DICE,
+					scale = 0.55,
+					ground = true,
+					lead = 0.04,
 				})
 			end)
 		end
@@ -320,25 +234,14 @@ local function towerFx(
 		end
 	end
 end
-local function sugarOn(): boolean
-	return Pilot.on.sugarTower
-end
-FX.sugarTower = towerFx({ 1.0, 1.8, 2.6, 3.4, 4.6 }, Vector3.new(1.45, 0, -0.7), 0.42, nil, sugarOn, true)
-FX.sugarTowerAdd = towerFx({ 1.3 }, Vector3.new(1.45, 2.1, -0.7), 0.42, nil, sugarOn, true)
-FX.sugarTowerTopple = towerFx({ 1.3 }, Vector3.new(1.45, 2.1, -0.7), 0.42, 1.6, sugarOn, true)
-FX.diceTower = towerFx({ 0.9, 1.6, 2.3, 3.0, 3.7, 4.6 }, Vector3.new(-0.05, 0, -1.35), 0.42, nil, function()
-	return Pilot.on.diceTower
-end)
-FX.diceTowerAdd = towerFx({ 1.3 }, Vector3.new(-0.05, 2.52, -1.35), 0.42, nil, function()
-	return Pilot.on.diceTower
-end)
-FX.diceTowerTopple = towerFx({ 1.3 }, Vector3.new(-0.05, 2.52, -1.35), 0.42, 1.6, function()
-	return Pilot.on.diceTower
-end)
+FX.sugarTower = towerFx({ 1.0, 1.8, 2.6, 3.4, 4.6 }, Vector3.new(1.45, 0, -0.7), 0.42, nil, true)
+FX.sugarTowerAdd = towerFx({ 1.3 }, Vector3.new(1.45, 2.1, -0.7), 0.42, nil, true)
+FX.sugarTowerTopple = towerFx({ 1.3 }, Vector3.new(1.45, 2.1, -0.7), 0.42, 1.6, true)
+FX.diceTower = towerFx({ 0.9, 1.6, 2.3, 3.0, 3.7, 4.6 }, Vector3.new(-0.05, 0, -1.35), 0.42)
+FX.diceTowerAdd = towerFx({ 1.3 }, Vector3.new(-0.05, 2.52, -1.35), 0.42)
+FX.diceTowerTopple = towerFx({ 1.3 }, Vector3.new(-0.05, 2.52, -1.35), 0.42, 1.6)
 
--- Strawberry on Top: a soft pink sparkle off the strawberry as it is picked and as it is eaten, a warm light on it.
-local PINK = ColorSequence.new(Color3.fromRGB(255, 190, 210), Color3.fromRGB(255, 120, 150))
--- On the new kit (stage 4b third batch, Pilot.on.strawberryOnTop; false = the old build below). One sentence: a strawberry plucked and
+-- On the new kit (the VFX kit). One sentence: a strawberry plucked and
 -- bitten, a pink sparkle where it is picked and a pink burst of juice where it is eaten (motif: sugar and fruit, sweet pink light).
 -- The five moments (the clip loops every 4 s):
 --   gather    0.88 to 1.0 s and 2.68 to 2.8 s  specks of pink drawn in to the strawberry
@@ -348,7 +251,7 @@ local PINK = ColorSequence.new(Color3.fromRGB(255, 190, 210), Color3.fromRGB(255
 --   residue   a faint pink mist and a few drifting specks for 2 s
 local BERRY = Palette.pair(Color3.fromRGB(255, 120, 150), Color3.fromRGB(255, 214, 226))
 local BERRY_LEAD = 0.12
-local strawberryFresh: Fx = function(character, preview, phase)
+FX.strawberryOnTop = function(character, preview, phase)
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if preview or not root then
 		return nothing
@@ -380,25 +283,6 @@ local strawberryFresh: Fx = function(character, preview, phase)
 		gone = true
 	end
 end
-local strawberryOld: Fx
-FX.strawberryOnTop = function(character, preview, phase)
-	return (if Pilot.on.strawberryOnTop then strawberryFresh else strawberryOld)(character, preview, phase)
-end
-strawberryOld = accent(4.0, { 1.0, 2.8 }, function(character)
-	local arm = character:FindFirstChild("Right Arm")
-	if arm and arm:IsA("BasePart") then
-		burst((arm.CFrame * CFrame.new(0, -1.15, -0.12)).Position, {
-			color = PINK,
-			count = 10,
-			size = 0.2,
-			speed = NumberRange.new(1, 2.5),
-			life = NumberRange.new(0.4, 0.8),
-			spread = 180,
-			gravity = -1,
-			light = 1,
-		})
-	end
-end)
 
 -- Two-Finger Grip: the phone's screen lights the face.
 FX.twoFingerGrip = function(character, preview)
@@ -675,7 +559,7 @@ FX.fortySeconds = function(character, preview)
 		3.45,
 		function()
 			-- (a heartbeat: two red pulses out across the floor, lub and dub, a red glow under him beating with them,
-			-- the light throbbing; his own screen kicks with each beat) [the old build; the new kit's is fortyFresh below]
+			-- the light throbbing; his own screen kicks with each beat)
 			local floor = floorUnder(root.Position, character)
 			local calm = Motion.isReduced()
 			local own = mine(character)
@@ -713,296 +597,7 @@ FX.fortySeconds = function(character, preview)
 	end
 end
 
--- The fourth batch, on the new kit (stage 4b): the Penned prop emotes below keep their idea, colour and beat, each behind its own
--- flag in Vfx/Pilot (false = the old build above, which stays as it was). Penned is an accent: 60 particles, 2 big sprites, 6
--- emitters, 1 light.
-local flag = Common.flag
-local beats = Common.beats
-local throwing = Common.throwing
-
--- Two-Finger Grip: the phone's screen lights the face. The lamp is the old build's; the screen's glow is a soft cold bank with a
--- few specks of dust turning in its light (a loop, two emitters).
-local SCREEN_RAMP = Palette.pair(Color3.fromRGB(190, 215, 255), Color3.fromRGB(240, 248, 255))
-local function gripFresh(character: Model, preview: boolean): () -> ()
-	local arm = character:FindFirstChild("Right Arm")
-	if preview or not arm or not arm:IsA("BasePart") then
-		return nothing
-	end
-	local at = Create("Attachment", { Name = "EmoteScreen", Position = Vector3.new(0, -1.6, -0.3), Parent = arm })
-	at:SetAttribute("DGEmote", true)
-	local lamp = Create("PointLight", {
-		Color = Color3.fromRGB(200, 225, 255),
-		Range = 5,
-		Brightness = 1.6,
-		Shadows = false,
-		Parent = at,
-	})
-	lamp:SetAttribute("DGEmote", true)
-	local loop = Fresh.Small.loop(at, {
-		{
-			-- (the screen's own white-hot core: a small star that swells and dims, like a notification light)
-			tex = "VfxGlint",
-			ramp = Fresh.Small.hotter(SCREEN_RAMP),
-			size = { { 0, 0.2 }, { 0.5, 0.7 }, { 1, 0.2 } },
-			alpha = { { 0, 1 }, { 0.2, 0.15 }, { 0.8, 0.3 }, { 1, 1 } },
-			life = 1.8,
-			rate = 0.55,
-			locked = true,
-			bright = 2.2,
-			z = 1,
-		},
-		{
-			tex = "VfxMist",
-			ramp = SCREEN_RAMP,
-			size = { { 0, 1.1 }, { 1, 1.8 } },
-			alpha = { { 0, 1 }, { 0.3, 0.5 }, { 0.7, 0.6 }, { 1, 1 } },
-			life = { 2, 2.6 },
-			speed = 0.05,
-			rate = 0.7,
-			light = 0.9,
-			lit = 0.1,
-			bright = 1,
-			locked = true,
-		},
-		{
-			tex = "VfxSparks",
-			ramp = SCREEN_RAMP,
-			size = { { 0, 0.2 }, { 1, 0.06 } },
-			alpha = { { 0, 1 }, { 0.2, 0.2 }, { 0.8, 0.4 }, { 1, 1 } },
-			life = { 1.4, 2 },
-			speed = { 0.2, 0.6 },
-			spread = 180,
-			rot = { 0, 360 },
-			rate = 3,
-			bright = 1.2,
-		},
-	})
-	return function()
-		loop.destroy()
-		at:Destroy()
-	end
-end
-FX.twoFingerGrip = flag("twoFingerGrip", gripFresh, FX.twoFingerGrip)
-
--- Furious Scribbling: shavings of paper scratched up off the page by the pen (a few loose pieces of paper, thrown and falling) and
--- the name written on the page as before (scribbleOn).
-local scribblingOld: Common.Fx = FX.furiousScribbling
-local function scribblingFresh(character: Model, preview: boolean): () -> ()
-	local arm = character:FindFirstChild("Right Arm")
-	if not arm or not arm:IsA("BasePart") then
-		return nothing
-	end
-	local gone = false
-	local function over()
-		return gone
-	end
-	scribbleOn(character, over, 60, 0.2)
-	if not preview then
-		onBeats(arm, over, 2.4, { 0.3, 1.1, 1.9 }, nil, function()
-			local tip = (arm.CFrame * CFrame.new(0, -1.6, -0.3)).Position
-			Fresh.flecks(
-				throwing(tip, Vector3.yAxis),
-				{ ramp = Palette.WORLD.bone, scale = 0.5, count = 4, fall = 10, lead = 0.1 }
-			)
-		end)
-	end
-	return function()
-		gone = true
-	end
-end
-FX.furiousScribbling = flag("furiousScribbling", scribblingFresh, scribblingOld)
-
--- WRITE IT: the name written huge in red and the slash flaring red across the page with a red star and sparks at the pen.
-local WRITE_RAMP = Palette.pair(CRIMSON, Color3.fromRGB(255, 200, 200))
-local function slashFresh(character: Model, preview: boolean): () -> ()
-	local arm = character:FindFirstChild("Right Arm")
-	if not arm or not arm:IsA("BasePart") then
-		return nothing
-	end
-	local gone = false
-	local function over()
-		return gone
-	end
-	scribbleOn(character, over, 4, 0.18, true)
-	local lead = 0.16
-	after(arm, over, 1.2 - lead, function()
-		if preview then
-			return
-		end
-		local tip = (arm.CFrame * CFrame.new(0, -1.6, -0.3)).Position
-		if Motion.isReduced() then
-			Fresh.tap(tip, { ramp = WRITE_RAMP, scale = 0.4, lite = true, sparks = 6, lead = lead })
-		else
-			-- (the stroke: a red slash flaring across the page, a dark halo under it, and the star and sparks at the pen; the full
-			-- slash recipe is eight emitters, too many for an accent, so this is its band and halo only)
-			local frame = CFrame.lookAt(tip, tip + arm.CFrame.LookVector)
-			Fresh.tap(tip, { ramp = WRITE_RAMP, scale = 0.5, lite = true, sparks = 8, lead = lead })
-			Vfx.Clock.after(lead, function()
-				Vfx.Emit.burst(frame, {
-					{
-						{
-							tex = "VfxSlashA",
-							ramp = WRITE_RAMP,
-							size = { { 0, 1.2 }, { 0.3, 3.2 }, { 1, 3.6 } },
-							alpha = { { 0, 0 }, { 0.5, 0.2 }, { 1, 1 } },
-							life = 0.55,
-							rot = { -30, -10 },
-							bright = 1.3,
-							z = 1,
-						},
-						1,
-					},
-					{
-						{
-							tex = "VfxMist",
-							ramp = Fresh.Small.shadow(WRITE_RAMP),
-							size = { { 0, 1.5 }, { 1, 3 } },
-							alpha = { { 0, 1 }, { 0.25, 0.6 }, { 0.8, 0.75 }, { 1, 1 } },
-							life = 0.9,
-							light = 0,
-							z = -1,
-						},
-						1,
-					},
-				})
-			end)
-		end
-	end)
-	return function()
-		gone = true
-	end
-end
-FX.furiousScribblingSlash = flag("furiousScribbling", slashFresh, FX.furiousScribblingSlash)
-
--- TOSS: the apple is taken at the top of its flight by an unseen death god, in a puff of black feathers and dark smoke.
-local FEATHER_RAMP = Palette.ramp(Color3.fromRGB(96, 90, 104), Color3.fromRGB(26, 24, 32), Color3.fromRGB(8, 8, 10))
-FX.appleTossThrow = flag(
-	"appleTossThrow",
-	beats(2.0, { 1.15 }, 0.2, function(character, lead)
-		local root = character:FindFirstChild("HumanoidRootPart")
-		if root and root:IsA("BasePart") then
-			-- (where the apple's flight peaks: thrown 7 studs up off the raised hand)
-			local peak = (root.CFrame * CFrame.new(1.4, 8.5, -0.6)).Position
-			Fresh.flecks(throwing(peak, Vector3.yAxis), {
-				tex = "VfxFeatherTumble",
-				ramp = FEATHER_RAMP,
-				scale = 1.1,
-				count = 9,
-				fall = 5,
-				lead = lead,
-			})
-			Fresh.breath(peak, { ramp = Palette.WORLD.soot, scale = 2.4, lead = lead })
-		end
-	end),
-	FX.appleTossThrow
-)
-
--- Chocolate Snap: crumbs of chocolate off each bite, thrown out along the face and falling.
-local CHOCOLATE_RAMP = Palette.pair(Color3.fromRGB(96, 58, 36), Color3.fromRGB(196, 150, 112))
-FX.chocolateSnap = flag(
-	"chocolateSnap",
-	beats(3.2, { 0.75, 1.95 }, 0.1, function(character, lead)
-		local head = character:FindFirstChild("Head")
-		if head and head:IsA("BasePart") then
-			local bite = (head.CFrame * CFrame.new(0.2, -0.3, -0.7)).Position
-			Fresh.flecks(throwing(bite, head.CFrame.LookVector + Vector3.new(0, 0.3, 0)), {
-				tex = "VfxShards",
-				ramp = CHOCOLATE_RAMP,
-				scale = 0.5,
-				count = 6,
-				fall = 26,
-				lead = lead,
-			})
-		end
-	end),
-	FX.chocolateSnap
-)
-
--- Forty Seconds: at forty (3.45 s) a heartbeat: two red pulses (lub and dub) ring out across the floor, a red glow under him
--- beating with them, the light throbbing, his own screen kicking with each beat. Each pulse: a ring, a red-hot bank flat on
--- the floor and a dark layer under it; one light, on the lub.
-local HEART_RAMP = Palette.pair(Color3.fromRGB(230, 50, 64), Color3.fromRGB(255, 214, 220))
-local function fortyFresh(character: Model, preview: boolean): () -> ()
-	local root = character:FindFirstChild("HumanoidRootPart")
-	if preview or not root or not root:IsA("BasePart") then
-		return nothing
-	end
-	local gone = false
-	after(
-		root,
-		function()
-			return gone
-		end,
-		3.45,
-		function()
-			local floor = floorUnder(root.Position, character)
-			local calm = Motion.isReduced()
-			local own = mine(character)
-			for k, beat in ipairs({ 0, 0.28 }) do
-				Vfx.Clock.after(beat, function()
-					local strength = if k == 1 then 1 else 0.7
-					Vfx.Emit.burst(CFrame.new(floor + Vector3.new(0, 0.08, 0)), {
-						{
-							{
-								tex = "VfxShock",
-								ramp = HEART_RAMP,
-								size = { { 0, 1 }, { 0.5, 11 * strength }, { 1, 14 * strength } },
-								alpha = { { 0, 0.5 }, { 0.5, 0.7 }, { 1, 1 } },
-								life = 0.8,
-								face = "flat",
-								speed = 0.001,
-								bright = 1.1,
-								z = 1,
-							},
-							1,
-						},
-						{
-							{
-								tex = "VfxMist",
-								ramp = HEART_RAMP,
-								size = { { 0, 2 }, { 0.3, 6 * strength }, { 1, 7 * strength } },
-								alpha = { { 0, 0.3 }, { 0.5, 0.5 }, { 1, 1 } },
-								life = 0.7,
-								face = "flat",
-								speed = 0.001,
-								light = 0.8,
-								bright = 1,
-								z = 0.5,
-							},
-							1,
-						},
-						{
-							{
-								tex = "VfxMist",
-								ramp = Fresh.Small.shadow(HEART_RAMP),
-								size = { { 0, 3 }, { 1, 7.5 * strength } },
-								alpha = { { 0, 1 }, { 0.25, 0.55 }, { 0.8, 0.75 }, { 1, 1 } },
-								life = 0.9,
-								face = "flat",
-								speed = 0.001,
-								light = 0,
-								z = -1,
-							},
-							1,
-						},
-					})
-					if k == 1 then
-						Vfx.Light.flash(floor + Vector3.new(0, 2, 0), HEART_RAMP[2], 16, 3, 0.45)
-					end
-					if own and not calm then
-						Vfx.Screen.punch(2.5 * strength, 0.2)
-					end
-				end)
-			end
-		end
-	)
-	return function()
-		gone = true
-	end
-end
-FX.fortySeconds = flag("fortySeconds", fortyFresh, FX.fortySeconds)
-
--- Take the Throne (the VIP's emote, plan 18, 2026-12-01; a new effect, no old build): "a black throne rises from red smoke
+-- Take the Throne (the VIP's emote, plan 18, 2026-12-01): "a black throne rises from red smoke
 -- and you sit looking down on the room". Full colour, crimson, the shop's own look (no ink, no Trail). One sentence: red
 -- smoke boils up round the spot, the throne rises out of it (EmoteController raises the prop, 0.3 to 1.8 s), a red-white
 -- star flares at its crest as it arrives, he lands on the seat in a ring of red sparks, and embers lift off the stone while he

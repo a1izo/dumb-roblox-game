@@ -1,11 +1,10 @@
 --!strict
 -- The fresh recipes (the VFX rework, ticket V2.5, docs/handoff/vfx-rework-plan-2026-11-16.md): the effects remade on the new
 -- kit, each built on Vfx/Moment (gather, hit, body, residue), each with a dark layer, a white-hot core and a light on the
--- beat, each from the new textures (Vfx/Sheets), each against its reference file in art/refs/vfx. They sit BESIDE the old
--- Vfx/Recipes and FxKit, which are not touched: no caller uses these yet, the pilot (V3.1 to V3.3) moves callers one at a
--- time after the owner's verdict. Require it as
+-- beat, each from the new textures (Vfx/Sheets), each against its reference file in art/refs/vfx. Vfx/Recipes keeps the
+-- few older ones that are still the better picture (the fire, a hit, a twinkle, a body coming apart). Require it as
 --
---   local Fresh = require(Presentation.Vfx.Fresh)        -- (it is not in Vfx/init yet: that is the pilot's one line)
+--   local Fresh = require(Presentation.Vfx.Fresh)
 --   Fresh.impact(CFrame.new(point), { style = "heavy", ramp = Palette.rarity("sealed") })
 --
 -- Every recipe takes `ramp` (Vfx/Palette): shop callers pass a full-colour ramp, world callers a grey one (the world's pale
@@ -91,8 +90,8 @@ Fresh.dissolve = Scatter.dissolve
 Fresh.scatter = Scatter.scatter
 Fresh.sigil = Floor.sigil
 Fresh.Small = Small
-Fresh.Gameplay = Gameplay -- (stage 4d: dissolve, sparks, dust, haunt mist, dive crash, the eyes)
-Fresh.Win = Win -- (the win cuts' fx kinds: wave, sparks, bloom, ring, dust and the held ones)
+Fresh.Gameplay = Gameplay -- (the dive's crash)
+Fresh.Win = Win -- (the win cuts' sparks and dust)
 Fresh.tap = Small.tap
 Fresh.stepDust = Small.stepDust
 Fresh.spores = Small.spores

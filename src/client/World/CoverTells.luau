@@ -22,7 +22,6 @@ local Sfx = require(script.Parent.Parent.Audio.Sfx)
 local Vfx = require(script.Parent.Parent.Presentation.Vfx)
 local Fresh = require(script.Parent.Parent.Presentation.Vfx.Fresh)
 local Palette = require(script.Parent.Parent.Presentation.Vfx.Palette)
-local Pilot = require(script.Parent.Parent.Presentation.Vfx.Pilot)
 
 local CoverTells = {}
 
@@ -38,231 +37,8 @@ local BLOOD = Color3.fromRGB(150, 18, 24)
 local EMBER = Color3.fromRGB(255, 150, 60)
 local COLD = Color3.fromRGB(196, 222, 255)
 
-local TELLS: { [string]: Tell } = {
-	oxblood = {
-		emitters = {
-			{
-				spec = {
-					tex = "VfxGlow",
-					color = BLOOD,
-					size = { { 0, 1.6 }, { 0.15, 2.2 }, { 1, 1.4 } },
-					alpha = { { 0, 1 }, { 0.15, 0.45 }, { 1, 1 } },
-					life = 0.9,
-					locked = true,
-					light = 0.7,
-					bright = 1.1,
-					z = 0.6,
-				},
-				held = 1.1,
-				writing = 2.2,
-			},
-		},
-		light = { color = BLOOD, held = 0.6, writing = 1.2, beat = 1.1 },
-	},
-	gilded = {
-		emitters = {
-			{
-				spec = {
-					tex = "VfxFlare",
-					color = GOLD,
-					size = { { 0, 0 }, { 0.4, 0.35 }, { 1, 0 } },
-					life = 0.6,
-					rot = { 0, 45 },
-					locked = true,
-					light = 1,
-					bright = 1.6,
-					shape = Enum.ParticleEmitterShape.Box,
-					z = 0.6,
-				},
-				held = 1.6,
-				writing = 3,
-			},
-			{
-				spec = {
-					tex = "VfxEmber",
-					color = GOLD,
-					size = { { 0, 0.1 }, { 1, 0 } },
-					life = { 0.8, 1.4 },
-					speed = { 0.4, 1 },
-					spread = 30,
-					accel = Vector3.new(0, 1.2, 0),
-					bright = 1.5,
-					shape = Enum.ParticleEmitterShape.Box,
-				},
-				held = 0,
-				writing = 12,
-			},
-		},
-	},
-	burnt = {
-		emitters = {
-			{
-				spec = {
-					tex = "VfxEmber",
-					color = { { 0, Color3.fromRGB(255, 210, 140) }, { 1, EMBER } },
-					size = { { 0, 0.09 }, { 1, 0 } },
-					life = { 0.6, 1.1 },
-					speed = { 0.2, 0.6 },
-					spread = 50,
-					accel = Vector3.new(0, -1.5, 0),
-					bright = 1.5,
-					shape = Enum.ParticleEmitterShape.Box,
-					shapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
-				},
-				held = 4,
-				writing = 16,
-			},
-			{
-				spec = {
-					tex = "VfxSmoke",
-					grid = 8,
-					color = Color3.fromRGB(70, 64, 60),
-					light = 0,
-					lit = 0.4,
-					size = { { 0, 0.4 }, { 1, 1.4 } },
-					alpha = { { 0, 1 }, { 0.2, 0.7 }, { 1, 1 } },
-					life = { 1.2, 1.8 },
-					speed = { 0.4, 0.9 },
-					spread = 15,
-					rot = { 0, 360 },
-				},
-				held = 1,
-				writing = 3,
-			},
-		},
-		light = { color = EMBER, held = 0.3, writing = 0.8 },
-	},
-	casefile = {
-		emitters = {},
-		appear = function(carrier: BasePart, size: Vector3)
-			Sfx.play("pageTurn", { parent = carrier, volume = 0.8 })
-			Vfx.Emit.burst(carrier.Position, {
-				tex = "VfxPage",
-				color = Color3.fromRGB(236, 230, 214),
-				light = 0,
-				lit = 0.8,
-				size = { { 0, 0.35 }, { 1, 0.3 } },
-				alpha = { { 0, 0 }, { 0.8, 0.1 }, { 1, 1 } },
-				life = { 1.2, 1.8 },
-				speed = { 1, 3 },
-				spread = 70,
-				accel = Vector3.new(0, -3, 0),
-				drag = 2,
-				rot = { 0, 360 },
-				spin = { -140, 140 },
-			}, 3, size)
-		end,
-	},
-	iron = {
-		emitters = {
-			{
-				spec = {
-					tex = "VfxGlow",
-					color = Color3.fromRGB(150, 50, 24),
-					size = 1.6,
-					alpha = { { 0, 1 }, { 0.2, 0.55 }, { 0.8, 0.55 }, { 1, 1 } },
-					life = 1.2,
-					locked = true,
-					light = 0.8,
-					bright = 1,
-					z = 0.6,
-				},
-				held = 0,
-				writing = 2,
-			},
-		},
-		appear = function(carrier: BasePart)
-			-- (the padlock clanking open with a spark)
-			Sfx.play("handcuffs", { parent = carrier, volume = 0.9, pitch = 0.8 })
-			Vfx.Emit.burst(carrier.Position, {
-				tex = "VfxEmber",
-				color = Color3.fromRGB(255, 200, 120),
-				size = { { 0, 0.12 }, { 1, 0 } },
-				life = { 0.3, 0.6 },
-				speed = { 4, 8 },
-				spread = 70,
-				accel = Vector3.new(0, -16, 0),
-				bright = 1.8,
-			}, 8)
-		end,
-	},
-	scale = {
-		emitters = {
-			{
-				spec = {
-					tex = "VfxGlow",
-					color = BLOOD,
-					size = { { 0, 0.9 }, { 0.1, 1.1 }, { 0.85, 1.1 }, { 0.92, 0.1 }, { 1, 1.1 } },
-					alpha = { { 0, 1 }, { 0.1, 0.35 }, { 1, 0.35 } },
-					life = 2.4,
-					locked = true,
-					light = 1,
-					bright = 1.3,
-					z = 0.7,
-				},
-				held = 0.42,
-				writing = 0.42,
-			},
-			{
-				spec = {
-					tex = "VfxSmoke",
-					grid = 8,
-					color = Color3.fromRGB(90, 14, 18),
-					light = 0.2,
-					lit = 0.3,
-					size = { { 0, 0.5 }, { 1, 1.6 } },
-					alpha = { { 0, 1 }, { 0.25, 0.65 }, { 1, 1 } },
-					life = { 1, 1.6 },
-					speed = { 0.4, 0.9 },
-					spread = 20,
-					rot = { 0, 360 },
-				},
-				held = 0,
-				writing = 3,
-			},
-		},
-		light = { color = BLOOD, held = 0.4, writing = 0.9 },
-	},
-	mirror = {
-		emitters = {
-			{
-				spec = {
-					tex = "VfxFlare",
-					color = COLD,
-					size = { { 0, 0 }, { 0.5, 0.3 }, { 1, 0 } },
-					life = 0.5,
-					rot = { 0, 45 },
-					locked = true,
-					light = 1,
-					bright = 1.6,
-					shape = Enum.ParticleEmitterShape.Box,
-					z = 0.6,
-				},
-				held = 2,
-				writing = 4,
-			},
-			{
-				spec = {
-					tex = "VfxGlow",
-					color = COLD,
-					size = 1.8,
-					alpha = { { 0, 1 }, { 0.2, 0.6 }, { 0.8, 0.6 }, { 1, 1 } },
-					life = 1.4,
-					locked = true,
-					light = 0.8,
-					bright = 1,
-					z = 0.5,
-				},
-				held = 0,
-				writing = 1.6,
-			},
-		},
-		light = { color = COLD, held = 0.25, writing = 0.7 },
-	},
-}
-
--- The Black Mirror's tell on the new kit (the pilot V3.3: the dearest of the two legendary covers, 1100; Pilot.on.cover = false
--- brings the old tell back). The idea: cold light trapped in cracked glass. Five moments, a loop's:
+-- The Black Mirror's tell on the new kit (the dearest of the two legendary covers, 1100). The
+-- idea: cold light trapped in cracked glass. Five moments, a loop's:
 --   gather   0.0 s as the book comes out: specks of cold light drawn in to the cover (Fresh.glint's gather)
 --   hit      0.12 s later: one star of white-hot cold light flashes across the glass, with a small light
 --   body     held: a glint every second or so crosses the glass, a few cold motes rise; written in: glints three times
@@ -271,7 +47,7 @@ local TELLS: { [string]: Tell } = {
 --   residue  the motes and the last of the frost drift 1 to 2 s after the pen lifts
 -- Full colour (a shop effect): the cover's own cold blue, white-hot at the core.
 local COLD_RAMP = Palette.shop(COLD)
-local MIRROR_FRESH: Tell = {
+local MIRROR: Tell = {
 	emitters = {
 		{
 			spec = {
@@ -331,7 +107,7 @@ local MIRROR_FRESH: Tell = {
 	light = { color = COLD, held = 0.25, writing = 0.7 },
 }
 
--- The other six covers on the new kit (stage 4c; each behind its own Pilot flag, the old tell kept above). Every one is full
+-- The other covers (the case file and the scale keep the first tells they had). Every one is full
 -- colour (a shop effect): the cover's own colour, white-hot at the core and a darker shade of itself at the edge, each from a
 -- shaped sheet (a glint, a mist, sparks, a paper, ash flakes, a plume), never the old glow dot. Five moments, a loop's:
 --   gather   the cover coming out of the pocket draws specks in (its appear)
@@ -345,13 +121,71 @@ local OX_DARK =
 local GOLD_RAMP = Palette.shop(GOLD)
 local EMBER_RAMP = Palette.shop(EMBER)
 local CHAR_RAMP = { Color3.fromRGB(120, 100, 88), Color3.fromRGB(46, 38, 34), Color3.fromRGB(12, 10, 9) }
-local PAPER_RAMP = Palette.shop(Color3.fromRGB(222, 196, 136))
 local IRON_BODY = Color3.fromRGB(214, 78, 34)
 local IRON_RAMP = Palette.shop(IRON_BODY)
 local OX_GLOW = { BLOOD, BLOOD, Palette.deeper(BLOOD) } -- (a glow keeps its colour from birth: a white-hot start would make it a grey haze)
 local IRON_GLOW = { IRON_BODY, IRON_BODY, Palette.deeper(IRON_BODY) }
 
-local FRESH_TELLS: { [string]: Tell } = {
+local TELLS: { [string]: Tell } = {
+	casefile = {
+		emitters = {},
+		appear = function(carrier: BasePart, size: Vector3)
+			Sfx.play("pageTurn", { parent = carrier, volume = 0.8 })
+			Vfx.Emit.burst(carrier.Position, {
+				tex = "VfxPage",
+				color = Color3.fromRGB(236, 230, 214),
+				light = 0,
+				lit = 0.8,
+				size = { { 0, 0.35 }, { 1, 0.3 } },
+				alpha = { { 0, 0 }, { 0.8, 0.1 }, { 1, 1 } },
+				life = { 1.2, 1.8 },
+				speed = { 1, 3 },
+				spread = 70,
+				accel = Vector3.new(0, -3, 0),
+				drag = 2,
+				rot = { 0, 360 },
+				spin = { -140, 140 },
+			}, 3, size)
+		end,
+	},
+	scale = {
+		emitters = {
+			{
+				spec = {
+					tex = "VfxGlow",
+					color = BLOOD,
+					size = { { 0, 0.9 }, { 0.1, 1.1 }, { 0.85, 1.1 }, { 0.92, 0.1 }, { 1, 1.1 } },
+					alpha = { { 0, 1 }, { 0.1, 0.35 }, { 1, 0.35 } },
+					life = 2.4,
+					locked = true,
+					light = 1,
+					bright = 1.3,
+					z = 0.7,
+				},
+				held = 0.42,
+				writing = 0.42,
+			},
+			{
+				spec = {
+					tex = "VfxSmoke",
+					grid = 8,
+					color = Color3.fromRGB(90, 14, 18),
+					light = 0.2,
+					lit = 0.3,
+					size = { { 0, 0.5 }, { 1, 1.6 } },
+					alpha = { { 0, 1 }, { 0.25, 0.65 }, { 1, 1 } },
+					life = { 1, 1.6 },
+					speed = { 0.4, 0.9 },
+					spread = 20,
+					rot = { 0, 360 },
+				},
+				held = 0,
+				writing = 3,
+			},
+		},
+		light = { color = BLOOD, held = 0.4, writing = 0.9 },
+	},
+	mirror = MIRROR,
 	-- the hide still has a pulse: a dark red heart that beats in the leather, a dark layer under it, hot specks
 	oxblood = {
 		emitters = {
@@ -517,50 +351,6 @@ local FRESH_TELLS: { [string]: Tell } = {
 		end,
 		light = { color = EMBER, held = 0.3, writing = 0.8 },
 	},
-	-- loose pages slipping out of the folder as it opens, one now and then after, more while written in
-	casefile = {
-		emitters = {
-			{
-				spec = {
-					tex = "VfxPaper",
-					ramp = PAPER_RAMP,
-					size = { { 0, 0.55 }, { 1, 0.48 } },
-					alpha = { { 0, 1 }, { 0.1, 0 }, { 0.8, 0.1 }, { 1, 1 } },
-					life = { 1.6, 2.4 },
-					speed = { 0.4, 1.2 },
-					spread = 70,
-					accel = Vector3.new(0, -1.6, 0),
-					drag = 1.5,
-					rot = { 0, 360 },
-					spin = { -90, 90 },
-					light = 0,
-					lit = 0.8,
-					shape = Enum.ParticleEmitterShape.Box,
-				},
-				held = 0.25,
-				writing = 1.2,
-			},
-		},
-		appear = function(carrier: BasePart, size: Vector3)
-			Sfx.play("pageTurn", { parent = carrier, volume = 0.8 })
-			-- (three pages slipping out and turning as they fall: the sheet of tumbling pages, slow like the old ones)
-			Vfx.Emit.burst(carrier.Position, {
-				tex = "VfxPaper",
-				ramp = PAPER_RAMP,
-				size = { { 0, 0.55 }, { 1, 0.48 } },
-				alpha = { { 0, 1 }, { 0.1, 0 }, { 0.8, 0.1 }, { 1, 1 } },
-				life = { 1.6, 2.4 },
-				speed = { 1, 3 },
-				spread = 70,
-				accel = Vector3.new(0, -2.5, 0),
-				drag = 2,
-				rot = { 0, 360 },
-				spin = { -120, 120 },
-				light = 0,
-				lit = 0.8,
-			}, 3, size)
-		end,
-	},
 	-- the padlock clanking open with a spark as it comes out; the iron glowing dull red as it is written in
 	iron = {
 		emitters = {
@@ -605,69 +395,10 @@ local FRESH_TELLS: { [string]: Tell } = {
 		end,
 		light = { color = Color3.fromRGB(214, 78, 34), held = 0.1, writing = 0.7 },
 	},
-	-- the eye on the cover, open and red, blinking; a red breath off it while written in
-	scale = {
-		emitters = {
-			{
-				spec = {
-					tex = "VfxGlint",
-					ramp = OX_RAMP,
-					size = 0.9,
-					alpha = { { 0, 1 }, { 0.15, 0.1 }, { 0.8, 0.2 }, { 1, 1 } },
-					life = 2.4,
-					locked = true,
-					light = 1,
-					bright = 2,
-					z = 0.7,
-				},
-				held = 0.42,
-				writing = 0.42,
-			},
-			{
-				spec = {
-					tex = "VfxMist",
-					ramp = OX_DARK,
-					size = { { 0, 0.5 }, { 1, 1.6 } },
-					alpha = { { 0, 1 }, { 0.25, 0.4 }, { 1, 1 } },
-					life = { 1, 1.6 },
-					speed = { 0.4, 0.9 },
-					spread = 20,
-					rot = { 0, 360 },
-					light = 0.2,
-					lit = 0.3,
-				},
-				held = 0,
-				writing = 3,
-			},
-		},
-		appear = function(carrier: BasePart)
-			Fresh.tap(carrier.Position, { ramp = OX_RAMP, scale = 0.4, sparks = 4, lite = true, light = false })
-		end,
-		light = { color = BLOOD, held = 0.4, writing = 0.9 },
-	},
 }
 
--- Which Pilot flag turns each cover's tell on (the Black Mirror's is `cover`, the first of them, from the pilot).
-local COVER_FLAG: { [string]: string } = {
-	mirror = "cover",
-	oxblood = "coverOxblood",
-	gilded = "coverGilded",
-	burnt = "coverBurnt",
-	casefile = "coverCasefile",
-	iron = "coverIron",
-	scale = "coverScale",
-}
-
--- The tells by cover style. A new tell is read when asked for, so the Pilot flags can be flipped while the game runs.
-CoverTells.STYLES = setmetatable({} :: { [string]: Tell }, {
-	__index = function(_, style: string): Tell?
-		local flag = COVER_FLAG[style]
-		if flag and (Pilot.on :: any)[flag] then
-			return if style == "mirror" then MIRROR_FRESH else FRESH_TELLS[style]
-		end
-		return TELLS[style]
-	end,
-})
+-- The tells by cover style.
+CoverTells.STYLES = TELLS
 
 -- A carrier at the held book's middle (welded to its largest piece), for the tell's emitters and light.
 local function carrierOf(book: Model): (BasePart?, Vector3)

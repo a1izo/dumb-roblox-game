@@ -16,7 +16,6 @@ local TweenService = game:GetService("TweenService")
 local Motion = require(script.Parent.Parent.UI.Core.Motion)
 local Tex = require(script.Parent.Vfx.Tex)
 local Sheets = require(script.Parent.Vfx.Sheets)
-local Pilot = require(script.Parent.Vfx.Pilot)
 
 local ViewFx = {}
 
@@ -42,19 +41,6 @@ export type Spec = {
 export type Point = Vector3 | Vector2 | () -> Vector3
 
 -- Where a world point falls in the view, as a fraction across and down (nil when it is behind the camera).
--- The old texture names each card still draws, and the new name that replaces it once the Fx import with the new library is
--- in the place (the new sheets carry their own grid; a still shows one frame from the middle of the sheet). Until then the
--- old name is used as it always was (Vfx/Tex also falls back to it).
-ViewFx.RENAMED = {
-	VfxWisp = "VfxEnergyWisp",
-	VfxFeather = "VfxFeatherTumble",
-	VfxSmoke = "VfxMist",
-	VfxFlare = "VfxGlint",
-	VfxAsh = "VfxAshFlakes",
-	VfxChunk = "VfxShards",
-	VfxStreak = "VfxSparks",
-} :: { [string]: string }
-
 function ViewFx.project(view: ViewportFrame, point: Vector3): Vector2?
 	local camera = view.CurrentCamera
 	if not camera then
@@ -85,10 +71,6 @@ function ViewFx.burst(view: ViewportFrame, point: Point, spec: Spec): ImageLabel
 	label.Name = spec.tex
 	label.BackgroundTransparency = 1
 	local tex = spec.tex
-	local renamed = if Pilot.on.viewfx then ViewFx.RENAMED[tex] else nil
-	if renamed and Tex.real(renamed) then
-		tex = renamed
-	end
 	local sheet = Sheets.NEW[tex]
 	label.Image = Tex.id(tex)
 	label.ImageColor3 = spec.color or Color3.new(1, 1, 1)

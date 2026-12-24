@@ -2,28 +2,23 @@
 -- Shuffle's luck and the group dances. Moved unchanged from the old one-file Controllers/EmoteFx.luau (V2.1).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Create = require(Shared:WaitForChild("Create"))
 local Vfx = require(script.Parent.Parent.Parent.Presentation.Vfx)
 local Fresh = require(script.Parent.Parent.Parent.Presentation.Vfx.Fresh)
 local Palette = require(script.Parent.Parent.Parent.Presentation.Vfx.Palette)
-local Pilot = require(script.Parent.Parent.Parent.Presentation.Vfx.Pilot)
 local Motion = require(script.Parent.Parent.Parent.UI.Core.Motion)
 
 local Common = require(script.Parent.Shared)
 local EmoteFx = Common.EmoteFx
 local nothing = Common.nothing
-local floorUnder = Common.floorUnder
 local onBeats = Common.onBeats
 local burst = Common.burst
 local lowerSole = Common.lowerSole
-local stepDust = Common.stepDust
 local accent = Common.accent
 local chest = Common.chest
 local GOLD = Common.GOLD
-local PAPER = Common.PAPER
 
 type Fx = Common.Fx
 
@@ -31,19 +26,7 @@ local FX: { [string]: Fx } = {}
 
 -- The dances' accents (S10): small, each timed to its clip's beats, every turn of the loop -------------------------
 
--- Two-Legged Bop: dust under each little step (a step every beat at 200 bpm).
-FX.twoLeggedBop = accent(2.4, { 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4 - 0.001 }, function(character)
-	stepDust(character, 0.9)
-end)
-
--- The Rat Dance: dust under the cross-steps.
-FX.ratDance = accent(2 * 60 / 106, { 0.0, 60 / 106 }, function(character)
-	stepDust(character, 1.0)
-end)
-
--- Bunny Ears: pastel sparkles flicked off the hands on the head, every other beat.
-local PASTEL = ColorSequence.new(Color3.fromRGB(255, 182, 220), Color3.fromRGB(170, 215, 255))
--- On the new kit (stage 4b third batch, Pilot.on.bunnyEars; false = the old build below). One sentence: two hands up like ears flicking
+-- On the new kit (the VFX kit). One sentence: two hands up like ears flicking
 -- a pink spark and a blue one on the beat, and a pastel ring opening round the head (motif: sugar-bright light; Penned = one accent).
 -- The five moments, every other beat (165 bpm):
 --   gather    none (an accent that comes twice a turn)
@@ -53,7 +36,7 @@ local PASTEL = ColorSequence.new(Color3.fromRGB(255, 182, 220), Color3.fromRGB(1
 --   residue   the last pastel sparks falling for 0.5 s
 local PINK_EAR = Palette.pair(Color3.fromRGB(255, 182, 220), Color3.fromRGB(255, 236, 246))
 local BLUE_EAR = Palette.pair(Color3.fromRGB(170, 215, 255), Color3.fromRGB(236, 246, 255))
-local bunnyFresh = accent(4 * 60 / 165, { 0.0, 2 * 60 / 165 }, function(character)
+FX.bunnyEars = accent(4 * 60 / 165, { 0.0, 2 * 60 / 165 }, function(character)
 	for k, arm in ipairs({ "Right Arm", "Left Arm" }) do
 		local part = character:FindFirstChild(arm)
 		if part and part:IsA("BasePart") then
@@ -106,44 +89,6 @@ local bunnyFresh = accent(4 * 60 / 165, { 0.0, 2 * 60 / 165 }, function(characte
 		end
 	end
 end)
-local bunnyOld: Common.Fx
-FX.bunnyEars = function(character, preview, phase)
-	return (if Pilot.on.bunnyEars then bunnyFresh else bunnyOld)(character, preview, phase)
-end
-bunnyOld = accent(4 * 60 / 165, { 0.0, 2 * 60 / 165 }, function(character)
-	for k, arm in ipairs({ "Right Arm", "Left Arm" }) do
-		local part = character:FindFirstChild(arm)
-		if part and part:IsA("BasePart") then
-			local hand = (part.CFrame * CFrame.new(0, -1, 0)).Position
-			burst(hand, {
-				color = PASTEL,
-				count = 5,
-				size = 0.22,
-				speed = NumberRange.new(2, 4),
-				life = NumberRange.new(0.4, 0.7),
-				gravity = 4,
-			})
-			-- (2026-11-15, "100x better": a twinkle at each fingertip, pink and blue)
-			Vfx.Recipes.twinkle(hand + Vector3.new(0, 0.3, 0), {
-				color = if k == 1 then Color3.fromRGB(255, 182, 220) else Color3.fromRGB(170, 215, 255),
-				scale = 0.6,
-			})
-		end
-	end
-	-- and a soft pastel ring opening round the head
-	local head = character:FindFirstChild("Head")
-	if head and head:IsA("BasePart") then
-		Vfx.Emit.burst(head.Position, {
-			tex = "VfxRing",
-			color = PASTEL,
-			size = { { 0, 0.8 }, { 1, 4.5 } },
-			alpha = { { 0, 0.3 }, { 0.6, 0.6 }, { 1, 1 } },
-			life = 0.4,
-			bright = 1.4,
-			z = 1,
-		}, 1)
-	end
-end)
 
 -- Jackpot Shuffle: luck rising off the dancer (Hakari's jackpot; the user's call of 2026-10-27: a green aura, never
 -- flames): a soft green haze round the body and its light, green sparks drifting up it, card suits floating off the
@@ -155,31 +100,6 @@ local JACKPOT_TURN = 8 * 60 / 150
 -- (the four suits, DRAWN from plain shapes: typed, ♠ ♥ ♣ ♦ come out as coloured emoji, and the user's rule of
 -- 2026-11-12 is no emojis anywhere)
 local SUITS = { "spade", "heart", "club", "diamond" }
-local jackpotCoins = accent(JACKPOT_TURN, { 0.0 }, function(character)
-	local sole = lowerSole(character)
-	if sole then
-		burst(sole + Vector3.new(0, 0.2, 0), {
-			color = GOLD,
-			count = 18,
-			size = 0.3,
-			speed = NumberRange.new(9, 14),
-			life = NumberRange.new(0.8, 1.2),
-			spread = 35,
-			gravity = 30,
-			light = 0.7,
-		})
-		-- (2026-11-15, "100x better": the jackpot lands each turn: a green wave out over the floor, a gold glint in
-		-- the spray, its light)
-		Vfx.Beams.wave(CFrame.new(sole + Vector3.new(0, 0.08, 0)), 0.6, 7, 0.8, {
-			tex = "VfxRingBand",
-			color = LUCK,
-			width = 0.8,
-			bright = 2,
-		})
-		Vfx.Recipes.twinkle(sole + Vector3.new(0.4, 2.2, 0), { color = Color3.fromRGB(255, 226, 120), scale = 1.1 })
-		Vfx.Light.flash(sole + Vector3.new(0, 1.5, 0), LUCK, 12, 2.5, 0.4)
-	end
-end)
 
 -- One suit drawn into `holder` (a square frame) from circles and turned squares, in `colour`; returns its pieces.
 local function drawSuit(holder: Frame, kind: string, colour: Color3): { Frame }
@@ -262,147 +182,7 @@ local function luckSign(root: BasePart, kind: string, side: number)
 	end)
 end
 
-FX.jackpotShuffle = function(character, preview, phase)
-	local stopCoins = jackpotCoins(character, preview, phase)
-	local torso = character:FindFirstChild("Torso")
-	local root = character:FindFirstChild("HumanoidRootPart")
-	if preview or not torso or not torso:IsA("BasePart") or not root or not root:IsA("BasePart") then
-		return stopCoins
-	end
-	local reduced = Motion.isReduced()
-	local holder = Create("Attachment", { Name = "DGJackpot", Parent = torso }) :: Attachment
-	holder:SetAttribute("DGEmote", true)
-	local light = Create("PointLight", {
-		Color = LUCK,
-		Brightness = 0.9,
-		Range = 9,
-		Shadows = false,
-		Parent = holder,
-	})
-	light:SetAttribute("DGEmote", true)
-	-- the haze: big soft rounds of green that swell and fade where the body is, barely moving (no tongues of flame)
-	local haze, stopHaze = Vfx.Emit.hold(holder, {
-		tex = "VfxGlow",
-		color = LUCK,
-		size = { { 0, 3.4 }, { 0.5, 4.4 }, { 1, 3.8 } },
-		alpha = { { 0, 1 }, { 0.35, 0.64 }, { 0.7, 0.72 }, { 1, 1 } },
-		life = { 1.4, 2.0 },
-		speed = { 0, 0.15 },
-		spread = 180,
-		light = 1,
-		bright = 1.2,
-		rate = 4,
-		z = -1,
-		locked = true,
-	})
-	haze:SetAttribute("DGEmote", true)
-	-- (2026-11-15) a ring of green light on the floor round the dancer, breathing with the turn
-	local floorAt = floorUnder(root.Position, character) + Vector3.new(0, 0.06, 0)
-	local setRing, stopRing =
-		Vfx.Beams.ring(CFrame.new(floorAt), 2.6, { tex = "VfxRingBand", color = LUCK, width = 0.45, bright = 1.6 })
-	local ringClock = RunService.Heartbeat:Connect(function()
-		local u = (os.clock() % JACKPOT_TURN) / JACKPOT_TURN
-		setRing(2.6 + 0.35 * math.sin(u * math.pi * 2), 0.45 + 0.15 * math.cos(u * math.pi * 2))
-	end)
-	-- sparks drifting up through the body
-	local sparks, stopSparks = Vfx.Emit.hold(torso, {
-		tex = "VfxEmber",
-		color = { { 0, LUCK_LIGHT }, { 1, LUCK } },
-		size = { { 0, 0.16 }, { 0.6, 0.1 }, { 1, 0 } },
-		alpha = { { 0, 0.15 }, { 1, 1 } },
-		life = { 1.1, 1.8 },
-		speed = { 0.5, 1.2 },
-		spread = 25,
-		accel = Vector3.new(0, 2.4, 0),
-		light = 1,
-		bright = 1.4,
-		rate = if reduced then 6 else 16,
-		shape = Enum.ParticleEmitterShape.Box,
-	})
-	sparks:SetAttribute("DGEmote", true)
-	local gone = false
-	local suit = 0
-	if not reduced then
-		onBeats(
-			root,
-			function()
-				return gone
-			end,
-			JACKPOT_TURN,
-			{ 0.7, 1.5, 2.3 },
-			phase,
-			function()
-				suit = suit % #SUITS + 1
-				luckSign(root, SUITS[suit], if suit % 2 == 0 then 1 else -1)
-			end
-		)
-	end
-	return function()
-		gone = true
-		stopCoins()
-		stopHaze()
-		stopSparks()
-		ringClock:Disconnect()
-		stopRing()
-		light:Destroy()
-		task.delay(2.2, function()
-			holder:Destroy()
-		end)
-	end
-end
-
--- Boat Aura: spray off the bow on every surge (each four beats).
-local SPRAY = ColorSequence.new(Color3.fromRGB(220, 240, 255), Color3.fromRGB(150, 200, 235))
-FX.boatAura = accent(6.4, { 0.0, 1.6, 3.2, 4.8 }, function(character)
-	local sole = lowerSole(character)
-	if sole then
-		burst(sole + Vector3.new(0, 0.1, -1.2), {
-			color = SPRAY,
-			count = 16,
-			size = 0.25,
-			speed = NumberRange.new(5, 9),
-			life = NumberRange.new(0.5, 0.9),
-			spread = 70,
-			gravity = 22,
-			light = 0.3,
-		})
-	end
-end)
-
 -- Office Party: a flurry of loose paper as the turn comes round.
-
-FX.officeParty = accent(6.4, { 3.9 }, function(character)
-	local at = chest(character)
-	if at then
-		burst(at + Vector3.new(0, 1.5, 0), {
-			color = PAPER,
-			count = 14,
-			size = 0.35,
-			speed = NumberRange.new(4, 7),
-			life = NumberRange.new(1.2, 1.8),
-			spread = 80,
-			gravity = 3,
-			light = 0,
-		})
-	end
-end)
-
--- Glitch Step: the tape's stutters throw off cyan and magenta squares.
-local GLITCH = ColorSequence.new(Color3.fromRGB(0, 255, 240), Color3.fromRGB(255, 0, 200))
-FX.glitchStep = accent(2.4, { 0.6, 1.6 }, function(character)
-	local at = chest(character)
-	if at then
-		burst(at, {
-			color = GLITCH,
-			count = 12,
-			size = 0.3,
-			speed = NumberRange.new(2, 5),
-			life = NumberRange.new(0.12, 0.3),
-			spread = 180,
-			light = 1,
-		})
-	end
-end)
 
 -- Goal Celebration: the landing kicks up a ring of dust, and a spray of gold off the chest with the shout.
 FX.goalCelebration = accent(3.0, { 1.26 }, function(character)
@@ -421,38 +201,6 @@ FX.goalCelebration = accent(3.0, { 1.26 }, function(character)
 			spread = 70,
 			gravity = 10,
 			light = 0.8,
-		})
-	end
-end)
-
--- The Smiling Lord: a glint off the brim as the hat is touched.
-FX.smilingLord = accent(4.8, { 0.3 }, function(character)
-	local head = character:FindFirstChild("Head")
-	if head and head:IsA("BasePart") then
-		burst((head.CFrame * CFrame.new(0.4, 0.7, -0.3)).Position, {
-			color = GOLD,
-			count = 4,
-			size = 0.5,
-			speed = NumberRange.new(0.5, 1),
-			life = NumberRange.new(0.3, 0.5),
-			spread = 180,
-			light = 1,
-		})
-	end
-end)
-
--- Excuse Me, Sir, LOOK UP: a glint of sky on the upturned face.
-FX.excuseMeSirUp = accent(2.8, { 0.75 }, function(character)
-	local head = character:FindFirstChild("Head")
-	if head and head:IsA("BasePart") then
-		burst((head.CFrame * CFrame.new(0, 0.9, -0.4)).Position, {
-			color = ColorSequence.new(Color3.fromRGB(255, 250, 235)),
-			count = 3,
-			size = 0.9,
-			speed = NumberRange.new(0.2, 0.5),
-			life = NumberRange.new(0.5, 0.8),
-			spread = 180,
-			light = 1,
 		})
 	end
 end)
@@ -520,241 +268,88 @@ FX.animatronicWelcome = function(character, preview)
 	end
 end
 
--- The fourth batch, on the new kit (stage 4b): every Penned dance below keeps its idea, colour and beat, each behind its own flag
--- in Vfx/Pilot (false = the old build above, which stays as it was). Penned is an accent: 60 particles, 2 big sprites, 6 emitters,
--- 1 light. The five moments of each are the recipe's own (gather, hit, body, break-up, residue); what differs is named here.
-local flag = Common.flag
 local beats = Common.beats
 local soleFrame = Common.soleFrame
 local throwing = Common.throwing
 
 -- Two-Legged Bop and The Rat Dance: a little puff of dust off each landing foot (a step every beat at 200 bpm; the rat's two
 -- cross-steps), a quick puff of dust and a few sparks, both gone inside 0.6 s (Fresh.scuff).
-FX.twoLeggedBop = flag(
-	"twoLeggedBop",
-	beats(2.4, { 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4 - 0.001 }, 0.04, function(character, lead)
-		local at = soleFrame(character)
-		if at then
-			Fresh.scuff(at, { scale = 0.8, lead = lead })
-		end
-	end),
-	FX.twoLeggedBop
-)
-FX.ratDance = flag(
-	"ratDance",
-	beats(2 * 60 / 106, { 0.0, 60 / 106 }, 0.04, function(character, lead)
-		local at = soleFrame(character)
-		if at then
-			Fresh.scuff(at, { scale = 1, lead = lead })
-		end
-	end),
-	FX.ratDance
-)
+FX.twoLeggedBop = beats(2.4, { 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4 - 0.001 }, 0.04, function(character, lead)
+	local at = soleFrame(character)
+	if at then
+		Fresh.scuff(at, { scale = 0.8, lead = lead })
+	end
+end)
+FX.ratDance = beats(2 * 60 / 106, { 0.0, 60 / 106 }, 0.04, function(character, lead)
+	local at = soleFrame(character)
+	if at then
+		Fresh.scuff(at, { scale = 1, lead = lead })
+	end
+end)
 
 -- Boat Aura: spray flung up off the bow on every surge. The surge is a flat ring of spray on the floor, pale blue-white, spray
 -- thrown up and falling, and a thin mist of it (motif: cold water, white spray).
 local SPRAY_RAMP = Palette.pair(Color3.fromRGB(150, 200, 235), Color3.fromRGB(230, 244, 255))
-FX.boatAura = flag(
-	"boatAura",
-	beats(6.4, { 0.0, 1.6, 3.2, 4.8 }, 0.05, function(character, lead)
-		local sole = lowerSole(character)
-		if sole then
-			local bow = sole + Vector3.new(0, 0.1, -1.2)
-			Fresh.tap(
-				CFrame.new(bow),
-				{ ramp = SPRAY_RAMP, scale = 0.9, flat = true, sparks = 9, lite = false, lead = lead }
-			)
-		end
-	end),
-	FX.boatAura
-)
+FX.boatAura = beats(6.4, { 0.0, 1.6, 3.2, 4.8 }, 0.05, function(character, lead)
+	local sole = lowerSole(character)
+	if sole then
+		local bow = sole + Vector3.new(0, 0.1, -1.2)
+		Fresh.tap(
+			CFrame.new(bow),
+			{ ramp = SPRAY_RAMP, scale = 0.9, flat = true, sparks = 9, lite = false, lead = lead }
+		)
+	end
+end)
 
 -- Office Party: a flurry of loose paper thrown up off the chest as the turn comes round (Fresh.scatter, paper, small).
-FX.officeParty = flag(
-	"officeParty",
-	beats(6.4, { 3.9 }, 0.2, function(character, lead)
-		local at = chest(character)
-		if at then
-			Fresh.scatter(throwing(at + Vector3.new(0, 1.5, 0), Vector3.yAxis), {
-				kind = "paper",
-				scale = 0.7,
-				count = 9,
-				flash = true,
-				lead = lead,
-			})
-		end
-	end),
-	FX.officeParty
-)
+FX.officeParty = beats(6.4, { 3.9 }, 0.2, function(character, lead)
+	local at = chest(character)
+	if at then
+		Fresh.scatter(throwing(at + Vector3.new(0, 1.5, 0), Vector3.yAxis), {
+			kind = "paper",
+			scale = 0.7,
+			count = 9,
+			flash = true,
+			lead = lead,
+		})
+	end
+end)
 
 -- Glitch Step: the tape stutters and throws off a cyan spark and a magenta one, the magenta a hair late (a stutter).
 local CYAN_RAMP = Palette.pair(Color3.fromRGB(0, 255, 240), Color3.fromRGB(214, 255, 252))
 local MAGENTA_RAMP = Palette.pair(Color3.fromRGB(255, 0, 200), Color3.fromRGB(255, 214, 244))
-FX.glitchStep = flag(
-	"glitchStep",
-	beats(2.4, { 0.6, 1.6 }, 0.04, function(character, lead)
-		local at = chest(character)
-		local root = character:FindFirstChild("HumanoidRootPart")
-		if at and root and root:IsA("BasePart") then
-			local right = root.CFrame.RightVector * 0.5
-			Fresh.tap(
-				at - right,
-				{ ramp = CYAN_RAMP, scale = 0.8, lite = false, sparks = 6, light = false, lead = lead }
-			)
-			Fresh.tap(
-				at + right,
-				{ ramp = MAGENTA_RAMP, scale = 0.8, lite = true, sparks = 6, light = true, lead = lead + 0.07 }
-			)
-		end
-	end),
-	FX.glitchStep
-)
+FX.glitchStep = beats(2.4, { 0.6, 1.6 }, 0.04, function(character, lead)
+	local at = chest(character)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if at and root and root:IsA("BasePart") then
+		local right = root.CFrame.RightVector * 0.5
+		Fresh.tap(at - right, { ramp = CYAN_RAMP, scale = 0.8, lite = false, sparks = 6, light = false, lead = lead })
+		Fresh.tap(
+			at + right,
+			{ ramp = MAGENTA_RAMP, scale = 0.8, lite = true, sparks = 6, light = true, lead = lead + 0.07 }
+		)
+	end
+end)
 
 -- Goal Celebration: the landing kicks a ring of dust out along the floor and a spray of gold goes up off the chest with the shout.
 local GOLD_RAMP = Palette.pair(Color3.fromRGB(255, 214, 90), Color3.fromRGB(255, 244, 200))
-FX.goalCelebration = flag(
-	"goalCelebration",
-	beats(3.0, { 1.26 }, 0.08, function(character, lead)
-		local at = soleFrame(character)
-		if at then
-			Fresh.stepDust(at, { scale = 2.2, lead = lead })
-		end
-		local top = chest(character)
-		if top then
-			Fresh.tap(top, { ramp = GOLD_RAMP, scale = 0.8, lite = true, sparks = 10, light = false, lead = lead })
-		end
-	end),
-	FX.goalCelebration
-)
 
 -- The Smiling Lord: a gold glint off the brim as the hat is touched.
-FX.smilingLord = flag(
-	"smilingLord",
-	beats(4.8, { 0.3 }, 0.1, function(character, lead)
-		local head = character:FindFirstChild("Head")
-		if head and head:IsA("BasePart") then
-			Fresh.glint(
-				(head.CFrame * CFrame.new(0.4, 0.7, -0.3)).Position,
-				{ ramp = GOLD_RAMP, scale = 0.6, lead = lead }
-			)
-		end
-	end),
-	FX.smilingLord
-)
+FX.smilingLord = beats(4.8, { 0.3 }, 0.1, function(character, lead)
+	local head = character:FindFirstChild("Head")
+	if head and head:IsA("BasePart") then
+		Fresh.glint((head.CFrame * CFrame.new(0.4, 0.7, -0.3)).Position, { ramp = GOLD_RAMP, scale = 0.6, lead = lead })
+	end
+end)
 
 -- Excuse Me, Sir, LOOK UP: a glint of sky on the upturned face.
 local SKY_RAMP = Palette.pair(Color3.fromRGB(255, 244, 214), Color3.fromRGB(255, 252, 240))
-FX.excuseMeSirUp = flag(
-	"excuseMeSirUp",
-	beats(2.8, { 0.75 }, 0.1, function(character, lead)
-		local head = character:FindFirstChild("Head")
-		if head and head:IsA("BasePart") then
-			Fresh.glint(
-				(head.CFrame * CFrame.new(0, 0.9, -0.4)).Position,
-				{ ramp = SKY_RAMP, scale = 0.7, lead = lead }
-			)
-		end
-	end),
-	FX.excuseMeSirUp
-)
-
--- Animatronic Welcome: the stage robot's eyes lit, a pale gold shine. The eye parts and the lamp are the old build's; the shine
--- is a slow pulsing star on each eye (a bulb on a dimmer) and pale gold dust turning in the light in front of the face.
-local EYE_RAMP = Palette.pair(Color3.fromRGB(255, 226, 150), Color3.fromRGB(255, 244, 214))
-local animatronicOld: Common.Fx = FX.animatronicWelcome
-FX.animatronicWelcome = function(character, preview, phase)
-	if not Pilot.on.animatronicWelcome then
-		return animatronicOld(character, preview, phase)
-	end
+FX.excuseMeSirUp = beats(2.8, { 0.75 }, 0.1, function(character, lead)
 	local head = character:FindFirstChild("Head")
-	if not head or not head:IsA("BasePart") then
-		return nothing
+	if head and head:IsA("BasePart") then
+		Fresh.glint((head.CFrame * CFrame.new(0, 0.9, -0.4)).Position, { ramp = SKY_RAMP, scale = 0.7, lead = lead })
 	end
-	-- (the eyes themselves: the old build's two lit parts, its lamp and none of its emitters)
-	local parts: { BasePart } = {}
-	for _, side in ipairs({ -0.2, 0.2 }) do
-		local part = Create("Part", {
-			Name = "EmoteEyes",
-			Size = Vector3.new(0.14, 0.14, 0.05),
-			Shape = Enum.PartType.Block,
-			Color = Color3.fromRGB(255, 236, 170),
-			Material = Enum.Material.Neon,
-			CanCollide = false,
-			CanQuery = false,
-			CanTouch = false,
-			Massless = true,
-			CastShadow = false,
-			CFrame = head.CFrame * CFrame.new(side, 0.12, -head.Size.Z / 2 - 0.03),
-			Parent = character,
-		}) :: BasePart
-		part:SetAttribute("DGEmote", true)
-		Create("WeldConstraint", { Part0 = head, Part1 = part, Parent = part })
-		table.insert(parts, part)
-	end
-	local loops: { { stop: () -> (), destroy: () -> () } } = {}
-	if not preview then
-		Create("PointLight", { Color = Color3.fromRGB(255, 230, 160), Range = 5, Brightness = 1.5, Parent = parts[1] })
-		for _, eye in ipairs(parts) do
-			table.insert(
-				loops,
-				Fresh.Small.loop(eye, {
-					{
-						-- (the bulb: a hard star that dims and swells, the white-hot core of the eye)
-						tex = "VfxGlint",
-						ramp = { Color3.new(1, 1, 1), EYE_RAMP[2], EYE_RAMP[3] },
-						size = { { 0, 0.3 }, { 0.5, 0.9 }, { 1, 0.3 } },
-						alpha = { { 0, 1 }, { 0.2, 0.2 }, { 0.8, 0.3 }, { 1, 1 } },
-						life = 1.1,
-						rate = 1.1,
-						locked = true,
-						bright = 2.2,
-						z = 1,
-					},
-				})
-			)
-		end
-		table.insert(
-			loops,
-			Fresh.Small.loop(parts[1], {
-				{
-					-- (the glow of the eyes in the air in front of the face, laid soft)
-					tex = "VfxMist",
-					ramp = EYE_RAMP,
-					size = { { 0, 1.2 }, { 1, 2 } },
-					alpha = { { 0, 1 }, { 0.3, 0.55 }, { 0.7, 0.65 }, { 1, 1 } },
-					life = { 1.4, 1.8 },
-					speed = 0.05,
-					rate = 0.8,
-					light = 0.8,
-					lit = 0.1,
-					locked = true,
-					z = -1,
-				},
-				{
-					-- (gold dust turning in the light of the eyes)
-					tex = "VfxSparks",
-					ramp = EYE_RAMP,
-					size = { { 0, 0.18 }, { 1, 0.06 } },
-					alpha = { { 0, 1 }, { 0.2, 0.2 }, { 0.8, 0.4 }, { 1, 1 } },
-					life = { 1.4, 2 },
-					speed = { 0.2, 0.7 },
-					spread = 60,
-					rot = { 0, 360 },
-					rate = 3,
-					bright = 1.2,
-				},
-			})
-		)
-	end
-	return function()
-		for _, loop in ipairs(loops) do
-			loop.destroy()
-		end
-		for _, part in ipairs(parts) do
-			part:Destroy()
-		end
-	end
-end
+end)
 
 -- Jackpot Shuffle: luck rising off the dancer, green, never flames. A soft green bank of mist and green sparks drift up the body
 -- (two loop emitters, one light); each turn the jackpot lands: a flat green ring and sparks on the floor and a few gold coins
@@ -790,7 +385,6 @@ local jackpotCoinsFresh = beats(JACKPOT_TURN, { 0.0 }, 0.06, function(character,
 		{ tex = "VfxShards", ramp = GOLD_RAMP, scale = 0.8, count = 7, fall = 30, lead = lead }
 	)
 end)
-local jackpotOld: Common.Fx = FX.jackpotShuffle
 local function jackpotFresh(character: Model, preview: boolean, phase: number?): () -> ()
 	local stopCoins = jackpotCoinsFresh(character, preview, phase)
 	local torso = character:FindFirstChild("Torso")
@@ -868,6 +462,6 @@ local function jackpotFresh(character: Model, preview: boolean, phase: number?):
 		end)
 	end
 end
-FX.jackpotShuffle = flag("jackpotShuffle", jackpotFresh, jackpotOld)
+FX.jackpotShuffle = jackpotFresh
 
 return FX

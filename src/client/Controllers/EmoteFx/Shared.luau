@@ -10,7 +10,6 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Create = require(Shared:WaitForChild("Create"))
 local Vfx = require(script.Parent.Parent.Parent.Presentation.Vfx)
-local Pilot = require(script.Parent.Parent.Parent.Presentation.Vfx.Pilot)
 
 local EmoteFx = {}
 
@@ -361,16 +360,6 @@ local function accent(length: number, times: { number }, make: (character: Model
 	end
 end
 
--- (stage 4b fourth batch) The new kit's build or the old one, by the pilot's flag AT CALL TIME (a play test flips it): the old
--- build stays exactly as it was and `FX.x = flag("x", fresh, FX.x)` is written after it.
-local function flag(name: string, fresh: Fx, old: Fx?): Fx
-	local original: Fx = old or nothing
-	return function(character, preview, phase)
-		local on = (Pilot.on :: any)[name]
-		return (if on then fresh else original)(character, preview, phase)
-	end
-end
-
 -- Like `accent`, for the new kit: each beat is started `lead` seconds early (the recipes wait that long for their own hit),
 -- and `make` is told the lead it really got (a beat at 0 s cannot start before the clip).
 local function beats(length: number, times: { number }, lead: number, make: (character: Model, lead: number) -> ()): Fx
@@ -511,7 +500,6 @@ return {
 	after = after,
 	beats = beats,
 	burst = burst,
-	flag = flag,
 	soleFrame = soleFrame,
 	throwing = throwing,
 	chest = chest,

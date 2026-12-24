@@ -8,10 +8,9 @@ the per-batch numbers and the traps.
 
 **In one paragraph.** There is a kit (`src/client/Presentation/Vfx/`), a texture and mesh library that comes into the
 place in the Fx props file (ModelsFx, now version 6), a debug booth that plays any one effect alone and an effect report
-that scores it against a bar written as numbers. The new recipes (`Vfx/Fresh/`) sit beside the old ones (`Vfx/Recipes`,
-`Presentation/FxKit`), and one switch per effect (`Vfx/Pilot.luau`, 106 flags: 63 ON, 43 OFF) says which build plays. An
-effect went ON only when its report passed (or got better) and a booth or lobby picture was clearly better than the old;
-everything else stayed OFF and still plays the old way. Nothing was watched in a real match.
+that scores it against a bar written as numbers. The recipes are `Vfx/Fresh/`,
+with a few older ones kept in `Vfx/Recipes`. Every effect has ONE build in the code since 2026-12-24: the switches that chose
+between an old and a new one (`Vfx/Pilot.luau`), the builds that lost and `Presentation/FxKit` are gone (git has them).
 
 ## What was built
 
@@ -19,7 +18,7 @@ everything else stayed OFF and still plays the old way. Nothing was watched in a
 
 | Module | What it is |
 | --- | --- |
-| `init` | The public door: `Vfx.Tex`, `Clock`, `Ease`, `Emit`, `Shape`, `Beams`, `Light`, `Screen`, `Ground`, `Rim`, `Recipes`, plus `Vfx.quiet()` (Low graphics or the Governor cut effects) and `Vfx.still()` (Reduce motion). `Fresh`, `Moment`, `Palette`, `Probe`, `Sheets`, `Catalog` and `Pilot` are not exported here: callers require them by path. |
+| `init` | The public door: `Vfx.Tex`, `Clock`, `Ease`, `Emit`, `Shape`, `Beams`, `Light`, `Screen`, `Ground`, `Rim`, `Recipes`, plus `Vfx.quiet()` (Low graphics or the Governor cut effects) and `Vfx.still()` (Reduce motion). `Fresh`, `Moment`, `Palette`, `Probe`, `Sheets`, and `Catalog` are not exported here: callers require them by path. |
 | `Clock` | One per-frame clock for everything that moves (never `TweenService`, whose `Completed` a throttled client can miss). It can be held, so pictures stand still; every step is wrapped so one effect's error never stops another's. |
 | `Emit` | Particles from plain specs: `Emit.make`, `Emit.burst`, `Emit.hold`. Specs take `tex`, `size`, `alpha`, `life`, `speed`, `light` (LightEmission), `lit`, `bright`, `ramp = { core, body, edge }`, `grid`/`mode`/`fps`, `variants` and more (the header lists them). Every rate and burst passes through `Emit.share()` (60% on touch, 40% on Low or under pressure). |
 | `Sheets` | Pure data: which texture is a flipbook, its grid and how it plays. 8 old sheets keep their old way; 22 new ones play by a declared mode (loop, one-shot with the rate set from the particle's life so the last frame lands at its death, random cell held). `Sheets.plan` answers an emitter's grid, mode and rate. |
@@ -32,17 +31,16 @@ everything else stayed OFF and still plays the old way. Nothing was watched in a
 | `Screen` | Shake, colour flash, field-of-view punch and the anime impact frame: this player's own screen only, none under Reduce motion. |
 | `Ground`, `Rim` | Marks on the floor (scorch, cracks, a glowing circle) and debris; a body lit at its edges by a Highlight (skipped when too many are up). |
 | `Probe` | The effect report's recorder and judge (below). Off by default; one `if Probe.on then` line in each maker. |
-| `Catalog` | The list of every effect, `{ id, family, source, tier, hit, length, play }`: recipes, emotes (from `EmoteFx.clips()`), deaths, scene deaths, wins, writing, covers, forms, moments, world, plus the `recipe_new_*` variants and the `world_*_fresh` pairs (93 entries at stage 4c, a few more since). |
+| `Catalog` | The list of every effect, `{ id, family, source, tier, hit, length, play }`: recipes, emotes (from `EmoteFx.clips()`), deaths, scene deaths, wins, writing, covers, forms, moments, world, plus the `recipe_new_*` variants. |
 | `Fresh/*` | The remade recipes, below. |
-| `Recipes`, `Presentation/FxKit` | The OLD recipes and the older thin layer. Still called (see "Removal plan"). |
-| `Pilot` | The flag table (below). |
+| `Recipes` | The older recipes still used: `flame` (the fires), `impact`, `twinkle`, `dissolve`. |
 
 **The Fresh recipes** (`Vfx/Fresh/`, each built on `Moment`, with a dark layer laid over rather than added, a white-hot core
 at brightness about 2.3, a light on the beat, and a residue): `impact` (styles sharp, heavy, soft), `slam`, `slash`, `glint`,
 `pillar`, `arc`, `charge`, `flame` (candle or fire kind), `fireBurst`, `smokePuff`, `dustKick`, `mist`, `dissolve`,
 `scatter` (paper, feathers, shards), `sigil`; and, added by the roll-out, `Menace`, `Small` (`tap`, `stepDust`, `spores`,
-`scuff`, `breath`, flecks: the accents for things that fire every step or beat), `Gameplay` (dissolve, sparks, floor dust,
-haunt mist, the dive crash, the eyes) and `Win` (the win cuts' fx kinds). `Fresh/Defs` is the pure declaration of all of
+`scuff`, `breath`, flecks: the accents for things that fire every step or beat), `Gameplay` (the dive
+crash) and `Win` (the win cuts' sparks and dust). `Fresh/Defs` is the pure declaration of all of
 it (textures, moments, parameters, booth variants, `Defs.hitOf`, `Defs.idOf`). Each is `Fresh.<name>(at, options)` with
 `ramp`, and returns a cancel (or a handle: `flame` has set, flare, out, destroy; `charge` has release; `mist` has stop).
 
@@ -111,168 +109,13 @@ it (textures, moments, parameters, booth variants, `Defs.hitOf`, `Defs.idOf`). E
 Design at 100% and check at 40%. Loops keep under 40 particles a second per emitter. Lights never cast shadows. A new
 texture costs memory on every phone, so textures are reused.
 
-## The Pilot flags (`Vfx/Pilot.luau`)
+## One build per effect (2026-12-24)
 
-`Pilot.on.<name>`: true plays the new build (Fresh), false plays the old build that is still in the code. The call sites read the
-table, so a before and an after come from the same code with one flag flipped; a script sync (Rojo) picks a change up. There
-are **89 flags: 48 ON, 41 OFF** (2026-12-22: the four Godhood emotes have one build each and no flag: `Vfx/Fresh/Sunrise`, `Gaze`, `Planned` and `Breakdown`). ON means: the effect report passed or had fewer reasons AND a booth or lobby picture read
-clearly better than the old (the plan's rule: a thing that is not better does not ship). ON does not mean seen in a real
-match, on a phone, on Low graphics or under Reduce motion: none of that was looked at. OFF means built and either not
-seen in any picture or not better; the reason is on the row. The OFF reasons come from the comments in `Pilot.luau` and the
-rollout notes (`vfx-rollout-4a-first-batch` to `4f`, `fx-v6-fire-redo`); a few "not seen" ones are the booth's limit
-(a black dummy, rate emitters and short soft sheets that do not show in a still), not a verdict that they look bad.
-
-
-**The first two (read in Presentation/DeathFx and World/CoverTells)**
-
-| Flag | State | Why (OFF) or note (ON) |
-| --- | --- | --- |
-| `impact` | ON |  |
-| `cover` | ON |  |
-
-**Emotes with one build and no flag** (plans 02 and 03; the shared aura was deleted 2026-12-22 at the owner's word): Menacing
-Pose `Fresh/Signs`, its poses 2 to 6 `Fresh/Bloom`, `Stand`, `Knives`, `Fists`, `Coin`, Blindfold Lift `Fresh/Infinity` and
-`Fresh/Void`, Write in the Air `Fresh/Handwriting`, Take the Throne in `EmoteFx/Props`.
-
-**Godhood emotes (Controllers/EmoteFx/Godhood)**: no flags. Each of the four plays its one build (plan 03, 2026-12): New World
-`Fresh/Sunrise`, Reaper's Eyes `Fresh/Gaze`, Just As Planned `Fresh/Planned`, Final Breakdown `Fresh/Breakdown`.
-
-**Emotes, second batch (EmoteFx/Duos, Strolls, Props)**
-
-| Flag | State | Why (OFF) or note (ON) |
-| --- | --- | --- |
-| `cuffedLead` | ON |  |
-| `theLongClimb` | ON |  |
-| `griddy` | ON |  |
-| `mushroomStroll` | ON |  |
-| `preDawnBonk` | ON |  |
-| `diceTower` | ON |  |
-
-**Emotes, third batch (EmoteFx/Older, Props, Dances)**
-
-| Flag | State | Why (OFF) or note (ON) |
-| --- | --- | --- |
-| `aceCrouch` | ON |  |
-| `chairPerch` | ON |  |
-| `chipAndPen` | ON |  |
-| `strawberryOnTop` | ON |  |
-| `sugarTower` | ON |  |
-| `bunnyEars` | ON |  |
-
-**Emotes, fourth batch (EmoteFx/Dances, Poses, Props, Older, Everyone)**
-
-| Flag | State | Why (OFF) or note (ON) |
-| --- | --- | --- |
-| `twoLeggedBop` | ON |  |
-| `ratDance` | ON |  |
-| `boatAura` | ON |  |
-| `officeParty` | ON |  |
-| `glitchStep` | ON |  |
-| `goalCelebration` | OFF | the landing is a small ring against the old thud's big floor wave and cracks: weaker, so not shipped |
-| `smilingLord` | ON |  |
-| `excuseMeSir` | OFF | Excuse Me, Sir: the cough; a breath of pale mist, not seen in the dark booth |
-| `excuseMeSirUp` | ON | its LOOK UP: the glint of sky |
-| `animatronicWelcome` | OFF | no visible difference in the booth |
-| `jackpotShuffle` | ON |  |
-| `lowBattery` | ON | Low Battery and its CHARGE |
-| `impossibleLean` | ON |  |
-| `itsYou` | ON |  |
-| `deducing` | ON |  |
-| `reapersCackle` | OFF | dark smoke on a dark booth: not seen |
-| `twoFingerGrip` | OFF | report only, no picture taken |
-| `furiousScribbling` | OFF | Furious Scribbling and WRITE IT: report only, no picture taken |
-| `appleTossThrow` | OFF | black feathers on a dark booth: not seen |
-| `chocolateSnap` | OFF | dark crumbs on a dark booth: not seen |
-| `fortySeconds` | OFF | the new heartbeat showed a white square and lost the red: worse than the old build |
-| `appleBite` | ON |  |
-| `puppetDance` | OFF | Puppet Dance and Bye Bye Bye: report only, no picture taken |
-| `appleToss` | ON |  |
-
-**Manual covers other than the Black Mirror (World/CoverTells)**
-
-| Flag | State | Why (OFF) or note (ON) |
-| --- | --- | --- |
-| `coverOxblood` | ON |  |
-| `coverGilded` | ON |  |
-| `coverBurnt` | ON |  |
-| `coverCasefile` | OFF | the pages did not show in the booth, before or after: not seen |
-| `coverIron` | ON |  |
-| `coverScale` | OFF | the eye did not show in the booth, before or after: not seen |
-
-**Win cuts, fx act kinds (Presentation/WinCinema, Fresh/Win)**
-
-| Flag | State | Why (OFF) or note (ON) |
-| --- | --- | --- |
-| `winFxImpact` | ON |  |
-| `winFxGlint` | ON |  |
-| `winFxPillar` | ON |  |
-| `winFxWave` | OFF | 2026-11-26 side by side in the lobby: the new ring is a thin pale line, the old a wide band: not clearly better |
-| `winFxBolt` | ON | 2026-11-26, fired beside a real cut and in the lobby: forked branching strokes, the old bolt is a stack of pasted white quads |
-| `winFxSparks` | ON | 2026-11-26: thin hot streaks and a star, the old sparks are short white dashes |
-| `winFxBloom` | OFF | 2026-11-26: floods the floor white in the lobby light: too much |
-| `winFxRing` | OFF | 2026-11-26: a dark smoky rim round the white ring reads heavy |
-| `winFxDust` | ON | 2026-11-26: a soft shaped puff on the floor, the old dust is nearly invisible |
-| `winFxEmbers` | OFF | 2026-11-26: the orange never showed among the kinds fired side by side: not seen |
-| `winFxMotes` | OFF | 2026-11-26: reads as glitter stars, not dust drifting in a light |
-| `winFxAsh` | OFF | 2026-11-26: big black clumps against the old fine flakes |
-| `winFxDrizzle` | OFF | 2026-11-26: no different from the old thin streaks |
-
-**Writing styles (Presentation/Styles.write)**
-
-| Flag | State | Why (OFF) or note (ON) |
-| --- | --- | --- |
-| `writeQuill` | ON |  |
-| `writeTypewriter` | ON |  |
-| `writeFire` | ON |  |
-| `writeKnife` | ON |  |
-| `writeChalk` | ON |  |
-| `writeFrost` | ON |  |
-
-**Deathsinger forms (Presentation/Styles.form; retired from sale, still owned and worn)**
-
-| Flag | State | Why (OFF) or note (ON) |
-| --- | --- | --- |
-| `formEmbers` | OFF | retired from sale; the booth picture showed only the shoulder flames, the same in both builds: not seen to differ |
-| `formVeil` | OFF | not seen |
-| `formChains` | OFF | not seen |
-| `formCrows` | OFF | not seen |
-| `formMoths` | OFF | not seen |
-
-**Deaths and gameplay moments (Presentation/DeathFx, DeathVfx, EyesDealFx, Fresh/Gameplay and the callers named)**
-
-| Flag | State | Why (OFF) or note (ON) |
-| --- | --- | --- |
-| `deathSparks` | OFF | handcuffs, the Manual landing: DeathFx.sparks; the booth picture showed a soft ring with a small star against the old hard spiked star: not better |
-| `deathChalkDust` | OFF | the dust as the chalk outline cuts in: DeathFx.chalk; the FxChalk picture is not in Fx 4 here, so never seen |
-| `deathDissolve` | OFF | voted out: the ash off the body, DeathFx.dissolve; report fewer reasons but nothing showed in a booth picture, old or new: the emitters sit inside the black torso |
-| `deathDust` | OFF | DeathVfx floor dust for the collapses; report only, no picture |
-| `deathPuff` | OFF | DeathVfx sick breath and the last breath of the heart; report only, no picture |
-| `deathGlow` | OFF | DeathVfx glow: the heart seizure; report only, no picture |
-| `deathAccident` | OFF | DeathVfx collapseAccident: the head meeting the floor; report 4 pop reasons to 2, no picture |
-| `eyeGlow` | OFF | a stare red eyes: a glint as each opens, World/EyeGlow; report only, not photographed |
-| `hauntMist` | OFF | a Specter Mist haunt, UI/HauntBar; seen once as a thin pale roll along the floor against the old fuller puff, not clearly better; the second try lost to the Governor |
-| `diveCrash` | ON | the dive crash into the roof, Controllers/DiveController; report FAIL to PASS, 14 emitters to 8, 25% dots to 0, picture: a clean flat blow with a l... |
-| `eyesDealEyes` | OFF | the Deathsinger eyes lit, Presentation/EyesDealFx; report only, not photographed |
-| `eyesDealIgnite` | OFF | your eyes taking fire, Presentation/EyesDealFx; seen: a bright white star in the middle of the face, the deal red is lost, so not shipped |
-| `manualFire` | OFF | the Manual's red fire, UI/WorldFx; seen 2026-11-25 with the real VfxFire (Fx 5): a fan of white spikes with pink fringes, the danger red lost, bigger than the old flame: not better; 2026-11-26 with the v6 sheet and a smaller, dimmer heart layer: one cohesive flame now, but a flat pink silhouette on the lobby's grey, the red still lost: not better |
-| `trialWisp` | OFF | the Trial's wisp flame, Onboarding/TrialWisp; seen 2026-11-25 with the real VfxFire: detached white teardrops, the amber lost, the old flame is a single cohesive one: not better; 2026-11-26 v6: a cohesive cream slab, amber lost, twice the old's height: not better |
-
-**World flames (World/Flames, World/ReadyCircle)**
-
-| Flag | State | Why (OFF) or note (ON) |
-| --- | --- | --- |
-| `worldCandle` | ON | the maps' candle wicks: ON 2026-11-26 with the v6 candle sheet (Fx 6): in the lobby a teardrop with a dark wick against the old tall narrow shard, ... |
-| `worldBrazier` | OFF | the maps' braziers: 41 to 2 particles; with the v6 sheet (2026-11-26) one cohesive flame, but a flat milky silhouette (additive pale on the lobby's grey) against the old's lit glow, report "no dark layer": not better |
-| `readyCandles` | ON | the lobby's ring of ready candles: same call as worldCandle, same lamp, ON for the same reason |
-
-**Shared pieces (Presentation/Materialize, Specter/GhostController, DiveController, ViewFx)**
-
-| Flag | State | Why (OFF) or note (ON) |
-| --- | --- | --- |
-| `materialize` | ON |  |
-| `glintGhost` | OFF | built, never seen in the game (the booth does not play it) |
-| `glintDive` | OFF | built, never seen in the game (the booth does not play it) |
-| `viewfx` | OFF | the shop cards draw the new texture names (ViewFx.RENAMED); off until the cards are seen |
+Plan 16 took the switches out without changing what a player sees: an effect whose new build was ON kept the new one, an effect
+whose switch was OFF kept the one it was playing. New builds that were OFF (most of them never seen in the game, or seen and not
+better: the Deathsinger's forms, the deaths' small puffs and sparks, the haunt's mist, the deal's eyes, the Manual's, the wisp's and
+the braziers' fire, eight win cut kinds, ten emotes) are deleted, not judged again. To try a new look, build it, film the old and
+the new in the game, and put in only the better one: never both behind a switch.
 
 ## House rules
 
@@ -352,8 +195,8 @@ None of this needs a real match; none of it replaces one.
    `DebugPanel.fx.report("<id>")` twice (the first is a warm-up). Then `stylua`/`selene` on changed files and the nine Vfx
    and Emote specs.
 2. **Pictures through the private-copy method.** Build the client with Rojo into an rbxm, load a private copy in a Play
-   client with `game:GetObjects`, and `require` `Debug.FxBooth` and `Presentation.Vfx.Pilot` from the copy: the copy has your
-   edits and a flag flipped there reaches only the copy. Put the effect on the lit backdrop (a black dummy and a black
+   client with `game:GetObjects`, and `require` `Debug.FxBooth` from the copy: the copy has your
+   edits, the place does not. Put the effect on the lit backdrop (a black dummy and a black
    book are invisible on dark), take the picture with `screen_capture` and an explicit `camera_position` and `look_at_position`
    (the booth's close camera is `ORIGIN + (0, 3.9, 8.5)` looking at `ORIGIN + (0, 3.2, 0)`), and put before and after side by
    side (a sheet made with .NET `System.Drawing` from PowerShell; Blender's Python has no PIL). Judge on the lit backdrop.
@@ -394,76 +237,24 @@ From the plan's Log, as of 2026-11-26:
   0.5, a darker more saturated body colour, the old recipe's soot layer). That, or keeping the old flame, is the owner's call.
 - **The twelve other scene deaths and the Blender shots' `fx` events (`ShotPlayer`) were not played** for this work. Only the
   eight win cuts and three scene deaths (lightning, frost, heart) were watched, in the place's own client (stage 4f, partial).
-  The ten OFF win fx kinds (wave, bolt, sparks, bloom, ring, dust, embers, motes, ash, drizzle) need a script sync and a run in
-  the place's own client before they can be judged. Two win mid-shots (caseClosedCoven, checkmateCoven) read near-empty in
+  Two win mid-shots (caseClosedCoven, checkmateCoven) read near-empty in
   one run each and should be seen again with no capture before them.
 - **Phone, Low graphics and Reduce motion were not eye-checked** for any batch (coded, not looked at).
 - **Frame time in a full lobby was never measured.** The world flames' cost is read from the report only (the lobby has one
   mapped candle and twelve ready candles; unlit ones cost nothing).
 - **Candles inside a real match** are unseen (the lobby is the only place the new candle was photographed).
 - **16 old texture sheets fail `check_textures`** (listed above): they are the old ones that the old recipes still use.
-- Smaller ones: `glintGhost`, `glintDive` and `viewfx` are built and never seen in the game; the Black Mirror's tell and the
+- Smaller ones: the Black Mirror's tell and the
   Case File and Scale covers were never visible in a booth picture; `LampHaze`, `AirFx`, rain and `MapAmbient` were left
   alone on purpose (`vfx-rollout-4e` has why); textured shapes (the Studio surface-appearance test) were never run.
 
-## Removal plan
+## What is still old, and why
 
-Nothing is deleted. The old code and textures stay because every OFF flag falls back to them, and, as the greps below show, a good
-part of the old code is still called with no flag at all. Claims checked by grep on 2026-11-26 (`src`, ignoring specs,
-`Debug/FxBooth` and `Vfx/Tex.luau`'s own lists).
-
-**1. Old builds that become dead code once a flag is ON for good.** Delete the `else` branch (or the old function the flag
-replaces) only after the owner has looked at that effect in the game and agreed to keep the new one. 52 flags are ON; the old
-branch of each can go. The ones that take a shared piece with them:
-
-| When this stays ON | This old code has no caller left | Also loses a caller |
-| --- | --- | --- |
-| `preDawnBonk` | the old Bonk landing in `EmoteFx/Props.luau` (`FxKit.rocks`, `FxKit.shape`, 115 to 116) | `FxKit` |
-| `theLongClimb` | the old step ring in `EmoteFx/Strolls.luau` (`FxKit.shape("ring")`, 409) | `FxKit` |
-| `worldCandle` and `readyCandles` | the candle branches in `World/Flames.luau` and `World/ReadyCircle.luau` (`Recipes.flame` kind candle) | part of `Recipes.flame`'s candle kind |
-| `impact` | the old burst in `Presentation/DeathFx.burst` | |
-| `materialize` | the old haze in `Presentation/Materialize.luau` | |
-| each other ON flag (`cover`, `coverOxblood`, `coverGilded`, `coverBurnt`, `coverIron`, `writeQuill`, `writeTypewriter`, `writeFire`, `writeKnife`, `writeChalk`, `writeFrost`, `winFxImpact`, `winFxGlint`, `winFxPillar`, `winFxBolt`, `winFxSparks`, `winFxDust`, `diveCrash`, and the 27 other emote flags marked ON) | its old build, inside the same file (the emote ones are wrapped by `flag(name, fresh, old)` in `EmoteFx/<family>.luau`) | |
-
-**2. Old modules.**
-
-- **`Presentation/FxKit.luau` (199 lines): not yet.** Three modules require it (`EmoteFx/Godhood` stopped on 2026-12-02): `EmoteFx/Props`,
-  `EmoteFx/Strolls` (their uses are the old branches in the table above, so they go with
-  `preDawnBonk`, `theLongClimb` ON for good) and `Presentation/WinCinema` (`FxKit.shape` at 894, 931, 936 and
-  `FxKit.light` at 941, in the stamp act and the king's burst: no flag guards these). `UI/Shop/Card.luau` only mentions it in a
-  comment. FxKit can be deleted after WinCinema's two spots move to `Fresh` and those four flags are kept.
-- **`Vfx/Recipes.luau` (798 lines): not yet.** 38 call sites outside the booth and the module. **15 sit in the nine
-  `Presentation/SceneDeaths/*` files, which read no flag at all** (Blackwall, Chip, Clock, Frost, God, Heart, IronMan,
-  Lightning, Selection); `WinCinema` (`impact`, `flame`, `twinkle`, `pillar`: 7), `DeathVfx`, `DiveController`,
-  `GhostController`, `EmoteFx/Dances`, `Older`, `Shared`, `Poses`, `Godhood`, `World/Flames`, `ReadyCircle` and `UI/WorldFx`
-  hold the rest, some inside old branches (the table above) and some behind OFF flags (`worldBrazier`, `manualFire`,
-  `glintGhost`, `glintDive`), some unguarded (`twinkle` in `Dances`, `Older` and `Shared`). It can go only when all of these
-  are on `Fresh` or the flag branches are deleted, and the old entries in `Vfx/Catalog` (15 references: the booth's "before" rows) go with
-  it. Biggest blockers: the nine scene deaths and `WinCinema`.
-- `Vfx/Fresh/*`, `Moment`, `Palette`, `Sheets`, `Probe`, `Catalog` and the booth are the kit now: keep.
-
-**3. Old textures.** A PNG leaves only with its builder in `art/scripts/vfx/textures.py` and a bump of the file that carries it
-(an Fx or Core import), so do it once, at the end, not per texture. None can go today:
-
-| Old texture | Still referenced by (`src`) | Could go when |
-| --- | --- | --- |
-| `VfxCandleFlame` | `Recipes.luau:455` only (the candle kind) | `Recipes.flame` has no candle caller: `WinCinema:148,158` and `SceneDeaths/Selection:206` move to `Fresh.flame` (`Flames` and `ReadyCircle` already have, `worldCandle`/`readyCandles` ON). The only old texture with a single referrer |
-| `VfxSlash` | `EmoteFx/Props:689` (Furious Scribbling's WRITE IT slash) | `furiousScribbling` ON for good as well |
-| `VfxAsh` | `Recipes.luau:730` (the dissolve) and `WinCinema:1356` (the old held ash kind) | `Recipes.dissolve` has no caller (`SceneDeaths/God`, `IronMan`, `Selection`) and `winFxAsh` is ON for good |
-| `VfxFlame` | `Godhood:681`, `TrialWisp:162,181`, `Styles` (326, 1305), `Recipes` (507, 533), `GhostController:203` | `trialWisp`, `manualFire`, `worldBrazier`, the old Styles forms and `Recipes.flame` are all gone or ON |
-| `VfxMoth` | `UI/Shop/Card.luau:244,251` (the shop card, no flag) and `Styles:1571` (old form) | not while the shop card draws it |
-| `VfxCircle`, `VfxPage`, `VfxFeather`, `VfxSmoke`, `VfxDust`, `VfxWisp`, `VfxChunk`, `VfxBurst`, `VfxRing`, `VfxCrack` and the others | live callers with no flag (`Godhood`, `CoverTells`, `Shape`, `SceneDeaths`, `Card`, `Styles`...) | after a move of every caller to a new sheet; most are still the fallbacks in `Tex.FALLBACK` too |
-
-Unused already (no Luau names them except `Debug/FxBooth`'s picture list, the probe's dot list and the fallback table):
-`VfxCrackB` (only in `Tex.FALLBACK` and the specs) and, in the Core set, `AuraBolt`, `AuraCrescent`, `AuraHalo`, `AuraSpecks`,
-`AuraSpikeRing`, `AuraTwinkle`, `AuraWisp`, `FxPuff`, `FxTear` (`AuraGlow` is used by the UI kit and `AirFx`; `FxShard` and
-`FxStatic` have one reference each). They cost nothing in the Fx file, but they ride in Core, so remove them with a later Core
-bump, not for their own sake. `Tex.FALLBACK` and `STAND_IN` in `Vfx/Tex.luau` can lose the lines for names the place now has
-(everything in Fx 6, which is imported) once nobody runs an older place.
-
-Order of work when the owner says yes: (a) move `SceneDeaths/*` and `WinCinema`'s unflagged spots to `Fresh`; (b) delete the
-old branches of the ON flags and `startOld`; (c) delete `FxKit`, then `Recipes`; (d) drop the old sheets nothing names, rebuild
-the Fx file (one bump), update `art/budget.json` (the 8.3 megapixels the old sheets cost come back) and the plan's Log.
+- `Vfx/Recipes`: `flame` burns the braziers, the Manual, burning pages and two win scenes (the new fire sheet lost the red and the
+  amber); `impact`, `twinkle` and `dissolve` are called by a few emotes and scene deaths that were approved as they look.
+- The old texture sheets: all are drawn by something except `VfxAuraFlame`, `VfxCircle` and `VfxCrackB`. A picture nothing draws is
+  never loaded by a player, so they wait for the next Fx export (take their builders out of `art/scripts/vfx/textures.py` then).
+- `Tex.FALLBACK` only matters in a place with an Fx file older than 6.
 
 
 # Reference kept from the first version of this page

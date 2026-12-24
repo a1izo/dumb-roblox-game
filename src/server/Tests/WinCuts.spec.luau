@@ -13,29 +13,14 @@ local WinCuts = require(Shared:WaitForChild("Cinema"):WaitForChild("WinCuts")) :
 
 -- (Presentation/WinCinema's ACTS: the client's, so named here)
 local ACTS = {
-	show = true,
-	close = true,
 	dim = true,
-	lean = true,
-	out = true,
-	flash = true,
 	pages = true,
 	cityOut = true,
 	cityOn = true,
 	sunOut = true,
 	pagesHang = true,
-	snap = true,
-	hold = true,
 	drop = true,
-	stamp = true,
-	tip = true,
-	shatter = true,
-	glow = true,
 	ignite = true,
-	char = true,
-	fling = true,
-	text = true,
-	scorch = true,
 	fx = true,
 	hide = true,
 	collar = true,
@@ -49,9 +34,6 @@ local NAMELESS = {
 	cityOn = true,
 	sunOut = true,
 	pagesHang = true,
-	snap = true,
-	glow = true,
-	scorch = true,
 	fx = true,
 	collar = true,
 	pull = true,
@@ -166,12 +148,6 @@ return function(t)
 						end
 						if event.kind == "bolt" then
 							expect(vec(event.to)).to.equal(true)
-						end
-					end
-					if event.act == "snap" or event.act == "scorch" then
-						expect(cut.strings[event.index] ~= nil).to.equal(true)
-						if event.act == "snap" then
-							expect(named[event.toward] == true).to.equal(true)
 						end
 					end
 				end

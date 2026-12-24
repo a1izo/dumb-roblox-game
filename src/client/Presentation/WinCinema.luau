@@ -25,27 +25,20 @@ local NameUtil = require(Shared:WaitForChild("NameUtil"))
 local Venues = require(Shared:WaitForChild("Venues"))
 local WinCuts = require(Shared:WaitForChild("Cinema"):WaitForChild("WinCuts")) :: any
 local DeathCuts = require(Shared:WaitForChild("Cinema"):WaitForChild("DeathCuts")) :: any
-local DeathLines = require(Shared:WaitForChild("Presentation"):WaitForChild("DeathLines"))
 local SceneDeaths = require(script.Parent:WaitForChild("SceneDeaths"))
 
-local Life = require(script.Parent.Parent.Anim.Life)
 local PoseController = require(script.Parent.Parent.Anim.PoseController)
 local Sfx = require(script.Parent.Parent.Audio.Sfx)
 local ClientState = require(script.Parent.Parent.ClientState)
 local LightingController = require(script.Parent.Parent.World.LightingController)
 local EmoteController = require(script.Parent.Parent.Controllers.EmoteController)
-local BookStage = require(script.Parent.BookStage)
 local CameraDirector = require(script.Parent.CameraDirector)
 local Cinema = require(script.Parent.Cinema)
-local CustomDeaths = require(script.Parent.CustomDeaths)
-local DeathVfx = require(script.Parent.DeathVfx)
 local ShotPlayer = require(script.Parent.ShotPlayer)
 local Stage = require(script.Parent.Stage)
-local FxKit = require(script.Parent.FxKit)
 local Vfx = require(script.Parent.Vfx)
 local Fresh = require(script.Parent.Vfx.Fresh)
 local Palette = require(script.Parent.Vfx.Palette)
-local Pilot = require(script.Parent.Vfx.Pilot)
 
 local WinCinema = {}
 
@@ -792,15 +785,6 @@ end
 -- What each event `act` does (WinCuts `events`).
 local ACTS: { [string]: (refs: Refs, event: any, cut: any) -> () } = {}
 
-ACTS.show = function(refs, event)
-	for _, name in ipairs(each(event)) do
-		local item = refs.parts[name] or refs.props[name]
-		if item then
-			setShown(item, true)
-		end
-	end
-end
-
 ACTS.hide = function(refs, event)
 	for _, name in ipairs(each(event)) do
 		local item = refs.parts[name] or refs.props[name]
@@ -1110,76 +1094,10 @@ ACTS.blast = function(refs, event)
 	end)
 end
 
-ACTS.close = function(refs, event)
-	local book = refs.props[event.target]
-	if book then
-		over(refs, event.seconds or 0.15, function(u)
-			ManualBook.pose(book, 1 - u, 1 - u)
-		end)
-	end
-end
-
 ACTS.dim = function(refs, event)
 	local entry = refs.lights[event.target]
 	if entry then
 		tween(entry.light, event.seconds or 0.4, { Brightness = entry.brightness * (event.to or 0) })
-	end
-end
-
--- Flames bend towards the star (the copy on the mark).
-ACTS.lean = function(refs, event)
-	local toward = refs.origin.Position + Vector3.new(0, 3, 0)
-	for _, name in ipairs(each(event)) do
-		local flame = refs.parts[name]
-		if flame then
-			local from = flame.CFrame
-			local flat = Vector3.new(toward.X - from.X, 0, toward.Z - from.Z)
-			local axis = if flat.Magnitude > 0.01 then flat.Unit:Cross(Vector3.yAxis) else Vector3.xAxis
-			local bent = CFrame.new(from.Position) * CFrame.fromAxisAngle(axis, math.rad(-28)) * from.Rotation
-			tween(flame, event.seconds or 0.8, { CFrame = bent })
-			local emitter = refs.emitters[name]
-			if emitter and flat.Magnitude > 0.01 then
-				emitter.Acceleration = flat.Unit * 2.5
-			end
-		end
-	end
-end
-
-ACTS.out = function(refs, event)
-	for _, name in ipairs(each(event)) do
-		local flame = refs.parts[name]
-		local entry = refs.lights[name]
-		local emitter = refs.emitters[name]
-		if entry then
-			tween(entry.light, 0.25, { Brightness = 0 })
-		end
-		if type(emitter) == "table" then
-			-- (a living flame: it goes out with its own curl of smoke)
-			emitter.out()
-		elseif emitter then
-			emitter.Enabled = false
-		end
-		if flame and type(emitter) ~= "table" then
-			tween(flame, 0.15, { Transparency = 1 })
-			smoke(flame.Position + Vector3.new(0, 0.2, 0), refs.folder, 8)
-		end
-	end
-end
-
-ACTS.flash = function(refs, event)
-	local seconds = event.seconds or 0.3
-	for _, name in ipairs(each(event)) do
-		local entry = refs.lights[name]
-		if entry then
-			entry.light.Brightness = event.brightness or 5
-			tween(entry.light, seconds, { Brightness = entry.brightness }, Enum.EasingStyle.Exponential)
-		end
-		local part = refs.parts[name]
-		if part and part.Material == Enum.Material.Neon then
-			local base = part.Color
-			part.Color = rgb(event.color, Color3.new(1, 1, 1))
-			tween(part, seconds, { Color = base }, Enum.EasingStyle.Exponential)
-		end
 	end
 end
 
@@ -1315,51 +1233,6 @@ ACTS.pagesHang = function(refs, event)
 	end)
 end
 
--- A string's far end whips to a part (the photo), then the string fades.
-ACTS.snap = function(refs, event)
-	local s = refs.strings[event.index]
-	local target = refs.parts[event.toward]
-	if not s or not target then
-		return
-	end
-	local from = s.far.WorldPosition
-	local to = target.Position
-	over(refs, 0.14, function(u)
-		s.far.WorldPosition = from:Lerp(to, u * u)
-	end, function()
-		s.beam.Color = ColorSequence.new(Color3.fromRGB(230, 40, 50))
-		over(refs, 0.6, function(u)
-			s.beam.Width0 = 0.07 * (1 - u)
-			s.beam.Width1 = 0.07 * (1 - u)
-		end)
-	end)
-end
-
--- Parts taken into the star's hand (welded to a body part at `grip`, keeping their arrangement).
-ACTS.hold = function(refs, event)
-	local star = refs.star
-	local hand = star and star:FindFirstChild(event.part or "Right Arm")
-	if not hand or not hand:IsA("BasePart") then
-		return
-	end
-	local first = refs.parts[each(event)[1]]
-	if not first then
-		return
-	end
-	local anchor = hand.CFrame * CFrame.new(vec(event.grip))
-	local offset = first.CFrame
-	for _, name in ipairs(each(event)) do
-		local part = refs.parts[name]
-		if part then
-			local relative = offset:ToObjectSpace(part.CFrame)
-			part.Anchored = false
-			part.Massless = true
-			part.CFrame = anchor * relative
-			Create("WeldConstraint", { Name = "Held", Part0 = hand, Part1 = part, Parent = part })
-		end
-	end
-end
-
 -- Parts put down again, at `place` (the first of them there, the rest kept round it).
 ACTS.drop = function(refs, event)
 	local first = refs.parts[each(event)[1]]
@@ -1383,97 +1256,6 @@ ACTS.drop = function(refs, event)
 	end
 end
 
--- The stamp's blow: CLOSED on the case file, a puff of dust.
-ACTS.stamp = function(refs, event)
-	local file = refs.parts[event.target]
-	if file then
-		local mark = file:FindFirstChild("Mark")
-		if mark and mark:IsA("SurfaceGui") then
-			mark.Enabled = true
-		end
-		smoke(file.Position + Vector3.new(0, 0.1, 0), refs.folder, 12, Color3.fromRGB(196, 190, 176))
-		FxKit.shape("ring", CFrame.new(file.Position + Vector3.new(0, 0.12, 0)), {
-			size = 4.5,
-			seconds = 0.3,
-			color = Color3.fromRGB(196, 190, 176),
-			material = Enum.Material.ForceField,
-			transparency = 0.15,
-		})
-	end
-end
-
--- A model tipped over: turned about the bottom of its far side (away from the star), slowly, then fast.
-ACTS.tip = function(refs, event)
-	local model = refs.props[event.target]
-	if not model then
-		return
-	end
-	local pivot = model:GetPivot()
-	local _, size = model:GetBoundingBox()
-	local edge = pivot * CFrame.new(0, 0, -size.Z / 2) -- (the far side: -z, away from the star)
-	local relative = edge:ToObjectSpace(pivot)
-	over(refs, event.seconds or 1.8, function(u)
-		local eased = u * u * u
-		model:PivotTo(edge * CFrame.Angles(-math.rad(88) * eased, 0, 0) * relative)
-	end)
-end
-
--- A model shattered into shards (crimson) that fly out, fall and fade.
-ACTS.shatter = function(refs, event)
-	local model = refs.props[event.target]
-	if not model then
-		return
-	end
-	local cf, size = model:GetBoundingBox()
-	setShown(model, false)
-	local random = Random.new(7)
-	local color = rgb(event.color, Color3.fromRGB(163, 25, 47))
-	-- (the FX kit) the king bursts: a spike burst and a dome of crimson light where it stood
-	FxKit.shape(
-		"spikes",
-		cf,
-		{ size = size.Magnitude * 1.1, seconds = 0.25, color = color, transparency = 0.15, spin = 30 }
-	)
-	FxKit.shape(
-		"dome",
-		cf - Vector3.new(0, size.Y / 2, 0),
-		{ size = size.Magnitude * 1.4, seconds = 0.45, color = color, transparency = 0.5 }
-	)
-	FxKit.light(cf.Position, color, 24, 6, 0.6)
-	-- (and the blow itself: a star, a burst, sparks and spikes flung off it)
-	Vfx.Recipes.impact(cf, { color = color, scale = math.clamp(size.Magnitude / 4, 0.6, 1.4), shake = false })
-	local shards: { BasePart } = {}
-	for _ = 1, event.count or 40 do
-		local local_ = Vector3.new(
-			random:NextNumber(-0.5, 0.5) * size.X,
-			random:NextNumber(-0.5, 0.5) * size.Y,
-			random:NextNumber(-0.5, 0.5) * size.Z
-		)
-		local at = cf * local_
-		local shard = Create("WedgePart", {
-			Name = "Shard",
-			Size = Vector3.new(random:NextNumber(0.3, 1.1), random:NextNumber(0.2, 0.8), random:NextNumber(0.4, 1.4)),
-			CFrame = CFrame.new(at)
-				* CFrame.Angles(random:NextNumber(0, 6.28), random:NextNumber(0, 6.28), random:NextNumber(0, 6.28)),
-			Color = if random:NextNumber() < 0.6 then color else Color3.fromRGB(20, 20, 22),
-			Material = if random:NextNumber() < 0.5 then Enum.Material.Neon else Enum.Material.Glass,
-			Anchored = false,
-			CanCollide = false,
-			CanQuery = false,
-			CanTouch = false,
-			Parent = refs.folder,
-		}) :: BasePart
-		shard.AssemblyLinearVelocity = (at - cf.Position).Unit * random:NextNumber(14, 30) + Vector3.new(0, 10, 0)
-		shard.AssemblyAngularVelocity = Vector3.new(random:NextNumber(-8, 8), random:NextNumber(-8, 8), 0)
-		table.insert(shards, shard)
-	end
-	over(refs, 1.8, function(u)
-		for _, shard in ipairs(shards) do
-			shard.Transparency = math.clamp((u - 0.4) / 0.6, 0, 1)
-		end
-	end)
-end
-
 -- Fires lit (a part made with emit = "fire"): they catch and grow to `scale` of their size; `flare` burns them
 -- taller (a file thrown on them).
 ACTS.ignite = function(refs, event)
@@ -1495,125 +1277,6 @@ ACTS.ignite = function(refs, event)
 	end
 end
 
--- Parts burned away (a page, a photo): blackened from their own colour, then gone in a breath of smoke and sparks.
-ACTS.char = function(refs, event)
-	local seconds = event.seconds or 1.5
-	for _, name in ipairs(each(event)) do
-		local part = refs.parts[name]
-		if part then
-			local base = part.Color
-			local alpha = part.Transparency
-			over(refs, seconds, function(u)
-				part.Color = base:Lerp(Color3.fromRGB(26, 20, 16), math.clamp(u / 0.6, 0, 1))
-				part.Transparency = alpha + (1 - alpha) * math.clamp((u - 0.55) / 0.45, 0, 1)
-			end, function()
-				smoke(part.Position, refs.folder, 12, Color3.fromRGB(60, 56, 54))
-			end)
-		end
-	end
-end
-
--- Parts (or a prop) thrown: off whatever held them, along an arc to `to` over `seconds` (`fall`: dropping faster
--- as they go, as a thing falls), turning `spin` turns about x, y and z; hidden where they land with `hide`.
-ACTS.fling = function(refs, event)
-	local names = each(event)
-	local items: { { part: BasePart?, model: Model?, relative: CFrame } } = {}
-	local base: CFrame? = nil
-	for _, name in ipairs(names) do
-		local part = refs.parts[name]
-		local model = if part then nil else refs.props[name]
-		local cf = if part then part.CFrame elseif model then model:GetPivot() else nil
-		if cf then
-			base = base or cf
-			if part then
-				for _, weld in ipairs(part:GetChildren()) do
-					if weld.Name == "Held" then
-						weld:Destroy()
-					end
-				end
-				part.Anchored = true
-			end
-			table.insert(items, { part = part, model = model, relative = (base :: CFrame):ToObjectSpace(cf) })
-		end
-	end
-	if not base then
-		return
-	end
-	local from = (base :: CFrame).Position
-	local goal = (refs.origin * CFrame.new(vec(event.to))).Position
-	local turn = (base :: CFrame).Rotation
-	local spin = if type(event.spin) == "table" then vec(event.spin) else Vector3.new(event.spin or 1, 0, 0)
-	local arc = event.arc or 1
-	over(refs, event.seconds or 1, function(u)
-		local down = if event.fall then u * u else u
-		local at = Vector3.new(
-			from.X + (goal.X - from.X) * u,
-			from.Y + (goal.Y - from.Y) * down,
-			from.Z + (goal.Z - from.Z) * u
-		) + Vector3.new(0, arc * 4 * u * (1 - u), 0)
-		local cf = CFrame.new(at)
-			* CFrame.Angles(spin.X * u * math.pi * 2, spin.Y * u * math.pi * 2, spin.Z * u * math.pi * 2)
-			* turn
-		for _, item in ipairs(items) do
-			if item.part then
-				item.part.CFrame = cf * item.relative
-			elseif item.model then
-				item.model:PivotTo(cf * item.relative)
-			end
-		end
-	end, function()
-		if event.hide then
-			for _, item in ipairs(items) do
-				setShown((item.part or item.model) :: Instance, false)
-			end
-		end
-	end)
-end
-
--- Words on a part (its `text`, made hidden) shown: a screen's headline, a label.
-ACTS.text = function(refs, event)
-	for _, name in ipairs(each(event)) do
-		local part = refs.parts[name]
-		local mark = part and part:FindFirstChild("Mark")
-		if mark and mark:IsA("SurfaceGui") then
-			mark.Enabled = true
-		end
-	end
-end
-
--- A string of the board burning: it glows ember-orange along its length, then blackens and thins away.
-ACTS.scorch = function(refs, event)
-	local s = refs.strings[event.index]
-	if not s then
-		return
-	end
-	s.beam.LightEmission = 1
-	s.beam.Color = ColorSequence.new(Color3.fromRGB(255, 150, 60))
-	local a0 = s.beam.Attachment0
-	if a0 then
-		smoke(a0.WorldPosition:Lerp(s.far.WorldPosition, 0.5), refs.folder, 6, Color3.fromRGB(255, 120, 50))
-	end
-	over(refs, event.seconds or 0.9, function(u)
-		s.beam.Color = ColorSequence.new(Color3.fromRGB(255, 150, 60):Lerp(Color3.fromRGB(20, 14, 12), u))
-		s.beam.LightEmission = 1 - u
-		s.beam.Width0 = 0.07 * (1 - u)
-		s.beam.Width1 = 0.07 * (1 - u)
-	end)
-end
-
--- A row of the white pieces lights up.
-ACTS.glow = function(refs, event)
-	for _, ring in ipairs(refs.rows[event.row] or {}) do
-		if ring:IsA("BasePart") then
-			tween(ring, 0.4, { Transparency = 0.15 })
-			local light = ring:FindFirstChildOfClass("PointLight")
-			if light then
-				tween(light, 0.4, { Brightness = 1.6 })
-			end
-		end
-	end
-end
-
 -- The VFX kit on a cut's beat (2026-11-15, the user: every cutscene at the death scenes' level of effects): `kind` (FX
 -- below) at `place` (the star's floor frame) or on a part, prop or the star's body part (`on`, moved by `offset`), its up
 -- along `face` (a floor-frame direction; the floor's up when not given), in `color`, `scale` big, over `seconds`.
@@ -1622,64 +1285,36 @@ local WHITE = Color3.new(1, 1, 1)
 
 -- a hit: a white star, a burst of its colour, spikes and sparks flung off (Recipes.impact)
 FX.impact = function(_, at, event, color, s)
-	if Pilot.on.winFxImpact then
-		-- (stage 4c: the new impact in the cut's own colour, hitting at once; the event can name a style)
-		Fresh.impact(at, {
-			style = event.style,
-			ramp = Palette.shop(color),
-			scale = s,
-			ground = event.ground == true,
-			shake = false,
-			flash = false,
-			lead = 0.06,
-		})
-		return
-	end
-	Vfx.Recipes.impact(at, {
-		color = color,
+	-- (stage 4c: the new impact in the cut's own colour, hitting at once; the event can name a style)
+	Fresh.impact(at, {
+		style = event.style,
+		ramp = Palette.shop(color),
 		scale = s,
 		ground = event.ground == true,
 		shake = false,
 		flash = false,
-		spikes = event.spikes ~= false,
+		lead = 0.06,
 	})
 end
 
 -- a glint: a star that blooms and closes
 FX.glint = function(_, at, _, color, s)
-	if Pilot.on.winFxGlint then
-		Fresh.glint(at.Position, { ramp = Palette.shop(color), scale = s, lead = 0.06 })
-		return
-	end
-	Vfx.Recipes.twinkle(at.Position, { color = color, scale = s })
+	Fresh.glint(at.Position, { ramp = Palette.shop(color), scale = s, lead = 0.06 })
 end
 
 -- a column of light out of the floor
 FX.pillar = function(_, at, event, color, s)
-	if Pilot.on.winFxPillar then
-		Fresh.pillar(at, {
-			ramp = Palette.shop(color),
-			height = (event.height or 12) * s,
-			radius = (event.radius or 1.2) * s,
-			seconds = event.seconds or 1.2,
-			lead = 0.06,
-		})
-		return
-	end
-	Vfx.Recipes.pillar(at, {
-		color = color,
+	Fresh.pillar(at, {
+		ramp = Palette.shop(color),
 		height = (event.height or 12) * s,
 		radius = (event.radius or 1.2) * s,
 		seconds = event.seconds or 1.2,
+		lead = 0.06,
 	})
 end
 
 -- a shockwave: a ring of light growing flat round `at`'s up, thinning as it goes
 FX.wave = function(_, at, event, color, s)
-	if Pilot.on.winFxWave then
-		Fresh.Win.wave(at, event, color, s)
-		return
-	end
 	Vfx.Beams.wave(at, (event.from or 0.4) * s, (event.to or 9) * s, event.seconds or 0.7, {
 		tex = "VfxRingBand",
 		color = color,
@@ -1693,25 +1328,14 @@ end
 FX.bolt = function(refs, at, event, color, s)
 	local to = (refs.origin * CFrame.new(vec(event.to))).Position
 	local seconds = event.seconds or 0.22
-	if Pilot.on.winFxBolt then
-		-- (the new arc: forked strokes that jump about for the act's seconds; the light below is unchanged)
-		Fresh.arc(at.Position, to, {
-			ramp = Palette.shop(color),
-			seconds = math.max(seconds, 0.25),
-			jag = event.jag,
-			shake = false,
-			lead = 0.04,
-		})
-	else
-		Vfx.Beams.bolt(at.Position, to, seconds, {
-			color = color,
-			width = (event.width or 0.9) * s,
-			bright = event.bright or 3,
-			jag = event.jag,
-			pieces = event.pieces or 10,
-			rate = 22,
-		})
-	end
+	-- (the new arc: forked strokes that jump about for the act's seconds; the light below is unchanged)
+	Fresh.arc(at.Position, to, {
+		ramp = Palette.shop(color),
+		seconds = math.max(seconds, 0.25),
+		jag = event.jag,
+		shake = false,
+		lead = 0.04,
+	})
 	Vfx.Light.flash(at.Position:Lerp(to, 0.5), color, event.range or 60 * s, event.brightness or 3, seconds + 0.2)
 end
 
@@ -1722,53 +1346,12 @@ end
 
 -- hot sparks flung out of a point, falling, a glow where they left
 FX.sparks = function(_, at, event, color, s)
-	if Pilot.on.winFxSparks then
-		Fresh.Win.sparks(at, event, color, s)
-		Vfx.Light.flash(at.Position, color, 10 * s, 2.5, 0.25)
-		return
-	end
-	local hot = color:Lerp(WHITE, 0.65)
-	Vfx.Emit.burst(at, {
-		{
-			{
-				tex = "VfxStreak",
-				color = { { 0, WHITE }, { 0.3, hot }, { 1, color } },
-				size = { { 0, 0.2 * s }, { 1, 0.03 * s } },
-				squash = -2,
-				life = { 0.25, 0.7 },
-				speed = { 12 * s, 28 * s },
-				drag = 3,
-				accel = Vector3.new(0, -42, 0),
-				spread = event.spread or 75,
-				face = "along",
-				bright = 2.2,
-				light = 1,
-				z = 1,
-			},
-			event.count or 22,
-		},
-		{
-			{
-				tex = "VfxGlow",
-				color = color,
-				size = { { 0, 1.2 * s }, { 0.2, 2.4 * s }, { 1, 2.8 * s } },
-				alpha = { { 0, 0.25 }, { 1, 1 } },
-				life = 0.28,
-				bright = 1.2,
-				z = 0.5,
-			},
-			1,
-		},
-	})
+	Fresh.Win.sparks(at, event, color, s)
 	Vfx.Light.flash(at.Position, color, 10 * s, 2.5, 0.25)
 end
 
 -- a soft bloom of light that swells and fades over `seconds` (a fire flaring, a page catching)
 FX.bloom = function(_, at, event, color, s)
-	if Pilot.on.winFxBloom then
-		Fresh.Win.bloom(at, event, color, s)
-		return
-	end
 	Vfx.Emit.burst(at, {
 		tex = "VfxGlow",
 		color = color,
@@ -1782,10 +1365,6 @@ end
 
 -- a ring of light facing the camera, opening (a power landing, a vow)
 FX.ring = function(_, at, event, color, s)
-	if Pilot.on.winFxRing then
-		Fresh.Win.ring(at, event, color, s)
-		return
-	end
 	Vfx.Emit.burst(at, {
 		tex = "VfxRing",
 		color = { { 0, WHITE }, { 0.3, color }, { 1, color } },
@@ -1799,24 +1378,7 @@ end
 
 -- puffs of dust or smoke kicked out along the floor
 FX.dust = function(_, at, event, color, s)
-	if Pilot.on.winFxDust then
-		Fresh.Win.dust(at, event, color, s)
-		return
-	end
-	Vfx.Emit.burst(at, {
-		tex = "VfxDust",
-		color = color,
-		size = { { 0, 0.8 * s }, { 1, 2.6 * s } },
-		alpha = { { 0, 0.55 }, { 1, 1 } },
-		life = { 0.6, 1.2 },
-		speed = { 3 * s, 7 * s },
-		drag = 4,
-		spread = event.spread or 85,
-		rot = { 0, 360 },
-		spin = { -40, 40 },
-		light = 0,
-		lit = 1,
-	}, event.count or 10)
+	Fresh.Win.dust(at, event, color, s)
 end
 
 -- particles held over a box for `seconds`: "embers" rising off a fire, "motes" of dust drifting in a light, "ash"
@@ -1889,8 +1451,7 @@ for kind, make in pairs(HELD) do
 	FX[kind] = function(refs, at, event, color, s)
 		local box = vec(event.box or { 1, 0.2, 1 })
 		local holder = Vfx.Emit.point(at, box)
-		local flag = ("winFx" .. string.upper(string.sub(kind, 1, 1)) .. string.sub(kind, 2)) :: string
-		local spec = if (Pilot.on :: any)[flag] then (Fresh.Win.HELD :: any)[kind](color, s) else make(color, s)
+		local spec: any = make(color, s)
 		spec.rate = (event.rate or spec.rate) :: number
 		spec.shape = Enum.ParticleEmitterShape.Box
 		local _, stop = Vfx.Emit.hold(holder, spec)
@@ -1945,101 +1506,6 @@ ACTS.fx = function(refs, event)
 end
 
 -- The death scenes' own (Shared/Cinema/DeathCuts) ------------------------------------------------------------------
-
--- Death's Manual, open in the dark, the lines written in it ("$name": the star's name), as a death in a case opens: it
--- takes the camera for its `seconds` (the scene's shots come after).
-ACTS.book = function(refs, event)
-	local token = refs.token
-	if not token then
-		return
-	end
-	local lines = {}
-	-- (a death scene's: one sentence, the star's name and how they died, Shared/Presentation/DeathLines)
-	if type(event.cause) == "string" then
-		table.insert(lines, { text = DeathLines.sentence(refs.starName or "", event.cause), scatter = true })
-	end
-	for _, line in ipairs(event.lines or {}) do
-		local text = if line.text == "$name" then refs.starName or "" else tostring(line.text)
-		table.insert(lines, { text = text, small = line.small == true })
-	end
-	local seconds = event.seconds or 1.6
-	local stop = BookStage.play(token, lines, seconds, nil)
-	local stopped = false
-	local function once()
-		if not stopped then
-			stopped = true
-			stop()
-		end
-	end
-	task.delay(seconds, once)
-	table.insert(refs.cleanups, once)
-end
-
--- The star is acted to the end from here (a death): no breath or glance over it (Anim/Life); the death's own effects
--- on its beats (Presentation/DeathVfx), from when its clip starts.
-ACTS.lifeless = function(refs, event, cut)
-	if refs.star then
-		refs.star:SetAttribute(Life.ATTRIBUTE, 0)
-		DeathVfx.play(cut.clip, refs.star, os.clock() + ((cut.clipAt or 0) - (event.at or 0)))
-	end
-end
-
--- A custom death's effect on the star (Presentation/CustomDeaths); `hit` seconds on, the body meets the floor.
-ACTS.deathFx = function(refs, event)
-	if refs.star then
-		CustomDeaths.play(event.reason, refs.star, { hit = event.hit })
-	end
-end
-
--- A tear: a glint of light running down the star's cheek over `seconds`.
-ACTS.tear = function(refs, event)
-	local star = refs.star
-	local head = if star then star:FindFirstChild("Head") else nil
-	if not head or not head:IsA("BasePart") then
-		return
-	end
-	local seconds = event.seconds or 1.2
-	local side = event.side or 0.24
-	local spark = Vfx.Emit.point(head.CFrame)
-	local glint = Vfx.Emit.make(spark, {
-		tex = "VfxFlare",
-		color = Color3.fromRGB(235, 245, 255),
-		size = { { 0, 0.16 }, { 1, 0.04 } },
-		life = 0.18,
-		rate = 50,
-		speed = 0.001,
-		light = 1,
-		bright = 2,
-		z = 2,
-	})
-	local began = os.clock()
-	Vfx.Clock.every(function()
-		local u = (os.clock() - began) / seconds
-		if u >= 1 or not head.Parent then
-			glint.Enabled = false
-			Vfx.Clock.after(0.4, function()
-				spark:Destroy()
-			end)
-			return false
-		end
-		spark.CFrame = head.CFrame * CFrame.new(side, 0.08 - 0.42 * u, -0.61)
-		return true
-	end)
-end
-
--- The cause of death across the screen, over the star's name.
-ACTS.card = function(refs, event)
-	table.insert(
-		refs.cleanups,
-		Cinema.card({
-			kicker = tostring(event.kicker or ""),
-			title = refs.starName or "",
-			subtitle = tostring(event.subtitle or ""),
-			color = Color3.fromRGB(196, 32, 44),
-			y = 0.74,
-		})
-	)
-end
 
 WinCinema.ACTS = ACTS
 

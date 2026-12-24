@@ -17,7 +17,6 @@ local TweenService = game:GetService("TweenService")
 local Clock = require(script.Parent.Clock)
 local Ease = require(script.Parent.Ease)
 local Emit = require(script.Parent.Emit)
-local Shape = require(script.Parent.Shape)
 local Beams = require(script.Parent.Beams)
 local Light = require(script.Parent.Light)
 local Screen = require(script.Parent.Screen)
@@ -238,28 +237,6 @@ function Recipes.impact(at: CFrame, options: ImpactOptions?)
 	end
 end
 
--- A landing on the floor: an impact laid on it and bits of it thrown up.
-function Recipes.slam(at: CFrame, options: ImpactOptions?)
-	local o = table.clone(options or {})
-	o.ground = true
-	Recipes.impact(at, o)
-	local Ground = require(script.Parent.Ground)
-	local s = o.scale or 1
-	-- a dome of light snapping out of the floor and gone
-	Shape.grow("dome", at, {
-		size = 7 * s,
-		from = 0.2,
-		seconds = 0.14,
-		fade = 0.16,
-		ease = Ease.outExpo,
-		color = hot(o.color or WHITE, 0.35),
-		transparency = 0.6,
-		grow = 1.2,
-	})
-	Ground.mark(at.Position, at.UpVector, "VfxCrack", 9 * s, Color3.fromRGB(150, 150, 155), 2.5, { fadeOut = 1.2 })
-	Ground.debris(at.Position, math.floor(7 * s + 0.5), { size = 0.7 * s, speed = 24 * s, life = 1.8 })
-end
-
 -- A glint: a star that blooms and closes, turning, with a few specks.
 function Recipes.twinkle(at: Vector3, options: { color: Color3?, scale: number? }?)
 	local o = options or {}
@@ -292,92 +269,6 @@ function Recipes.twinkle(at: Vector3, options: { color: Color3?, scale: number? 
 			5,
 		},
 	})
-end
-
--- A column of light out of the floor: it shoots up and widens on an outExpo curve, streaks race up it, specks rise,
--- the floor glows and rings under it, then it narrows and fades.
-function Recipes.pillar(at: CFrame, options: { color: Color3?, height: number?, radius: number?, seconds: number? }?)
-	local o = options or {}
-	local color = o.color or WHITE
-	local height = o.height or 30
-	local r = o.radius or 2
-	local seconds = o.seconds or 1.2
-	local base = at.Position
-	local top = base + at.UpVector * height
-	-- the column: a soft white core in a wide coloured glow (beams facing the camera, their streaks racing up), opened
-	-- in a blink and closed slowly from its edges
-	local layers = {
-		{
-			tex = "VfxColumn",
-			color = WHITE,
-			width = r * 1.1,
-			bright = 1.4,
-			speed = height * 0.9,
-			repeats = height * 0.6,
-		},
-		{
-			tex = "VfxColumn",
-			color = hot(color, 0.15),
-			width = r * 3.2,
-			bright = 0.8,
-			speed = height * 0.5,
-			repeats = height * 0.9,
-		},
-		{ tex = "VfxColumn", color = color, width = r * 6, bright = 0.35, speed = height * 0.3, repeats = height },
-	}
-	for k, layer in ipairs(layers) do
-		local full = layer.width
-		local beam, stop = Beams.line(top, base, {
-			tex = layer.tex,
-			color = layer.color,
-			width = 0.01,
-			bright = layer.bright,
-			speed = layer.speed,
-			repeats = layer.repeats,
-			z = k,
-		})
-		Clock.tween(0.18 + 0.05 * k, Ease.outExpo, function(u)
-			beam.Width0, beam.Width1 = full * u, full * u
-		end)
-		Clock.after(seconds, function()
-			stop(0.45 + 0.1 * k)
-		end)
-	end
-	-- the floor: a ring snapping out from the column's foot, a glow on it, specks rising
-	local floor = at * CFrame.new(0, 0.1, 0)
-	Beams.wave(floor, r, r * 5, 0.5, { tex = "VfxRingBand", color = hot(color, 0.3), width = 1.4, bright = 1.1 })
-	local point = Emit.point(floor)
-	local _, stopSpecks = Emit.hold(point, {
-		tex = "VfxEmber",
-		color = hot(color, 0.4),
-		size = { { 0, 0.2 }, { 1, 0 } },
-		life = { 0.8, 1.6 },
-		speed = { 8, 18 },
-		spread = 10,
-		rate = 34,
-		shape = Enum.ParticleEmitterShape.Disc,
-		bright = 1.3,
-	})
-	point.Size = Vector3.new(r * 2.4, 0.05, r * 2.4)
-	local _, stopGlow = Emit.hold(point, {
-		tex = "VfxGlow",
-		color = color,
-		size = r * 6,
-		alpha = { { 0, 1 }, { 0.5, 0.45 }, { 1, 1 } },
-		life = 1,
-		rate = 2,
-		speed = 0.001,
-		face = "flat",
-		bright = 0.8,
-	})
-	Light.flash(base + at.UpVector * 4, color, 30, 3, seconds + 0.5)
-	Clock.after(seconds + 0.3, function()
-		stopSpecks()
-		stopGlow()
-		Clock.after(2, function()
-			point:Destroy()
-		end)
-	end)
 end
 
 export type Flame = {

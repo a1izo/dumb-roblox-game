@@ -42,8 +42,6 @@ local Settings = require(script.Parent.Parent.UI.Core.Settings)
 local Toasts = require(script.Parent.Parent.UI.Toasts)
 local Vfx = require(script.Parent.Parent.Presentation.Vfx)
 local Fresh = require(script.Parent.Parent.Presentation.Vfx.Fresh)
-local Palette = require(script.Parent.Parent.Presentation.Vfx.Palette)
-local Pilot = require(script.Parent.Parent.Presentation.Vfx.Pilot)
 
 local DiveController = {}
 
@@ -242,12 +240,7 @@ local function hangString(character: Model, cloudY: number)
 	}) :: Beam
 	strings[character] = { beam = beam, top = top }
 	-- (a glint where the string takes the body's weight)
-	if Pilot.on.glintDive then
-		-- (the new glint, stage 4a; Pilot.on.glintDive = false brings the old twinkle back)
-		Fresh.glint(back.WorldPosition, { ramp = Palette.shop(STRING_COLOR), scale = 1.2, lead = 0.1 })
-	else
-		Vfx.Recipes.twinkle(back.WorldPosition, { color = STRING_COLOR, scale = 1.2 })
-	end
+	Vfx.Recipes.twinkle(back.WorldPosition, { color = STRING_COLOR, scale = 1.2 })
 	Sfx.play("gameDiveString")
 end
 
@@ -427,16 +420,8 @@ end
 -- The crash's picture on the roof at `floor` (`normal` its up) for a body at `speed`.
 function DiveController.crashFx(floor: Vector3, normal: Vector3, speed: number)
 	local scale = 0.7 + 0.6 * math.clamp((speed - 25) / 30, 0, 1)
-	if Pilot.on.diveCrash then
-		-- (stage 4d: a heavy blow laid flat in the roof's own dust on the new kit; Pilot.on.diveCrash = false brings the old slam back)
-		Fresh.Gameplay.crash(floor, normal, scale)
-		return
-	end
-	Vfx.Recipes.slam(CFrame.lookAt(floor, floor + normal) * CFrame.Angles(math.rad(-90), 0, 0), {
-		color = Color3.fromRGB(200, 198, 194),
-		scale = scale,
-		shake = false,
-	})
+	-- (stage 4d: a heavy blow laid flat in the roof's own dust on the new kit)
+	Fresh.Gameplay.crash(floor, normal, scale)
 end
 
 -- The body slams into the roof: limp (a real ragdoll, this client's own), with what speed it had.

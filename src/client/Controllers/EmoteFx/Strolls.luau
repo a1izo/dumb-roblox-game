@@ -9,20 +9,16 @@ local Create = require(Shared:WaitForChild("Create"))
 local EmoteMedia = require(Shared:WaitForChild("EmoteMedia"))
 local LocomotionController = require(script.Parent.Parent.Parent.Anim.LocomotionController)
 local Stage = require(script.Parent.Parent.Parent.Presentation.Stage)
-local FxKit = require(script.Parent.Parent.Parent.Presentation.FxKit)
 local Vfx = require(script.Parent.Parent.Parent.Presentation.Vfx)
 local Fresh = require(script.Parent.Parent.Parent.Presentation.Vfx.Fresh)
 local Palette = require(script.Parent.Parent.Parent.Presentation.Vfx.Palette)
-local Pilot = require(script.Parent.Parent.Parent.Presentation.Vfx.Pilot)
 local Motion = require(script.Parent.Parent.Parent.UI.Core.Motion)
 local Governor = require(script.Parent.Parent.Parent.World.Governor)
 
 local Common = require(script.Parent.Shared)
 local nothing = Common.nothing
 local floorUnder = Common.floorUnder
-local burst = Common.burst
 local lowerSole = Common.lowerSole
-local stepDust = Common.stepDust
 
 type Fx = Common.Fx
 
@@ -336,7 +332,7 @@ FX.theLongClimb = function(character, preview)
 		glow = climbPart("ClimbGlow", Vector3.new(0.2, 0.2, 0.2), CLIMB_GREEN, Enum.Material.SmoothPlastic)
 		Create("PointLight", { Color = CLIMB_GREEN, Range = 8, Brightness = 1.4, Shadows = false, Parent = glow })
 	end
-	-- On the new kit (stage 4b second batch, Pilot.on.theLongClimb; false = the old build). One sentence: the endless stair
+	-- On the new kit (the VFX kit). One sentence: the endless stair
 	-- lighting up under the climber, green light rising off every step and a green mist trailing behind (motif: cold green
 	-- light, rain, mist). The five moments, by the clip (it begins at 0, the flight comes up in 0.3 s, the image in 0.9 s):
 	--   gather    0.0 to 0.3 s  specks of green drawn in to the first step, a ring on the floor
@@ -345,12 +341,11 @@ FX.theLongClimb = function(character, preview)
 	--                           footfall a green star and ring on its step (Fresh.tap)
 	--   break-up  at the end    the loops are let go, the last motes and mist thin out by their own lives
 	--   residue   1.3 s on      the column's scorch and one glowing mark where it stood
-	local fresh = Pilot.on.theLongClimb and not low
 	local ramp = Palette.pair(CLIMB_GREEN, Color3.fromRGB(170, 255, 200))
 	local cancelPillar: (() -> ())? = nil
 	local feet: Part? = nil
 	local loop: { stop: () -> (), destroy: () -> () }? = nil
-	if fresh then
+	if not low then
 		if not calm then
 			cancelPillar = Fresh.pillar(
 				CFrame.new(floorUnder(root.Position, character)),
@@ -419,19 +414,10 @@ FX.theLongClimb = function(character, preview)
 		local sole = if who == character and not gone and not low then lowerSole(character) else nil
 		if sole then
 			local floor = floorUnder(sole, character)
-			if fresh then
-				Fresh.tap(
-					CFrame.new(Vector3.new(sole.X, floor.Y + 0.08, sole.Z)),
-					{ ramp = ramp, scale = 0.9, flat = true, sparks = 4, lead = 0.04 }
-				)
-			else
-				FxKit.shape("ring", CFrame.new(Vector3.new(sole.X, floor.Y + 0.06, sole.Z)), {
-					size = 2.6,
-					seconds = 0.3,
-					color = CLIMB_GREEN,
-					transparency = 0.45,
-				})
-			end
+			Fresh.tap(
+				CFrame.new(Vector3.new(sole.X, floor.Y + 0.08, sole.Z)),
+				{ ramp = ramp, scale = 0.9, flat = true, sparks = 4, lead = 0.04 }
+			)
 		end
 	end)
 
@@ -593,17 +579,9 @@ FX.theLongClimb = function(character, preview)
 	end
 end
 
-local SPORES = ColorSequence.new(Color3.fromRGB(236, 230, 210), Color3.fromRGB(200, 192, 170))
-
--- The strolls on the move: each footfall of the walk (LocomotionController.Footfall) leaves its own mark; the old mark
--- (or the new kit's when its flag is on: never faster than one mark every `gap` seconds, never on low graphics or under
--- Reduce motion, like the old dust): `fresh(character, sole)` makes the mark.
-local function strollFresh(
-	on: () -> boolean,
-	old: (character: Model) -> (),
-	fresh: (character: Model, sole: Vector3) -> (),
-	gap: number
-): Fx
+-- The strolls on the move: each footfall of the walk (LocomotionController.Footfall) leaves its own mark, made by
+-- `make(character, sole)`: never faster than one every `gap` seconds, never on low graphics or under Reduce motion.
+local function stroll(make: (character: Model, sole: Vector3) -> (), gap: number): Fx
 	return function(character, preview)
 		if preview then
 			return nothing
@@ -613,15 +591,11 @@ local function strollFresh(
 			if who ~= character then
 				return
 			end
-			if not on() then
-				old(character)
-				return
-			end
 			local now = os.clock()
 			local sole = lowerSole(character)
 			if sole and now - last >= gap and not Governor.low("emoteFx") and not Motion.isReduced() then
 				last = now
-				fresh(character, sole)
+				make(character, sole)
 			end
 		end)
 		return function()
@@ -631,7 +605,7 @@ local function strollFresh(
 end
 
 -- Griddy: dust kicked up off each landing heel.
--- On the new kit (stage 4b second batch, Pilot.on.griddy; false = the old build). One sentence: a dance step that kicks the
+-- On the new kit (the VFX kit). One sentence: a dance step that kicks the
 -- floor, dust thrown back off each landing heel in a low roll with a scuff of sparks (motif: stone and dust). Each step,
 -- by the footfall (a heel plant every 0.3 to 0.5 s of the walk):
 --   gather    the 0.04 s before the heel lands (the call comes with the footfall, so the hit is at once)
@@ -640,11 +614,7 @@ end
 --   break-up  the roll thins as it runs out
 --   residue   a trail of the last of the dust behind a walker, 2 s long
 local DUST_RAMP = Palette.WORLD.dust
-FX.griddy = strollFresh(function()
-	return Pilot.on.griddy
-end, function(character)
-	stepDust(character, 1.2)
-end, function(character, sole)
+FX.griddy = stroll(function(character, sole)
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if not root or not root:IsA("BasePart") then
 		return
@@ -659,7 +629,7 @@ end, function(character, sole)
 	Fresh.stepDust(at, { ramp = DUST_RAMP, scale = 1 })
 end, 0.35)
 -- Mushroom Stroll: pale spores puffing up where each foot comes down.
--- On the new kit (stage 4b second batch, Pilot.on.mushroomStroll; false = the old build). One sentence: each foot puffs up a
+-- On the new kit (the VFX kit). One sentence: each foot puffs up a
 -- little cloud of pale spores that rise and wander off (motif: spores, soft pale light). Each step, by the footfall:
 --   gather    none (the foot is already down)
 --   hit       the landing: a small white-hot glint on the cap of the puff and a soft light on the floor (Fresh.spores)
@@ -667,23 +637,7 @@ end, 0.35)
 --   break-up  the puff thins away over 2 s
 --   residue   the last spores drifting up, 1.4 to 2.2 s
 local SPORE_RAMP = Palette.pair(Color3.fromRGB(236, 230, 210), Color3.fromRGB(255, 252, 238))
-FX.mushroomStroll = strollFresh(function()
-	return Pilot.on.mushroomStroll
-end, function(character)
-	local sole = lowerSole(character)
-	if sole then
-		burst(sole + Vector3.new(0, 0.2, 0), {
-			color = SPORES,
-			count = 5,
-			size = 0.16,
-			speed = NumberRange.new(0.6, 1.4),
-			life = NumberRange.new(0.8, 1.3),
-			spread = 50,
-			gravity = -0.6,
-			light = 0.3,
-		})
-	end
-end, function(_, sole)
+FX.mushroomStroll = stroll(function(_, sole)
 	Fresh.spores(sole + Vector3.new(0, 0.25, 0), { ramp = SPORE_RAMP, scale = 1 })
 end, 0.6)
 

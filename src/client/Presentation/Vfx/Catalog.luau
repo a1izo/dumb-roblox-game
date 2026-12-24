@@ -191,14 +191,8 @@ local function recipes(into: { Entry })
 	once("impact", "Impact", "Recipes.impact", 2.5, function(stage)
 		vfx().Recipes.impact(CFrame.new(chest(stage, 2.4)), { ground = false, shake = false, flash = false })
 	end)
-	once("slam", "Slam", "Recipes.slam", 3, function(stage)
-		vfx().Recipes.slam(CFrame.new(stage.floor + Vector3.new(0, 0.05, 0) + stage.at.LookVector * 2.4), {})
-	end)
 	once("twinkle", "Twinkle", "Recipes.twinkle", 2, function(stage)
 		vfx().Recipes.twinkle(chest(stage, 1.2, 1.4), {})
-	end)
-	once("pillar", "Pillar", "Recipes.pillar", 4, function(stage)
-		vfx().Recipes.pillar(CFrame.new(stage.floor + stage.at.LookVector * 4), { seconds = 1.6 })
 	end)
 	once("dissolve", "Dissolve", "Recipes.dissolve", 5, function(stage)
 		local parts = {}
@@ -1136,9 +1130,11 @@ function Catalog.build(sources: Sources?): { Entry }
 	flameEntry(list, {
 		id = "world_candle",
 		family = "world",
-		source = "Recipes.flame as World/Flames makes it, a candle",
+		source = "Fresh.flame as World/Flames makes it (plain), a candle",
 		label = "Candle",
 		kind = "candle",
+		plain = true,
+		fresh = true,
 		light = false,
 	})
 	flameEntry(list, {
@@ -1149,29 +1145,6 @@ function Catalog.build(sources: Sources?): { Entry }
 		kind = "fire",
 		scale = 3,
 		color = Color3.fromRGB(205, 222, 245),
-		light = false,
-	})
-	-- (stage 4e: the same two as the kit's flame builds them, the plain world build World/Flames stands behind Pilot.on.worldCandle
-	-- and worldBrazier; the report puts each beside the old one's row)
-	flameEntry(list, {
-		id = "world_candle_fresh",
-		family = "world",
-		source = "Fresh.flame as World/Flames makes it (plain), a candle",
-		label = "Candle, new",
-		kind = "candle",
-		plain = true,
-		fresh = true,
-		light = false,
-	})
-	flameEntry(list, {
-		id = "world_brazier_fresh",
-		family = "world",
-		source = "Fresh.flame as World/Flames makes it (plain), a fire",
-		label = "Brazier, new",
-		kind = "fire",
-		scale = 3,
-		plain = true,
-		fresh = true,
 		light = false,
 	})
 	-- (the families in their order, each family's entries in the order built)

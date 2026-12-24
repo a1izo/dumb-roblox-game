@@ -19,7 +19,6 @@ local Screens = require(script.Parent.Parent.UI.Screens)
 local Vfx = require(script.Parent.Vfx)
 local Fresh = require(script.Parent.Vfx.Fresh)
 local Palette = require(script.Parent.Vfx.Palette)
-local Pilot = require(script.Parent.Vfx.Pilot)
 
 local C = Kit.color
 
@@ -49,173 +48,21 @@ function DeathFx.burst(position: Vector3, colour: Color3?, amount: number?)
 	local base = colour or DeathFx.DARK
 	local count = amount or 36
 	local death = base == DeathFx.DARK
-	if Pilot.on.impact then
-		-- The hit, remade on the new kit (the VFX rework's pilot V3.1; Pilot.on.impact = false brings the old one back).
-		-- Five moments (art/refs/vfx/hit_slam.toml): gather = the body's own fall plus a few specks drawn in over the 0.06 s
-		-- before the blow (the reference's gather is the hard cut, no particles); hit = one blown-out impact sheet with a
-		-- white-hot core, a star and a shock ring, sparks thrown; body = a dark puff laid over (light 0) and chips of
-		-- the floor falling; break-up = the sheets erode by themselves (they are drawn eaten away) while the puff thins;
-		-- residue = flakes and one thread of smoke hanging 2 to 3 s. A death wears grey with a red edge (red = danger);
-		-- any other colour wears its own.
-		local ramp = if death then DEATH_RAMP else Palette.shop(base)
-		Fresh.impact(CFrame.new(position), {
-			style = if count >= 30 then "heavy" else "sharp",
-			ramp = ramp,
-			scale = math.clamp(count / 40, 0.6, 1.3),
-			shake = false,
-			lead = 0.05,
-		})
-		return
-	end
-	local palette = if death
-		then { { 0, base }, { 0.5, DeathFx.CHALK }, { 1, DeathFx.DANGER } }
-		else { { 0, base }, { 1, base:Lerp(Color3.new(1, 1, 1), 0.5) } }
-	local list: { any } = {
-		{
-			{
-				tex = "VfxFlare",
-				color = Color3.new(1, 1, 1),
-				size = { { 0, 2 }, { 0.25, 7.5 }, { 1, 1 } },
-				alpha = { { 0, 0 }, { 0.5, 0.2 }, { 1, 1 } },
-				life = 0.24,
-				rot = { 0, 360 },
-				bright = 1.5,
-				z = 2,
-			},
-			1,
-		},
-		{
-			{
-				-- (laid over the scene, not added: a dark burst reads against any light)
-				tex = "VfxBurst",
-				color = if death then Color3.fromRGB(8, 6, 8) else base,
-				size = { { 0, 2 }, { 0.12, 9.5 }, { 1, 11 } },
-				alpha = { { 0, 0 }, { 0.45, 0.15 }, { 1, 1 } },
-				life = 0.34,
-				light = if death then 0 else 0.3,
-				rot = { 0, 360 },
-				z = 1,
-			},
-			1,
-		},
-		{
-			{
-				tex = "VfxRing",
-				color = DeathFx.CHALK,
-				size = { { 0, 1 }, { 1, 13 } },
-				alpha = { { 0, 0.1 }, { 0.5, 0.5 }, { 1, 1 } },
-				life = 0.3,
-				light = 0.5,
-				bright = 1.1,
-				z = 1.5,
-			},
-			1,
-		},
-		{
-			{
-				name = "Shards",
-				tex = "VfxChunk",
-				grid = 2,
-				fps = 0,
-				startRandom = true,
-				color = palette,
-				size = { { 0, 0.65 }, { 1, 0.12 } },
-				life = { 0.55, 1 },
-				speed = { 12, 26 },
-				spread = 180,
-				accel = Vector3.new(0, -60, 0),
-				drag = 2,
-				rot = { 0, 360 },
-				spin = { -420, 420 },
-				light = 0.15,
-				bright = 1.1,
-			},
-			count,
-		},
-		{
-			{
-				name = "Shards",
-				tex = "VfxChunk",
-				grid = 2,
-				fps = 0,
-				startRandom = true,
-				color = palette,
-				size = { { 0, 1.5 }, { 1, 0.45 } },
-				life = { 0.7, 1.1 },
-				speed = { 4, 10 },
-				spread = 180,
-				accel = Vector3.new(0, -50, 0),
-				drag = 1.5,
-				rot = { 0, 360 },
-				spin = { -200, 200 },
-				light = 0.1,
-			},
-			math.max(3, math.floor(count / 6)),
-		},
-	}
-	if not Vfx.quiet() then
-		table.insert(list, {
-			{
-				tex = "VfxStreak",
-				color = { { 0, Color3.new(1, 1, 1) }, { 1, if death then DeathFx.DANGER else base } },
-				size = { { 0, 0.35 }, { 1, 0.08 } },
-				squash = -2,
-				life = { 0.25, 0.5 },
-				speed = { 30, 56 },
-				drag = 4,
-				accel = Vector3.new(0, -50, 0),
-				spread = 180,
-				face = "along",
-				bright = 1.4,
-			},
-			math.floor(count * 0.6),
-		})
-		table.insert(list, {
-			{
-				tex = "VfxEmber",
-				color = if death then DeathFx.DANGER else base,
-				size = { { 0, 0.22 }, { 1, 0 } },
-				life = { 0.9, 1.6 },
-				speed = { 3, 9 },
-				drag = 2.5,
-				accel = Vector3.new(0, 2.5, 0),
-				spread = 180,
-				bright = 1.3,
-			},
-			math.floor(count * 0.4),
-		})
-		table.insert(list, {
-			{
-				tex = "VfxSmoke",
-				grid = 8,
-				mode = "OneShot",
-				color = if death then Color3.fromRGB(26, 24, 28) else base:Lerp(Color3.new(0.5, 0.5, 0.5), 0.4),
-				light = 0,
-				lit = 0.35,
-				size = { { 0, 1.6 }, { 1, 4.6 } },
-				alpha = { { 0, 0.4 }, { 0.6, 0.6 }, { 1, 1 } },
-				life = { 1.1, 1.7 },
-				speed = { 5, 11 },
-				drag = 3,
-				spread = { 85, 85 },
-				rot = { 0, 360 },
-				spin = { -30, 30 },
-			},
-			6,
-		})
-	end
-	local holder = Vfx.Emit.burst(position, list)
-	-- (the Core set's broken shard where it is imported, one picture; the kit's broken chunks until then)
-	local shard = Assets.texture("FxShard")
-	if shard ~= "" then
-		for _, e in ipairs(holder:GetChildren()) do
-			if e:IsA("ParticleEmitter") and e.Name == "Shards" then
-				e.Texture = shard
-				e.FlipbookLayout = Enum.ParticleFlipbookLayout.None
-			end
-		end
-	end
-	Vfx.Light.flash(position + Vector3.new(0, 1, 0), if death then DeathFx.DANGER else base, 20, 3.5, 0.45)
+	-- The hit, remade on the new kit (the VFX rework's pilot V3.1).
+	-- Five moments (art/refs/vfx/hit_slam.toml): gather = the body's own fall plus a few specks drawn in over the 0.06 s
+	-- before the blow (the reference's gather is the hard cut, no particles); hit = one blown-out impact sheet with a
+	-- white-hot core, a star and a shock ring, sparks thrown; body = a dark puff laid over (light 0) and chips of
+	-- the floor falling; break-up = the sheets erode by themselves (they are drawn eaten away) while the puff thins;
+	-- residue = flakes and one thread of smoke hanging 2 to 3 s. A death wears grey with a red edge (red = danger);
+	-- any other colour wears its own.
+	local ramp = if death then DEATH_RAMP else Palette.shop(base)
+	Fresh.impact(CFrame.new(position), {
+		style = if count >= 30 then "heavy" else "sharp",
+		ramp = ramp,
+		scale = math.clamp(count / 40, 0.6, 1.3),
+		shake = false,
+		lead = 0.05,
+	})
 end
 
 -- A chalk outline of a body on the ground under a point, fading after `seconds`.
@@ -261,9 +108,7 @@ function DeathFx.chalk(position: Vector3, size: number?, colour: Color3?, second
 		Parent = plate,
 	})
 	-- (a breath of chalk dust off it as it appears)
-	if Pilot.on.deathChalkDust then
-		Fresh.Gameplay.chalkDust(CFrame.fromMatrix(hit.Position + hit.Normal * 0.1, right, hit.Normal), colour, s)
-	elseif not Vfx.quiet() then
+	if not Vfx.quiet() then
 		Vfx.Emit.burst(CFrame.fromMatrix(hit.Position + hit.Normal * 0.1, right, hit.Normal), {
 			tex = "VfxDust",
 			grid = 4,
@@ -306,11 +151,6 @@ end
 function DeathFx.dissolve(character: Model, seconds: number)
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if not root or not root:IsA("BasePart") then
-		return
-	end
-	if Pilot.on.deathDissolve then
-		-- (stage 4d: ash flakes, embers and a thread of soot rising off the body; Pilot.on.deathDissolve = false brings the static back)
-		Fresh.Gameplay.dissolve(root, seconds)
 		return
 	end
 	local noise = emitter("FxStatic", {
@@ -373,11 +213,6 @@ end
 -- A spray of sparks (handcuffs clicking shut, Death's Manual landing): a star at the spot, white-hot streaks that
 -- fly out and fall, specks that hang a moment, a flick of light.
 function DeathFx.sparks(position: Vector3, colour: Color3?)
-	if Pilot.on.deathSparks then
-		-- (stage 4d: a hard glint star and white-hot sparks flung and falling, on the new kit; false = the old build below)
-		Fresh.Gameplay.sparks(position, colour)
-		return
-	end
 	local tint = colour or C.white
 	Vfx.Emit.burst(position, {
 		{
