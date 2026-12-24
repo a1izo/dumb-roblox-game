@@ -907,6 +907,25 @@ LightingPresets.scenes = {
 		bloomThreshold = 2,
 		sky = "SceneNight",
 	}),
+	-- The hotel's roof in the rain (Checkmate for the Coven, 2026-12-24): the lamps are the shot's and the set's own.
+	winCheckmateCoven = scene({
+		clockTime = 0,
+		brightness = 0.2,
+		ambient = rgb(24, 25, 36),
+		outdoorAmbient = rgb(32, 38, 58),
+		envDiffuse = 0.14,
+		envSpecular = 0.6,
+		density = 0.16,
+		haze = 0.4,
+		atmosphereColor = rgb(44, 42, 62),
+		decay = rgb(30, 24, 40),
+		saturation = 0.04,
+		contrast = 0.09,
+		tint = rgb(252, 249, 248),
+		bloom = 0.35,
+		bloomThreshold = 1.7,
+		sky = "SceneNight",
+	}),
 	-- Death's Manual alone in the dark (Presentation/BookStage, set while its shot plays): the page and the ink lit, the
 	-- floor and the lid (near-black parts) staying black. The set stands far above the world, which Venues.at counts as the
 	-- lobby, so without this look the shot was lit by whatever look the camera had just left (the meeting's: ambient 0.03,

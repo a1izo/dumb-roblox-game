@@ -31,7 +31,7 @@ and each paid one told for the other side (the user, 2026-10-27: every shop win 
     tower       the death Their time ran out: a lit clock face high over a street at night, the ledge under it
     hallway     the death Taken by the dark: the upstairs hall of an old house at night, a window with the moon in it
     golf        the death Struck by lightning: a golf green on a hill, a storm just gone (the one set under an open sky by day)
-    roofrain    Checkmate for the Coven: an old hotel's roof in the rain over a neon street, its tall red sign
+    roofrain    Checkmate for the Coven: an old hotel's roof terrace in the rain, its red sign, the city and two roofs beside it
 """
 
 import os

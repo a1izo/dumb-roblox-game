@@ -1,61 +1,15 @@
-# The Coven's Checkmate win cutscene (WinCuts.checkmateCoven, clip winCheckmateCoven). Reference notes.
+# Checkmate told for the Coven (shot WinCheckmateCoven). Reference notes, kept the way art/refs/cinema/RoleAce.toml keeps theirs.
 id = "WinCheckmateCoven"
-name = "Checkmate, for the Coven: the white king flicked over the parapet"
-status = "redone 2026-11-24 (the left hand only: the cameras and the lights were kept); the old acting is art/scripts/emotes/wins_old.py; data in src/shared/Cinema/WinCuts.luau"
+name = "Checkmate, for the Coven"
+status = "rebuilt 2026-12-24 on the owner's mark of 2026-12-22 (wins to revamp) and their word: go on without waiting (plan 07)"
 
 [scene]
-sentence = "At a crate by the roof's edge in the rain Diavolo looks down at a small chessboard, flicks the white king off it and over the parapet, watches it fall all the way down, throws his head back in the lightning, turns his back on the drop and stands facing the camera."
-action = "The flick (2.7 s): a finger laid on the king, drawn back, one hard flick; he watches it fall 2 s."
-mood = "Rain, a red sign, a black city, lightning; the flick tiny, the standing at the end huge."
-
-[origin]
-what = "Kira's laugh (Death Note) for the thrown-back head and the lone standing figure; the chess finger from the live-action chess scene (L picking a piece between finger and thumb)."
-recognisable = "A small figure alone, still, in a storm."
-ours = "R6 on a roof in the rain; the crate with a chessboard, a red sign, the city below."
+sentence = "A dozen red dots sit on their chest; they move one pawn, and the dots walk over to the other player."
+action = "A chess table under a red parasol on a hotel roof, in the rain. One red dot comes over the board, climbs the star's tie and stops on the heart; eleven more follow. They brush at them, as at crumbs. The one opposite, arms folded, raises a hand: on my sign. The star moves a black pawn one square. The dots come down off the chest one after another, walk over the board and up the other one's coat. The hand that was up opens, and the other joins it. The star walks off with the white king, holds it out over the wet deck, and lets go."
+mood = "Nobody hurries. The one who should be afraid is bored."
 
 [source]
-url = "https://www.youtube.com/watch?v=C65oaIHsdYM"
-title = "Death Note - Kira's Laugh (Original) (37 s)"
-kind = "the anime scene"
-watched = "2026-11-24: a 16-frame contact sheet (see WinCaseClosedCoven.toml); the live-action chess clip zJlz4f2DGsc as well"
-mirror = false
+kind = "Our own story, in the way of the hotel-roof stand-offs of the noir films; a nod to the long games between two people who each think they have the other."
 
-[[beat]]
-src = "Z 4.7-14"
-t = "0-1.5"
-pose = "Leaning over the board, the left hand behind the back, looking down at it."
-[[beat]]
-src = "-"
-t = "1.85-2.15"
-pose = "A breath in, the arm back, then leaning in."
-[[beat]]
-src = "Z 125-135"
-t = "2.5-2.62"
-pose = "One finger on the white king; drawn back."
-[[beat]]
-src = "-"
-t = 2.7
-pose = "The flick (snap); the left hand behind the back flung out a little by it (new)."
-[[beat]]
-src = "-"
-t = "3.1-5.0"
-pose = "Down after it, all the way, the head tipping further, the left hand shifting behind (new)."
-[[beat]]
-src = "K 19.6"
-t = 5.4
-pose = "The head thrown back in the lightning."
-[[beat]]
-src = "-"
-t = "5.86-6.08"
-pose = "A counter-turn, then one pivot from the edge."
-[[beat]]
-src = "K 31-36"
-t = "6.32-8.0"
-pose = "Facing the camera, the lightning behind him, the weight easing from foot to foot, the left hand adjusting behind the back; held 1.7 s."
-
-[camera]
-shots = "unchanged: seven shots from 52 down to 34 deg, the fall seen from straight down at 2.95 (the king falls through it)"
-lights = "unchanged: the red SignLight and the cold FaceFill were already the key and the fill, the lightning is the rim."
-
-[check]
-by = "2026-11-24: check_motion --detail before/after; game watch owed"
+[r6]
+notes = "The dots are Luau: they lie on the torsos, on an arm in front of a chest, on the board and over the pawn, wherever those are that frame. The rifles are on the roofs east and west (x), so one beam can reach both chests. The volley is heard and lights the deck; it is not shown landing."

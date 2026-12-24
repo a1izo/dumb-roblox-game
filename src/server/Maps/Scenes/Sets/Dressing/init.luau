@@ -241,7 +241,7 @@ return {
 		{ kind = "spot", at = { 1114, 3.4, -30 }, color = { 255, 214, 170 }, range = 24, brightness = 2.6, shadows = false, face = "Bottom", angle = 80, flicker = false },
 		{ kind = "spot", at = { 1130, 3.4, -30 }, color = { 255, 214, 170 }, range = 24, brightness = 2.6, shadows = false, face = "Bottom", angle = 80, flicker = false },
 		{ kind = "spot", at = { 1092, 10, -70 }, color = { 255, 214, 168 }, range = 90, brightness = 2.6, shadows = true, face = "Back", angle = 50, flicker = false },
-		{ kind = "point", at = { 1312, 4, -4.8 }, color = { 255, 52, 66 }, range = 26, brightness = 1.3, shadows = true, face = "Bottom", angle = 90, flicker = false },
+		{ kind = "point", at = { 1290.6, 6.2, 10.4 }, color = { 255, 190, 120 }, range = 9, brightness = 0.5, shadows = false, face = "Bottom", angle = 90, flicker = false, size = { 0.35, 0.3, 0.5 }, glow = { 255, 214, 160 } },
 		{ kind = "spot", at = { 601.4, 8.9, 68.4 }, color = { 206, 236, 204 }, range = 9.9, brightness = 4.33, shadows = false, face = "Bottom", angle = 80, flicker = false, clear = true },
 		{ kind = "spot", at = { 605.6, 8.9, 60.4 }, color = { 206, 236, 204 }, range = 9.9, brightness = 2.31, shadows = false, face = "Bottom", angle = 80, flicker = true, clear = true },
 		{ kind = "spot", at = { 718.4, 9.7, 66.4 }, color = { 214, 230, 255 }, range = 10.7, brightness = 2.02, shadows = false, face = "Bottom", angle = 80, flicker = false, clear = true },

@@ -62,6 +62,7 @@ local NAMES = {
 	"winCaseClosed",
 	"winCaseClosedCoven",
 	"winCheckmate",
+	"winCheckmateCoven",
 }
 local MODULES = {
 	requiem = "Requiem",
@@ -84,6 +85,7 @@ local MODULES = {
 	winCaseClosed = "WinCaseClosed",
 	winCaseClosedCoven = "WinCaseClosedCoven",
 	winCheckmate = "WinCheckmate",
+	winCheckmateCoven = "WinCheckmateCoven",
 }
 local loaded: { [string]: any } = {}
 
