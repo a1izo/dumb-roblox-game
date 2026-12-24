@@ -1948,7 +1948,7 @@ return {
 			{ x = -54.86, y = 0, z = -35.7, kind = "kerb" },
 			{ x = -79, y = 0, z = -78.16, kind = "kerb" },
 			{ x = -52.36, y = 0, z = -96.47, kind = "kerb" },
-			{ x = -77.17, y = 0, z = -83.19, kind = "walk" },
+			{ x = -77.67, y = 0, z = -83.19, kind = "walk" },
 			{ x = -85.71, y = 0, z = -94.77, kind = "walk" },
 			{ x = -93.09, y = 0, z = -100.51, kind = "walk" },
 			{ x = -99.21, y = 0, z = -108.42, kind = "walk" },
@@ -2549,7 +2549,7 @@ return {
 			{ x = 0.5, z = 127, rot = -180, kind = "awning", link = 164, s = 5.5 },
 		},
 		slots = {
-			{ link = 1, node = 4, x = -81.41, z = -83.78, rot = -55.5 },
+			{ link = 1, node = 4, x = -81.98, z = -84.61, rot = -55.5 },
 			{ link = 1, node = 4, x = -82.4, z = -83.1, rot = -55.5 },
 			{ link = 1, node = 4, x = -86.96, z = -86.04, rot = -55.5 },
 			{ link = 1, node = 4, x = -88.69, z = -84.85, rot = -55.5 },

@@ -135,7 +135,6 @@ return {
 		{ "StreetLightTokyo", -8.633, 0, -49.36, 68.05, 1 },
 		{ "StreetLightTokyo", -52.841, 0, -39.987, -30.26, 1 },
 		{ "StreetLightTokyo", -85.972, 0, -130.223, 127.75, 1 },
-		{ "StreetLightTokyo", -57.633, 0, -94.728, 131.53, 1 },
 		{ "StreetLightTokyo", -2.537, 0, -30.602, 129.09, 1 },
 		{ "StreetLightTokyo", 27.603, 0, 7.042, 127.57, 1 },
 		{ "StreetLightTokyo", 59.747, 0, 73.968, 107.93, 1 },

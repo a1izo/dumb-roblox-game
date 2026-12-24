@@ -119,7 +119,8 @@ def scramble(s):
 
 def streets(s):
     # The avenue: street lights on its east side, guard rails along its kerbs.
-    lamps = {"ave_nw": (32.0, 78.0), "ave_se": (48.0, 96.0, 168.0, 212.0)}
+    # (ave_nw had one at 78 too: seven studs from the scramble's own corner lamp, and the two bleached the zebra)
+    lamps = {"ave_nw": (32.0,), "ave_se": (48.0, 96.0, 168.0, 212.0)}
     for name, us in lamps.items():
         for u in us:
             street_light(s, name, 1, u)

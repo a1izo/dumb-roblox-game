@@ -13,7 +13,7 @@ return {
 	marker = "DeathsGambitMapsTokyo_Version_51",
 	fbx = "DeathsGambitMaps_Tokyo.fbx",
 	bounds = { min = { -200, -30, -150 }, max = { 200, 60, 150 } },
-	stats = { materials = 98, triangles = 385558, colliders = 1320, floors = 198, ramps = 7, props = 529, lights = 323, signs = 395 },
+	stats = { materials = 98, triangles = 385558, colliders = 1319, floors = 198, ramps = 7, props = 528, lights = 323, signs = 395 },
 	layout = require(script.Layout),
 	geometry = require(script.Geometry),
 	dressing = require(script.Dressing),
