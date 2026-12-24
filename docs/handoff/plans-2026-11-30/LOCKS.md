@@ -13,11 +13,11 @@ more than 24 hours with no push from its holder may be questioned through the hu
 
 | Shared file | Held by (who, since when, plan) |
 |---|---|
-| The place (imports, script syncs, saves) | a1izo, the Deathsinger's jointed body, 2026-12-24 |
-| `art/blend/Animations.blend` (clip builds, `run_anims.py`) | a1izo, the Deathsinger's jointed body, 2026-12-24 |
+| The place (imports, script syncs, saves) | a1izo, room lights and shadows (plan 15), 2026-12-24 |
+| `art/blend/Animations.blend` (clip builds, `run_anims.py`) | a1izo, room lights and shadows (plan 15), 2026-12-24 |
 | Scenes venue export (death sets) | |
 | Sets venue export (win rooms) | |
-| Agency venue export | |
+| Agency venue export | a1izo, shadow strips and room light (plan 15), 2026-12-24 |
 | Campus venue export | |
 | Tokyo venue export | |
 | `art/blend/Props.blend`, the Agency and Campus prop sets | free |

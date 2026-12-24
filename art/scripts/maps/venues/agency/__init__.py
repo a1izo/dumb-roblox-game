@@ -56,9 +56,9 @@ STOP_POOLS = True
 FIT_FILL = True
 FILL_ROOMS = [
     (-100.0, 53.0, -76.0, 75.0, 0.0, 14.0, 0.4),  # the sergeant's office (tuned live 2026-11-14)
-    # Graphics plan phase 11 step 1 (2026-11-29): the other small rooms and the glazed offices, keyed by their one pool. These
-    # factors are first guesses (the sergeant's office is the reference): TO BE TUNED LIVE, not seen in Roblox.
-    (-58.0, -75.0, -44.0, -48.0, 0.0, 14.0, 0.4),  # the observation room
+    # Graphics plan phase 11 step 1 (2026-11-29): the other small rooms and the glazed offices, keyed by their one pool.
+    # Looked at in the game 2026-12-24: all kept but the observation room's, whose far half was plain black.
+    (-58.0, -75.0, -44.0, -48.0, 0.0, 14.0, 0.72, 15.0),  # the observation room (the eighth: how far the fill reaches)
     (-100.0, -75.0, -58.0, -48.0, 0.0, 14.0, 0.6),  # security (glazed, the monitors' spill is its own light)
     (-8.0, -75.0, 24.0, -48.0, 0.0, 14.0, 0.6),  # the copy room (glazed)
     (24.0, -75.0, 50.0, -48.0, 0.0, 14.0, 0.5),  # the lockers (one key now)
@@ -120,7 +120,8 @@ def build(s):
         from maps import contact
 
         print(f"  contact darkness: {contact.under_props(s, P.LEVELS)} pieces of furniture, "
-              f"{contact.wall_bases(s, P.LEVELS)} walls")
+              f"{contact.wall_bases(s, P.LEVELS)} walls, {contact.creases(s, (P.CEIL1, P.CEIL2))} creases, "
+              f"{contact.corners(s, P.LEVELS, (P.CEIL1, P.CEIL2))} corners")
     # 38F's look (approved in a play test, 2026-11-02) was partly 39F's pools shining down through the slab; since the
     # pools stop at their own floor (lightbook.stop_pools), 38F's own pools make up for it (judged in the bullpen).
     for li in s.lights:

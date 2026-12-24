@@ -218,9 +218,11 @@ def fit_fill(scene, rooms=()):
         median = (reach[FILL_RAYS // 2 - 1] + reach[FILL_RAYS // 2]) / 2
         li["fillRange"] = round(max(FILL_LEAST_RANGE, min(FILL_REACH, median * FILL_PAST)), 1)
         fitted += 1
-        for x0, z0, x1, z1, y0, y1, factor in rooms:
+        for x0, z0, x1, z1, y0, y1, factor, *far in rooms:
             if x0 <= x <= x1 and z0 <= z <= z1 and y0 <= y <= y1:
                 li["fill"] = factor
+                if far:  # (a long narrow room: the median wall is near, its far end is not)
+                    li["fillRange"] = far[0]
                 keyed += 1
                 break
     return fitted, keyed

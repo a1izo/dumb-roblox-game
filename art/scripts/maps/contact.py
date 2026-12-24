@@ -24,6 +24,10 @@ STEP = 0.012
 # matlib), so where they overlap they add up: four on the middle of a desk's footprint are about 34%, one at the rim 10%.
 FURNITURE = (0.7, 0.4, 0.2, 0.0)  # past a footprint
 WALL = (1.5, 0.9, 0.45)  # out of a wall's face: three at its foot are about 27%
+CREASE = (1.7, 1.0, 0.45)  # out from a wall along the ceiling
+CREASE_LIFT = 0.1  # under the ceiling: clear of the plaster and slat ceilings hung a hair below the slab's
+CORNER = (1.1, 0.65, 0.3)  # out from an inside corner along each wall
+CORNER_LIFT = 0.15  # off the wall: over its grime (0.03), its scuffs (0.07) and the door frames' faces, or they flicker
 FURNITURE_WORDS = ("Desk", "Table", "Sofa", "Cabinet", "Bookshelf", "Bookcase", "Shelf", "Shelving", "Counter", "Bench",
                    "Locker", "Fridge", "Rack", "Bed", "Cabin")
 FLOOR_SLACK = 0.35  # a prop or wall whose foot is this near a level stands on it
@@ -94,4 +98,80 @@ def wall_bases(s, levels):
                 s.box(LOOK, (cx + across[0] * off, floor + LIFT + STEP * k, cz + across[1] * off), size, rot,
                       skip=FLAT_ONLY)
         done += 1
+    return done
+
+
+# Where walls meet the ceiling and each other (the owner's yes, 2026-11-30: "dark strips in ceiling creases and wall corners").
+
+DOWN_ONLY = ("+y", "+z", "-z", "+x", "-x")
+TOUCH = 0.5  # two walls this near each other meet
+
+
+def _walls(s):
+    """The tall thin colliders standing square to the map, not glass: (x0, x1, z0, z1, foot, top, along x)."""
+    out = []
+    for cx, cy, cz, sx, sy, sz, rot, _query, look in s.colliders:
+        if look == "CurtainGlass" or sy < WALL_MIN_HEIGHT or min(sx, sz) > WALL_MAX_THICK or max(sx, sz) < 2.0:
+            continue
+        turn = rot % 180
+        if min(turn, 180 - turn) > 0.5 and abs(turn - 90) > 0.5:
+            continue
+        if abs(turn - 90) <= 0.5:
+            sx, sz = sz, sx
+        out.append((cx - sx / 2, cx + sx / 2, cz - sz / 2, cz + sz / 2, cy - sy / 2, cy + sy / 2, sx > sz))
+    return out
+
+
+def creases(s, ceilings):
+    """A soft line on the ceiling along the top of each wall that reaches it, on both sides. Returns how many walls got one."""
+    done = 0
+    for x0, x1, z0, z1, _foot, top, along in _walls(s):
+        ceiling = next((c for c in ceilings if abs(top - c) <= 1.1), None)
+        if ceiling is None:
+            continue
+        for k, out in enumerate(CREASE):
+            y = ceiling - CREASE_LIFT - STEP * k
+            for side in (1, -1):
+                if along:
+                    z = (z1 + out / 2) if side > 0 else (z0 - out / 2)
+                    s.box(LOOK, ((x0 + x1) / 2, y, z), (x1 - x0, 0.02, out), 0, skip=DOWN_ONLY)
+                else:
+                    x = (x1 + out / 2) if side > 0 else (x0 - out / 2)
+                    s.box(LOOK, (x, y, (z0 + z1) / 2), (out, 0.02, z1 - z0), 0, skip=DOWN_ONLY)
+        done += 1
+    return done
+
+
+def corners(s, levels, ceilings):
+    """A soft upright line on both walls of each inside corner: where the end of one wall meets the face of another. Returns
+    how many corners got one."""
+    walls = _walls(s)
+    done = 0
+    seen = set()
+    for ax0, ax1, az0, az1, afoot, atop, _ in (w for w in walls if w[6]):  # (a runs along x, b along z)
+        for bx0, bx1, bz0, bz1, bfoot, btop, _ in (w for w in walls if not w[6]):
+            foot, top = max(afoot, bfoot), min(atop, btop)
+            if top - foot < WALL_MIN_HEIGHT or ax0 > bx1 + TOUCH or ax1 < bx0 - TOUCH or az0 > bz1 + TOUCH or az1 < bz0 - TOUCH:
+                continue
+            level = next((c for c in levels if abs(foot - c) <= FLOOR_SLACK), foot)
+            ceiling = next((c for c in ceilings if abs(top - c) <= 1.1), top)
+            for sx in (1, -1):  # the four quarters round the crossing: a corner is where both walls run on into it
+                for sz in (1, -1):
+                    face_x, face_z = (bx1 if sx > 0 else bx0), (az1 if sz > 0 else az0)
+                    run_a = (ax1 - face_x) if sx > 0 else (face_x - ax0)
+                    run_b = (bz1 - face_z) if sz > 0 else (face_z - bz0)
+                    if min(run_a, run_b) < CORNER[0]:
+                        continue
+                    spot = (round(face_x, 1), round(face_z, 1), sx, sz, level)
+                    if spot in seen:
+                        continue
+                    seen.add(spot)
+                    height, middle = ceiling - level - 0.1, (ceiling + level) / 2
+                    for k, out in enumerate(CORNER):
+                        off = CORNER_LIFT + STEP * k
+                        s.box(LOOK, (face_x + sx * out / 2, middle, face_z + sz * off), (out, height, 0.02), 0,
+                              skip=("+y", "-y", "+x", "-x", "-z" if sz > 0 else "+z"))
+                        s.box(LOOK, (face_x + sx * off, middle, face_z + sz * out / 2), (0.02, height, out), 0,
+                              skip=("+y", "-y", "+z", "-z", "-x" if sx > 0 else "+x"))
+                    done += 1
     return done
