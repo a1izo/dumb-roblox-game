@@ -220,5 +220,5 @@
 - [Effects: one build each](effects-one-build.md) - 2026-12-24: Pilot flags and FxKit are gone; how to play every effect as a check
 - [Credits, and a camera over a flat page](credits-and-flat-page.md) - 2026-12-24: where references are credited and what may be said; cutting a drawn screen like a film; sounds in scene deaths
 - [Emote sounds](emote-sounds.md) - 2026-12-24: EmoteCues and how sounds and effects are timed to the clips (scripts/emote_moments.py); PreloadAsync lies about blocked sounds; how to see whether a surface is built
-- [Texture overhaul](texture-overhaul-2026-12.md) - 2026-12-24: which surfaces are flat or wrong and why, the first 32 approved and exported (maps/worked.py), how to make the rest
+- [Texture overhaul](texture-overhaul-2026-12.md) - 2026-12-24: which surfaces are flat or wrong and why, the first 32 approved and in the place (v820, maps/worked.py), square blotches in Roblox and their cure, swapping pictures without an import, how to make the rest
 - [Cutscene sweep](cutscene-sweep.md) - 2026-12-24: play every cutscene and effect in Studio and list crashes, sounds and effects; scripts/check_calls.py finds calls to deleted functions

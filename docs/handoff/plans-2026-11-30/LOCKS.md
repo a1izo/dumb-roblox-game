@@ -13,7 +13,7 @@ more than 24 hours with no push from its holder may be questioned through the hu
 
 | Shared file | Held by (who, since when, plan) |
 |---|---|
-| The place (imports, script syncs, saves) | a1izo coordinator, 2026-12-24, seven maps with the 32 surfaces |
+| The place (imports, script syncs, saves) |  |
 | `art/blend/Animations.blend` (clip builds, `run_anims.py`) |  |
 | Scenes venue export (death sets) | |
 | Sets venue export (win rooms) | |
@@ -34,6 +34,7 @@ then a play test and a save (never a publish). Anyone may add a line; the keeper
 
 | Asked by | When (UTC) | What (commit on main, files to import, why) | Done (place version, date) |
 |---|---|---|---|
+| a1izo coordinator | 2026-12-25 | Script sync of main at 65c8ec36 and seven maps with the 32 new surfaces: Lobby 57, Meeting 10, Agency 50, Campus 47, Tokyo 52, Sets 42, Scenes 15 (asset ids in docs/agent-memory/texture-overhaul-2026-12.md) | Done: place v820, 2026-12-25 (all three maps played, 634 specs 0 failed, saved not published) |
 | a1izo coordinator | 2026-12-24 | Script syncs of main and the imports Models Agency 20 and 21 (90459313798843), Campus 18 (82589204031222) and 19 (83181995053776), Cars 1 to 3 (128896328596604), Shops 1 (137311384274285), Tokyo 26 (106710050901689), Maps Campus 45 and 46 (128593658351092), Maps Agency 49 (98506595584551): the wins, the emotes, the old props, the metro trains, the case openings, the rooms, the effects cleanup. | Done: place v787, v790, v796, v799, v801, v803, v805, v806, 2026-12-24 (saved, not published) |
 | a1izo coordinator | 2026-12-23 | Script sync of main at d032b8b3 and the imports Maps Sets v37 (asset 116134629252430) and Models Meeting v21 (asset 98342974359448): Case Closed for the Bureau. | Done: place v770, 2026-12-23 (watched in an HQ match, 632 specs 0 failed, saved not published) |
 | a1izo coordinator | 2026-12-23 | Script sync of main at 0d8fe786 and the imports Maps Sets v38 (asset 103197633095972) and Models Meeting v22 (asset 120648061645506): Case Closed for the Coven. | Done: place v774, 2026-12-23 |

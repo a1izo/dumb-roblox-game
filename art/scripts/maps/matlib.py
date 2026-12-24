@@ -321,14 +321,13 @@ def make_textures(names=None, force=False):
                 out[name][kind] = img
             print("[maps] texture", name, "(colour and roughness of " + base + ")")
             continue
-        # (The worked surfaces are all fine grain, which JPEG stores badly: a little lower, unseen, keeps the files near the
-        # size the flat ones had.)
+        # (The worked surfaces name their own JPEG quality: see worked.QUALITY.)
         fine = name in scanlib.worked.SURFACES
-        low = scanlib.worked.QUALITY.get(name, 82) if fine else None
+        color_q, rest_q = scanlib.worked.QUALITY.get(name, scanlib.worked.SMOOTH) if fine else (90, 90)
         out[name] = {
-            "color": _save(f"{name}_color", maps["color"], False, quality=low or 90),
-            "normal": _save(f"{name}_normal", maps["normal"], True, quality=low or 90),
-            "rough": _save(f"{name}_rough", maps["rough"], True, quality=low or 88),
+            "color": _save(f"{name}_color", maps["color"], False, quality=color_q),
+            "normal": _save(f"{name}_normal", maps["normal"], True, quality=rest_q),
+            "rough": _save(f"{name}_rough", maps["rough"], True, quality=min(rest_q, 88)),
         }
         if "metal" in maps and float(maps["metal"].max()) > 0.05:
             out[name]["metal"] = _save(f"{name}_metal", maps["metal"], True, quality=88)

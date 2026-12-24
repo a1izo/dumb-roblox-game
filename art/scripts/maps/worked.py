@@ -5,6 +5,7 @@ these read as one flat colour in the game, and the metals, on a photo of patched
 Each has the average colour, the repeat and the pixel sizes its surface had before, so no room's light or mood moved and no texture
 memory was added. Registered into scanlib.LIBRARY like the rugs and facades. maps/worked_room.py shows a lit room in them."""
 
+import zlib
 import numpy as np
 
 import lookbook
@@ -216,16 +217,46 @@ RECIPES = {
 }
 
 
+# Surfaces of one hue: only their light and dark vary. JPEG rounds hue in blocks of 16 pixels, and on a tone this even one step of
+# it is a square patch of purple or green on a lit wall.
+ONE_HUE = {name for name in RECIPES if name.startswith(("Plaster", "Ceiling"))} | {"CarpetGrey", "CarpetNavy", "CarpetTile", "CarpetTileBlue"}
+
+
+# Roblox stores colour in steps of 8 (of 255), 4x4 pixels at a time. On a dark smooth surface one step is a seventh of its
+# brightness, so faint tones came out as square blotches of pink and green (the HQ's dark ceiling, 2026-12-24). A fine
+# grain makes each block hold both sides of the step, and they even out.
+GRAINED = {name for name in RECIPES if "Plaster" in name} | {"BlackTrim", "BlackMetal", "DarkMetal"}
+
+
+def _one_hue(color):
+    """The same brightness everywhere, with the tint of the whole picture's average (the split JPEG itself uses)."""
+    bright = color @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    tint = color.reshape(-1, 3).mean(axis=0) - bright.mean()
+    return np.clip(bright[..., None] + tint, 0, 1).astype(np.float32)
+
+
 def _fitted(name, scale):
     average, studs, where, quiet, recipe = RECIPES[name]
     out = recipe(min(lookbook.LARGEST, lookbook.pixels(studs, where) * scale))
     lin = to_linear(out["color"])
     goal = to_linear(np.array(average, dtype=np.float32) / 255.0)
     out["color"] = to_srgb(lin * (goal / lin.reshape(-1, 3).mean(axis=0))[None, None, :]).astype(np.float32)
+    if name in ONE_HUE:
+        out["color"] = _one_hue(out["color"])
+    if name in GRAINED:
+        size = out["color"].shape[0]
+        grain = np.random.default_rng(zlib.crc32(name.encode())).normal(0, 3.5 / 255, (size, size, 1))
+        out["color"] = np.clip(out["color"] + grain, 0, 1).astype(np.float32)
     if quiet:
         out["normal"] = scanlib.half(out["normal"])
     return out
 
 
 SURFACES = {name: ((lambda scale=1, name=name: _fitted(name, scale)), spec[1]) for name, spec in RECIPES.items()}
-QUALITY = {"RealmAsh": 58}  # JPEG quality where not 82: the Lobby, the only map with this ground, is at its file size limit
+# JPEG quality of (the colour map, the others). A smooth surface needs its colour map near lossless: at 82 the faint tones
+# turned into square patches of tint, plain to see on a lit wall in Roblox (2026-12-24). A busy one hides them. The Lobby, the only
+# map with RealmAsh, is at its file size limit.
+QUALITY = {"RealmAsh": (68, 54), "CarpetRed": (80, 70), "CarpetGreen": (80, 72), "CarpetPurple": (80, 72), "CarpetGrey": (82, 68),
+           "CarpetNavy": (82, 68), "CarpetTile": (82, 68), "CarpetTileBlue": (82, 68), "Ash": (80, 72), "MarbleBlack": (88, 68)}
+QUALITY.update({name: (82, 74) for name in GRAINED})
+SMOOTH = (95, 78)
