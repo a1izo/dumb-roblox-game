@@ -711,6 +711,16 @@ local function runEvent(event: any, base: Vector3, token: number, options: Optio
 					event.dur or 4
 				)
 			)
+		elseif name == "wash" then
+			-- the whole picture leans to one colour (an alarm's red in a blue room), for `stop` seconds or to the end
+			local back = Cinema.tint(
+				{ TintColor = Color3.fromRGB(event.r or 255, event.g or 255, event.b or 255) },
+				event.dur or 0.3
+			)
+			table.insert(closers, back)
+			if event.stop then
+				task.delay(event.stop, back)
+			end
 		elseif name == "cctv" then
 			-- what a hidden camera sees, for `dur` seconds (or to the shot's end)
 			local close = Cinema.cctv(event.label, event.mild)

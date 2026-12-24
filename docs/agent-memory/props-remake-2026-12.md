@@ -26,6 +26,7 @@ low polished". Standing word: put it in and go on, no gate for each piece.
   "Cars" (DeathsGambitModels_Cars) and Tokyo's remade machines and shop stock are the set "Shops". The Meeting set is full too.
   A new set needs: `VENUE_SETS` in build_props.py, `VERSION` in maps/export.py, `SETS` in Scenes.spec.luau, budget.py. Moving a
   prop between sets needs no new bake: change its "set" property in Props.blend, then export both sets.
+- The metro (TrainHead, TrainMiddle, TrainCarOpen, TrainDoorLeaf) is `props_train.py`, in the set "Cars": its windows are openings with a lit pane behind.
 - Roblox takes 20,000 triangles a mesh. Look at the "tris" of every remade prop before exporting: the first cars had 24,000 to
   33,000. Words were the cheapest cut (`Build(letters=0.0)`: only their fronts), then tyres and round corners. Aim for 18,500.
 - Order of imports in props.py matters: props_mapown2 reads other builders' lights when it is imported.

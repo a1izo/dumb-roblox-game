@@ -481,12 +481,15 @@ shot.light("spot", (DOOR_X + 1.2, FLOOR + 9.5, -57.5), (DOOR_X, FLOOR + 3.5, -55
            brightness=1.7, range=16, angle=50)
 shot.light("spot", (DOOR_X + 0.3, FLOOR + 6.2, -48.4), (DOOR_X, FLOOR + 2.0, -56.5), color=(255, 226, 180),
            brightness=2.8, range=20, angle=70, show=(DOORS_OPEN[0] + 0.2, BLACK))
-shot.light("spot", (WX, FLOOR + 2.6, WZ - 1.7), (WX, FLOOR + 4.7, WZ), color=(255, 205, 160), brightness=1.4,
-           range=6, angle=70, shadows=False, show=(0.0, BLACK))
+shot.light("spot", (WX, FLOOR + 2.6, WZ - 1.7), (WX, FLOOR + 4.7, WZ), color=(255, 205, 160), brightness=2.6,
+           range=7, angle=70, shadows=False, show=(0.0, BLACK))
+# (the victim's face when he looks up to the car, and again on the floor: from beside the lens, whatever its colour)
+shot.light("spot", (DOOR_X - 1.6, FLOOR + 4.6, -51.0), (DOOR_X, FLOOR + 3.6, -55.0), color=(255, 232, 200),
+           brightness=2.4, range=12, angle=44, shadows=False, show=(FACE_CU, INCLINE))
 shot.light("spot", (DOOR_X + 2.4, FLOOR + 6.5, -52.0), (WX, FLOOR + 4.6, WZ), color=(190, 210, 255),
            brightness=1.5, range=10, angle=35, show=(14.6, 18.6))
 shot.light("spot", (DOOR_X + 0.4, FLOOR + 3.5, -49.6), (DOOR_X, FLOOR + 0.6, -53.6), color=(255, 230, 200),
-           brightness=1.6, range=9, angle=60, show=(18.6, BLACK))
+           brightness=3.4, range=14, angle=60, shadows=False, show=(18.6, BLACK))
 
 # Sound: the station under it all; the pen; the heart, slowing; the drone from the jolt; the riser to the doors.
 shot.event(0.0, "sfx", slot="tokyoStationBed", loop=True)

@@ -19,8 +19,8 @@ H  10.0-11.0 The two at the console jolt and lean in.
 I  11.0-12.8 The replay: a figure in a suit, back to the camera, lifts the Manual and walks off.
 J  12.8-13.8 The watcher slams the alarm: red beacons.
 K  13.8-17.0 The cameras again, room by room: everyone stops and looks up into the lens.
-L  17.0-19.6 CAM 39-12 ANALYSTS: the dark floor upstairs, the figure walking away with the Manual; it stops; its head
-             turns to the camera... static. Black.
+L  17.0-19.6 CAM 39-12 ANALYSTS: the dark floor upstairs, the figure walking away with the Manual; it stops; it
+             turns round to the camera, the Manual at its chest... static. Black.
    19.6-22.6 Black, then the case's card.
 
 Places (Agency scene space; 38F's floor at y 0, 39F's at 14): the security office x -100..-58, z -75..-48 (the wall
@@ -52,7 +52,7 @@ REPLAY = (11.0, 12.8)
 ALARM = 13.05  # the watcher slams the alarm
 LOOKS = [(13.8, 14.6, "break"), (14.6, 15.4, "night"), (15.4, 16.2, "copy"), (16.2, 17.0, "bullpen")]
 CORRIDOR = (17.0, BLACK)
-FIG_TURN = 18.5  # the figure's head turns to the camera
+FIG_TURN = 18.3  # the figure turns round to the camera
 CUTS = (2.2, 3.4, 4.6, 5.6, 6.8, 8.2, 10.0, 11.0, 12.8, 13.8, 14.6, 15.4, 16.2, 17.0)
 
 # The rooms' own cameras (high in a corner: locked) and what they look at.
@@ -356,8 +356,10 @@ WALK2 = (CORRIDOR[0] - 1.0, FIG_TURN - 0.4)
 fig2.key(0.0, root=(-3, 0, 0), neck=(-6, 0, 0), rShoulder=CHEST, lShoulder=J((6, 0, -5)))
 fig2.key(WALK2[1] + 0.2, "in", root=(-2, 0, 0), neck=(-4, 0, 0), rShoulder=CHEST, lShoulder=J((6, 0, -5)))  # (it stops)
 fig2.key(FIG_TURN, "sine", root=(-2, 0, 0), neck=(-4, 0, 0), rShoulder=CHEST, lShoulder=J((6, 0, -5)))
-fig2.key(FIG_TURN + 0.9, "sine", root=(-1, -30, 0), neck=(6, -70, 0), rShoulder=CHEST, lShoulder=J((6, 0, -5)))  # (the head round)
-fig2.key(LENGTH, "sine", root=(-1, -32, 0), neck=(7, -72, 0), rShoulder=CHEST, lShoulder=J((6, 0, -5)))
+# (the head goes first, over its left shoulder, to the lens on its left; the body comes round after it: the marks below)
+fig2.key(FIG_TURN + 0.3, "out", root=(-1, 10, 0), neck=(8, 64, 0), rShoulder=CHEST, lShoulder=J((6, 0, -5)))
+fig2.key(FIG_TURN + 0.75, "sine", root=(0, 8, 0), neck=(20, 38, -5), rShoulder=CHEST, lShoulder=J((6, 0, -5)))
+fig2.key(LENGTH, "sine", root=(0, 9, 0), neck=(22, 40, -9), rShoulder=CHEST, lShoulder=J((6, 0, -5)))
 walking(fig2, WALK2[0], WALK2[1], speed=math.hypot(FIG2_TO[0] - FIG2_FROM[0], FIG2_TO[1] - FIG2_FROM[1]) / (WALK2[1] - WALK2[0]),
         arms=1.9)
 fig2.plant(None, WALK2[0], stance=0.06)
@@ -399,7 +401,9 @@ figure2 = shot.actor("extra:2", fig2, extra=True, show=CORRIDOR)
 figure2.mark(0.0, (FIG2_FROM[0], 14.0, FIG2_FROM[1]), yaw2)
 figure2.mark(WALK2[0], (FIG2_FROM[0], 14.0, FIG2_FROM[1]), yaw2)
 figure2.mark(WALK2[1], (FIG2_TO[0], 14.0, FIG2_TO[1]), yaw2, "linear")
-figure2.mark(LENGTH, (FIG2_TO[0], 14.0, FIG2_TO[1]), yaw2)
+figure2.mark(FIG_TURN + 0.1, (FIG2_TO[0], 14.0, FIG2_TO[1]), yaw2)
+figure2.mark(FIG_TURN + 0.7, (FIG2_TO[0], 14.0, FIG2_TO[1]), yaw2 + 112.0)  # (round to its left, to the lens)
+figure2.mark(LENGTH, (FIG2_TO[0], 14.0, FIG2_TO[1]), yaw2 + 112.0)
 figure2.hold("Grimoire", "Right Arm", (0.0, -1.05, -0.35), (80, 180, 0))
 footwork.apply(shot)  # (the feet planted where they come down, stepping after the body: cinema/footwork.py)
 
@@ -468,8 +472,8 @@ for t0, t1, room in LOOKS:
     head = tuple(float(v) for v in framing.part(shot, STAR[room], look_when(k, room) + 0.85))  # (where it ends up)
     feed(t0, t1, room, head, fov0 - 8.0, [(t1, head, 22.0, "linear")])
 # L: the floor upstairs: the zoom creeping in on the figure walking off, onto its head as it turns.
-FIG_HEAD = (FIG2_TO[0], 18.6, FIG2_TO[1])
-feed(CORRIDOR[0], LENGTH, "corridor", keys=[(FIG_TURN + 0.9, (-44.0, 17.6, -34.6), 22.0, "sine"),
+FIG_HEAD = (FIG2_TO[0], 17.9, FIG2_TO[1])  # (the head and the Manual at its chest)
+feed(CORRIDOR[0], LENGTH, "corridor", keys=[(FIG_TURN + 0.7, (-44.0, 17.5, -34.8), 24.0, "sine"),
                                             (LENGTH, FIG_HEAD, 19.0, "linear")])
 shot.event(CUTS[4], "fx", name="focus", slot="watcher", part="Head", radius=2.5, far=0.12, near=0.06)
 for t in (0.0, CUTS[6], CUTS[8]):
@@ -490,8 +494,12 @@ shot.light("spot", (64.0, 11.5, -27.0), (63.0, 2.5, -33.0), color=(214, 226, 255
 # (upstairs: the window's light behind the figure cuts its head and shoulders out of the dark, and lies along the aisle)
 shot.light("spot", (-47.5, 24.0, -27.5), (-43.2, 17.0, -37.0), color=(196, 216, 255), brightness=3.2, range=26, angle=48,
            show=CORRIDOR)
-shot.light("spot", (-37.5, 23.0, -45.0), (-43.6, 16.6, -36.5), color=(150, 176, 230), brightness=1.1, range=18, angle=44,
-           shadows=False, show=CORRIDOR)
+shot.light("spot", (-37.5, 23.0, -45.0), (-43.6, 16.6, -36.5), color=(190, 206, 240), brightness=2.2, range=20, angle=40,
+           shadows=False, show=CORRIDOR)  # (from the lens's side: the shirt and the Manual once it has turned)
+# (its head is black: a pool of light on the floor behind it, as the lens sees it, so the head stands out all the way)
+for x, z in ((-46.5, -39.0), (-50.0, -27.0)):
+    shot.light("spot", (x - 1.0, 26.0, z + 2.0), (x, 14.0, z), color=(205, 218, 250), brightness=7.0, range=20, angle=62,
+               shadows=False, show=CORRIDOR)
 BEACONS = [(-62.5, 10.5, -73.5), (74.0, 10.5, -58.0), (68.0, 10.5, -26.0), (8.0, 10.5, -62.0), (-82.0, 10.5, 44.0),
            (-42.0, 24.5, -40.0)]
 for b in BEACONS:
@@ -510,9 +518,10 @@ shot.event(DROP + 0.2, "sfx", slot="heartbeat")
 shot.event(CUTS[6] + 0.7, "sfx", slot="uiClick")
 shot.event(ALARM, "sfx", slot="slam")
 shot.event(ALARM, "fx", name="flash", r=255, g=40, b=40, strength=0.4, dur=0.3)
+shot.event(ALARM + 0.03, "fx", name="wash", r=255, g=138, b=120, dur=0.18, stop=round(CUTS[9] - ALARM - 0.03, 3))  # (red, not pink)
 shot.event(ALARM + 0.1, "sfx", slot="mapSirenFar")
-for t in (FIG_TURN + 0.55, FIG_TURN + 0.7, FIG_TURN + 0.8):  # (its head turns... and the feed breaks up)
+for t in (FIG_TURN + 0.85, FIG_TURN + 0.97, FIG_TURN + 1.05):  # (its head turns... and the feed breaks up)
     shot.event(t, "fx", name="flash", r=235, g=235, b=235, strength=0.6, dur=0.1)
-shot.event(FIG_TURN + 0.55, "sfx", slot="glitch")
-shot.event(FIG_TURN + 0.85, "fx", name="black", hush=True)
+shot.event(FIG_TURN + 0.85, "sfx", slot="glitch")
+shot.event(FIG_TURN + 1.1, "fx", name="black", hush=True)
 shot.event(BLACK + 0.5, "card", key="case", dur=LENGTH - BLACK - 0.5)
