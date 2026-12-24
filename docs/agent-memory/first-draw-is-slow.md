@@ -7,3 +7,6 @@ seconds, true)` draws every scene's props behind the match loading screen (`MapP
 
 Downloads go side by side (`MapPreloader`, 8 groups at once): one after another the join took 35 s and more, each group
 waiting for its slowest picture. No group is waited for longer than 12 s: one that hung held the loading screen up for good.
+
+The warm-up must have every prop in plain view: one that stands behind another is not drawn at all. Until 2026-12-24 the grid had
+88 places with the rest behind them, and the newest scenes' props still came up black. `ShotPlayer.warm` now makes a place for each.

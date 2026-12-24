@@ -249,7 +249,6 @@ end
 -- a list of names (every scene's, behind a case's loading screen: a prop drawn once is ready at once from then on, where
 -- its first time takes about 2 s). Returns the function that ends it early.
 function ShotPlayer.warm(names: string | { string }, seconds: number, covered: boolean?): () -> ()
-	local wide = if covered then 2 else 0.08
 	local folder = Create("Folder", { Name = "ShotWarm" })
 	local specks: { Model } = {}
 	local seen: { [string]: boolean } = {}
@@ -267,6 +266,22 @@ function ShotPlayer.warm(names: string | { string }, seconds: number, covered: b
 			end
 		end
 	end
+	-- Covered: a grid over the whole view, a place for each. (It had 88 places and the rest stood behind them, 2026-12-24:
+	-- what is hidden behind another is not drawn, and the 89th prop on still came up black in its scene.)
+	local kinds: { [string]: boolean } = {}
+	local count = 0
+	for _, data in ipairs(wanted) do
+		if not kinds[data.model] then
+			kinds[data.model] = true
+			count += 1
+		end
+	end
+	local view = if workspace.CurrentCamera then workspace.CurrentCamera.ViewportSize else Vector2.new(16, 9)
+	local aspect = math.max(view.X / math.max(view.Y, 1), 0.3)
+	local columns = math.max(1, math.ceil(math.sqrt(count * aspect)))
+	local rows = math.max(1, math.ceil(count / columns))
+	-- (at 8 studs, for a view of 40 degrees: a wider one has more room between them)
+	local wide = if covered then 0.85 * math.min(5.8 / rows, 5.8 * aspect / columns) else 0.08
 	for _, data in ipairs(wanted) do
 		if seen[data.model] or data.model == ManualBook.KEY then
 			continue
@@ -301,9 +316,9 @@ function ShotPlayer.warm(names: string | { string }, seconds: number, covered: b
 		local half = math.tan(math.rad(camera.FieldOfView) / 2) * 8
 		for index, model in ipairs(specks) do
 			if covered then
-				-- (rows of eleven, over the whole view)
-				local column, row = (index - 1) % 11 - 5, (index - 1) // 11
-				model:PivotTo(camera.CFrame * CFrame.new(column * 1.1, half * 0.8 - row % 8, -8 - row // 8))
+				local across = ((index - 1) % columns + 0.5) / columns * 2 - 1
+				local up = 1 - ((index - 1) // columns + 0.5) / rows * 2
+				model:PivotTo(camera.CFrame * CFrame.new(across * half * aspect * 0.96, up * half * 0.96, -8))
 			else
 				local across = (index - (#specks + 1) / 2) * 0.12
 				model:PivotTo(camera.CFrame * CFrame.new(across, -half * 0.95, -8))
