@@ -9,7 +9,7 @@ return {
 	MapsScenes = 14,
 	MapsSets = 41,
 	MapsTokyo = 51,
-	ModelsAgency = 20,
+	ModelsAgency = 21,
 	ModelsCampus = 18,
 	ModelsCars = 1,
 	ModelsCore = 43,

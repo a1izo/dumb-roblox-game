@@ -230,7 +230,7 @@ def elevator_doors():
     seal split across them, set back in a stepped steel jamb and a black stone surround with brass joints, a floor display
     over the doors and a call plate with a key switch."""
     b = Build()
-    leaf, jamb = steel("Lift_Steel", 146, 0.26, 0.9), steel("LiftJamb_Steel", 104, 0.3, 0.9)
+    leaf, jamb = steel("Lift_Steel", 92, 0.26, 0.9), steel("LiftJamb_Steel", 72, 0.3, 0.9)
     stone = mk.noisy("Lift_Stone", srgb(26, 26, 29), srgb(44, 44, 49), scale=14, roughness=0.22)
     brass = pk.metal("Lift_Brass", (182, 146, 78), (206, 170, 98), rough=0.28, metallic=0.9)
     line, black = ink("LiftLine_Brass", (190, 152, 82), 0.4), pk.plastic("Lift_Plastic", (12, 12, 14), rough=0.15)
@@ -359,11 +359,11 @@ def metal_detector():
     """The walk-through detector. It was a white door frame: now two deep panels with ribbed inner faces and a black light
     column each, levelling feet bolted down, a head unit with its display, siren and keypad, and a mat with footprints."""
     b = Build()
-    shell = pk.plastic("Det_Grey", (188, 191, 196))
+    shell = pk.plastic("Det_Grey", (126, 129, 134))
     inner = pk.plastic("DetInner_Plastic", (142, 147, 154))
     dark, black = pk.plastic("Det_Dark", (34, 36, 40)), pk.plastic("DetBlack_Plastic", (12, 12, 14), rough=0.15)
     rubber, yellow = pk.rubber("Det_Mat"), ink("DetWarn_Plastic", (228, 184, 36), 0.6)
-    bolt, print_ = steel("Det_Steel", 140), ink("Det_Print", (30, 60, 110), 0.5)
+    bolt, print_ = steel("Det_Steel", 100), ink("Det_Print", (30, 60, 110), 0.5)
     # The mat: a bevelled edge, ribs, two yellow feet.
     b.box("Mat", (-1.5, -1.6, 0), (1.5, 1.6, 0.05), rubber, bevel=0.03)
     for k in range(13):
@@ -406,9 +406,9 @@ def xray_scanner():
     and the radiation sign, lead curtains with a case half way through them, steel roller tables, trays with a watch and keys
     in the top one, and the guard's screen showing what is inside a bag."""
     b = Build()
-    shell, base = pk.plastic("Xray_Plastic", (196, 199, 203)), pk.plastic("XrayPanel_Plastic", (70, 78, 92))
+    shell, base = pk.plastic("Xray_Plastic", (136, 139, 144)), pk.plastic("XrayPanel_Plastic", (70, 78, 92))
     dark = pk.metal("Xray_Iron", (30, 31, 35), (40, 41, 46), rough=0.5, metallic=0.5)
-    alu, roller = steel("Xray_Alu", 142), steel("Xray_Chrome", 176, 0.2)
+    alu, roller = steel("Xray_Alu", 104), steel("Xray_Chrome", 176, 0.2)
     belt, curtain = pk.rubber("Xray_Rubber"), mk.noisy("Xray_Leather", srgb(22, 22, 26), srgb(36, 36, 41), roughness=0.75)
     tray, tray_in = pk.plastic("XrayTray_Plastic", (92, 104, 122)), pk.plastic("XrayTrayIn_Plastic", (70, 80, 96))
     yellow, black = ink("XrayWarn_Plastic", (232, 186, 34), 0.5), ink("Xray_Print", (18, 18, 20), 0.6)
