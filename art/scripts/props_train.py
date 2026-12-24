@@ -26,15 +26,16 @@ DOOR_Y = DOORS[1]  # the opening's open doorway
 
 
 def _mats(p):
+    # (dark steel on purpose: the station's lamps stand right over the cars and bleached a paler one to white)
     return dict(
-        steel=steel(p + "_Steel", 150, 0.34, 0.75), plate=steel(p + "_Plate", 120, 0.4, 0.75), leaf=steel(p + "_Leaf", 164, 0.3, 0.75),
+        steel=steel(p + "_Steel", 90, 0.4, 0.75), plate=steel(p + "_Plate", 66, 0.45, 0.75), leaf=steel(p + "_Leaf", 104, 0.36, 0.75),
         band=ink(p + "Band_Paint", (104, 52, 168), 0.35), pale=ink(p + "Pale_Paint", (186, 158, 220), 0.4),
         rubber=ink(p + "Rubber_Plastic", (15, 15, 17), 0.7), trim=ink(p + "Trim_Plastic", (30, 31, 35), 0.6),
-        cream=ink(p + "Cream_Plastic", (206, 204, 194), 0.55), seat=pk.paint(p + "Seat_Cloth", (132, 34, 48), rough=0.9),
-        pole=steel(p + "_Pole", 184, 0.2, 0.9), white=ink(p + "White_Plastic", (230, 230, 224), 0.5),
+        cream=ink(p + "Cream_Plastic", (150, 148, 138), 0.55), seat=pk.paint(p + "Seat_Cloth", (132, 34, 48), rough=0.9),
+        pole=steel(p + "_Pole", 140, 0.2, 0.9), white=ink(p + "White_Plastic", (184, 184, 176), 0.5),
         yellow=ink(p + "Yellow_Paint", (236, 190, 40), 0.5), red=ink(p + "Red_Plastic", (150, 24, 24), 0.4),
         ink=ink(p + "Ink_Paint", (24, 24, 30), 0.5),
-        lit=pk.glow(p + "Lit", (166, 170, 160), 1.2), amber=pk.glow(p + "Dest", (255, 160, 60), 3))
+        lit=pk.glow(p + "Lit", (96, 99, 92), 1.0), amber=pk.glow(p + "Dest", (255, 160, 60), 3))
 
 
 def _gasket(b, sx, x, y, z, w, h, mat, r=0.34, edge=0.17, deep=0.22, lift=0.035):
@@ -252,12 +253,12 @@ def _car(p, head):
     return b.done()
 
 
-@prop("TrainHead", pivot="bottom", material="Metal", collide=False, texture=2048, set="Cars", lights=TRAIN_LIGHTS)
+@prop("TrainHead", pivot="bottom", material="Metal", collide=False, texture=2048, set="Cars", exact=True, ao=0.4, lights=TRAIN_LIGHTS)
 def train_head():
     return _car("TH", True)
 
 
-@prop("TrainMiddle", pivot="bottom", material="Metal", collide=False, texture=2048, set="Cars", lights=TRAIN_LIGHTS)
+@prop("TrainMiddle", pivot="bottom", material="Metal", collide=False, texture=2048, set="Cars", exact=True, ao=0.4, lights=TRAIN_LIGHTS)
 def train_middle():
     return _car("TM", False)
 
@@ -293,8 +294,8 @@ def _far_wall(b, m, y0, y1, floor, roof):
     b.lit(pk.text("ScreenWords", "次は 影ヶ丘", 0.3, (x + 0.21, DOOR_Y, 9.46), m["amber"], rot=(90, 0, 90)))
 
 
-@prop("TrainCarOpen", pivot="bottom", material="Metal", collide=False, texture=2048, set="Cars",
-      lights=[dict(at=(0, DOOR_Y, 9.6), kind="point", color=(236, 244, 255), range=16, brightness=1.0)])
+@prop("TrainCarOpen", pivot="bottom", material="Metal", collide=False, texture=2048, set="Cars", exact=True, ao=0.3,
+      lights=[dict(at=(0, DOOR_Y, 9.6), kind="point", color=(236, 244, 255), range=16, brightness=1.7)])
 def train_car_open():
     """A metro car like the others, hollow round one door on its +X side: the doorway open on a lit inside with the long
     seats, poles, straps, adverts and the ceiling's light strips. Used only by the Tokyo opening."""
@@ -355,7 +356,7 @@ def train_car_open():
     return b.done()
 
 
-@prop("TrainDoorLeaf", pivot="center", material="Metal", collide=False, texture=512, set="Cars")
+@prop("TrainDoorLeaf", pivot="center", material="Metal", collide=False, texture=512, set="Cars", exact=True)
 def train_door_leaf():
     """One leaf of the open car's sliding door (2.2 wide, 7.4 tall), the same from both sides and at both edges."""
     b, m = Build(letters=0.0), _mats("TD")

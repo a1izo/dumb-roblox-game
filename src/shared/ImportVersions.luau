@@ -11,7 +11,7 @@ return {
 	MapsTokyo = 51,
 	ModelsAgency = 21,
 	ModelsCampus = 19,
-	ModelsCars = 2,
+	ModelsCars = 3,
 	ModelsCore = 43,
 	ModelsFx = 6,
 	ModelsLobby = 24,
