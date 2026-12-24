@@ -55,3 +55,4 @@ data, the venue exports. Shares the Agency, Campus and Tokyo venues and `art/scr
 | Date | Who | What |
 |---|---|---|
 | 2026-12-22 | a1izo coordinator | The sheen cannot be judged live: made-at-runtime textures are blocked by an experience security setting (the owner's), and local roughness maps change nothing. It needs that setting or a test import. Contact shadows and room light wait for plan 14's yes. |
+| 2026-12-24 | a1izo coordinator | The sheen is skipped (the owner's word). HQ: soft dark in 62 ceiling creases and 63 inside corners (`contact.creases`, `contact.corners`), no flicker finds, 111,754 of 112,761 triangles before the last lift. The seven rooms looked at in the game: only the observation room changed (fill 0.72, reach 15). Maps Agency 49, asset 98506595584551, seen in a match, 632 tests pass. Left: the University's five rooms, Tokyo's bright spawn. |

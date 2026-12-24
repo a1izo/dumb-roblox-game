@@ -17,7 +17,7 @@ more than 24 hours with no push from its holder may be questioned through the hu
 | `art/blend/Animations.blend` (clip builds, `run_anims.py`) | a1izo, room lights and shadows (plan 15), 2026-12-24 |
 | Scenes venue export (death sets) | |
 | Sets venue export (win rooms) | |
-| Agency venue export | a1izo, shadow strips and room light (plan 15), 2026-12-24 |
+| Agency venue export | |
 | Campus venue export | |
 | Tokyo venue export | |
 | `art/blend/Props.blend`, the Agency and Campus prop sets | free |
