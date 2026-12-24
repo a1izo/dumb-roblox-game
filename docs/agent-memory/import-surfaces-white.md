@@ -39,3 +39,5 @@ Related: [[imports-by-open-cloud]], [[studio-mcp]].
 - Models Meeting v10 (2026-12-23): the five gloves too, as `DeathsGambitModels_Meeting/SnapGlove`, `SnapGloveDone`, `SnapGloveBurnt`, `WarGlove`, `WarGloveDone`.
 - Models Meeting v11 (2026-12-23): AngelWeep, AngelTake, AngelWings, AngelGrave too, in the same folder.
 - Sets v27 and Models Meeting v13 (2026-12-23): MownGreen and MownFringe wait as `DeathsGambitMaps_Sets/<part>` (TextureID, Material Grass: Plastic shone white against the sun); the golf props and the two course trees as `DeathsGambitModels_Meeting/<prop>`.
+- **2026-12-24, place v812: 141 of the 142 waiting surfaces are back on their props** (looked at in a play test, all draw). `DG_PackWaiting`
+  holds only `DeathsGambitModels_Meeting/Camcorder`, which still drew white. Saved, not published.

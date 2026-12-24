@@ -17,8 +17,8 @@ execute_luau on the Client while a cutscene runs reset the camera: make one call
 - The pin win (both sides) crashed at its explosion and ended 4 s early: a cleanup had deleted `Fresh.Win.wave`. Restored.
   `python scripts/check_calls.py` finds calls to functions that are gone. Run it after deleting code.
 - "This is... requiem" had no sound at all, the pin and A New World had 4 or 5. Sounds added from the picks there are.
-- Many cutscenes log "No asset content representation found" for plain TextureIDs of props: those props wait for the surfaces in
-  `ServerStorage.DG_PackWaiting`.
+- Many cutscenes log "No asset content representation found" for plain TextureIDs of props: those props' surfaces sat in
+  `ServerStorage.DG_PackWaiting`. Put back in v812; the sweep has not been run again since.
 
 `WinCuts` sound cues take `volume` and `pitch` (shares of the slot's own). An emote played for only 1 s shows 0 emitters when its
 effect comes later: not a fault.
