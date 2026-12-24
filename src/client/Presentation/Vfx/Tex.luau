@@ -54,6 +54,11 @@ Tex.FALLBACK = {
 	VfxCandle = "VfxCandleFlame",
 } :: { [string]: string }
 
+-- Remade after the Fx file was imported: worn in place of the file's own until its next import (then take the line out).
+local REMADE: { [string]: string } = {
+	VfxMist = "rbxassetid://127818090399681", -- 2026-12-24: round, where the file's was a soft square
+}
+
 local found: { [string]: string } = {}
 
 -- The texture's id ("" for none at all).
@@ -65,7 +70,7 @@ function Tex.id(name: string): string
 	if known then
 		return known
 	end
-	local id = ModelLibrary.carrierTexture(name)
+	local id = REMADE[name] or ModelLibrary.carrierTexture(name)
 	if id and id ~= "" then
 		found[name] = id
 		return id

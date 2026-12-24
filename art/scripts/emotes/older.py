@@ -18,6 +18,17 @@ groove = Motion("dance2", 2.1667, loop=True, note="Roblox's classic dance2: a si
 _, own = classic.frames("dance2")
 classic.key_span(groove, "dance2", 0.0, own, 0.0)
 punch(groove, 2.1667 / 4, gain=1.5, arms=1.1, head=1.4, hit=0.45, wide=1.2)
+
+
+def _shoulders_in(_t, pose, _off):
+    """Roblox's own dance slides the arms most of a stud out of the shoulders: on a slim avatar they float beside the body."""
+    for joint, side in (("rShoulder", 1), ("lShoulder", -1)):
+        v = pose[joint]
+        v[3] = side * min(side * v[3], 0.02)
+        v[4] = min(v[4], 0.12)
+
+
+groove.extra(_shoulders_in)
 groove.build()
 
 # Spin (clip dance3): a dancer's turn on one leg, after "Spin on One Leg - Easy Beginner Guide"

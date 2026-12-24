@@ -459,10 +459,10 @@ for i in range(8):
     t = i * 0.3
     a = 2 * math.pi * i / 4  # the finger goes round twice; the body rolls over once, the head after it
     b = math.pi * i / 4
-    _floor_key(twirl, t, "smooth", (-14 + 5 * math.sin(b), 6 + 5 * math.cos(b), 9 * math.sin(b)),
+    _floor_key(twirl, t, "smooth", (-14 + 5 * math.sin(b), 6 + 7 * math.cos(b), 4 * math.sin(b)),
                neck=(-6 - 4 * math.cos(b), 14 + 6 * math.sin(b - 0.6), 8 - 13 * math.sin(b - 0.7)),
                rShoulder=reach(1, (0.95 + 0.14 * math.cos(a), 1.7 + 0.14 * math.sin(a), -0.35), direction=(-0.1, 0.9, -0.4)),
                lShoulder=J((-24 - 3 * math.sin(b), 0, -22 - 8 * math.sin(b)), (0, -0.05, 0.1)),
-               rHip=J((84, 0, 16 + 8 * max(0.0, math.sin(b)))), lHip=J((84, 0, -12 + 8 * min(0.0, math.sin(b)))))
+               rHip=J((103 - 5 * math.sin(b), 0, 16 + 8 * max(0.0, math.sin(b)))), lHip=J((103 - 5 * math.sin(b), 0, -12 + 8 * min(0.0, math.sin(b)))))
 twirl.follow("neck", 1.8, 0.7)
 twirl.build()

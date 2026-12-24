@@ -445,7 +445,9 @@ def mist_volume(k, n, dims):
     depth = np.exp(-((yy / 0.2) ** 2))
     edge_x = smoothstep(1.0, 0.45, np.abs(xx)) ** 1.5  # fades to nothing before the side edges
     edge_z = smoothstep(0.9, 0.4, np.abs(zz))
-    d = (total * depth * edge_x * edge_z).astype(np.float32)
+    # (and round: fading at the four sides alone left a soft SQUARE in the air behind whoever wore the mist, 2026-12-24)
+    round_off = smoothstep(1.0, 0.38, np.sqrt(xx * xx + (zz / 0.86) ** 2))
+    d = (total * depth * edge_x * edge_z * round_off).astype(np.float32)
     return blur3(blur3(d))
 
 

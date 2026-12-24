@@ -158,6 +158,25 @@ local function climbImage(character: Model): (Model?, { BasePart }, { CFrame }, 
 			end
 		end
 	end
+	-- (an avatar's own arms, where it has them: without their mesh a slim arm comes back as a stud-wide slab)
+	for _, child in ipairs(copy:GetChildren()) do
+		local name = if child:IsA("CharacterMesh")
+			then (if child.BodyPart == Enum.BodyPart.RightArm
+				then "Right Arm"
+				elseif child.BodyPart == Enum.BodyPart.LeftArm then "Left Arm"
+				else nil)
+			else nil
+		local arm = if name then copy:FindFirstChild(name) else nil
+		if arm and child:IsA("CharacterMesh") and child.MeshId ~= 0 then
+			local skin = if child.OverlayTextureId ~= 0 then child.OverlayTextureId else child.BaseTextureId
+			Create("SpecialMesh", {
+				MeshType = Enum.MeshType.FileMesh,
+				MeshId = "rbxassetid://" .. child.MeshId,
+				TextureId = if skin ~= 0 then "rbxassetid://" .. skin else "",
+				Parent = arm,
+			})
+		end
+	end
 	local kept: { [Instance]: boolean } = {}
 	for _, entry in ipairs(worn) do
 		kept[entry.handle.Parent :: Instance] = true
