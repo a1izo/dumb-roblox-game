@@ -1,9 +1,10 @@
--- Settings, in five tabs: Sound, Display, Game (what of other players you see), Controls (every key, the gamepad
--- and the touch buttons: UI/ControlsPage) and Help (How to Play and the guide). Changes apply at once and are saved
+-- Settings, in six tabs: Sound, Display, Game (what of other players you see), Controls (every key, the gamepad
+-- and the touch buttons: UI/ControlsPage), Help (How to Play and the guide) and Credits (Shared/Credits). Changes apply at once and are saved
 -- to the profile.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Credits = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Credits"))
 local Net = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Net"))
 
 local ControlsPage = require(script.Parent.ControlsPage)
@@ -18,7 +19,7 @@ local SettingsPanel = {}
 local setters: { [string]: (any) -> () } = {}
 local chooseTab: ((string) -> ())? = nil
 
--- Opens Settings on a tab ("sound", "display", "game", "controls", "help").
+-- Opens Settings on a tab ("sound", "display", "game", "controls", "help", "credits").
 function SettingsPanel.open(tab: string?)
 	Router.open("settings")
 	if tab and chooseTab then
@@ -71,6 +72,7 @@ function SettingsPanel.init()
 			{ id = "game", label = "Game" },
 			{ id = "controls", label = "Controls" },
 			{ id = "help", label = "Help" },
+			{ id = "credits", label = "Credits" },
 		},
 		selected = current,
 		vertical = true,
@@ -233,6 +235,28 @@ function SettingsPanel.init()
 		Kit.button({ text = "Reset tips", variant = "ghost", size = "s", Parent = buttonRow() }, function()
 			Net.event("ProfileRequest"):FireServer({ action = "resetHints" })
 		end)
+	end
+
+	do
+		local list = page("credits")
+		local header, _, _, _, nextOrder = rows(list)
+		header("Credits")
+		local function line(text: string, size: number, color: Color3)
+			Kit.label({ Text = text, size = size, color = color, LayoutOrder = nextOrder(), Parent = list })
+		end
+		line(
+			"Some scenes are inspired by these games. The games and their characters belong to their makers.",
+			T.size.body,
+			T.color.dim
+		)
+		for _, row in ipairs(Credits) do
+			Kit.rule({ LayoutOrder = nextOrder(), Parent = list })
+			line(row.work .. " by " .. row.by, T.size.lead, T.color.bone)
+			line("In the scene " .. table.concat(row.scenes, ", "), T.size.body, T.color.dim)
+			if row.note then
+				line(row.note, T.size.body, T.color.bone)
+			end
+		end
 	end
 
 	show(current)
