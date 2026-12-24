@@ -10,3 +10,5 @@ waiting for its slowest picture. No group is waited for longer than 12 s: one th
 
 The warm-up must have every prop in plain view: one that stands behind another is not drawn at all. Until 2026-12-24 the grid had
 88 places with the rest behind them, and the newest scenes' props still came up black. `ShotPlayer.warm` now makes a place for each.
+Measured the same day: 2.2 to 2.6 s from the first time on screen to the full picture, downloaded or not. So a win cutscene has
+`Config.WIN_LEAD` (2.7 s) of black; every other scene keeps `SCENE_LEAD` (1.6 s).

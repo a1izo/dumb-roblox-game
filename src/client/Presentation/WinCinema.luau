@@ -2406,7 +2406,7 @@ local function perform(name: string, options: Options?): () -> ()
 	return stop
 end
 
--- Plays a win cutscene on this screen: Config.SCENE_LEAD seconds of black first when its set is far from the camera (the
+-- Plays a win cutscene on this screen: Config.WIN_LEAD seconds of black first when its set is far from the camera (the
 -- engine builds the light there meanwhile: without it the first seconds were silhouettes, or nothing at all), then the
 -- scene. `at` is when the black starts; the server allows for it (RoundService.outroPlan). Returns the function that stops
 -- it (and puts everything back).
@@ -2420,7 +2420,7 @@ function WinCinema.play(name: string, options: Options?): () -> ()
 		local shot, room = SceneDeaths.shot(cut.scene)
 		set = if shot and room then ShotPlayer.opening(shot) else SceneDeaths.ORIGIN.Position
 		if shot then
-			ShotPlayer.warm(shot, Config.SCENE_LEAD - 0.02, true)
+			ShotPlayer.warm(shot, Config.WIN_LEAD - 0.02, true)
 		end
 		LightingController.warmSky(cut.scene)
 	elseif cut then
@@ -2431,7 +2431,7 @@ function WinCinema.play(name: string, options: Options?): () -> ()
 	if not cut or not set or not camera or (near and not cut.scene) then
 		return perform(name, options)
 	end
-	local zero = (opts.at or workspace:GetServerTimeNow()) + Config.SCENE_LEAD
+	local zero = (opts.at or workspace:GetServerTimeNow()) + Config.WIN_LEAD
 	local uncover = Cinema.black()
 	local cool = CameraDirector.warm(set)
 	local stopped, over = false, false

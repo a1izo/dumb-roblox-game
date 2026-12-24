@@ -25,6 +25,9 @@ Config.PHASE_TIME = {
 -- Seconds a role cutscene is announced ahead of its start: its far-off room is lit in them, behind black
 -- (CameraDirector.warm), so it never opens on a second of darkness.
 Config.SCENE_LEAD = 1.6
+-- The same for a win cutscene. Longer: a prop's picture takes 2.2 to 2.6 s from its first time on screen (measured
+-- 2026-12-24), and a win's props are first seen here.
+Config.WIN_LEAD = 2.7
 -- Seconds the role card stays up to read after the longest role cutscene of the match (the briefing's length is that
 -- cutscene's and this: Services/RoundService).
 Config.BRIEFING_HOLD = 5
