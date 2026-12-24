@@ -217,3 +217,4 @@
 - [A win as a scene](wins-as-scenes.md): how to build and test one, no requires from the command bar, handwriting cut short (2026-12-23)
 - [run_anims writes old emotes back](run-anims-writes-old-emotes.md) - after --add for a cutscene, check out src/shared/Anim/Clips; new uploads can draw black for minutes
 - [Contact dark lifts](contact-dark-lifts.md) - 2026-12-24: soft dark in ceiling creases and corners, how far off the surface, reading flicker finds
+- [Effects: one build each](effects-one-build.md) - 2026-12-24: Pilot flags and FxKit are gone; how to play every effect as a check
