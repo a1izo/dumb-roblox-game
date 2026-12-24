@@ -345,7 +345,8 @@ def _shell(s, r, eaves, doors, *, brick="BrickRed", inside="PlasterLight", store
         face_in, trim_in = fit.dressed(inside, {"base": "BlackTrim", "grime": True})
         kit.wall(s, a, b, eaves, thick=T, core=brick, side_n=brick, side_s=face_in, openings=ops, trim_s=trim_in)
         for at, w, top, rise in arches:
-            arch_head(s, a, t, n, T, at, w, top, rise, brick, inside)
+            # (its inner corners in the wall's own paint, face_in: in the raw plaster they stood out as a pale square)
+            arch_head(s, a, t, n, T, at, w, top, rise, brick, face_in)
         for at, w, sill, head, look in rooms:
             window_room(s, a, t, n, at, w, sill, head, rng, look)
         # The warm light of the rooms behind the ground floor's glass spilling out onto the snow in front of it (the

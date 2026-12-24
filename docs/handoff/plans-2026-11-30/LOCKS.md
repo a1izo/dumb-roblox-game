@@ -18,7 +18,7 @@ more than 24 hours with no push from its holder may be questioned through the hu
 | Scenes venue export (death sets) | |
 | Sets venue export (win rooms) | |
 | Agency venue export | |
-| Campus venue export | |
+| Campus venue export | a1izo, arches and kitchen floor (plan 15), 2026-12-24 |
 | Tokyo venue export | |
 | `art/blend/Props.blend`, the Agency and Campus prop sets | free |
 | Core props export (Ryuk, badge, suits) | |

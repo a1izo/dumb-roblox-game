@@ -241,7 +241,7 @@ def cafeteria(s):
     fit.plaque(s, -60.0, 11.4, CAF[1] - 0.05, 0, 8.0, 1.2, "学生食堂  CAFETERIA", (236, 232, 222), (120, 40, 30))
     fit.wall_lamp(s, -54.0, 9.6, CAF[1] - 0.3, 0, color=fit.WARM, range_=20, brightness=1.0)
     fit.floor_faces(s, P.rect_of(P.DINING), 0.0, "TileChecker")
-    fit.floor_faces(s, P.rect_of(P.KITCHEN), 0.0, "TileWhite")
+    fit.floor_faces(s, P.rect_of(P.KITCHEN), 0.0, "TileMetroGrey")  # (white tile bleached out under the hoods' lights)
     ceiling(s, (FX0, FZ0, FX1, FZ1), "CeilingPlaster")
     s.zone("interior", P.rect_of(P.DINING), 0.0, name="the cafeteria")
     s.look_zone("UniversityCampus_Inside", (FX0, 0.0, FZ0), (FX1, C, FZ1))
