@@ -41,7 +41,7 @@ local function emitterFor(item: Item, texture: string)
 	emitter.LightEmission = 0.3
 	emitter.LightInfluence = 0.5
 	emitter.Size = NumberSequence.new(0.2)
-	emitter.Squash = NumberSequence.new(3)
+	emitter.Squash = NumberSequence.new(-3) -- (under 0: along the fall)
 	emitter.Orientation = Enum.ParticleOrientation.VelocityParallel
 	emitter.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 1),

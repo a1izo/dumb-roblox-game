@@ -115,7 +115,11 @@ local function build(ctx)
 	end)
 
 	-- The rain: over the roof but not under the parasol, over the roof beside, its rings on the deck, the parasol's own drips.
-	local streak, ring = Assets.texture("TokyoRain"), Assets.texture("TokyoSplash")
+	-- (a streak lies along its fall with a squash under 0; over 0 it lies across it)
+	local streak, ring = Assets.texture("RainStreak"), Assets.texture("TokyoSplash")
+	if streak == "" then
+		streak = "rbxasset://textures/particles/smoke_main.dds"
+	end
 	local function rain(at: Vector3, size: Vector3, fall: number, rate: number)
 		local e = Instance.new("ParticleEmitter")
 		e.Texture = streak
@@ -123,12 +127,12 @@ local function build(ctx)
 		e.Speed = NumberRange.new(74, 78)
 		e.Lifetime = NumberRange.new(fall / 76)
 		e.Rate = rate * (if quiet then 0.5 else 1)
-		e.Size = NumberSequence.new(0.16)
-		e.Squash = NumberSequence.new(8)
+		e.Size = NumberSequence.new(0.2)
+		e.Squash = NumberSequence.new(-9)
 		e.Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.1, 0.5),
-			NumberSequenceKeypoint.new(1, 0.62),
+			NumberSequenceKeypoint.new(0.1, 0.25),
+			NumberSequenceKeypoint.new(1, 0.4),
 		})
 		e.Color = ColorSequence.new(Color3.fromRGB(206, 216, 240))
 		e.LightInfluence = 0.6
@@ -156,15 +160,15 @@ local function build(ctx)
 		e.Parent = slab("RainRings", at, size)
 	end
 	for _, field in ipairs({
-		{ 0, -9.6, 32, 10, 220 },
-		{ 0, 10.4, 32, 11.4, 320 },
-		{ -10.3, 0, 11.4, 9.2, 120 },
-		{ 10.3, 0, 11.4, 9.2, 120 },
+		{ 0, -9.6, 32, 10, 380 },
+		{ 0, 10.4, 32, 11.4, 400 },
+		{ -10.3, 0, 11.4, 9.2, 200 },
+		{ 10.3, 0, 11.4, 9.2, 200 },
 	}) do
 		rain(Vector3.new(field[1], 18, field[2]), Vector3.new(field[3], 1, field[4]), 18, field[5])
 		rings(Vector3.new(field[1], 0.1, field[2]), Vector3.new(field[3], 0.05, field[4]), field[5] * 0.35)
 	end
-	rain(Vector3.new(-42, 24, -3), Vector3.new(18, 1, 20), 16, 200)
+	rain(Vector3.new(-42, 24, -3), Vector3.new(18, 1, 20), 16, 360)
 	for k = 0, 7 do
 		local a = k * math.pi / 4
 		local e = Instance.new("ParticleEmitter")
@@ -175,7 +179,7 @@ local function build(ctx)
 		e.Lifetime = NumberRange.new(0.42)
 		e.Rate = 16
 		e.Size = NumberSequence.new(0.09)
-		e.Squash = NumberSequence.new(3)
+		e.Squash = NumberSequence.new(-3)
 		e.Transparency = NumberSequence.new(0.35)
 		e.Color = ColorSequence.new(Color3.fromRGB(220, 226, 244))
 		e.LightInfluence = 0.6
@@ -279,11 +283,11 @@ local function build(ctx)
 	local seen = {}
 	for k, dot in ipairs(DOTS) do
 		local side = if k % 2 == 1 then -1 else 1
-		local core = slab("Dot", Vector3.zero, Vector3.one * 0.1)
+		local core = slab("Dot", Vector3.zero, Vector3.one * 0.075)
 		core.Shape = Enum.PartType.Ball
 		core.Material = Enum.Material.Neon
 		core.Color = LASER
-		local halo = slab("DotHalo", Vector3.zero, Vector3.one * 0.2)
+		local halo = slab("DotHalo", Vector3.zero, Vector3.one * 0.13)
 		halo.Shape = Enum.PartType.Ball
 		halo.Material = Enum.Material.Neon
 		halo.Color = LASER
@@ -294,8 +298,8 @@ local function build(ctx)
 		local beam = Instance.new("Beam")
 		beam.Attachment0 = from
 		beam.Attachment1 = to
-		beam.Width0 = 0.035
-		beam.Width1 = 0.035
+		beam.Width0 = 0.025
+		beam.Width1 = 0.025
 		beam.FaceCamera = true
 		beam.Color = ColorSequence.new(LASER)
 		beam.LightEmission = 1
@@ -335,7 +339,7 @@ local function build(ctx)
 				count += 1
 			end
 		end
-		lamp.Brightness = 0.09 * count
+		lamp.Brightness = 0.05 * count
 		if count > 0 then
 			glow.Position = sum / count + out / count * 0.9
 		end

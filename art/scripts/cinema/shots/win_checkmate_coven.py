@@ -256,8 +256,8 @@ def make():
     shot.subjects.append((0.0, LENGTH, None, True))
     dolly(shot, 0.0, B, w(-1.0, 3.75, -0.65), w(-0.6, 4.05, -0.6), w(0.05, 3.0, 0.9), w(0.0, 4.2, 2.0), fov0=54, fov1=50, shake=0.12, seed=1)
     dolly(shot, B, C, w(0.8, 4.25, -0.7), w(0.6, 4.25, -0.5), w(0.0, 4.05, 2.3), w(0.0, 4.2, 2.3), fov0=64, fov1=58, shake=0.12, seed=2)
-    dolly(shot, C, D, w(-2.3, 4.9, 4.6), w(-2.1, 4.8, 4.2), w(-0.1, 4.4, -2.4), w(-0.2, 4.6, -2.4), fov0=46, fov1=42, shake=0.12, seed=3)
-    dolly(shot, D, E, w(-41.4, 11.3, -7.6), w(-40.6, 11.1, -7.0), w(-30, 7.9, -3.3), w(-30, 7.9, -3.0), fov0=46, fov1=42, shake=0.2, seed=4)
+    dolly(shot, C, D, w(-2.7, 5.05, 3.0), w(-2.5, 4.95, 2.7), w(0.35, 4.3, -2.4), w(0.2, 4.5, -2.4), fov0=52, fov1=47, shake=0.12, seed=3)
+    dolly(shot, D, E, w(-36.9, 10.35, -3.7), w(-36.6, 10.3, -3.6), w(0, 6.0, -1.2), w(0, 6.0, -1.0), fov0=46, fov1=40, shake=0.2, seed=4)
     dolly(shot, E, F, w(-1.75, 3.95, -0.45), w(-1.45, 3.75, -0.4), w(0.35, 3.1, 0.95), w(0.25, 3.05, 0.65), fov0=48, fov1=40, shake=0.1, seed=5)
     dolly(shot, F, G, w(-2.4, 5.1, -0.5), w(-2.4, 4.9, 0.9), w(0.1, 3.5, 1.7), w(0.0, 3.8, -2.1), fov0=50, fov1=50, shake=0.15, seed=6)
     dolly(shot, G, H, w(0.4, 4.6, 0.5), w(0.25, 4.6, 0.3), w(0, 4.5, -2.4), w(0, 4.55, -2.4), fov0=62, fov1=60, shake=0.15, seed=7)
@@ -271,13 +271,13 @@ def make():
     shot.light("point", w(0, 5.95, 0), color=warm, brightness=0.55, range=10, shadows=True)
     shot.light("point", w(0, 3.7, 0), color=warm, brightness=0.16, range=5, shadows=False)
     # the sign behind the star; the street behind the other one
-    shot.light("spot", w(0.0, 5.0, 13.2), w(0, 4.0, 1.0), color=red, brightness=1.7, range=24, angle=80, shadows=False)
+    shot.light("spot", w(0.0, 5.0, 13.2), w(0, 4.0, 1.0), color=red, brightness=1.2, range=24, angle=80, shadows=False)
     shot.light("spot", w(-6.5, 5.5, -9.0), w(0, 4.4, -2.0), color=cyan, brightness=1.4, range=18, angle=60, shadows=False)
     shot.light("spot", w(6.5, 6.0, -9.0), w(0.5, 4.4, -2.0), color=pink, brightness=1.0, range=18, angle=60, shadows=False)
     # the deck, the brick; the roofs beside
     shot.light("spot", w(9, 15, -3), w(-2, 0, 5), color=moon, brightness=0.8, range=34, angle=95, shadows=False)
-    shot.light("spot", w(-46, 17, -9), w(-37, 8.5, 0), color=moon, brightness=1.6, range=26, angle=70, shadows=False, show=(D - 0.3, E))
-    shot.light("point", w(-33.0, 9.6, -5.5), color=red, brightness=0.6, range=9, shadows=False, show=(D - 0.3, E))
+    shot.light("spot", w(-46, 17, -9), w(-37, 8.5, 0), color=moon, brightness=3.2, range=26, angle=70, shadows=False, show=(D - 0.3, E))
+    shot.light("point", w(-34.0, 11.2, -4.4), color=moon, brightness=1.1, range=8, shadows=False, show=(D - 0.3, E))
     # the star out in the rain, their face to the sign
     shot.light("point", w(-1.6, 5.2, 12.4), color=red, brightness=0.3, range=11, shadows=False, show=(H - 0.3, LENGTH))
     shot.light("point", w(4.6, 5.0, 11.0), color=warm, brightness=0.28, range=10, shadows=False, show=(H - 0.3, LENGTH))

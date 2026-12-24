@@ -261,7 +261,7 @@ local function climbRain(at: Vector3): BasePart
 		LightEmission = 0.9,
 		LightInfluence = 0.1,
 		Size = NumberSequence.new(0.14),
-		Squash = NumberSequence.new(7),
+		Squash = NumberSequence.new(-7), -- (under 0: along the fall)
 		Orientation = Enum.ParticleOrientation.VelocityParallel,
 		Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 0.9),

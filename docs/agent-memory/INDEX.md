@@ -211,4 +211,5 @@
 - [New map materials and pivots](new-map-materials-and-pivots.md): looks set by hand after an import, spinning props re-centred, printed numbers as mesh, milk glass (2026-12-23)
 - [A body hidden on the server](a-body-hidden-on-the-server.md): why a lead was invisible in their own scene, pictures hung into the wall, busy wallpaper, chrome as plastic (2026-12-23)
 - [The first draw is slow](first-draw-is-slow.md): props black or white for a scene's first seconds, a loading screen that never ends (2026-12-23)
+- [particle-squash-sign.md](particle-squash-sign.md): rain and streaks need `Squash` under 0, or they lie across their fall.
 - [A win as a scene](wins-as-scenes.md): how to build and test one, no requires from the command bar, handwriting cut short (2026-12-23)

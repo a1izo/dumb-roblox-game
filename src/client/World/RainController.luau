@@ -54,7 +54,7 @@ local TUNING = {
 		slant = { pitch = 0, roll = 0 }, -- degrees off straight down (0: it falls straight down)
 		gust = 0, -- studs/s^2 of sideways push at the height of a gust (0: none, it stays straight)
 		size = 0.2, -- how wide a streak is, and how many times as long
-		squash = 9,
+		squash = -9, -- (under 0: along its fall; over 0 it lies across it, seen 2026-12-24)
 		-- The streak's see-through-ness at birth, mid-fall and landing (0 solid, 1 invisible).
 		transparency = { 0.14, 0.3 },
 		colour = Color3.fromRGB(214, 222, 242),
