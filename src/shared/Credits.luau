@@ -47,6 +47,7 @@ local Credits: { Group } = {
 					"Forty Seconds",
 					"Match Point",
 				},
+				note = "Every idea here that comes from Death Note is inspired by the original.", -- terms:ok
 			},
 			{
 				work = "JoJo's Bizarre Adventure",
