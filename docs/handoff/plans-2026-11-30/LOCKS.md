@@ -19,7 +19,7 @@ more than 24 hours with no push from its holder may be questioned through the hu
 | Sets venue export (win rooms) | |
 | Agency venue export | |
 | Campus venue export | |
-| Tokyo venue export | |
+| Tokyo venue export |  |
 | `art/blend/Props.blend`, the Agency and Campus prop sets | free |
 | Core props export (Ryuk, badge, suits) | |
 | Fx props export (effect textures) | |
@@ -34,7 +34,7 @@ then a play test and a save (never a publish). Anyone may add a line; the keeper
 
 | Asked by | When (UTC) | What (commit on main, files to import, why) | Done (place version, date) |
 |---|---|---|---|
-| a1izo coordinator | 2026-12-24 | Script syncs of main and the imports Models Agency 20 and 21 (90459313798843), Campus 18 (82589204031222) and 19 (83181995053776), Cars 1 to 3 (128896328596604), Shops 1 (137311384274285), Tokyo 26 (106710050901689), Maps Campus 45 and 46 (128593658351092), Maps Agency 49 (98506595584551): the wins, the emotes, the old props, the metro trains, the case openings, the rooms, the effects cleanup. | Done: place v787, v790, v796, v799, v801, v803, v805, 2026-12-24 (saved, not published) |
+| a1izo coordinator | 2026-12-24 | Script syncs of main and the imports Models Agency 20 and 21 (90459313798843), Campus 18 (82589204031222) and 19 (83181995053776), Cars 1 to 3 (128896328596604), Shops 1 (137311384274285), Tokyo 26 (106710050901689), Maps Campus 45 and 46 (128593658351092), Maps Agency 49 (98506595584551): the wins, the emotes, the old props, the metro trains, the case openings, the rooms, the effects cleanup. | Done: place v787, v790, v796, v799, v801, v803, v805, v806, 2026-12-24 (saved, not published) |
 | a1izo coordinator | 2026-12-23 | Script sync of main at d032b8b3 and the imports Maps Sets v37 (asset 116134629252430) and Models Meeting v21 (asset 98342974359448): Case Closed for the Bureau. | Done: place v770, 2026-12-23 (watched in an HQ match, 632 specs 0 failed, saved not published) |
 | a1izo coordinator | 2026-12-23 | Script sync of main at 0d8fe786 and the imports Maps Sets v38 (asset 103197633095972) and Models Meeting v22 (asset 120648061645506): Case Closed for the Coven. | Done: place v774, 2026-12-23 |
 | a1izo coordinator | 2026-12-23 | Script sync of main at 18ce116a and the import of Maps Sets v24 (asset 138817864622984): the Accident death and its coin laundry; the clinic's plant off the wall. | Done: place v703, 2026-12-23 (the death watched in an HQ match in its real room, 632 specs 0 failed, saved not published, the old Sets copy deleted) |
