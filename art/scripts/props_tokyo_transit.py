@@ -221,7 +221,7 @@ def bus_stop_sign():
     for side in (1, -1):
         parts += pk.label("Stop", "影ヶ丘駅", 0.28, (0, -side * 0.08, 8.4), ink, rot=(90, 0, 0 if side > 0 else 180))
         parts += pk.label("Bus", "バス", 0.24, (0, -side * 0.08, 8.0), ink, rot=(90, 0, 0 if side > 0 else 180))
-    glows = [mk.box("Timetable", (1.3, 0.05, 1.8), (0, -0.22, 4.8), mat=pk.glow("BP_Lit", (240, 244, 250), 2))]
+    glows = [mk.box("Timetable", (1.3, 0.05, 1.8), (0, -0.22, 4.8), mat=pk.glow("BP_Lit", (150, 156, 164), 2))]
     return parts, glows
 
 

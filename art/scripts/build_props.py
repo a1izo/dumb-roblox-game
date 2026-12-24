@@ -138,6 +138,7 @@ FIT_TO_KEPT = {
     "PoliceCar": (5.94, 14.07, 5.73),
     "Taxi": (5.74, 14.0, 5.28),
     "SnowBicycle": (1.6, 5.54, 3.05),
+    "SnowCar": (5.4, 10.9, 3.66),
     "SnowKeiTruck": (5.14, 10.87, 5.49),
     "SnowPoliceCar": (5.94, 14.07, 5.73),
     "SnowTaxi": (5.74, 14.0, 5.28),

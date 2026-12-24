@@ -32,6 +32,7 @@ OWN = {
         "UtilityPole": "SnowPole",
         "Bicycle": "SnowBicycle",
         "TrafficCone": "SnowCone",
+        "Car": "SnowCar",
         "Taxi": "SnowTaxi",
         "KeiTruck": "SnowKeiTruck",
         "PoliceCar": "SnowPoliceCar",

@@ -213,7 +213,7 @@ def lifts(s):
     z = P.CORE[3] + 0.5
     for x in P.LIFTS_X:
         s.prop("ElevatorDoors", x, z + 0.43, 180)
-        fit.downlight(s, x, z + 4.0, P.CEIL1, range_=14, brightness=0.7)
+        fit.downlight(s, x, z + 4.0, P.CEIL1, range_=14, brightness=0.25)  # (stronger bleached the steel doors)
     # The floor's name over the three lifts, where the front desk and the gates see it. (It hung on the
     # crest wall, behind the grand stair's head: from anywhere in the lobby the stair's side cut it in half.)
     lx = (P.LIFTS_X[0] + P.LIFTS_X[-1]) / 2

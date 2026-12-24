@@ -3,14 +3,14 @@
 -- file (VERSION) and each venue's scene. ModelLibrary.install() warns in Studio when an import is older.
 return {
 	MapsAgency = 46,
-	MapsCampus = 44,
+	MapsCampus = 45,
 	MapsLobby = 56,
 	MapsMeeting = 9,
 	MapsScenes = 14,
 	MapsSets = 41,
 	MapsTokyo = 51,
 	ModelsAgency = 21,
-	ModelsCampus = 18,
+	ModelsCampus = 19,
 	ModelsCars = 1,
 	ModelsCore = 43,
 	ModelsFx = 6,

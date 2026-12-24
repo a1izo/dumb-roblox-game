@@ -155,10 +155,9 @@ def streets(s, g, rng):
         street_lamp(s, float(x), sf - 1.2, (0, -1))
     for z in range(-300, 100, 36):
         street_lamp(s, ef - 1.2, float(z), (-1, 0))
-    # Parked cars under snow, the bus stop, the konbini across from the gate, the patrol car.
+    # Parked cars under snow (their own models carry it: props_mapown2.parked), the bus stop, the konbini across from the gate, the patrol car.
     for x, key in ((-120.0, "Car"), (-104.0, "KeiTruck"), (36.0, "Taxi"), (70.0, "Car"), (112.0, "Car")):
         s.prop(key, x, sf - 6.5, -90)
-        s.box("Snow", (x, 4.8 if key != "Car" else 3.6, sf - 6.5), (4.6, 0.3, 9.0), 90, skip=("-y",))
     s.prop("PoliceCar", -20.0, sn + 9.0, -80)
     for x in (-27.0, -13.0):
         s.prop("TrafficCone", x, sn + 5.0, rng.uniform(0, 90))

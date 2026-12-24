@@ -654,28 +654,87 @@ def snow_cone():
     return parts + [snow_on(parts, snow("SConeS"), cell=0.06, depth=0.08, flat=0.3)], glows
 
 
-def parked(key, prefix, cell=0.18, depth=0.24):
-    """A map's car left out overnight: the model the streets use with the snow lying on it."""
+def drift(tree, mat, x, y, hx, hy, depth, smooth=0.0, name="SnowDrift", turns=40, seed=1):
+    """A rounded pillow of snow on what `tree` (a BVH) holds, over the box of half sizes hx, hy round (x, y): full in its middle, a
+    round shoulder to a wavering edge sunk into the panel. `smooth` averages the ground that far round, so it lies over a load."""
+    rng = random.Random(seed)
+    waves = [(rng.uniform(0, 6.28), k) for k in (3, 5, 8)]
+
+    def ground(px, py):
+        spots = [(0, 0)] if not smooth else [(i * smooth, j * smooth) for i in (-1, -0.5, 0, 0.5, 1) for j in (-1, -0.5, 0, 0.5, 1)]
+        got = []
+        for ox, oy in spots:
+            qx, qy = min(x + hx, max(x - hx, px + ox)), min(y + hy, max(y - hy, py + oy))
+            hit = tree.ray_cast(Vector((qx, qy, 60.0)), Vector((0, 0, -1)), 200.0)[0]
+            if hit is not None:
+                got.append(hit.z)
+        return sum(got) / len(got) if got else None
+
+    steps = (0.0, 0.34, 0.6, 0.78, 0.89, 0.96, 1.0)
+    bm = bmesh.new()
+    rings = []
+    for k, s in enumerate(steps):
+        ring = []
+        for t in range(1 if k == 0 else turns):
+            a = 2 * math.pi * t / turns
+            c, d = math.cos(a), math.sin(a)
+            edge = (abs(c) ** 4.5 + abs(d) ** 4.5) ** (-1 / 4.5)  # (a rounded box, not an oval)
+            edge *= 1.0 - 0.035 * (1.0 + sum(math.sin(n * a + f) for f, n in waves) / 3.0)
+            px, py = x + c * edge * hx * s, y + d * edge * hy * s
+            z = ground(px, py)
+            if z is None:
+                z = rings[-1][min(t, len(rings[-1]) - 1)].co.z
+            round_ = math.sqrt(max(0.0, 1.0 - (max(0.0, s - 0.6) / 0.4) ** 2))
+            lift = depth * round_ * (0.92 + 0.08 * math.sin(px * 1.9 + seed) * math.cos(py * 1.3)) if s < 1.0 else -0.05
+            ring.append(bm.verts.new((px, py, z + lift)))
+        rings.append(ring)
+    for inner, outer in zip(rings, rings[1:]):
+        for t in range(turns):
+            n = (t + 1) % turns
+            if len(inner) == 1:
+                bm.faces.new((inner[0], outer[t], outer[n]))
+            else:
+                bm.faces.new((inner[t], outer[t], outer[n], inner[n]))
+    return mk.soften(mk._obj_from_bm(name, bm, mat))
+
+
+def parked(key, prefix, drifts):
+    """A map's car left out overnight: the model the streets use with snow lying on its roof and lids. drifts: (x, y, half width,
+    half length, depth[, smooth]) in the model's own studs."""
     parts, glows = list(BUILDERS[key]["build"]())[:2]
-    return parts + [snow_on(parts, snow(prefix), cell=cell, depth=depth, flat=0.84, tuck=True, least=60)], glows
+    verts, polys = [], []
+    for obj in parts:
+        if obj.type == "MESH":
+            base = len(verts)
+            verts += [obj.matrix_basis @ v.co for v in obj.data.vertices]
+            polys += [[base + i for i in p.vertices] for p in obj.data.polygons]
+    tree = BVHTree.FromPolygons(verts, polys, all_triangles=False)
+    white = snow(prefix)
+    return parts + [drift(tree, white, *d[:5], smooth=d[5] if len(d) > 5 else 0.0, seed=k + len(key)) for k, d in enumerate(drifts)], glows
 
 
 @prop("SnowTaxi", pivot="bottom", material="SmoothPlastic", collide=True, texture=1024, set="Campus", exact=True, normal=256)
 def snow_taxi():
     """A taxi waiting at the campus gate under a night's snow."""
-    return parked("Taxi", "STaxi")
+    return parked("Taxi", "STaxi", [(0, 2.95, 2.3, 3.2, 0.36), (0, -6.05, 2.35, 1.15, 0.3)])
 
 
 @prop("SnowKeiTruck", pivot="bottom", material="SmoothPlastic", collide=True, texture=1024, set="Campus", exact=True, normal=256)
 def snow_kei_truck():
-    """A grounds staff kei truck, snowed in."""
-    return parked("KeiTruck", "SKei")
+    """A grounds staff kei truck, snowed in: a cap on its cab, the load in the bed drifted over."""
+    return parked("KeiTruck", "SKei", [(0, -3.48, 2.05, 1.1, 0.34), (0, 1.7, 2.32, 3.45, 0.42, 0.5)])
 
 
 @prop("SnowPoliceCar", pivot="bottom", material="SmoothPlastic", collide=True, texture=1024, set="Campus", exact=True, normal=256, lights=BUILDERS["PoliceCar"]["lights"])
 def snow_police_car():
-    """A police car at the campus edge with fresh snow on its roof and bonnet."""
-    return parked("PoliceCar", "SPolice", cell=0.21)
+    """A police car at the campus edge with fresh snow on its roof and lids."""
+    return parked("PoliceCar", "SPolice", [(0, 1.7, 2.1, 1.4, 0.26), (0, -6.5, 2.55, 1.25, 0.26), (0, 6.85, 2.5, 0.85, 0.26)])
+
+
+@prop("SnowCar", pivot="bottom", material="SmoothPlastic", collide=True, texture=1024, set="Campus", exact=True, normal=256)
+def snow_car():
+    """The black saloon left at the campus kerb overnight: snow on its roof, bonnet and boot."""
+    return parked("Car", "SCar", [(0, 0.45, 2.15, 2.65, 0.36), (0, -6.4, 2.6, 1.35, 0.3), (0, 6.85, 2.5, 0.85, 0.3)])
 
 
 @prop("SoapstoneHood", pivot="bottom", material="SmoothPlastic", collide=True, texture=512, set="Campus", exact=True, normal=128,
