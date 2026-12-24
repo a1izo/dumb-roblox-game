@@ -34,3 +34,4 @@ from cinema.shots import win_case_closed  # noqa: F401
 from cinema.shots import win_case_closed_coven  # noqa: F401
 from cinema.shots import win_checkmate  # noqa: F401
 from cinema.shots import win_checkmate_coven  # noqa: F401
+from cinema.shots import win_new_world_bureau  # noqa: F401

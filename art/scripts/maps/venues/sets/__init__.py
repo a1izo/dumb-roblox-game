@@ -22,7 +22,7 @@ and each paid one told for the other side (the user, 2026-10-27: every shop win 
 
     archive     the evidence archive at dawn, steel shelving, light through high windows (the Bureau's match ending)
     boiler      The Final Page for the Bureau: the boiler room in the cellar, its firebox open
-    steps       New World for the Bureau: a courthouse's portico and steps over a square at sunrise, the press below
+    steps       New World for the Bureau: a courthouse's portico and steps at the head of an avenue, the city blacked out
     den         Case Closed for the Coven: the detective's study turned over at night, a fire in its stone fireplace
     clinic      the death Disease: a waiting room at night, the bench in the corner, the number board
     laundry     the death Accident: a coin laundry at night, washers, dryers, room for its snack machine

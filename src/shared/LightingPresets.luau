@@ -926,6 +926,26 @@ LightingPresets.scenes = {
 		bloomThreshold = 1.7,
 		sky = "SceneNight",
 	}),
+	-- The blacked-out avenue and the courthouse over it (God of the New World for the Bureau, 2026-12-24): a moon behind thin
+	-- cloud; every other light is the shot's or comes on in the scene.
+	winNewWorldBureau = scene({
+		clockTime = 0,
+		brightness = 0.25,
+		ambient = rgb(26, 29, 42),
+		outdoorAmbient = rgb(34, 41, 62),
+		envDiffuse = 0.16,
+		envSpecular = 0.6,
+		density = 0.2,
+		haze = 0.6,
+		atmosphereColor = rgb(40, 46, 70),
+		decay = rgb(26, 26, 40),
+		saturation = 0.04,
+		contrast = 0.07,
+		tint = rgb(252, 251, 255),
+		bloom = 0.35,
+		bloomThreshold = 1.6,
+		sky = "SceneNight",
+	}),
 	-- Death's Manual alone in the dark (Presentation/BookStage, set while its shot plays): the page and the ink lit, the
 	-- floor and the lid (near-black parts) staying black. The set stands far above the world, which Venues.at counts as the
 	-- lobby, so without this look the shot was lit by whatever look the camera had just left (the meeting's: ambient 0.03,

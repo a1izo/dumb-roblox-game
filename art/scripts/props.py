@@ -582,6 +582,7 @@ import props_boiler  # noqa: E402,F401
 import props_case  # noqa: E402,F401
 import props_duel  # noqa: E402,F401
 import props_roof  # noqa: E402,F401
+import props_city  # noqa: E402,F401
 import props_shop  # noqa: E402,F401
 import props_emotes  # noqa: E402,F401
 import props_scenes  # noqa: E402,F401
