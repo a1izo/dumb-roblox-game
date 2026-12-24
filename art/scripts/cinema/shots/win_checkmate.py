@@ -409,20 +409,21 @@ def make():
 
     shot.grade = (0.0, 0.0, 0.0, (255, 253, 248))
     moon, warm, amber, red = (150, 178, 236), (255, 206, 146), (255, 170, 92), (255, 66, 58)
+    # (set in the game, 2026-12-24: a third of what looks right in the stills; ivory burns out first)
     # the giants, out of the dark: the moon on one side of them
-    for x, y, z, aim, b in ((-20, 17, 8, (-9, 6, -4), 2.6), (22, 17, 2, (9, 6, -6), 2.4), (6, 20, -40, (1, 4, -15), 2.6), (-4, 18, 22, (0, 6, 6), 2.0)):
+    for x, y, z, aim, b in ((-20, 17, 8, (-9, 6, -4), 0.95), (22, 17, 2, (9, 6, -6), 0.85), (6, 20, -40, (1, 4, -15), 0.95), (-4, 18, 22, (0, 6, 6), 0.75)):
         shot.light("spot", w(x, y, z), w(*aim), color=moon, brightness=b, range=46, angle=70, shadows=False)
     # the board throws the lamp back up at the faces; and into the ring
-    shot.light("point", w(0, 4.4, TABLE), color=warm, brightness=0.8, range=9, shadows=False)
-    shot.light("point", w(1.5, 6.5, -10.5), color=warm, brightness=0.55, range=15, shadows=False)
+    shot.light("point", w(0, 4.4, TABLE), color=warm, brightness=0.28, range=9, shadows=False)
+    shot.light("point", w(1.5, 6.5, -10.5), color=warm, brightness=0.24, range=15, shadows=False)
     # the bowls at the columns' feet; the banners
     for x in (-28.4, 28.4):
         for z in (28, 15, 2, -24):
-            shot.light("spot", w(x, 1.3, z), w(x * 1.06, 20, z), color=amber, brightness=3.0, range=34, angle=95, shadows=False)
+            shot.light("spot", w(x, 1.3, z), w(x * 1.06, 20, z), color=amber, brightness=2.4, range=34, angle=95, shadows=False)
     for x in (-19, 0, 19):
-        shot.light("spot", w(x, 4.0, 27), w(x, 22, 35.4), color=red, brightness=3.0, range=32, angle=80, shadows=False)
+        shot.light("spot", w(x, 4.0, 27), w(x, 22, 35.4), color=red, brightness=1.5, range=32, angle=80, shadows=False)
     for x in (-16, 16):
-        shot.light("spot", w(x, 6.0, -49), w(x, 24, -57.4), color=red, brightness=2.6, range=30, angle=70, shadows=False)
+        shot.light("spot", w(x, 6.0, -49), w(x, 24, -57.4), color=red, brightness=1.4, range=30, angle=70, shadows=False)
     for t0, a in LANDS:
         shot.event(t0, "fx", name="shake", strength=0.35 * a, dur=0.4)
     shot.event(MOVES[0][4][0], "fx", name="shake", strength=0.1, dur=1.8)

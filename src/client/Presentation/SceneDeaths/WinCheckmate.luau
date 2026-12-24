@@ -29,6 +29,19 @@ local function build(ctx)
 	table.insert(ctx.cleanups, function()
 		over = true
 	end)
+	-- (the hall's mist thickens into a blue wall by the middle of the scene: none of it while this plays)
+	for _, item in ipairs(workspace:GetDescendants()) do
+		if item:IsA("ParticleEmitter") and item.Parent and item.Parent:IsA("BasePart") then
+			local at = (item.Parent :: BasePart).Position - ROOM
+			if item.Enabled and math.abs(at.X) < 45 and math.abs(at.Z) < 65 and math.abs(at.Y) < 60 then
+				item.Enabled = false
+				item:Clear()
+				table.insert(ctx.cleanups, function()
+					item.Enabled = true
+				end)
+			end
+		end
+	end
 	task.spawn(function()
 		ShotPlayer.play(SHOT, {
 			at = ctx.zero,
@@ -46,7 +59,7 @@ local function build(ctx)
 					spot.Face = Enum.NormalId.Front
 					spot.Angle = 96
 					spot.Range = 22
-					spot.Brightness = 2.4
+					spot.Brightness = 0.95
 					spot.Color = WARM
 					spot.Shadows = true
 					spot.Parent = at
