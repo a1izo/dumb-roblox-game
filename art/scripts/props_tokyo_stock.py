@@ -305,7 +305,7 @@ def cosmetics_counter():
     b.add(mk.extrude_shape("Mouth", [(-0.08, 0.0), (-0.03, 0.035), (0, 0.022), (0.03, 0.035), (0.08, 0.0), (0, -0.045)][::-1], 0.012, (0.16, -0.034, 4.08), rot=(90, 0, 0), mat=lips[0]))
     for s in (-1, 1):
         b.add(mk.box("Lash", (0.1, 0.01, 0.022), (0.16 + s * 0.11, -0.034, 4.27), rot=(0, s * 8, 0), mat=pale), mk.box("Brow", (0.12, 0.01, 0.018), (0.16 + s * 0.11, -0.034, 4.35), rot=(0, s * 10, 0), mat=pale))
-    b.lit(mk.box("Logo", (1.44, 0.04, 0.4), (0, -0.02, 5.22), mat=pk.glow("CO_Logo", (255, 220, 200), 3)))
+    b.lit(mk.box("Logo", (1.44, 0.04, 0.4), (0, -0.02, 5.22), mat=pk.glow("CO_Logo", (136, 118, 108), 3)))
     b.words("LogoWord", "LUMIERE", 0.3, (0, -0.045, 5.215), black)
     # on the glass: testers on their tray
     b.add(pk.rounded("Tray", (1.5, 0.66, 0.06), (-2.05, -0.62, 3.34), gold, r=0.025))
@@ -655,7 +655,7 @@ def taxi_rank_sign():
     car = [(-0.62, 0.0), (0.62, 0.0), (0.62, 0.17), (0.56, 0.24), (0.36, 0.28), (0.2, 0.48), (-0.24, 0.48), (-0.4, 0.27), (-0.58, 0.23), (-0.62, 0.15)]
     for side in (-1, 1):
         y, turn = side * 0.31, (90, 0, 0 if side < 0 else 180)
-        b.lit(mk.extrude_shape("Face", round_rect(2.36, 1.66, 0.14), 0.03, (0, y, 8.2), rot=turn, mat=pk.glow("TR_Face", (252, 214, 70), 3)))
+        b.lit(mk.extrude_shape("Face", round_rect(2.36, 1.66, 0.14), 0.03, (0, y, 8.2), rot=turn, mat=pk.glow("TR_Face", (136, 116, 40), 3)))
         yy = side * 0.33
         b.add(mk.extrude_shape("Car", car, 0.012, (0, yy, 8.36), rot=turn, mat=dark), pk.text("Taxi", "タクシーのりば", 0.25, (0, yy, 7.98), dark, rot=turn, depth=0.004), pk.text("TaxiEn", "TAXI STAND", 0.2, (0, yy, 7.66), dark, rot=turn, depth=0.004))
         for dx in (-0.36, 0.36):
@@ -710,7 +710,7 @@ def bus_shelter():
             b.box("PaneRail", (x - 0.06, -1.1, z - 0.05), (x + 0.06, 1.84, z + 0.05), metal)
     # the poster at the left end
     b.add(mk.extrude_shape("PosterBox", round_rect(2.8, 5.0, 0.1), 0.2, (-5.86, 0.35, 4.3), rot=(90, 0, 90), mat=dark, bevel=0.02))
-    b.lit(mk.box("Advert", (0.03, 2.5, 4.7), (-5.75, 0.35, 4.3), mat=pk.glow("BS_Ad", (255, 200, 150), 2)))
+    b.lit(mk.box("Advert", (0.03, 2.5, 4.7), (-5.75, 0.35, 4.3), mat=pk.glow("BS_Ad", (128, 102, 78), 2)))
     bx = -5.725
     b.box("AdBand", (bx, -0.9, 2.0), (bx + 0.012, 1.6, 3.1), red)
     b.add(pk.text("AdWord", "KAGE COLA", 0.4, (bx + 0.016, 0.35, 2.68), white, rot=(90, 0, 90), depth=0.003), pk.text("AdSmall", "COLD ALL NIGHT", 0.2, (bx + 0.016, 0.35, 2.28), white, rot=(90, 0, 90), depth=0.003))

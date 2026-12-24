@@ -349,7 +349,7 @@ def taxi():
     b.box("Under", (-2.3, -6.9, 0.45), (2.3, 6.9, 0.8), m.dark)
     # the roof: lamp on its foot, aerial
     b.add(pk.rounded("LampBase", (1.7, 0.62, 0.22), (0, -0.8, 6.12), m.dark, r=0.05), pk.sweep("Aerial", [(0.9, 5.4, 6.0), (0.9, 6.1, 6.5)], 0.02, m.dark, sides=4))
-    b.lit(pk.rounded("Lamp", (1.46, 0.46, 0.7), (0, -0.8, 6.53), pk.glow("TX_Lamp", (255, 220, 120), 4), r=0.18))
+    b.lit(pk.rounded("Lamp", (1.46, 0.46, 0.7), (0, -0.8, 6.53), pk.glow("TX_Lamp", (146, 126, 70), 4), r=0.18))
     b.words("LampText", "TAXI", 0.42, (0, -1.045, 6.54), m.dark)
     b.words("LampText", "TAXI", 0.42, (0, -0.555, 6.54), m.dark, rot=(90, 0, 180))
     fx, fy_, fz = cab.point("F", 0.5, 0.22)
@@ -632,7 +632,7 @@ def bus():
             mid, wide = (a + c) / 2, c - a
             outline = round_rect(wide, 3.7, 0.3)
             b.add(mk.extrude_shape("WindowFrame", outline, 0.05, (s * (x + 0.015), mid, 6.35), rot=(90, 0, 90), mat=m.rubber))
-            b.lit(mk.extrude_shape("CabinLit", round_rect(wide - 0.22, 3.48, 0.22, 2), 0.02, (s * (x + 0.04), mid, 6.35), rot=(90, 0, 90), mat=pk.glow("BU_Cabin", (190, 200, 210), 1.2)))
+            b.lit(mk.extrude_shape("CabinLit", round_rect(wide - 0.22, 3.48, 0.22, 2), 0.02, (s * (x + 0.04), mid, 6.35), rot=(90, 0, 90), mat=pk.glow("BU_Cabin", (98, 103, 108), 1.2)))
             b.box("Slider", (s * (x + 0.045), a + 0.1, 7.02), (s * (x + 0.075), c - 0.1, 7.12), m.rubber)
             b.box("SliderPost", (s * (x + 0.045), mid - 0.05, 7.1), (s * (x + 0.075), mid + 0.05, 8.05), m.rubber)
             for t in (0.28, 0.76):  # seats and grab rail against the light
@@ -663,7 +663,7 @@ def bus():
             b.add(pk.sweep("DoorGrab", [(x + 0.08, mid + d, 3.0), (x + 0.15, mid + d, 3.1), (x + 0.15, mid + d, 5.0), (x + 0.08, mid + d, 5.1)], 0.045, ink("BUGrab_Plastic", (232, 170, 40), 0.4), sides=6))
         b.box("DoorHead", (x, y0 + 0.1, 8.44), (x + 0.05, y1 - 0.1, 8.6), m.trim)
     b.add(pk.text("Way", "IN", 0.5, (x + 0.03, y_doors[1][1] + 0.6, 3.6), green, rot=(90, 0, 90)))
-    b.lit(mk.box("SideDest", (0.03, 2.4, 0.5), (x + 0.05, -7.4, 8.32), mat=pk.glow("BU_Dest", (255, 150, 40), 4)))
+    b.lit(mk.box("SideDest", (0.03, 2.4, 0.5), (x + 0.05, -7.4, 8.32), mat=pk.glow("BU_Dest", (150, 88, 24), 4)))
     # the far side's advert, the fleet's name
     b.box("AdFrame", (-x - 0.03, -6.6, 2.98), (-x, 7.0, 4.36), m.chrome)
     b.box("Ad", (-x - 0.04, -6.5, 3.05), (-x - 0.028, 6.9, 4.29), ink("BU_Ad_Paper", (196, 36, 44), 0.5))
@@ -684,7 +684,7 @@ def bus():
     b.add(ring_mesh("Mask", base, m.rubber, close=True))
     b.add(bowed("Windscreen", 3.75, 3.62, 8.1, 0.275, m.glass), bowed("Sheen", -1.5, 3.8, 7.9, 0.285, m.sheen, x0=-2.0), bowed("Sheen", -0.9, 3.8, 7.9, 0.285, m.sheen, x0=-1.1))
     b.box("Post", (-0.05, f - 0.3, 3.55), (0.05, f - 0.24, 8.15), m.rubber)
-    b.lit(bowed("Dest", 3.2, 8.42, 9.36, 0.28, pk.glow("BU_Dest", (255, 150, 40), 4)))
+    b.lit(bowed("Dest", 3.2, 8.42, 9.36, 0.28, pk.glow("BU_Dest", (150, 88, 24), 4)))
     b.words("DestWords", "88 SHIBUYA", 0.74, (0, f - 0.285, 8.88), m.dark)
     for s in (-1, 1):
         b.add(pk.sweep("Wiper", [(s * 0.5, f - 0.3, 3.5), (s * 1.4, f - 0.33, 4.4), (s * 2.9, f - 0.24, 4.9)], 0.045, m.dark, sides=5), pk.sweep("Blade", [(s * 1.5, f - 0.31, 3.9), (s * 3.2, f - 0.21, 5.6)], 0.035, m.dark, sides=4))
@@ -702,7 +702,7 @@ def bus():
     # the tail: window, engine grille, lamps in stacks, plate
     t = -f
     b.add(mk.extrude_shape("RearFrame", round_rect(7.0, 2.7, 0.35), 0.08, (0, t + 0.02, 7.0), rot=(90, 0, 0), mat=m.rubber, bevel=0.012), mk.extrude_shape("RearGlass", round_rect(6.7, 2.4, 0.28), 0.03, (0, t + 0.065, 7.0), rot=(90, 0, 0), mat=m.glass))
-    b.lit(mk.box("RearDest", (3.0, 0.04, 0.6), (0, t + 0.04, 8.9), mat=pk.glow("BU_Dest", (255, 150, 40), 4)))
+    b.lit(mk.box("RearDest", (3.0, 0.04, 0.6), (0, t + 0.04, 8.9), mat=pk.glow("BU_Dest", (150, 88, 24), 4)))
     b.words("RearDestWords", "88", 0.5, (0, t + 0.066, 8.9), m.dark, rot=(90, 0, 180))
     b.box("BandRear", (-x + 0.6, t, 2.0), (x - 0.6, t + 0.02, 2.72), green)
     b.box("Engine", (-2.6, t, 2.9), (2.6, t + 0.04, 5.0), white, bevel=0.012)

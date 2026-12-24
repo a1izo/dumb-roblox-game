@@ -160,7 +160,7 @@ def meal_ticket_machine():
     b.words("TitleSub", "RAMEN", 0.3, (0.66, f - 0.095, 5.4), white)
     # the dishes behind their cover
     b.add(mk.box("Board", (2.74, 0.04, 2.58), (0, f - 0.02, 3.68), mat=dark), pk.frame("Cover", 2.82, 2.66, 0.09, 0.09, (0, f - 0.05, 3.68), chrome))
-    colours = [(255, 200, 120), (255, 160, 100), (255, 236, 180)]
+    colours = [(190, 146, 84), (190, 116, 72), (180, 166, 126)]
     for r in range(4):
         for c in range(4):
             x, z = -0.96 + c * 0.64, 4.6 - r * 0.62
@@ -301,7 +301,7 @@ def claw_machine():
     _plush(b, cx, cy, 4.12, 0.74, 12, furs[0], light, eye, "round")
     # the top
     b.add(pk.rounded("Top", (3.9, 4.1, 0.94), (0, 0, 7.18), pink, r=0.2), pk.rounded("SignFrame", (3.56, 0.16, 0.72), (0, -2.02, 7.2), white, r=0.06))
-    b.lit(mk.extrude_shape("Marquee", round_rect(3.34, 0.54, 0.16), 0.03, (0, -2.115, 7.2), rot=(90, 0, 0), mat=pk.glow("CM_Marquee", (255, 150, 210), 3)), mk.box("CaseLight", (3.3, 3.5, 0.05), (0, 0, 6.69), mat=pk.glow("CM_Case", (255, 230, 245), 2)))
+    b.lit(mk.extrude_shape("Marquee", round_rect(3.34, 0.54, 0.16), 0.03, (0, -2.115, 7.2), rot=(90, 0, 0), mat=pk.glow("CM_Marquee", (255, 150, 210), 3)), mk.box("CaseLight", (3.3, 3.5, 0.05), (0, 0, 6.69), mat=pk.glow("CM_Case", (144, 112, 132), 2)))
     b.words("Sign", "UFO CATCH", 0.42, (0, -2.135, 7.19), deep)
     for x in (-1.5, 1.5):
         b.add(mk.extrude_shape("SignStar", _star(0.17), 0.012, (x, -2.136, 7.2), rot=(90, 0, 0), mat=red))
@@ -396,7 +396,7 @@ def arcade_cabinet():
         for k in range(6):
             b.add(mk.cylinder("Btn", 0.075, 0.05, panel(x0 - 0.1 + (k % 3) * 0.2, 0.3 + (k // 3) * 0.24 + 0.05 * (k % 3), 0.04), rot=(slope, 0, 0), mat=(ball, white, green)[k % 3], verts=12, bevel=0.012))
         b.add(mk.cylinder("Start", 0.05, 0.04, panel(s * 0.16, 0.78, 0.03), rot=(slope, 0, 0), mat=white, verts=10))
-    b.lit(mk.box("Marquee", (2.5, 0.04, 0.24), (0, -0.53, 5.79), rot=(-4, 0, 0), mat=pk.glow("AC_Marquee", (255, 220, 120), 3)))
+    b.lit(mk.box("Marquee", (2.5, 0.04, 0.24), (0, -0.53, 5.79), rot=(-4, 0, 0), mat=pk.glow("AC_Marquee", (146, 126, 70), 3)))
     b.words("Title", "KAGE INVADERS", 0.2, (0, -0.557, 5.785), pink)
     # the front below: coin door, kick plate, card
     f = -1.05
@@ -546,7 +546,7 @@ def atm():
     b.add(pk.rounded("Body", (2.4, 2.02, 5.0), (0, 0.09, 2.66), body, r=0.09))
     b.box("Waist", (-1.206, f - 0.002, 1.9), (1.206, 1.0, 2.16), blue)
     b.add(pk.rounded("Crown", (2.5, 2.3, 0.62), (0, -0.05, 5.36), blue, r=0.08))
-    b.lit(mk.extrude_shape("BandLit", round_rect(2.16, 0.36, 0.08), 0.03, (0, -1.21, 5.36), rot=(90, 0, 0), mat=pk.glow("ATM_BandLit", (120, 170, 255), 1.5)))
+    b.lit(mk.extrude_shape("BandLit", round_rect(2.16, 0.36, 0.08), 0.03, (0, -1.21, 5.36), rot=(90, 0, 0), mat=pk.glow("ATM_BandLit", (66, 94, 142), 1.5)))
     b.words("Bank", "ATM", 0.34, (-0.62, -1.232, 5.35), navy)
     b.words("Hours", "24時間", 0.22, (0.5, -1.232, 5.35), navy)
     # the wings: shaped shields either side, a shelf between them
@@ -562,7 +562,7 @@ def atm():
         return x, f - 0.09 - z * math.sin(tip) * 1.0 - lift * math.cos(tip), 4.28 + z * math.cos(tip) - lift * math.sin(tip)
 
     b.add(mk.box("Bezel", (1.86, 0.12, 1.3), on(0, 0, 0), rot=(-8, 0, 0), mat=black, bevel=0.03))
-    b.lit(mk.box("Screen", (1.62, 0.02, 1.06), on(0, 0, 0.066), rot=(-8, 0, 0), mat=pk.glow("ATM_Screen", (150, 200, 255), 3)))
+    b.lit(mk.box("Screen", (1.62, 0.02, 1.06), on(0, 0, 0.066), rot=(-8, 0, 0), mat=pk.glow("ATM_Screen", (104, 138, 176), 3)))
 
     def ui(w, h, x, z, mat, lift=0.08):
         b.add(mk.box("Ui", (w, 0.012, h), on(x, z, lift), rot=(-8, 0, 0), mat=mat))

@@ -488,10 +488,10 @@ def xray_scanner():
     b.add(pk.sweep("Arm", [(1.2, -3.0, 2.5), (1.62, -3.0, 2.76), (1.9, -3.0, 3.3), (1.96, -3.0, 4.6)], 0.075, alu, sides=8))
     b.add(pk.rounded("Monitor", (1.44, 0.12, 1.04), (sx, sy, sz), dark, r=0.035), pk.rounded("MonitorBack", (0.8, 0.14, 0.6), (sx, sy + 0.1, sz), dark, r=0.04))
     f = sy - 0.066
-    b.lit(mk.box("Picture", (1.3, 0.01, 0.86), (sx, f, sz + 0.03), mat=pk.glow("Xray_Picture", (150, 190, 220), 1.4)))
-    seen = pk.glow("Xray_Orange", (240, 150, 60), 1.6)
+    b.lit(mk.box("Picture", (1.3, 0.01, 0.86), (sx, f, sz + 0.03), mat=pk.glow("Xray_Picture", (82, 104, 120), 1.4)))
+    seen = pk.glow("Xray_Orange", (140, 88, 35), 1.6)
     metal_ = pk.glow("Xray_Blue", (30, 60, 150), 1.4)
-    b.lit(mk.extrude_shape("SeenCase", round_rect(0.96, 0.6, 0.08), 0.01, (sx, f - 0.008, sz), rot=(90, 0, 0), mat=pk.glow("Xray_CaseGlow", (226, 190, 130), 1.4)),
+    b.lit(mk.extrude_shape("SeenCase", round_rect(0.96, 0.6, 0.08), 0.01, (sx, f - 0.008, sz), rot=(90, 0, 0), mat=pk.glow("Xray_CaseGlow", (124, 104, 71), 1.4)),
           mk.extrude_shape("SeenGun", [(-0.26, 0.1), (0.24, 0.1), (0.24, 0.02), (-0.06, 0.02), (-0.1, -0.16), (-0.22, -0.16), (-0.18, 0.0), (-0.26, 0.02)], 0.01, (sx - 0.12, f - 0.016, sz + 0.08),
                            rot=(90, 14, 0), mat=metal_),
           mk.box("SeenBottle", (0.12, 0.01, 0.34), (sx + 0.32, f - 0.016, sz - 0.04), mat=seen), mk.box("SeenBook", (0.3, 0.01, 0.16), (sx - 0.16, f - 0.016, sz - 0.18), mat=seen))
@@ -1018,9 +1018,9 @@ def snack_vendor():
     b.box("Lower", (-1.86, f, 0.2), (1.0, -0.6, 1.98), body, bevel=0.03)
     b.add(pk.frame("Window", 2.86, 4.5, 0.07, 0.06, (-0.42, f - 0.0, 4.24), trim))
     # the name, lit
-    b.lit(mk.box("Sign", (2.6, 0.03, 0.42), (-0.42, f - 0.02, 6.78), mat=pk.glow("SVend_Light", (226, 240, 255), 2.2)))
+    b.lit(mk.box("Sign", (2.6, 0.03, 0.42), (-0.42, f - 0.02, 6.78), mat=pk.glow("SVend_Light", (122, 130, 138), 2.2)))
     b.words("Name", "SNACKS", 0.36, (-0.42, f - 0.042, 6.77), wraps[0])
-    b.lit(mk.box("Strip", (2.6, 0.06, 0.05), (-0.42, -1.3, 6.38), mat=pk.glow("SVend_Light", (226, 240, 255), 2.2)))
+    b.lit(mk.box("Strip", (2.6, 0.06, 0.05), (-0.42, -1.3, 6.38), mat=pk.glow("SVend_Light", (122, 130, 138), 2.2)))
     for level in range(5):
         z = 2.2 + level * 0.88
         b.box("Shelf", (-1.84, -1.42, z - 0.04), (0.98, -0.62, z), liner)
