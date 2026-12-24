@@ -264,7 +264,7 @@ SoundPicks.sfx = {
 	roofShot = { id = "9114725473", volume = 0.2, start = 0.68 }, -- Gun Retort 3 (ProSoundEffects)
 	-- God of the New World for the Bureau (measured in play 2026-12-24)
 	cityWind = { id = "9112759541", volume = 1.1, start = 1 }, -- City Night Ambience 1 (ProSoundEffects)
-	cityAlive = { id = "9112759541", volume = 1.8, start = 12 }, -- City Night Ambience 1 (ProSoundEffects)
+	cityAlive = { id = "9112759541", volume = 1.8, start = 1.5 }, -- City Night Ambience 1 (ProSoundEffects)
 	cityCheer = { id = "9119562307", volume = 1.1, start = 1.5 }, -- Stadium Crowd 1 (ProSoundEffects)
 	cityHum = { id = "9112889082", volume = 3 }, -- Transformer Hum 1 (ProSoundEffects)
 	cityCreak = { id = "9126282061", volume = 0.5, start = 0.6 }, -- Wood Strain Stress Metal Creaking Squeaking (ProSoundEffects)
