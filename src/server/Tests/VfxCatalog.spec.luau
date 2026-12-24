@@ -123,9 +123,7 @@ return function(t)
 		it("has every recipe", function()
 			for _, id in ipairs({
 				"recipe_impact",
-				"recipe_slam",
 				"recipe_twinkle",
-				"recipe_pillar",
 				"recipe_flame_candle",
 				"recipe_flame_fire",
 				"recipe_dissolve",

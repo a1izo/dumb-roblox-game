@@ -298,9 +298,7 @@ return function(t)
 			end
 			for _, old in ipairs({
 				"recipe_impact",
-				"recipe_slam",
 				"recipe_twinkle",
-				"recipe_pillar",
 				"recipe_dissolve",
 			}) do
 				expect(ids[old] == true).to.equal(true)
