@@ -2,7 +2,8 @@
 
 How the emotes work: what there is, how one plays on every screen, where it may play, the data that describes
 each one, the camera, the effects, and how an emote is made and checked. Rebuilt in the emote overhaul
-(2026-10-17 to 2026-10-21); the movement set they play over is in `docs/animation.md`.
+(2026-10-17 to 2026-10-21), and every clip keyed again on 2026-12-24 on `art/scripts/emotes/groove.py` (loose stances, weight, real
+steps; build and export with `run_emotes.py`); the movement set they play over is in `docs/animation.md`.
 
 ## What there is
 

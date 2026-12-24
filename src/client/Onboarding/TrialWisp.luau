@@ -26,6 +26,7 @@ local UI = script.Parent.Parent.UI
 local Kit = require(UI.Kit)
 local Screens = require(UI.Screens)
 local UiSound = require(UI.Core.UiSound)
+local EmoteCinema = require(script.Parent.Parent.Presentation.EmoteCinema)
 local Vfx = require(script.Parent.Parent.Presentation.Vfx)
 local Fresh = require(script.Parent.Parent.Presentation.Vfx.Fresh)
 local Pilot = require(script.Parent.Parent.Presentation.Vfx.Pilot)
@@ -577,6 +578,11 @@ local function step(dt: number)
 		end
 	end
 	here = here:Lerp(target + bob, 1 - math.exp(-dt * 4))
+	-- (an emote's own cutscene: it waits behind the camera, or it floats through the close-ups and whites them out)
+	local camera = workspace.CurrentCamera
+	if camera and EmoteCinema.playing() then
+		here = (camera.CFrame * CFrame.new(0, 5, 16)).Position
+	end
 	position = here
 	ball.Position = here
 	glow.Position = here
@@ -620,6 +626,9 @@ local function step(dt: number)
 		pillar = nil
 	end
 	placeArrow(here)
+	if arrow and EmoteCinema.playing() then
+		arrow.Visible = false
+	end
 end
 
 -- Public ------------------------------------------------------------------------------------------------

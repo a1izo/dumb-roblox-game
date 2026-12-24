@@ -178,6 +178,7 @@
 - [Recorder and suit in tests](recorder-and-suit-in-tests.md): recordings stop at 30 s; the suit removes body accessories
 - [Owner's marks](owner-marks-2026-12-22.md) - redo or fix for every death, win and scene; references they love
 - [Bite by Night movement](bite-by-night-movement.md) - the run, turns and emotes the owner wants ours to feel like, frame by frame
+- [Emotes on groove](emotes-on-groove-2026-12.md) - 2026-12-24 every emote rebuilt (loose stance, weight, real steps): groove.py, run_emotes.py, film on the owner's slim avatar
 - [Victory references](victory-references-2026-12-22.md) - Gojo floating, Reze's pin, the pool: beats and times
 - [The arrest is in the war room](arrest-is-in-the-war-room.md) - only in a meeting, so it is staged at the table
 - [Sound picks](sound-picks.md): library sounds for empty slots are in SoundPicks.luau, an id in Assets.luau always wins
