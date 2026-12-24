@@ -9,10 +9,10 @@ return {
 	letterbox = true,
 	skippable = false,
 	own = true,
-	grade = { contrast = 0.2, saturation = -0.12, brightness = -0.03, tint = { 222, 232, 255 } },
+	grade = { contrast = 0.1, saturation = -0.06, brightness = -0.07, tint = { 232, 242, 236 } },
 	lights = {
-		{ kind = "spot", p = { -86.8, -10.5, -57.5 }, aim = { -88, -16.5, -55.2 }, color = { 205, 220, 255 }, brightness = 2.2, range = 16, angle = 50, shadows = true, show = { 0, 24.6 } },
-		{ kind = "spot", p = { -87.7, -13.8, -48.4 }, aim = { -88, -18, -56.5 }, color = { 255, 236, 205 }, brightness = 2.5, range = 20, angle = 70, shadows = true, show = { 5.2, 21.6 } },
+		{ kind = "spot", p = { -86.8, -10.5, -57.5 }, aim = { -88, -16.5, -55.2 }, color = { 226, 238, 226 }, brightness = 1.7, range = 16, angle = 50, shadows = true, show = { 0, 24.6 } },
+		{ kind = "spot", p = { -87.7, -13.8, -48.4 }, aim = { -88, -18, -56.5 }, color = { 255, 226, 180 }, brightness = 2.8, range = 20, angle = 70, shadows = true, show = { 5.2, 21.6 } },
 		{ kind = "spot", p = { -89, -17.4, -49.3 }, aim = { -89, -15.3, -47.6 }, color = { 255, 205, 160 }, brightness = 1.4, range = 6, angle = 70, shadows = false, show = { 0, 21.6 } },
 		{ kind = "spot", p = { -85.6, -13.5, -52 }, aim = { -89, -15.4, -47.6 }, color = { 190, 210, 255 }, brightness = 1.5, range = 10, angle = 35, shadows = true, show = { 14.6, 18.6 } },
 		{ kind = "spot", p = { -87.6, -16.5, -49.6 }, aim = { -88, -19.4, -53.6 }, color = { 255, 230, 200 }, brightness = 1.6, range = 9, angle = 60, shadows = true, show = { 18.6, 21.6 } },

@@ -17,6 +17,11 @@ low polished". Standing word: put it in and go on, no gate for each piece.
 - Sheet steel is the scan kind "brushed" in modelkit (`buildkit.steel`): "steel" came out blotchy like concrete.
 - Snow on something: `snow_on(..., tuck=True, least=60)` sinks its edge into the body and drops the crumbs; without it the
   snow stood off the cars like torn paper.
+- Snow on a parked car: `drift` in props_mapown2 (a pillow per roof and lid, rounded shoulder, edge sunk into the panel). The campus
+  map also had its own flat snow boards over the old cars; they are gone (Maps Campus 45).
+- `run_maps.py -- Agency --export` is case sensitive: a wrong name exports EVERY venue. Check `git status` afterwards.
+- A white or steel prop that is bleached in a room: look at the lamps over it first (the lifts had three at brightness 19).
+- Do not stylua `src/server/Maps/Scenes`: the exporter's own layout is what is committed.
 - Prop files are uploaded whole and Roblox takes 20 MB: Tokyo's was full, so the cars of both street maps are the set
   "Cars" (DeathsGambitModels_Cars) and Tokyo's remade machines and shop stock are the set "Shops". The Meeting set is full too.
   A new set needs: `VENUE_SETS` in build_props.py, `VERSION` in maps/export.py, `SETS` in Scenes.spec.luau, budget.py. Moving a
