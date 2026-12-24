@@ -219,3 +219,4 @@
 - [Contact dark lifts](contact-dark-lifts.md) - 2026-12-24: soft dark in ceiling creases and corners, how far off the surface, reading flicker finds
 - [Effects: one build each](effects-one-build.md) - 2026-12-24: Pilot flags and FxKit are gone; how to play every effect as a check
 - [Credits, and a camera over a flat page](credits-and-flat-page.md) - 2026-12-24: where references are credited and what may be said; cutting a drawn screen like a film; sounds in scene deaths
+- [Emote sounds](emote-sounds.md) - 2026-12-24: EmoteCues and how sounds and effects are timed to the clips (scripts/emote_moments.py); PreloadAsync lies about blocked sounds; how to see whether a surface is built

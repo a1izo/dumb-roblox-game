@@ -280,7 +280,7 @@ FX.twoLeggedBop = beats(2.4, { 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4 - 0.001 },
 		Fresh.scuff(at, { scale = 0.8, lead = lead })
 	end
 end)
-FX.ratDance = beats(2 * 60 / 106, { 0.0, 60 / 106 }, 0.04, function(character, lead)
+FX.ratDance = beats(2 * 60 / 106, { 0.27, 0.75 }, 0.04, function(character, lead)
 	local at = soleFrame(character)
 	if at then
 		Fresh.scuff(at, { scale = 1, lead = lead })

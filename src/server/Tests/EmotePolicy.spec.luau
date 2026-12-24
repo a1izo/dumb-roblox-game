@@ -6,11 +6,16 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Assets = require(Shared:WaitForChild("Assets"))
 local Cosmetics = require(Shared:WaitForChild("Cosmetics"))
+local EmoteCues = require(Shared:WaitForChild("EmoteCues"))
 local EmoteInfo = require(Shared:WaitForChild("EmoteInfo"))
 local EmoteMedia = require(Shared:WaitForChild("EmoteMedia"))
 local EmotePolicy = require(Shared:WaitForChild("EmotePolicy"))
 local ClipPlayer = require(Shared:WaitForChild("Anim"):WaitForChild("ClipPlayer"))
+
+-- (Walk It Off's cuts are heard from its effect, Controllers/EmoteFx/WalkItOff)
+local ELSEWHERE = { walkItOff = true }
 
 -- A made-up emote: plain unless told otherwise.
 local function info(overrides: { [string]: any }?): EmoteInfo.Info
@@ -194,6 +199,40 @@ return function(t)
 					for _, place in ipairs(places) do
 						expect(type(place[1]) == "number" and type(place[2]) == "number").to.equal(true)
 					end
+				end
+			end
+		end)
+
+		it("gives every emote's own cues a clip, a moment inside it and a sound that exists", function()
+			for clip, rows in pairs(EmoteCues.ROWS) do
+				local prepared = ClipPlayer.get(clip)
+				if not prepared then
+					error("no clip for the cues of " .. clip)
+				end
+				local before = 0
+				for _, row in ipairs(rows) do
+					local at, slot, volume, options = row[1], row[2], row[3] or 1, row[4] or {}
+					if Assets.audioId(Assets.sfx[slot]) == nil then
+						error(clip .. " wants a sound that is not there: " .. tostring(slot))
+					end
+					if at < before or at > prepared.length then
+						error(("%s: a cue at %s, clip %s long"):format(clip, tostring(at), tostring(prepared.length)))
+					end
+					before = at
+					expect(volume > 0 and volume <= 1).to.equal(true)
+					expect(options.pitch == nil or (options.pitch > 0.4 and options.pitch < 2.2)).to.equal(true)
+					expect(options.till == nil or options.till > 0.05).to.equal(true)
+					expect(options.every == nil or options.every >= 2).to.equal(true)
+				end
+				expect(#EmoteMedia.cues(clip)).to.equal(#rows)
+			end
+		end)
+
+		it("leaves no emote in the shop silent", function()
+			for _, item in ipairs(Cosmetics.ofKind("emote")) do
+				local clip = item.emote
+				if clip and not ELSEWHERE[clip] and #EmoteMedia.cues(clip) == 0 then
+					error(clip .. " has no sound of its own")
 				end
 			end
 		end)

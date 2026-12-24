@@ -3,14 +3,16 @@
 -- Roblox then plays silence. Each failed id is swapped for the slot's fallbackId, and Studio
 -- prints one line per blocked slot with what to do about it.
 
-local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
 
 local Assets = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Assets"))
 require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SoundPicks")) -- (fills the slots with no id)
 
 local AudioCheck = {}
+
+local WAIT = 30 -- seconds an id gets to load before it counts as blocked
 
 export type Status = "ok" | "failed" | "pending" | "empty"
 
@@ -134,36 +136,72 @@ local function report(uses: { [string]: { string } })
 	end
 end
 
--- Client, once at start: preloads every id and records which ones fail.
+-- The ids worth asking about. In Studio all of them, for the report; in the game only the ones a pick stands in for,
+-- where knowing changes what is played (loading every sound at the door would cost a phone a lot for nothing).
+local function asked(uses: { [string]: { string } }): { string }
+	local list = {}
+	if RunService:IsStudio() then
+		for contentId in pairs(uses) do
+			table.insert(list, contentId)
+		end
+		return list
+	end
+	for _, slots in ipairs({ Assets.music :: any, Assets.sfx :: any }) do
+		for _, entry in pairs(slots) do
+			local primary = Assets.contentId(entry.id)
+			if primary ~= "" and entry.fallbackId ~= "" and not table.find(list, primary) then
+				table.insert(list, primary)
+			end
+		end
+	end
+	return list
+end
+
+-- Client, once at start: loads the ids and records which ones fail. A silent Sound has to be in the game and say
+-- it is loaded: ContentProvider:PreloadAsync calls every id a success, a private one and even one that is no sound at
+-- all (found 2026-12-24, docs/agent-memory/emote-sounds.md).
 function AudioCheck.init()
 	task.spawn(function()
 		local uses = collect()
-		local sounds = {}
-		for contentId in pairs(uses) do
+		local folder = Instance.new("Folder")
+		folder.Name = "AudioCheck"
+		folder.Parent = SoundService
+		local left = 0
+		for _, contentId in ipairs(asked(uses)) do
+			left += 1
 			local sound = Instance.new("Sound")
+			sound.Volume = 0
 			sound.SoundId = contentId
-			table.insert(sounds, sound)
-		end
-		pcall(function()
-			ContentProvider:PreloadAsync(sounds, function(contentId: string, status: Enum.AssetFetchStatus)
-				if uses[contentId] then
-					statuses[contentId] = if status == Enum.AssetFetchStatus.Success then "ok" else "failed"
+			sound.Parent = folder
+			local function loaded()
+				if statuses[contentId] ~= "ok" then
+					statuses[contentId] = "ok"
+					left -= 1
 				end
-			end)
-		end)
-		for contentId in pairs(uses) do
-			if statuses[contentId] == nil then
-				statuses[contentId] = "failed"
+			end
+			sound.Loaded:Once(loaded)
+			if sound.IsLoaded then
+				loaded()
 			end
 		end
-		for _, sound in ipairs(sounds) do
-			sound:Destroy()
+		local started = os.clock()
+		while left > 0 and os.clock() - started < WAIT do
+			task.wait(0.5)
+		end
+		for _, sound in ipairs(folder:GetChildren()) do
+			local contentId = (sound :: Sound).SoundId
+			if statuses[contentId] ~= "ok" then
+				statuses[contentId] = "failed"
+			end
 		end
 		AudioCheck.done = true
 		if RunService:IsStudio() then
 			report(uses)
 		end
 		changed:Fire()
+		-- (one that was only slow still counts when it comes in)
+		task.wait(WAIT)
+		folder:Destroy()
 	end)
 end
 

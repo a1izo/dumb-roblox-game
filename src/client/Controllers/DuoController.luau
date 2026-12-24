@@ -23,6 +23,7 @@ local Net = require(Shared:WaitForChild("Net"))
 local Bindings = require(Shared:WaitForChild("Bindings"))
 local ClipPlayer = require(Shared:WaitForChild("Anim"):WaitForChild("ClipPlayer"))
 local ClientState = require(script.Parent.Parent.ClientState)
+local Sfx = require(script.Parent.Parent.Audio.Sfx)
 local Device = require(script.Parent.Parent.UI.Core.Device)
 
 local PoseController = require(script.Parent.Parent.Anim.PoseController)
@@ -265,17 +266,32 @@ local function bindPress(rally: Rally)
 	ContextActionService:SetTitle("DGRallyHit", "HIT")
 end
 
+-- The ball off a racket, heard round the player who hit it.
+local function struck(character: Model)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local sound = root and Sfx.play("emRacket", { volume = 0.6, pitch = 0.95 + math.random() * 0.1, parent = root })
+	if sound then
+		sound.RollOffMode = Enum.RollOffMode.InverseTapered
+		sound.RollOffMinDistance = 6
+		sound.RollOffMaxDistance = 40
+		task.delay(0.4, function()
+			sound:Destroy() -- (the clip holds a second hit)
+		end)
+	end
+end
+
 local function aimed(rally: Rally)
 	swingFor(rally)
 	-- the pock of the ball off the racket that sent it (not the serve's toss up)
 	local flight = rally.flight
-	if not flight.toss then
-		task.delay(math.max(0, flight.leave - now()), function()
-			if not rally.ended and flight.from.Parent then
+	task.delay(math.max(0, flight.leave - now()), function()
+		if not rally.ended and flight.from.Parent then
+			struck(flight.from)
+			if not flight.toss then
 				EmoteFx.pock(flight.from)
 			end
-		end)
-	end
+		end
+	end)
 	if rally.mine and rally.flight.to == LocalPlayer.Character then
 		showPrompt(rally)
 	end

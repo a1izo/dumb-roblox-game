@@ -617,6 +617,44 @@ function EmoteController.sound(
 	return stop
 end
 
+-- Plays one cue on `parent`, cut short where it says so.
+local function sounded(cue: EmoteMedia.Cue, parent: Instance): Sound
+	local sound = Instance.new("Sound")
+	sound.Name = "EmoteCue"
+	sound.SoundId = cue.id
+	sound.Volume = EmoteMedia.VOLUME * (cue.volume or 1)
+	sound.PlaybackSpeed = cue.pitch or 1
+	sound.RollOffMode = Enum.RollOffMode.InverseTapered
+	sound.RollOffMinDistance = 6
+	sound.RollOffMaxDistance = EmoteMedia.RANGE
+	sound.SoundGroup = Mixer.group("Sfx")
+	sound.Parent = parent
+	sound.Ended:Once(function()
+		sound:Destroy()
+	end)
+	sound.TimePosition = cue.start or 0
+	sound:Play()
+	if cue.till then
+		task.delay(cue.till, function()
+			if sound.Parent then
+				-- (a short fade: a clip cut dead clicks)
+				TweenService:Create(sound, TweenInfo.new(0.08), { Volume = 0 }):Play()
+				task.wait(0.1)
+				sound:Destroy()
+			end
+		end)
+	end
+	return sound
+end
+
+-- Whether a cue is heard on this turn of a loop (0 the first).
+local function due(cue: EmoteMedia.Cue, turn: number): boolean
+	if cue.once then
+		return turn == 0
+	end
+	return cue.every == nil or turn % cue.every == 0
+end
+
 -- Fired as (character, clip, cue index, sound) each time one of an emote's sound cues goes off (for checks).
 EmoteController.CueFired = Signal.new()
 
@@ -647,36 +685,34 @@ function EmoteController.cues(
 	local length = if prepared then prepared.length else 0
 	local looped = prepared ~= nil and prepared.loop and length > 0
 	local began = os.clock() - (phase or 0) -- when the clip's own 0 s was, here
+	local again = false -- anything left to hear after a loop's first turn
+	for _, cue in ipairs(list) do
+		again = again or not cue.once
+	end
 	local sounding: { Sound } = {}
 	local gone = false
 	local function fire(index: number, cue: EmoteMedia.Cue)
 		if (cue.own and not own) or (cue.loud and participant) then
 			return
 		end
-		local sound = Instance.new("Sound")
-		sound.Name = "EmoteCue"
-		sound.SoundId = cue.id
-		sound.Volume = EmoteMedia.VOLUME * (cue.volume or 1)
-		sound.RollOffMode = Enum.RollOffMode.InverseTapered
-		sound.RollOffMinDistance = 6
-		sound.RollOffMaxDistance = EmoteMedia.RANGE
-		sound.SoundGroup = Mixer.group("Sfx")
-		sound.Parent = root
+		local sound = sounded(cue, root)
 		table.insert(sounding, sound)
-		sound.Ended:Once(function()
-			sound:Destroy()
+		sound.Destroying:Once(function()
+			local place = table.find(sounding, sound)
+			if place and not gone then
+				table.remove(sounding, place)
+			end
 		end)
-		sound:Play()
 		EmoteController.CueFired:Fire(character, clip, index, sound)
 	end
 	task.spawn(function()
 		local turn = 0
 		while not gone do
 			for index, cue in ipairs(list) do
-				local due = began + turn * length + cue.at
+				local moment = began + turn * length + cue.at
 				-- (a cue already behind where the emote started here is skipped, not played late)
-				if due >= began + (phase or 0) - 0.05 then
-					local wait = due - os.clock()
+				if due(cue, turn) and moment >= began + (phase or 0) - 0.05 then
+					local wait = moment - os.clock()
 					if wait > 0 then
 						task.wait(wait)
 					end
@@ -686,7 +722,7 @@ function EmoteController.cues(
 					fire(index, cue)
 				end
 			end
-			if not looped then
+			if not looped or not again then
 				return
 			end
 			turn += 1
@@ -770,25 +806,44 @@ function EmoteController.effect(
 	return stop
 end
 
--- An emote's sound for the shop's preview: heard as it is (no distance), for `seconds`. Returns a function
--- that stops it.
+-- An emote's sound for the shop's preview, its music and its moves' own (Shared/EmoteCues): heard as it is (no
+-- distance), for `seconds`. Returns a function that stops it.
 function EmoteController.previewSound(clip: string, seconds: number): () -> ()
+	local playing: { Sound } = {}
 	local id = EmoteMedia.sound(clip)
-	if not id then
-		return function() end
+	if id then
+		local sound = Instance.new("Sound")
+		sound.Name = "EmotePreview"
+		sound.SoundId = id
+		sound.Volume = EmoteMedia.VOLUME
+		sound.SoundGroup = Mixer.group("Music")
+		sound.Parent = SoundService
+		sound:Play()
+		table.insert(playing, sound)
 	end
-	local sound = Instance.new("Sound")
-	sound.Name = "EmotePreview"
-	sound.SoundId = id
-	sound.Volume = EmoteMedia.VOLUME
-	sound.SoundGroup = Mixer.group("Music")
-	sound.Parent = SoundService
-	sound:Play()
 	local gone = false
 	local function stop()
 		if not gone then
 			gone = true
-			sound:Destroy()
+			for _, sound in ipairs(playing) do
+				sound:Destroy()
+			end
+			table.clear(playing)
+		end
+	end
+	local prepared = ClipPlayer.get(clip)
+	local length = if prepared then prepared.length else 0
+	local turns = if prepared and prepared.loop and length > 0 then math.ceil(seconds / length) else 1
+	for _, cue in ipairs(EmoteMedia.cues(clip)) do
+		for turn = 0, turns - 1 do
+			local at = turn * length + cue.at
+			if at < seconds and due(cue, turn) then
+				task.delay(at, function()
+					if not gone then
+						table.insert(playing, sounded(cue, SoundService))
+					end
+				end)
+			end
 		end
 	end
 	task.delay(seconds, stop)

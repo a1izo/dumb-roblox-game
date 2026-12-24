@@ -8,6 +8,10 @@
 -- within about 40 studs; players can mute other players' emote music in Settings. Never in a meeting or
 -- a cutscene. A face is put on the head while an emote with that `face` plays (Shared/Cosmetics).
 
+local Assets = require(script.Parent.Assets)
+local EmoteCues = require(script.Parent.EmoteCues)
+local SoundPicks = require(script.Parent.SoundPicks)
+
 local EmoteMedia = {}
 
 -- [clip id] = sound asset id
@@ -129,9 +133,21 @@ EmoteMedia.FACES = {
 --   volume  0 to 1, times VOLUME (1 when left out)
 --   own     heard by the dancer alone (a cue that would give something away, or only matters to them)
 --   loud    a prominent cue: kept quiet in a case
-export type Cue = { at: number, id: string, volume: number?, own: boolean?, loud: boolean? }
+--   pitch, start, till, every, once: see Shared/EmoteCues (start: seconds of silence skipped at the clip's head)
+export type Cue = {
+	at: number,
+	id: string,
+	volume: number?,
+	own: boolean?,
+	loud: boolean?,
+	pitch: number?,
+	start: number?,
+	till: number?,
+	every: number?,
+	once: boolean?,
+}
 
--- [clip id] = its cues, in order
+-- [clip id] = its cues, in order: the owner's own. An emote without any here plays the game's (Shared/EmoteCues).
 EmoteMedia.CUES = {} :: { [string]: { Cue } }
 
 -- How loud an emote's sound plays (0 to 1).
@@ -165,8 +181,38 @@ function EmoteMedia.slot(clip: string, emote: string, from: string?): string
 	return emote
 end
 
+-- The game's own cues for an emote (Shared/EmoteCues), their slots turned into sounds.
+local function made(clip: string): { Cue }
+	local list = {}
+	for _, row in ipairs(EmoteCues.ROWS[clip] or {}) do
+		local entry = Assets.sfx[row[2]]
+		local id = Assets.audioId(entry)
+		if entry and id then
+			local options = (row[4] or {}) :: EmoteCues.Options
+			table.insert(
+				list,
+				{
+					at = row[1],
+					id = id,
+					volume = (row[3] or 1) * (entry.volume or 1),
+					loud = options.loud,
+					pitch = options.pitch,
+					start = SoundPicks.start(row[2], id),
+					till = options.till,
+					every = options.every,
+					once = options.once,
+				} :: Cue
+			)
+		end
+	end
+	return list
+end
+
 -- An emote's cues that have a sound, in order of their moment, each with its content id.
 function EmoteMedia.cues(clip: string): { Cue }
+	if EmoteMedia.CUES[clip] == nil then
+		return made(clip)
+	end
 	local filled = {}
 	for _, cue in ipairs(EmoteMedia.CUES[clip] or {}) do
 		local id = content(cue.id)

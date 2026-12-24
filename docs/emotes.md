@@ -155,6 +155,8 @@ Only the player's own emote, only in the lobby, never under Reduce motion.
 - **Sound** (`EmoteMedia.SOUNDS`, `EmoteMedia.CUES`): a slot for every emote (the specs require it) and cues fired
   from beats; loops start their sound at the beat's phase; loud ones are kept quiet in a case. The ids are the
   owner's.
+- **Moves' sounds** (`Shared/EmoteCues`): steps, slaps, crunches and so on, timed to the clip with
+  `python scripts/emote_moments.py <clip>`; a clip made again needs its row (and its effect's times) looked at again.
 
 ## Making and checking an emote
 

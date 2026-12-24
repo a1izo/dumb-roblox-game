@@ -17,6 +17,7 @@ local Assets = require(Shared:WaitForChild("Assets"))
 local Create = require(Shared:WaitForChild("Create"))
 
 local LightingController = require(script.Parent.Parent.World.LightingController)
+local AudioCheck = require(script.Parent.AudioCheck)
 local Mixer = require(script.Parent.Mixer)
 local Sfx = require(script.Parent.Sfx)
 
@@ -136,6 +137,16 @@ local function oneShot()
 end
 
 function RealmAmbience.init()
+	-- (a bed whose own id turned out to be blocked goes on with the one that stands in for it)
+	AudioCheck.Changed:Connect(function()
+		for _, bed in ipairs(beds) do
+			local id = AudioCheck.idFor(Assets.sfx[bed.spec.key])
+			if id and id ~= bed.sound.SoundId then
+				bed.sound.SoundId = id
+				bed.sound:Play()
+			end
+		end
+	end)
 	LightingController.Changed:Connect(function(venue, preset)
 		if venue == "lobby" and preset.realmSky then
 			enter()

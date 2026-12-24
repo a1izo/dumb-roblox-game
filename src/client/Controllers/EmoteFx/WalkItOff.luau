@@ -12,6 +12,7 @@
 local RunService = game:GetService("RunService")
 
 local LocomotionController = require(script.Parent.Parent.Parent.Anim.LocomotionController)
+local Sfx = require(script.Parent.Parent.Parent.Audio.Sfx)
 local Splat = require(script.Parent.Parent.Parent.Presentation.SceneDeaths.Splat)
 local Vfx = require(script.Parent.Parent.Parent.Presentation.Vfx)
 local Common = require(script.Parent.Shared)
@@ -138,6 +139,19 @@ FX.walkItOff = function(character, preview)
 			return
 		end
 		local wound = part.CFrame * hit.point
+		if not preview then
+			-- (every cut heard, by turns two clips and never at one pitch)
+			local sound = Sfx.play(if count % 2 == 0 then "emWoundTwo" else "emWound", {
+				volume = 0.5,
+				pitch = 0.94 + math.random() * 0.14,
+				parent = part,
+			})
+			if sound then
+				sound.RollOffMode = Enum.RollOffMode.InverseTapered
+				sound.RollOffMinDistance = 6
+				sound.RollOffMaxDistance = 40
+			end
+		end
 		if not preview and camera and (camera.CFrame.Position - wound).Magnitude > FAR then
 			return
 		end
