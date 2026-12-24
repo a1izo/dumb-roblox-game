@@ -135,8 +135,8 @@ local function build(ctx)
 			NumberSequenceKeypoint.new(1, 0.4),
 		})
 		e.Color = ColorSequence.new(Color3.fromRGB(206, 216, 240))
-		e.LightInfluence = 0.6
-		e.LightEmission = 0.3
+		e.LightInfluence = 0.12 -- (its own light: the sky behind it is black)
+		e.LightEmission = 0.35
 		e.Orientation = Enum.ParticleOrientation.VelocityParallel
 		e.Shape = Enum.ParticleEmitterShape.Box
 		e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume

@@ -17,7 +17,7 @@ return {
 		{ kind = "spot", p = { 1306.5, 6, -9 }, aim = { 1300.5, 4.4, -2 }, color = { 255, 108, 206 }, brightness = 1, range = 18, angle = 60, shadows = false, show = { 0, 18.9 } },
 		{ kind = "spot", p = { 1309, 15, -3 }, aim = { 1298, 0, 5 }, color = { 150, 176, 236 }, brightness = 0.8, range = 34, angle = 95, shadows = false, show = { 0, 18.9 } },
 		{ kind = "spot", p = { 1254, 17, -9 }, aim = { 1263, 8.5, 0 }, color = { 150, 176, 236 }, brightness = 3.2, range = 26, angle = 70, shadows = false, show = { 6.3, 8.7 } },
-		{ kind = "point", p = { 1266, 11.2, -4.4 }, color = { 150, 176, 236 }, brightness = 1.1, range = 8, angle = 45, shadows = false, show = { 6.3, 8.7 } },
+		{ kind = "point", p = { 1265.4, 11, -3.6 }, color = { 150, 176, 236 }, brightness = 4, range = 7, angle = 45, shadows = false, show = { 6.3, 8.7 } },
 		{ kind = "point", p = { 1298.4, 5.2, 12.4 }, color = { 255, 62, 66 }, brightness = 0.3, range = 11, angle = 45, shadows = false, show = { 15.1, 18.9 } },
 		{ kind = "point", p = { 1304.6, 5, 11 }, color = { 255, 204, 142 }, brightness = 0.28, range = 10, angle = 45, shadows = false, show = { 15.1, 18.9 } },
 		{ kind = "point", p = { 1300.2, 1.5, 10.6 }, color = { 255, 62, 66 }, brightness = 0.6, range = 5, angle = 45, shadows = false, show = { 17.5, 18.9 } },

@@ -277,7 +277,7 @@ def make():
     # the deck, the brick; the roofs beside
     shot.light("spot", w(9, 15, -3), w(-2, 0, 5), color=moon, brightness=0.8, range=34, angle=95, shadows=False)
     shot.light("spot", w(-46, 17, -9), w(-37, 8.5, 0), color=moon, brightness=3.2, range=26, angle=70, shadows=False, show=(D - 0.3, E))
-    shot.light("point", w(-34.0, 11.2, -4.4), color=moon, brightness=1.1, range=8, shadows=False, show=(D - 0.3, E))
+    shot.light("point", w(-34.6, 11.0, -3.6), color=moon, brightness=4.0, range=7, shadows=False, show=(D - 0.3, E))
     # the star out in the rain, their face to the sign
     shot.light("point", w(-1.6, 5.2, 12.4), color=red, brightness=0.3, range=11, shadows=False, show=(H - 0.3, LENGTH))
     shot.light("point", w(4.6, 5.0, 11.0), color=warm, brightness=0.28, range=10, shadows=False, show=(H - 0.3, LENGTH))
