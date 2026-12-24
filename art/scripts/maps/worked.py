@@ -1,21 +1,10 @@
-"""The texture overhaul's first piece (2026-12-24, the owner: "a complete overhaul EVERY texture"): new recipes for the
-surfaces that read as one flat colour in the game, and for the metals, which all wore a scan of patchwork painted plates.
+"""Surfaces built from a scan's grain (2026-12-24, the owner: "a complete overhaul EVERY texture"): drawn metal, loop pile
+carpet, trowelled plaster, brushed gloss paint, polished marble with veins, cloth, leather and ash. Laid out as plain scans (scanlib.surface)
+these read as one flat colour in the game, and the metals, on a photo of patched painted plates, as cracked tiles.
 
-NOTHING HERE IS USED BY THE MAPS YET. scanlib.LIBRARY still makes what the game shows. Once the owner has said yes to the
-sheet, its recipes move over there and the maps are exported again (--retexture). Same repeats and same pixel sizes as now,
-so no megapixels are added.
+Each has the average colour, the repeat and the pixel sizes its surface had before, so no room's light or mood moved and no texture
+memory was added. Registered into scanlib.LIBRARY like the rugs and facades. maps/worked_room.py shows a lit room in them."""
 
-    blender -b --factory-startup --python art/scripts/maps/newlook.py -- OUTDIR [Name ...]
-
-writes <Name>_color/_normal/_rough.png for each, for the before and after sheet."""
-
-import os
-import sys
-
-if __name__ == "__main__":
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-import bpy
 import numpy as np
 
 import lookbook
@@ -109,7 +98,7 @@ def carpet(scan, colour, seed, size, n, fleck=0.16, tiles=0, wear=0.07):
     return _out(out["color"], out["normal"], out["rough"])
 
 
-def plaster(colour, seed, size, tone=0.034, relief=1.0):
+def plaster(colour, seed, size, tone=0.034, relief=1.9):
     """A painted plaster wall: the trowel's long strokes under the paint and the roller's fine stipple over them. Even from
     across the room (no clouds), a hand's work up close."""
     grain, maps = _grain("white_plaster_02", size, 1, seed, 0.05)
@@ -189,70 +178,54 @@ def scanned(scan, colour, seed, size, n, tone=0.12, relief=1.6, rough=0.8, keep=
     return _out(color, normal, rough + 0.08 * _level(maps["rough"], 1.0))
 
 
+# name -> (its average colour in the game, studs one repeat covers, where it is seen (lookbook), a faint relief (half size normal
+# map), its recipe). The colour a recipe names is where it starts; `_fitted` ends it on the average.
 RECIPES = {
-    "Brass": lambda s: metal((186, 146, 74), 86, 0.28, 0.055, (112, 78, 40), 0.3, s),
-    "Gold": lambda s: metal((220, 180, 96), 87, 0.2, 0.045, (170, 122, 58), 0.2, s),
-    "Steel": lambda s: metal((150, 152, 158), 85, 0.32, 0.05, (112, 114, 120), 0.4, s),
-    "DarkMetal": lambda s: metal((62, 64, 70), 84, 0.42, 0.075, (44, 44, 48), 0.5, s),
-    "BlackMetal": lambda s: metal((32, 32, 36), 83, 0.46, 0.09, (46, 46, 50), 0.5, s),
-    "ChainLink": lambda s: metal((116, 120, 126), 88, 0.45, 0.05, (92, 88, 82), 0.5, s),
-    "CarpetRed": lambda s: carpet("Carpet015", (96, 18, 24), 16, s, 4),
-    "CarpetGreen": lambda s: carpet("Carpet015", (32, 62, 45), 69, s, 4),
-    "CarpetPurple": lambda s: carpet("Carpet015", (58, 26, 70), 68, s, 4),
-    "CarpetGrey": lambda s: carpet("Carpet016", (60, 64, 74), 15, s, 2),
-    "CarpetNavy": lambda s: carpet("Carpet016", (36, 43, 60), 46, s, 2),
-    "CarpetTile": lambda s: carpet("Carpet016", (72, 76, 84), 66, s, 1, 0.15, 4, 0.03),
-    "CarpetTileBlue": lambda s: carpet("Carpet016", (36, 51, 82), 67, s, 1, 0.15, 4, 0.03),
-    "PlasterDark": lambda s: plaster((46, 50, 56), 22, s, 0.05),
-    "PlasterLight": lambda s: plaster((150, 144, 132), 23, s),
-    "PlasterGrey": lambda s: plaster((104, 110, 120), 42, s),
-    "PlasterCream": lambda s: plaster((168, 156, 132), 108, s),
-    "PlasterGreen": lambda s: plaster((92, 106, 96), 109, s),
-    "CeilingPlaster": lambda s: plaster((196, 190, 178), 57, s, 0.024),
-    "CeilingPlasterDark": lambda s: plaster((58, 60, 66), 58, s, 0.04),
-    "MarbleBlack": lambda s: marble((34, 33, 36), (176, 170, 160), 11, s),
-    "MarbleTeal": lambda s: marble((34, 58, 62), (140, 168, 164), 13, s, 2, 0.6, 0.1),
-    "Leather": lambda s: scanned("brown_leather", (48, 31, 25), 104, s, 1, 0.2, 1.8, 0.46),
-    "FabricRed": lambda s: scanned("velour_velvet", (124, 26, 32), 101, s, 1, 0.13, 1.6, 0.85, organic=False),
-    "Fabric": lambda s: scanned("rough_linen", (44, 44, 50), 100, s, 1, 0.2, 1.8, 0.9, organic=False),
-    "RealmAsh": lambda s: scanned("moon_01", (96, 96, 100), 150, s, 2, 0.13, 1.7, 0.85),
-    "Ash": lambda s: scanned("moon_01", (112, 112, 116), 50, s, 2, 0.12, 1.7, 0.85),
-    "WhiteTrim": lambda s: paint((218, 214, 204), 89, s, 0.4, 0.022),
-    "CreamTrim": lambda s: paint((196, 184, 160), 90, s, 0.4, 0.026),
-    "BlackTrim": lambda s: paint((26, 26, 30), 91, s, 0.35, 0.09),
-    "RedTrim": lambda s: paint((150, 22, 32), 92, s, 0.4, 0.05),
-    "PaintYellow": lambda s: paint((222, 190, 60), 94, s, 0.45, 0.035),
+    "Brass": ((170, 140, 89), 4, "wall", False, lambda s: metal((186, 146, 74), 86, 0.28, 0.055, (112, 78, 40), 0.3, s)),
+    "Gold": ((206, 175, 114), 4, "wall", False, lambda s: metal((220, 180, 96), 87, 0.2, 0.045, (170, 122, 58), 0.2, s)),
+    "Steel": ((148, 149, 152), 4, "wall", False, lambda s: metal((150, 152, 158), 85, 0.32, 0.05, (112, 114, 120), 0.4, s)),
+    "DarkMetal": ((61, 62, 67), 4, "wall", False, lambda s: metal((62, 64, 70), 84, 0.42, 0.075, (44, 44, 48), 0.5, s)),
+    "BlackMetal": ((39, 38, 43), 4, "wall", False, lambda s: metal((32, 32, 36), 83, 0.46, 0.09, (46, 46, 50), 0.5, s)),
+    "ChainLink": ((113, 117, 123), 4, "wall", False, lambda s: metal((116, 120, 126), 88, 0.45, 0.05, (92, 88, 82), 0.5, s)),
+    "CarpetRed": ((87, 23, 27), 12, "floor", False, lambda s: carpet("Carpet015", (96, 18, 24), 16, s, 4)),
+    "CarpetGreen": ((34, 57, 44), 12, "floor", False, lambda s: carpet("Carpet015", (32, 62, 45), 69, s, 4)),
+    "CarpetPurple": ((55, 27, 67), 12, "floor", False, lambda s: carpet("Carpet015", (58, 26, 70), 68, s, 4)),
+    "CarpetGrey": ((58, 62, 71), 12, "floor", False, lambda s: carpet("Carpet016", (60, 64, 74), 15, s, 2)),
+    "CarpetNavy": ((34, 40, 54), 12, "floor", False, lambda s: carpet("Carpet016", (36, 43, 60), 46, s, 2)),
+    "CarpetTile": ((70, 74, 82), 7, "floor", False, lambda s: carpet("Carpet016", (72, 76, 84), 66, s, 1, 0.15, 4, 0.03)),
+    "CarpetTileBlue": ((36, 47, 74), 7, "floor", False, lambda s: carpet("Carpet016", (36, 51, 82), 67, s, 1, 0.15, 4, 0.03)),
+    "PlasterDark": ((46, 49, 56), 10, "wall", True, lambda s: plaster((46, 50, 56), 22, s, 0.05)),
+    "PlasterLight": ((148, 144, 135), 10, "wall", True, lambda s: plaster((150, 144, 132), 23, s)),
+    "PlasterGrey": ((103, 110, 120), 10, "wall", True, lambda s: plaster((104, 110, 120), 42, s)),
+    "PlasterCream": ((165, 157, 138), 10, "wall", True, lambda s: plaster((168, 156, 132), 108, s)),
+    "PlasterGreen": ((93, 106, 98), 10, "wall", True, lambda s: plaster((92, 106, 96), 109, s)),
+    "CeilingPlaster": ((194, 190, 181), 16, "ceiling", True, lambda s: plaster((196, 190, 178), 57, s, 0.024)),
+    "CeilingPlasterDark": ((59, 60, 65), 16, "ceiling", True, lambda s: plaster((58, 60, 66), 58, s, 0.04)),
+    "MarbleBlack": ((40, 40, 42), 16, "floor", True, lambda s: marble((34, 33, 36), (176, 170, 160), 11, s)),
+    "MarbleTeal": ((37, 56, 60), 12, "floor", True, lambda s: marble((34, 58, 62), (140, 168, 164), 13, s, 2, 0.6, 0.1)),
+    "Leather": ((50, 35, 32), 2, "wall", False, lambda s: scanned("brown_leather", (48, 31, 25), 104, s, 1, 0.2, 1.8, 0.46)),
+    "FabricRed": ((113, 32, 38), 2, "wall", False, lambda s: scanned("velour_velvet", (124, 26, 32), 101, s, 1, 0.13, 1.6, 0.85, organic=False)),
+    "Fabric": ((41, 40, 46), 2, "wall", False, lambda s: scanned("rough_linen", (44, 44, 50), 100, s, 1, 0.2, 1.8, 0.9, organic=False)),
+    "RealmAsh": ((95, 96, 100), 22, "ground", True, lambda s: scanned("moon_01", (96, 96, 100), 150, s, 2, 0.13, 1.7, 0.85)),
+    "Ash": ((111, 112, 116), 22, "ground", True, lambda s: scanned("moon_01", (112, 112, 116), 50, s, 2, 0.12, 1.7, 0.85)),
+    "WhiteTrim": ((217, 214, 208), 4, "wall", True, lambda s: paint((218, 214, 204), 89, s, 0.4, 0.022)),
+    "CreamTrim": ((193, 185, 166), 4, "wall", True, lambda s: paint((196, 184, 160), 90, s, 0.4, 0.026)),
+    "BlackTrim": ((39, 38, 44), 4, "wall", True, lambda s: paint((26, 26, 30), 91, s, 0.35, 0.09)),
+    "RedTrim": ((141, 36, 41), 4, "wall", True, lambda s: paint((150, 22, 32), 92, s, 0.4, 0.05)),
+    "PaintYellow": ((216, 190, 97), 4, "wall", True, lambda s: paint((222, 190, 60), 94, s, 0.45, 0.035)),
 }
 
 
-def main():
-    args = sys.argv[sys.argv.index("--") + 1:]
-    folder, names = args[0], args[1:] or list(RECIPES)
-    now = os.path.join(scanlib.common.EXPORT, "textures", "maps")
-    os.makedirs(folder, exist_ok=True)
-    for name in names:
-        old = bpy.data.images.load(os.path.join(now, name + "_color.jpg"))
-        size = old.size[0]
-        out = RECIPES[name](size)
-        # The surface keeps the average colour it has in the game now, so no room's light or mood moves.
-        have = np.empty(size * old.size[1] * old.channels, dtype=np.float32)
-        old.pixels.foreach_get(have)
-        goal = to_linear(have.reshape(-1, old.channels)[:, :3]).mean(axis=0)
-        lin = to_linear(out["color"])
-        out["color"] = to_srgb(lin * (goal / lin.reshape(-1, 3).mean(axis=0))[None, None, :])
-        for kind, arr in out.items():
-            if arr.ndim == 2:
-                arr = np.stack([arr] * 3, axis=-1)
-            h, w = arr.shape[:2]
-            img = bpy.data.images.new(name + kind, w, h, alpha=False)
-            if kind != "color":
-                img.colorspace_settings.name = "Non-Color"
-            img.pixels.foreach_set(np.concatenate([arr, np.ones((h, w, 1))], axis=-1).astype(np.float32).ravel())
-            img.filepath_raw = os.path.join(folder, f"{name}_{kind}.png")
-            img.file_format = "PNG"
-            img.save()
-        print("[newlook]", name, size, "tone spread %.3f" % float((out["color"] @ LUMA).std() / (out["color"] @ LUMA).mean()))
+def _fitted(name, scale):
+    average, studs, where, quiet, recipe = RECIPES[name]
+    out = recipe(min(lookbook.LARGEST, lookbook.pixels(studs, where) * scale))
+    lin = to_linear(out["color"])
+    goal = to_linear(np.array(average, dtype=np.float32) / 255.0)
+    out["color"] = to_srgb(lin * (goal / lin.reshape(-1, 3).mean(axis=0))[None, None, :]).astype(np.float32)
+    if quiet:
+        out["normal"] = scanlib.half(out["normal"])
+    return out
 
 
-if __name__ == "__main__":
-    main()
+SURFACES = {name: ((lambda scale=1, name=name: _fitted(name, scale)), spec[1]) for name, spec in RECIPES.items()}
+QUALITY = {"RealmAsh": 58}  # JPEG quality where not 82: the Lobby, the only map with this ground, is at its file size limit

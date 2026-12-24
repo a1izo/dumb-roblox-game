@@ -1,5 +1,6 @@
-"""One lit room in the surfaces the game has now ("now") or in newlook.py's ("new"), for the owner's before and after.
-    blender -b --factory-startup --python art/scripts/maps/newlook_room.py -- now|new NEWDIR out.png"""
+"""One lit room in the maps' surfaces, for a before and after.
+    blender -b --factory-startup --python art/scripts/maps/worked_room.py -- TEXTURES_DIR out.png
+TEXTURES_DIR holds <Name>_color.jpg and so on (art/export/textures/maps, or a copy kept from before)."""
 
 import math
 import os
@@ -7,9 +8,7 @@ import sys
 
 import bpy
 
-HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-which, new, out = sys.argv[sys.argv.index("--") + 1:][:3]
-now = os.path.join(HERE, "art", "export", "textures", "maps")
+textures, out = sys.argv[sys.argv.index("--") + 1:][:2]
 STUDS = {"CarpetRed": 12, "CarpetTileBlue": 7, "PlasterLight": 10, "PlasterDark": 10, "MarbleBlack": 16, "Fabric": 2, "FabricRed": 2,
          "Leather": 2}
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -24,15 +23,14 @@ def material(name):
     shader = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
 
     def tex(kind):
-        for folder, end in (((new, "png"),) if which == "new" else ()) + ((now, "jpg"),):
-            path = os.path.join(folder, f"{name}_{kind}.{end}")
-            if os.path.exists(path):
-                node = nodes.new("ShaderNodeTexImage")
-                node.image = bpy.data.images.load(path)
-                if kind != "color":
-                    node.image.colorspace_settings.name = "Non-Color"
-                return node
-        return None
+        path = os.path.join(textures, f"{name}_{kind}.jpg")
+        if not os.path.exists(path):
+            return None
+        node = nodes.new("ShaderNodeTexImage")
+        node.image = bpy.data.images.load(os.path.abspath(path))
+        if kind != "color":
+            node.image.colorspace_settings.name = "Non-Color"
+        return node
 
     links.new(tex("color").outputs[0], shader.inputs["Base Color"])
     links.new(tex("rough").outputs[0], shader.inputs["Roughness"])

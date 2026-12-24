@@ -106,4 +106,6 @@ return {
 	helicopter = nil,
 	-- clock faces whose hands the client turns: the middle of the dial, facing rot, its radius
 	clocks = {},
+	-- roller blinds the game makes and the client sways: the middle of the top edge, facing rot, width, how far it hangs
+	blinds = {},
 }

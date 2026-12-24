@@ -35,7 +35,7 @@ LUMA = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 # Raise this when the surfaces change in a way an imported map must follow (new textures for the
 # same meshes): every venue's version then goes up at its next export (export.mesh_digest), and the
 # game takes the new import over the old one.
-REVISION = 1
+REVISION = 2  # (2: 2026-12-24, the 32 surfaces of maps/worked.py)
 
 _cache = {}
 
@@ -460,18 +460,11 @@ def surface(scan, colour, studs, where="wall", n=1, organic=False, keep=0.5, con
 # name -> (generator, studs covered by one repeat of the image)
 LIBRARY = {
     # Stone, concrete, plaster.
-    "MarbleBlack": surface("granite_tile", (38, 37, 40), 16, "floor", 2, keep=0.3, contrast=1.5, rough=0.14, quiet=True, seed=11),
     "MarbleWhite": surface("marble_01", (204, 200, 192), 12, "floor", 2, keep=0.6, contrast=0.6, rough=0.16, quiet=True, seed=12),
     # (the Muerto's flat: dark teal marble, its veins pale, polished)
-    "MarbleTeal": surface("marble_01", (34, 56, 60), 12, "floor", 2, keep=0.6, contrast=1.2, rough=0.1, quiet=True, seed=13),
     "Concrete": surface("concrete_wall_008", (114, 114, 116), 16, "wall", 2, True, keep=0.6, seed=20),
     "ConcreteDark": surface("concrete_floor_worn_001", (64, 64, 68), 16, "floor", 2, True, keep=0.6, seed=21),
-    "PlasterDark": surface("beige_wall_001", (46, 50, 56), 10, "wall", 1, True, keep=0.2, contrast=0.6, quiet=True, seed=22),
-    "PlasterLight": surface("beige_wall_001", (150, 144, 132), 10, "wall", 1, True, keep=0.2, contrast=0.6, quiet=True, seed=23),
-    "PlasterGrey": surface("beige_wall_001", (104, 110, 120), 10, "wall", 1, True, keep=0.2, contrast=0.6, quiet=True, seed=42),
     # The Campus's rooms: a warm cream over the dado, and the 1960s block's painted sage dado.
-    "PlasterCream": surface("beige_wall_001", (168, 156, 132), 10, "wall", 1, True, keep=0.2, contrast=0.6, quiet=True, seed=108),
-    "PlasterGreen": surface("beige_wall_001", (92, 106, 96), 10, "wall", 1, True, keep=0.2, contrast=0.6, quiet=True, seed=109),
     # (The scan's own normal map has its red and green swapped, and its height map is blank: both come from
     # the height art/scripts/heightmap.py rebuilt. StoneRelief is the same wall where its joints are cut
     # into the mesh, maps/relief.py.)
@@ -501,13 +494,6 @@ LIBRARY = {
                                seed=70),
     "CeilingSlats": surface("oak_veneer_01", (104, 70, 44), 8, "ceiling", 2, keep=0.5, rough=0.5, joint=(0, 12, 0.012, 0.85), seed=59),
     # Cloth and paper on walls and floors.
-    "CarpetGrey": surface("Carpet016", (58, 62, 72), 12, "floor", 2, True, keep=0.0, contrast=0.7, rough=0.95, seed=15),
-    "CarpetRed": surface("Carpet015", (92, 16, 22), 12, "floor", 8, keep=0.0, rough=0.95, seed=16),
-    "CarpetNavy": surface("Carpet016", (34, 40, 56), 12, "floor", 2, True, keep=0.0, contrast=0.7, rough=0.95, seed=46),
-    "CarpetPurple": surface("Carpet015", (54, 22, 66), 12, "floor", 8, keep=0.0, rough=0.95, seed=68),
-    "CarpetGreen": surface("Carpet015", (30, 58, 42), 12, "floor", 8, keep=0.0, rough=0.95, seed=69),
-    "CarpetTile": surface("Carpet016", (70, 74, 82), 7, "floor", 1, keep=0.0, contrast=0.7, rough=0.95, joint=(4, 4), seed=66),
-    "CarpetTileBlue": surface("Carpet016", (34, 48, 78), 7, "floor", 1, keep=0.0, contrast=0.7, rough=0.95, joint=(4, 4), seed=67),
     "Wallpaper": surface("floral_jacquard", (54, 18, 24), 8, "wall", (4, 3), keep=0.0, contrast=1.0, accent=(150, 118, 70), rough=0.7, seed=24),
     "Damask": surface("floral_jacquard", (52, 16, 20), 6, "wall", (3, 2), keep=0.0, contrast=1.0, accent=(96, 34, 38), rough=0.6, seed=56),
     "Tatami": surface("tatami_mat", (170, 156, 98), 6, "floor", 1, keep=0.5, seed=65),
@@ -522,8 +508,6 @@ LIBRARY = {
     "Linoleum": surface("linoleum_brown", (122, 92, 66), 12, "floor", 2, True, keep=0.5, contrast=0.6, rough=0.34, quiet=True, seed=64),
     "Ceiling": surface("polystyrene", (176, 176, 172), 8, "ceiling", 2, True, keep=0.2, contrast=0.6, joint=(4, 4), seed=36),
     "CeilingDark": surface("polystyrene", (92, 94, 98), 8, "ceiling", 2, True, keep=0.2, contrast=0.6, joint=(4, 4), seed=45),
-    "CeilingPlaster": surface("beige_wall_001", (196, 190, 178), 16, "ceiling", 1, True, keep=0.2, contrast=0.6, quiet=True, seed=57),
-    "CeilingPlasterDark": surface("beige_wall_001", (58, 60, 66), 16, "ceiling", 1, True, keep=0.2, contrast=0.6, quiet=True, seed=58),
     # Metal.
     "MetalFloor": surface("metal_plate", (96, 98, 104), 8, "floor", 4, keep=0.3, metal=True, seed=37),
     "Shutter": surface("painted_metal_shutter", (150, 152, 154), 7, "wall", 1, keep=0.4, seed=38),
@@ -546,12 +530,10 @@ LIBRARY = {
     # The lobby, the Grey Realm: dark ash and basalt, old flagstones (the owner asked for it blacker
     # and darker, 2026-10-10; the light went down with them, see LightingPresets.lobby, so these stay
     # light enough to model).
-    "Ash": surface("moon_01", (112, 112, 116), 22, "ground", 2, True, keep=0.3, quiet=True, seed=50),
     "AshCracked": surface("dry_mud_field_001", (98, 97, 96), 21, "ground", 2, True, keep=0.2, contrast=1.2, seed=51),
     "RockGrey": surface("Rock050", (70, 70, 74), 14, "wall", 2, True, keep=0.3, seed=52),
     # The lobby's own ash and crust since its remake (2026-11-03): a tone darker than the ash the cutscene sets share,
     # so the realm's pale fire and the paving read against it, and the crusts darker again.
-    "RealmAsh": surface("moon_01", (96, 96, 100), 22, "ground", 2, True, keep=0.35, quiet=True, seed=150),
     "RealmCrust": surface("dry_mud_field_001", (70, 69, 68), 18, "ground", 2, True, keep=0.25, contrast=1.3, seed=151),
     # The title monolith's black stone (a rock face's grain, graded near black).
     "Basalt": surface("rock_face_03", (40, 40, 44), 12, "wall", 2, True, keep=0.35, seed=152),
@@ -564,28 +546,14 @@ LIBRARY = {
     # What used to be one flat colour each: the metals, the painted trims, cloth, leather, paper, wood
     # and bark that frame everything else. Small textures (they are narrow), from the scans the props
     # use, so a door frame and the filing cabinet beside it are the same steel.
-    "BlackMetal": surface("metal_plate_02", (30, 30, 34), 4, "wall", 1, True, keep=0.2, rough=0.45, metal=True, seed=83),
-    "DarkMetal": surface("metal_plate_02", (60, 62, 68), 4, "wall", 1, True, keep=0.2, rough=0.4, metal=True, seed=84),
-    "Steel": surface("metal_plate_02", (150, 152, 158), 4, "wall", 1, True, keep=0.2, rough=0.3, metal=True, seed=85),
-    "Brass": surface("metal_plate_02", (176, 140, 72), 4, "wall", 1, True, keep=0.0, rough=0.3, metal=True, seed=86),
-    "Gold": surface("metal_plate_02", (214, 176, 96), 4, "wall", 1, True, keep=0.0, rough=0.22, metal=True, seed=87),
-    "ChainLink": surface("metal_plate_02", (112, 116, 122), 4, "wall", 1, True, keep=0.2, rough=0.45, metal=True, seed=88),
-    "WhiteTrim": surface("beige_wall_001", (218, 214, 204), 4, "wall", 1, True, keep=0.1, rough=0.4, quiet=True, seed=89),
-    "CreamTrim": surface("beige_wall_001", (196, 184, 160), 4, "wall", 1, True, keep=0.1, rough=0.4, quiet=True, seed=90),
-    "BlackTrim": surface("beige_wall_001", (24, 24, 28), 4, "wall", 1, True, keep=0.1, rough=0.35, quiet=True, seed=91),
-    "RedTrim": surface("beige_wall_001", (150, 22, 32), 4, "wall", 1, True, keep=0.0, rough=0.4, quiet=True, seed=92),
     "Vermilion": surface("beige_wall_001", (170, 44, 32), 4, "wall", 1, True, keep=0.0, rough=0.3, quiet=True, seed=93),
-    "PaintYellow": surface("beige_wall_001", (222, 190, 60), 4, "wall", 1, True, keep=0.0, rough=0.45, quiet=True, seed=94),
     "BlindSlat": surface("beige_wall_001", (150, 140, 118), 4, "wall", 1, True, keep=0.1, rough=0.5, quiet=True, seed=95),
     "Rubber": surface("rubber_tiles", (30, 30, 32), 4, "wall", 1, True, keep=0.0, rough=0.85, seed=96),
     "Paper": surface("Paper001", (226, 220, 205), 2, "wall", 2, True, keep=0.2, rough=0.8, quiet=True, seed=97),
     "Photo": surface("Paper001", (70, 72, 74), 2, "wall", 2, True, keep=0.0, rough=0.35, quiet=True, seed=98),
     "PhotoPale": surface("Paper001", (178, 176, 168), 2, "wall", 2, True, keep=0.0, rough=0.35, quiet=True, seed=99),
-    "Fabric": surface("rough_linen", (40, 40, 46), 2, "wall", 2, keep=0.0, rough=0.9, seed=100),
-    "FabricRed": surface("velour_velvet", (120, 24, 30), 2, "wall", 2, keep=0.0, rough=0.85, seed=101),
     "TarpBlue": surface("rough_linen", (36, 78, 150), 2, "wall", 2, keep=0.0, rough=0.55, seed=102),
     "RedString": surface("rough_linen", (170, 24, 32), 2, "wall", 2, keep=0.0, rough=0.9, seed=103),
-    "Leather": surface("brown_leather", (40, 26, 22), 2, "wall", 1, True, keep=0.3, rough=0.5, seed=104),
     "Wood": surface("oak_veneer_01", (86, 58, 38), 6, "wall", 1, keep=0.5, rough=0.5, quiet=True, seed=105),
     "Bamboo": surface("bamboo_wall", (156, 138, 88), 7, "wall", 1, keep=0.5, rough=0.5, seed=106),
     "Bark": surface("sakura_bark", (60, 44, 34), 6, "wall", 1, keep=0.5, seed=107),
@@ -613,6 +581,12 @@ for _name in ("RugBorder",) + tuple(rugs.FIELDS):
 from maps import scenesurf  # noqa: E402
 
 LIBRARY.update(scenesurf.SURFACES)
+
+# The metals, carpets, plasters, painted trims, polished marbles, cloth, leather and ash (maps/worked.py, 2026-12-24): built from a
+# scan's grain, not a scan laid out as it is.
+from maps import worked  # noqa: E402
+
+LIBRARY.update(worked.SURFACES)
 
 SHARPER = frozenset("""
     WoodFloorDark WoodFloor WoodHerringbone Terrazzo VinylClinic CarpetTile CarpetTileBlue Linoleum TerrazzoDark TerrazzoPolished
