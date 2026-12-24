@@ -6,11 +6,14 @@
 -- as shards, magenta smoke, the rest of it going to ash, the gap travelling up the body to the head. The head alone
 -- shudders with light, flares, and the screen goes white SLOWLY, then fades to black, and in the bottom right, in
 -- purple, as Terraria says it: "<Name> has been defeated!" ("Player" when there is no player).
+-- (2026-12-24: the break-up was one pink smear with nothing in it to see. Each link is torn off whole now, turns over in
+-- the open, and only then bursts; the first ones come one at a time with the camera on them, then faster and faster.)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local SceneDeaths = require(script.Parent)
+local Motion = require(script.Parent.Parent.Parent.UI.Core.Motion)
 local Vfx = require(script.Parent.Parent.Vfx)
 local ModelLibrary = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ModelLibrary"))
 
@@ -20,12 +23,14 @@ local CRACK = Color3.fromRGB(255, 240, 255)
 local PLATE = Color3.fromRGB(40, 30, 64)
 local SEGMENTS = 20
 local SCALE = 1.5 -- the serpent's size over the models' own (the head 10 studs wide)
-local CRACK_FROM, CRACK_TO = 4.4, 9.2 -- the fractures run from the tail to the head between these
-local BREAK_AFTER = 0.55 -- a link breaks this long after its cracks light
-local FLARE = 10.6 -- the head flares; the white comes up slowly over WHITE_IN
-local WHITE_IN = 1.7
-local BLACK_AT, BLACK_IN = 12.9, 1.3 -- then the white goes down to black
-local DEFEATED_AT = 14.5 -- the purple line, on the black
+local CRACK_FROM, CRACK_TO = 4.1, 9.0 -- the fractures run from the tail to the head between these
+local BREAK_AFTER = 0.5 -- a link is torn off this long after its cracks light
+local LOOSE = 0.5 -- and turns over in the open this long before it bursts
+local FLARE = 10.4 -- the head flares
+local BURST = 11.1 -- and bursts; the white comes up slowly over WHITE_IN, and goes down to black as soon as it is there
+local WHITE_FROM, WHITE_IN = 11.0, 1.5
+local BLACK_AT, BLACK_IN = 12.55, 1.2
+local DEFEATED_AT = 14.0 -- the purple line, on the black
 local LENGTH = 17.0
 local LAVENDER = Color3.fromRGB(150, 154, 206)
 local DEFEATED = Color3.fromRGB(175, 75, 255) -- (Terraria's own purple for a boss's defeat)
@@ -111,6 +116,9 @@ local function build(ctx)
 		)
 	end
 	local STEP = 0.5
+	local spot: { [number]: Vector3 } = {} -- where each link is, or was when it was torn off (scene space)
+	-- a link torn off: from where, how fast and turning how, since when
+	local loose: { [number]: { from: CFrame, speed: Vector3, spin: Vector3, at: number } } = {}
 	local frozen: number? = nil -- scene time the coil seized up at (the fractures have reached the head)
 	local headFrame = CFrame.new()
 	local function place(t: number)
@@ -132,7 +140,21 @@ local function build(ctx)
 				local ahead = pos + (prev - p).Unit * 2 -- toward the head
 				local cf = CFrame.lookAt(ctx:world(pos), ctx:world(ahead))
 				local wiggle = CFrame.Angles(0, 0, math.sin(tt * 2 + n * 0.5) * 0.12)
-				links[n].model:PivotTo(cf * wiggle)
+				local torn = loose[n]
+				if torn then
+					local k = t - torn.at
+					local slow = k * (1 - 0.35 * math.min(k, 1))
+					links[n].model:PivotTo(
+						(torn.from + torn.speed * slow)
+							* CFrame.Angles(torn.spin.X * k, torn.spin.Y * k, torn.spin.Z * k)
+					)
+				else
+					-- (it thrashes as it is taken apart: the end that is left lashes hardest)
+					local hurt = math.clamp((t - CRACK_FROM - 0.5) / 2.5, 0, 1) * (n / #links)
+					local lash = Vector3.new(0, math.sin(t * 9 - n * 0.7) * 2.2 * hurt, 0)
+					links[n].model:PivotTo((cf + lash) * wiggle)
+					spot[n] = pos + lash
+				end
 				if n == 1 then
 					headFrame = cf
 				end
@@ -198,13 +220,17 @@ local function build(ctx)
 		say(BOAST, CYAN)
 	end)
 	local spam = 4.4
-	while spam < FLARE do
+	while spam < BURST - 0.25 do
 		local t = spam
 		ctx:at(t, function()
 			say(BOAST, if math.floor(t * 2) % 4 == 0 then MAGENTA else CYAN)
 		end)
 		spam += math.max(0.14, 0.5 - (spam - 4.4) * 0.07)
 	end
+	-- (the last one does not get to its end)
+	ctx:at(BURST - 0.05, function()
+		say("A GOD DOES NOT FEA", MAGENTA)
+	end)
 
 	-- the fractures: each link's cracks light up in turn from the tail to the head, light leaking from the plates
 	-- (their colour lifting toward white); a moment later the link BREAKS: a flash, its plates flung off as shards,
@@ -222,8 +248,8 @@ local function build(ctx)
 					{
 						tex = "VfxChunk",
 						color = { { 0, LAVENDER }, { 1, PLATE } },
-						size = { { 0, 1.0 * size }, { 1, 0.55 * size } },
-						life = { 1.6, 2.6 },
+						size = { { 0, 1.5 * size }, { 0.7, 1.1 * size }, { 1, 0 } },
+						life = { 1.4, 2.4 },
 						speed = { 9 * size, 20 * size },
 						spread = 180,
 						accel = Vector3.new(0, -16, 0),
@@ -232,14 +258,14 @@ local function build(ctx)
 						spin = { -260, 260 },
 						lit = 0.8,
 					},
-					28,
+					22,
 				},
 				{
 					{
 						tex = "VfxFlare",
 						color = CRACK,
-						size = { { 0, 3 * size }, { 0.15, 12 * size }, { 1, 0 } },
-						life = 0.45,
+						size = { { 0, 3 * size }, { 0.2, 13 * size }, { 1, 0 } },
+						life = 0.26,
 						speed = 0.01,
 						light = 1,
 						bright = 3,
@@ -251,16 +277,16 @@ local function build(ctx)
 						tex = "VfxSmoke",
 						color = { { 0, MAGENTA }, { 1, Color3.fromRGB(70, 36, 130) } },
 						size = { { 0, 3 * size }, { 1, 10 * size } },
-						alpha = { { 0, 0.35 }, { 0.5, 0.6 }, { 1, 1 } },
+						alpha = { { 0, 0.72 }, { 0.5, 0.84 }, { 1, 1 } },
 						life = { 1.4, 2.4 },
 						speed = { 2, 6 },
 						spread = 180,
 						rot = { 0, 360 },
 						spin = { -30, 30 },
-						light = 0.7,
-						bright = 1.6,
+						light = 0.3,
+						bright = 1,
 					},
-					7,
+					3,
 				},
 				{
 					{
@@ -282,7 +308,7 @@ local function build(ctx)
 			nil,
 			Vector3.new(4, 4, 4) * size
 		)
-		Vfx.Light.flash(pos, MAGENTA, 46 * SCALE, 6, 0.55)
+		Vfx.Light.flash(pos, if n % 2 == 0 then CYAN else MAGENTA, 56 * SCALE, 9, 0.45)
 		local all = {}
 		for _, p in ipairs(l.model:GetDescendants()) do
 			if p:IsA("BasePart") and p.Transparency < 1 then
@@ -298,8 +324,27 @@ local function build(ctx)
 			fade = 0.35,
 		})
 	end
+	-- torn off: thrown out from the coil, turning
+	local function tear(n: number)
+		local from = links[n].model:GetPivot()
+		local out = from.Position - ctx:world(Vector3.new(0, 14, -10))
+		out = Vector3.new(out.X, out.Y * 0.5, out.Z).Unit
+		local side = if n % 2 == 0 then 1 else -1
+		loose[n] = {
+			from = from,
+			speed = out * (9 + n % 3 * 3) + Vector3.new(0, side * 7, 0),
+			spin = Vector3.new(1.1 + n % 3 * 0.8, side * 1.7, side * (1.4 + n % 4 * 0.6)),
+			at = ctx:now(),
+		}
+		Vfx.Light.flash(from.Position, CRACK, 40 * SCALE, 6, 0.3)
+	end
+	-- (slowly at first, a link at a time, then faster and faster up to the head)
+	local function cracksAt(n: number): number
+		return CRACK_FROM + (CRACK_TO - CRACK_FROM) * ((#links - n) / (#links - 1)) ^ 0.62
+	end
 	for n = #links, 1, -1 do
-		local at = CRACK_FROM + (CRACK_TO - CRACK_FROM) * (#links - n) / (#links - 1)
+		local at = cracksAt(n)
+		ctx:sound(at, "heartCrack", { volume = 0.35 + 0.25 * (n % 2), pitch = 0.75 + (n * 7 % 5) * 0.08 })
 		local l = links[n]
 		ctx:at(at, function()
 			for _, c in ipairs(l.cracks) do
@@ -314,14 +359,22 @@ local function build(ctx)
 			end
 		end)
 		if n > 1 then
-			ctx:at(at + BREAK_AFTER, function()
+			ctx:at(at + BREAK_AFTER + LOOSE, function()
 				breakLink(n)
+				Vfx.Screen.shake(0.7, 0.25)
+			end)
+			ctx:sound(at + BREAK_AFTER, "duelStop", { volume = 0.7, pitch = 0.7 + (n % 4) * 0.07 })
+			if n % 2 == 0 then
+				ctx:sound(at + BREAK_AFTER + LOOSE, "duelBoom", { volume = 0.5, pitch = 0.9 + (n % 3) * 0.1 })
+			end
+			ctx:at(at + BREAK_AFTER, function()
+				tear(n)
 				-- (2026-11-14, "add shake": every link's break is felt, harder the nearer the head it is, the heaviest
 				-- on each fourth; uneven on purpose, never a steady rumble)
 				local near = 1 - n / #links
 				Vfx.Screen.shake(
-					if n % 4 == 0 then 1.5 + near * 1.3 else 0.5 + near * 0.9,
-					if n % 4 == 0 then 0.42 else 0.22
+					if n % 4 == 0 or n > #links - 3 then 2.1 + near * 1.7 else 0.8 + near * 1.2,
+					if n % 4 == 0 or n > #links - 3 then 0.5 else 0.26
 				)
 			end)
 		end
@@ -336,12 +389,12 @@ local function build(ctx)
 				c.Transparency = 0.15 * pulse
 			end
 			for _, p in ipairs(l.plates) do
-				p.Color = PLATE:Lerp(Color3.fromRGB(230, 200, 255), u * 0.7)
+				p.Color = PLATE:Lerp(Color3.fromRGB(230, 200, 255), u * 0.4)
 			end
 		end)
 	end
 	-- its passes before it cracks: the weight of it going by is felt (the boasts land with it)
-	for _, pass in ipairs({ { 0.4, 0.7, 0.5 }, { 2.8, 1.1, 0.6 }, { 3.7, 0.5, 0.3 } }) do
+	for _, pass in ipairs({ { 1.5, 1.8, 1.0 }, { 2.8, 1.4, 0.6 }, { 3.6, 0.6, 0.3 } }) do
 		ctx:at(pass[1], function()
 			Vfx.Screen.shake(pass[2], pass[3])
 		end)
@@ -380,13 +433,16 @@ local function build(ctx)
 		end
 		Vfx.Light.flash(at, Color3.new(1, 1, 1), 90, 8, 1.2)
 		Vfx.Screen.shake(3.6, 1.1)
-		Vfx.Clock.after(0.5, function()
-			breakLink(1)
-			Vfx.Screen.shake(4.2, 1.4)
-		end)
+	end)
+	ctx:at(BURST, function()
+		breakLink(1)
+		Vfx.Screen.shake(4.6, 1.4)
+	end)
+	ctx:at(WHITE_FROM, function()
 		local layer = ctx:layer(8)
 		local w = Instance.new("Frame")
-		w.BackgroundColor3 = Color3.new(1, 1, 1)
+		-- (flashes off: it goes down into the dark at once, there is no white)
+		w.BackgroundColor3 = if Motion.flashesOff() then Color3.new(0, 0, 0) else Color3.new(1, 1, 1)
 		w.BorderSizePixel = 0
 		w.Size = UDim2.fromScale(1, 1)
 		w.BackgroundTransparency = 1
@@ -444,8 +500,17 @@ local function build(ctx)
 		TweenService:Create(stroke, TweenInfo.new(0.25), { Transparency = 0 }):Play()
 	end)
 
-	-- cameras: wide; the head from in front (the body trails behind it); a slow circling medium as it cracks; close on
-	-- the head's fractures; white
+	-- the sound of it: the deep of the sky, the weight going by, a rise to the flare, the burst, and then nothing
+	ctx:sound(0, "introTokyoDrone", { volume = 0.7, pitch = 0.8 }, BURST)
+	ctx:sound(0.9, "duelAir", { volume = 1, pitch = 0.6 })
+	ctx:sound(2.7, "swarmRush", { volume = 0.9, pitch = 0.6 })
+	ctx:sound(CRACK_TO, "doorRiser", { volume = 0.6 }, BURST)
+	ctx:sound(FLARE, "gateOpen", { volume = 0.7, pitch = 0.8 })
+	ctx:sound(BURST, "duelSlam", { volume = 0.8, pitch = 0.75 })
+	ctx:sound(BURST + 0.05, "snapWave", { volume = 0.7, pitch = 0.7 })
+
+	-- cameras: under its path as it comes over; the head from in front; on the tail as the first links go, along with the
+	-- break; back to see what is left of it; the head
 	local function headAt(): Vector3
 		return ctx.origin:PointToObjectSpace(headFrame.Position)
 	end
@@ -453,21 +518,40 @@ local function build(ctx)
 		local v = ctx.origin:VectorToObjectSpace(headFrame.LookVector)
 		return Vector3.new(v.X, 0, v.Z).Unit
 	end
-	ctx:shot(0.0, Vector3.new(0, 26, 66), Vector3.new(0, 14, -6), 58, { eye = Vector3.new(-14, 24, 62) })
-	ctx:camera(2.6, 5.0, function()
-		local h = headAt()
-		return CFrame.lookAt(h + facing() * 30 * SCALE / 1.5 + Vector3.new(0, 6, 0), h), 44
+	local under = path(0, 1.9) + Vector3.new(0, -13, 9)
+	ctx:camera(0, 2.5, function()
+		return CFrame.lookAt(under, headAt()), 56
 	end)
-	-- (close enough to see each link break, circling slowly)
-	ctx:camera(5.0, 8.6, function(t)
+	ctx:camera(2.5, 4.1, function(t)
+		local h = headAt()
+		return CFrame.lookAt(h + facing() * (31 - (t - 2.5) * 2) + Vector3.new(0, 5, 0), h), 44
+	end)
+	local on: Vector3? = nil
+	local last = 0
+	ctx:camera(4.1, 7.0, function(t)
+		-- (the link that is going, or has just gone)
+		local n = #links
+		while n > 2 and t >= cracksAt(n - 1) + BREAK_AFTER * 0.6 do
+			n -= 1
+		end
+		local want = spot[n] or Vector3.new(0, 14, -8)
+		local was = on or want
+		local now = was:Lerp(want, 1 - math.exp(-3.2 * math.clamp(t - last, 0, 0.1)))
+		on, last = now, t
+		local out = now - Vector3.new(0, 14, -10)
+		out = Vector3.new(out.X, 0, out.Z).Unit
+		local ahead = (spot[math.max(1, n - 4)] or now) - now
+		return CFrame.lookAt(now + out * 27 + Vector3.new(0, 5, 0) + ahead * 0.25, now + ahead * 0.35), 50
+	end)
+	ctx:camera(7.0, 8.9, function(t)
 		local a = (t - 5) * 0.16
-		local eye = Vector3.new(math.sin(a) * 60, 24, math.cos(a) * 60)
-		return CFrame.lookAt(eye, Vector3.new(0, 14, -8)), 58
+		local eye = Vector3.new(math.sin(a) * 50, 21, math.cos(a) * 50)
+		return CFrame.lookAt(eye, (spot[6] or Vector3.new(0, 14, -8)):Lerp(Vector3.new(0, 14, -8), 0.5)), 58
 	end)
-	ctx:camera(8.6, BLACK_AT, function(t)
+	ctx:camera(8.9, LENGTH, function(t)
 		local h = headAt()
-		local push = math.clamp((t - 8.6) / (FLARE - 8.6), 0, 1)
-		return CFrame.lookAt(h + facing() * (34 - push * 10) + Vector3.new(0, 6, 0), h), 44
+		local push = math.clamp((t - 8.9) / (BURST - 8.9), 0, 1)
+		return CFrame.lookAt(h + facing() * (34 - push * 11) + Vector3.new(0, 6 - push * 3, 0), h), 44
 	end)
 	ctx:grade(0, nil, { Saturation = 0.15, Contrast = 0.2, TintColor = Color3.fromRGB(240, 220, 255) }, 0.1)
 end

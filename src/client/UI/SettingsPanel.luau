@@ -245,16 +245,19 @@ function SettingsPanel.init()
 			Kit.label({ Text = text, size = size, color = color, LayoutOrder = nextOrder(), Parent = list })
 		end
 		line(
-			"Some scenes are inspired by these games. The games and their characters belong to their makers.",
+			"Scenes, emotes and roles here are inspired by the works below. They belong to their makers, who did not make this game.",
 			T.size.body,
 			T.color.dim
 		)
-		for _, row in ipairs(Credits) do
-			Kit.rule({ LayoutOrder = nextOrder(), Parent = list })
-			line(row.work .. " by " .. row.by, T.size.lead, T.color.bone)
-			line("In the scene " .. table.concat(row.scenes, ", "), T.size.body, T.color.dim)
-			if row.note then
-				line(row.note, T.size.body, T.color.bone)
+		for _, group in ipairs(Credits) do
+			header(group.title)
+			for _, row in ipairs(group.rows) do
+				Kit.rule({ LayoutOrder = nextOrder(), Parent = list })
+				line(if row.by then row.work .. " by " .. row.by else row.work, T.size.lead, T.color.bone)
+				line("Inspired " .. table.concat(row.inspired, ", "), T.size.body, T.color.dim)
+				if row.note then
+					line(row.note, T.size.body, T.color.bone)
+				end
 			end
 		end
 	end

@@ -1,8 +1,10 @@
--- A true patriot (art/refs/deaths/patriot.md, 25 s): no death acted, only the grave: the one saluting (a Roblox friend
+-- A true patriot (art/refs/deaths/patriot.md; 23 s since 2026-12-24, it was 25): no death acted, only the grave: the one saluting (a Roblox friend
 -- of the dead in the server, else anyone in it: ctx.saluter) at a pale headstone with the dead's name on it, in a
 -- military cemetery in sunlit morning mist (rows of small headstones, a big bare tree, sun shafts from the upper
--- left). The sad face looking down; the headstone, panned up; the wide; the slow salute; the wide; the face, saluting,
--- pushed in slowly to the end. Subtitles adapted with the dead's name.
+-- left). Up from behind the headstone to the one standing at it; the name, over their shoulder; the head comes up; the
+-- salute; the two of them from the side, the stone and the friend; the face, and one tear; up and away over the rows.
+-- Subtitles adapted with the dead's name. (2026-12-24: the faces were cut off by the bars, the saluting arm stood in
+-- front of the lens, and the hand going up was never seen. The camera stays off that arm's side now, their left.)
 
 local SceneDeaths = require(script.Parent)
 local Vfx = require(script.Parent.Parent.Vfx)
@@ -161,9 +163,9 @@ local function build(ctx)
 	-- mist behind the saluter, its rays through the oak's branches
 	local stone: BasePart? = nil
 	if ctx:set() then
-		ctx:sunRays(0.08, 0.55)
+		ctx:sunRays(0.09, 0.6)
 		-- (a soft fill on the faces from the front-left, the sky's own light; never enough to wash them out)
-		ctx:light(Vector3.new(-3, 6.5, -6), Color3.fromRGB(255, 240, 220), 14, 0.35)
+		ctx:light(Vector3.new(-3.5, 6, -5.5), Color3.fromRGB(255, 240, 220), 15, 0.6)
 		ctx:light(Vector3.new(0.6, 1.6, -1.2), Color3.fromRGB(250, 242, 226), 5, 0.25)
 	else
 		stone = standIn(ctx)
@@ -210,54 +212,64 @@ local function build(ctx)
 		bright = 0.8,
 		light = 0.5,
 	})
-	local function head(): Vector3
-		local h = saluter and ctx:limb(saluter, "Head")
-		return if h then ctx.origin:PointToObjectSpace(h.Position) else Vector3.new(0, 4.6, 0)
-	end
 	local name = ctx.victimName
 
-	-- 0.0 the sad face, three-quarter from the left-front, a little low; bare trees in mist behind
-	ctx:shot(0.0, function()
-		return head() + Vector3.new(-1.6, -0.35, -2.4)
-	end, function()
-		return head() + Vector3.new(0, -0.15, 0)
-	end, 34, { eye = head() + Vector3.new(-1.45, -0.3, -2.2) })
-	ctx:say(0.3, "They gave their life for this place.", 2.6)
-	-- 3.0 the headstone, close, panned up over the words
-	ctx:shot(3.0, Vector3.new(0.45, 0.9, -1.7), GRAVE + Vector3.new(0, 0.9, 0), 40, {
-		eye = Vector3.new(0.3, 2.0, -1.8),
-		look = GRAVE + Vector3.new(0, 2.0, 0),
+	-- 0.0 low behind the headstone, rising past its shoulder: the friend beyond it, head bowed, the sun behind them
+	ctx:shot(0.0, Vector3.new(-2.5, 1.5, -8.6), Vector3.new(-0.5, 2.7, -2), 40, {
+		eye = Vector3.new(-2.9, 3.7, -9.2),
+		look = Vector3.new(-0.2, 3.5, -1),
 	})
-	ctx:say(3.2, name .. " was a real hero.", 3.0)
-	-- 6.5 the wide: among the rows, the tree behind, the sun shafts
-	ctx:shot(6.5, Vector3.new(-6.5, 4.2, -13), Vector3.new(0, 3.2, -1), 44)
-	ctx:say(6.6, name .. " was a true patriot.", 3.4)
-	-- 9.0 the salute, close from the right-front
-	ctx:shot(9.0, function()
-		return head() + Vector3.new(1.9, -0.2, -2.5)
-	end, function()
-		return head() + Vector3.new(0, -0.1, 0)
-	end, 36)
-	ctx:say(10.0, name .. " was a true patriot.", 2.6)
-	-- 13.5 the wide, drifting sideways
-	ctx:shot(13.5, Vector3.new(8.5, 4.6, -11), Vector3.new(0, 3.2, -1.5), 42, { eye = Vector3.new(5.5, 4.6, -12.5) })
-	-- 17.0 the face, saluting, pushed in slowly to the end
-	ctx:shot(17.0, function()
-		return head() + Vector3.new(-0.2, -0.1, -3.0)
-	end, function()
-		return head() + Vector3.new(0, -0.05, 0)
-	end, 32, { eye = head() + Vector3.new(-0.15, -0.08, -2.2), fov = 30 })
+	ctx:say(0.8, "They gave their life for this place.", 2.6)
+	-- 3.8 the name, from beside their left shoulder and in past it
+	ctx:shot(3.8, Vector3.new(-4.7, 4.2, 0.9), Vector3.new(-0.1, 1.9, -3.6), 40, {
+		eye = Vector3.new(-2.6, 2.7, -1.0),
+		look = GRAVE + Vector3.new(0, 1.7, 0),
+		fov = 34,
+	})
+	ctx:say(4.1, name .. " was a real hero.", 2.6)
+	-- 7.0 the head comes up
+	ctx:shot(7.0, Vector3.new(-1.7, 4.0, -4.6), Vector3.new(0, 4.45, 0), 34)
+	-- 8.3 the salute, from the waist up, slowly round toward the front of them
+	ctx:shot(8.3, Vector3.new(-3.4, 3.7, -5.6), Vector3.new(0.35, 4.0, 0), 38, {
+		eye = Vector3.new(-1.4, 3.6, -6.0),
+		look = Vector3.new(0.3, 4.1, 0),
+	})
+	ctx:say(9.4, name .. " was a true patriot.", 2.8)
+	-- 12.6 from the side: the stone, the friend, the rows going off into the mist
+	ctx:shot(12.6, Vector3.new(-10.5, 2.3, -4.2), Vector3.new(0, 3.2, -1.9), 36, {
+		eye = Vector3.new(-10.5, 2.3, -0.6),
+		look = Vector3.new(0, 3.2, -1.9),
+	})
+	-- 16.0 the face, saluting, nearer all the time; a tear
+	ctx:shot(16.0, Vector3.new(-1.5, 4.3, -4.4), Vector3.new(0.2, 4.5, 0), 34, {
+		eye = Vector3.new(-1.2, 4.35, -3.4),
+		look = Vector3.new(0.15, 4.5, 0),
+	})
+	-- 19.4 up and away over the rows, to the end
+	ctx:shot(19.4, Vector3.new(-3.0, 4.2, -9.5), Vector3.new(0, 3.0, -1.5), 44, {
+		eye = Vector3.new(-6.0, 15.0, -24.0),
+		look = Vector3.new(0, 2.0, 4),
+		fov = 50,
+	})
+	-- the morning: air over the field, birds far off, the stone's quiet, the sleeve going up, one bell at the end
+	ctx:sound(0, "clockWind", { volume = 0.35, looped = true })
+	ctx:sound(0, "greenBirds", { volume = 0.5, looped = true })
+	ctx:sound(6.9, "darkSigh", { volume = 0.35 })
+	ctx:sound(8.55, "caseCoat", { volume = 0.8 })
+	ctx:sound(9.12, "roofBrush", { volume = 0.35 })
+	ctx:sound(18.2, "darkSigh", { volume = 0.3, pitch = 0.92 })
+	ctx:sound(19.4, "bell", { volume = 0.5 })
 	-- a tear down the cheek
-	ctx:at(19.5, function()
+	ctx:at(17.2, function()
 		local h = saluter and ctx:limb(saluter, "Head")
 		if not h then
 			return
 		end
 		local spark = Vfx.Emit.point(h.CFrame)
 		local glint = Vfx.Emit.make(spark, {
-			tex = "VfxFlare",
+			tex = "VfxGlow",
 			color = Color3.fromRGB(235, 245, 255),
-			size = { { 0, 0.14 }, { 1, 0.04 } },
+			size = { { 0, 0.09 }, { 1, 0.03 } },
 			life = 0.18,
 			rate = 50,
 			speed = 0.001,
@@ -281,4 +293,4 @@ local function build(ctx)
 	end)
 end
 
-return { length = 25, build = build }
+return { length = 23, build = build }

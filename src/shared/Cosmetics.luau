@@ -390,7 +390,7 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 1300,
 		style = "sans",
-		scene = 30, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
+		scene = 19, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
 		color = Color3.fromRGB(90, 200, 255),
 	},
 	{
@@ -460,7 +460,7 @@ Cosmetics.ITEMS = {
 		source = "shop",
 		price = 1600,
 		style = "patriot",
-		scene = 25, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
+		scene = 23, -- a full cutscene of its own, seconds (Presentation/SceneDeaths)
 		color = Color3.fromRGB(236, 236, 228),
 	},
 	{

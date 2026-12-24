@@ -18,6 +18,7 @@ local TweenService = game:GetService("TweenService")
 local PoseController = require(script.Parent.Parent.Anim.PoseController)
 local Life = require(script.Parent.Parent.Anim.Life)
 local Screens = require(script.Parent.Parent.UI.Screens)
+local Sfx = require(script.Parent.Parent.Audio.Sfx)
 local CameraDirector = require(script.Parent.CameraDirector)
 local Cinema = require(script.Parent.Cinema)
 local Stage = require(script.Parent.Stage)
@@ -455,6 +456,24 @@ end
 -- `fn` at scene time `t` (in order with everything else).
 function Ctx:at(t: number, fn: () -> ())
 	table.insert(self.events, { t = t, fn = fn, order = #self.events })
+end
+
+-- A sound at `t` (Audio/Sfx: a slot and its options), cut short at `till` when given.
+function Ctx:sound(t: number, slot: string, options: { [string]: any }?, till: number?)
+	self:at(t, function()
+		local playing = Sfx.play(slot, options)
+		if not playing then
+			return
+		end
+		table.insert(self.cleanups, function()
+			playing:Destroy()
+		end)
+		if till then
+			self:atNow(till, function()
+				self:tween(playing, 0.25, { Volume = 0 })
+			end)
+		end
+	end)
 end
 
 -- `fn(t, dt)` every frame from t0 to t1 (scene times).
