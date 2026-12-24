@@ -454,6 +454,32 @@ local function build(ctx)
 	local eye4, look4 = onFace(0.4, -1.9, 0.1)
 	ctx:shot(16.2, eye4, look4, 34)
 	ctx:say(16.2, "What is this?", 1.0)
+	-- the sounds (2026-12-24; it had none): the thunder and the lunge, the machine of time stopping dead, then time wound
+	-- back: a drone, a slow tick on every violet ring, a softer one as each head turns; cut to one low note at the end
+	ctx:sound(0.05, "boltZap", { volume = 0.8 })
+	ctx:sound(0.05, "stormLeaves", { volume = 0.6 })
+	ctx:sound(0.25, "clockStrain", { volume = 0.7 })
+	ctx:sound(0.85, "clockSwing", { volume = 0.8, pitch = 0.9 })
+	ctx:sound(1.25, "duelAir", { volume = 0.9, pitch = 1.15 })
+	ctx:sound(2.0, "clockStop")
+	ctx:sound(2.0, "snapWave", { volume = 0.9 })
+	ctx:sound(2.02, "stoneRing", { volume = 0.5, pitch = 0.6 })
+	ctx:sound(2.6, "heartbeat", { volume = 0.7 })
+	ctx:sound(3.15, "doorRiser", { volume = 0.7, pitch = 1.15 }, 5.2)
+	ctx:sound(3.25, "ghostIn", { volume = 0.6, pitch = 0.7 })
+	ctx:sound(3.3, "mapRiftHum", { volume = 0.7 }, 16.15)
+	for beat = 0, 10 do
+		ctx:sound(3.6 + beat * 1.15, "towerTick", { volume = 0.8, pitch = 0.9 - beat * 0.02 })
+	end
+	for turn = 0, 12 do
+		ctx:sound(TURN_FIRST + turn * TURN_EVERY, "watchTick", { volume = 0.9, pitch = 1.3 })
+	end
+	ctx:sound(6.0, "darkGasp", { volume = 0.7 })
+	ctx:sound(8.75, "heartbeat", { volume = 1 })
+	ctx:sound(9.25, "heartbeat", { volume = 0.9 })
+	ctx:sound(9.75, "clockSwing", { volume = 0.5, pitch = 0.7 })
+	ctx:sound(14.6, "doorRiser", { volume = 0.6, pitch = 1.25 }, 16.15)
+	ctx:sound(16.2, "duelEnd", { volume = 0.9, pitch = 0.7 })
 	ctx:grade(0, nil, { Saturation = 0.18, Contrast = 0.16, TintColor = Color3.fromRGB(240, 232, 255) }, 0.1)
 	ctx:grade(16.2, nil, { TintColor = Color3.fromRGB(170, 190, 255), Brightness = -0.06 }, 0.1)
 end

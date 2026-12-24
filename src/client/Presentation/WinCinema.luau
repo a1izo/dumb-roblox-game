@@ -1828,7 +1828,7 @@ local function perform(name: string, options: Options?): () -> ()
 		table.insert(events, {
 			t = cue.at,
 			fn = function()
-				local sound = Sfx.play(cue.slot)
+				local sound = Sfx.play(cue.slot, { volume = cue.volume, pitch = cue.pitch })
 				if sound then
 					table.insert(sounds, sound)
 				end

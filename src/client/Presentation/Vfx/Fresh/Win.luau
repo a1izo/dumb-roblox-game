@@ -1,9 +1,10 @@
 --!strict
--- Two of the win cutscenes' "fx" act kinds (Presentation/WinCinema's FX table calls these; the others are drawn there). Each
+-- Three pieces of the win cutscenes' "fx" acts (Presentation/WinCinema's FX table calls these; the others are drawn there). Each
 -- takes what the act already gives (the frame `at`, the cut's `color`, `scale`, the event's own numbers). A win cut is a
 -- shop effect, so it wears the cut's own colour at full strength: white-hot at the core, the colour as the body, a darker
 -- shade of it at the edge (Palette.shop), never a grey.
 --
+--   wave     a flat shock ring on the floor, a dark band under it (the pin's explosion)
 --   sparks   hot streaks flung out of a point, a star at the point
 --   dust     dust rolled out along the floor both ways from a point (the roll the impact leaves)
 --
@@ -27,6 +28,47 @@ end
 -- A matter ramp (dust, ash): the colour lit at birth, the colour, then a darker shade of it (no white-hot core: matter is laid over).
 local function matter(color: Color3): Palette.Ramp
 	return { color:Lerp(WHITE, 0.3), color, color:Lerp(BLACK, 0.55) }
+end
+
+-- A flat ring on the floor round `at`, `from` studs across to `to` over `seconds` (a shockwave).
+function Win.wave(at: CFrame, event: { [string]: any }, color: Color3, s: number)
+	local ramp = Win.ramp(color)
+	local to = (event.to or 9) * s * 2.1
+	local from = (event.from or 0.4) * s * 2
+	-- (the sheet's own frames open the ring; one still picture has to be grown by hand when the sheet is not there)
+	local life = math.max(event.seconds or 0.7, 0.6)
+	Emit.burst(at, {
+		{
+			{
+				-- (the dark band under the ring, laid over the floor so the bright one reads on a lit one)
+				tex = "VfxShock",
+				ramp = C.shadow(ramp),
+				size = C.size("VfxShock", to * 1.04, { { 0, from }, { 1, to * 1.04 } }),
+				alpha = { { 0, 1 }, { 0.1, 0.35 }, { 0.6, 0.55 }, { 1, 1 } },
+				life = life,
+				face = "flat",
+				speed = 0.001,
+				light = 0,
+				lit = 0.3,
+				z = -1,
+			},
+			1,
+		},
+		{
+			{
+				tex = "VfxShock",
+				ramp = ramp,
+				size = C.size("VfxShock", to, { { 0, from }, { 1, to } }),
+				alpha = { { 0, 1 }, { 0.1, 0.15 }, { 0.6, 0.45 }, { 1, 1 } },
+				life = life,
+				face = "flat",
+				speed = 0.001,
+				bright = event.bright or 2.2,
+				z = 1,
+			},
+			1,
+		},
+	})
 end
 
 -- Hot sparks flung out of `at`, falling, a star where they left.
