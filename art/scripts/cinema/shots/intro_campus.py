@@ -379,8 +379,8 @@ shot.pan(12.6, 13.6, "noticer", (19.4, 5.0, -100.0), aim="Head", dy=-0.1, fov=34
 framing.dolly(shot, 13.6, 15.8, (34.2, 1.1, -100.9), (33.3, 1.0, -100.0), (27.2, 2.4, -94.2), fov0=48, fov1=42, shake=0.4,
               seed=7)
 # H: from the door's side, a long lens, level with his eyes, so he stares straight into it; creeping in, tilted.
-shot.pan(15.8, 17.8, "noticer", (22.4, 5.0, -93.6), aim="Head", dy=-0.1, fov=33, cut=True, drift=(-0.6, 0.0, 0.1),
-         roll=-6.0, operator=True, seed=8, shake=0.35, fov_to=28, ease_move=True)
+shot.pan(15.8, 17.8, "noticer", (22.4, 5.0, -93.6), aim="Head", dy=-0.1, fov=27, cut=True, drift=(-0.6, 0.0, 0.1),
+         roll=-6.0, operator=True, seed=8, shake=0.3, fov_to=22, ease_move=True)
 # I: from the doorway, rising and pulling back all the way out: first on him, turned to the door, then the whole hall
 # behind him still writing, and he the only one still. (The last shot: it ends on that wide, held to the black.)
 framing.dolly(shot, 17.8, BLACK, (22.8, 5.2, -92.6), (23.6, 8.2, -90.2), (14.6, 4.6, -93.6), (7.0, 3.4, -94.6),
@@ -405,7 +405,7 @@ shot.light("spot", (12.0, 10.0, -97.0), HEAD, color=(255, 220, 176), brightness=
 # (a soft key from the lens's side, low over the stage's edge: his face, whatever its colour, is what the scene is about)
 shot.light("spot", (17.6, 6.6, -102.0), HEAD, color=(255, 226, 190), brightness=2.4, range=12, angle=38, shadows=False,
            show=(6.8, BLACK))
-shot.light("spot", (23.8, 6.0, -94.0), HEAD, color=(190, 210, 255), brightness=2.6, range=14, angle=40,
+shot.light("spot", (23.8, 6.0, -94.0), HEAD, color=(200, 216, 255), brightness=4.2, range=24, angle=34, shadows=False,
            show=(TURN, BLACK))
 # (a cold rim from behind him, opposite the lens in every close shot of him, so his head and shoulder come off the dark
 # rows behind; on again for the stare and the last wide)
@@ -446,6 +446,6 @@ shot.event(LANDS, "fx", name="snowburst", pos=list(LANDING))
 shot.event(LANDS, "fx", name="shake", strength=0.18, dur=0.2)
 shot.event(SNAP + 0.1, "fx", name="shake", strength=0.2, dur=0.18)  # (the jolt of the turn)
 shot.event(15.8, "sfx", slot="heartbeat")
-shot.event(16.0, "fx", name="drain", strength=0.35, dur=2.6)  # (the colour slowly leaves while he stares)
+shot.event(16.0, "fx", name="drain", strength=0.35, contrast=0.02, dur=2.6)  # (the colour slowly leaves while he stares)
 shot.event(BLACK, "fx", name="black", hush=True)
 shot.event(BLACK + 0.5, "card", key="case", dur=LENGTH - BLACK - 0.5)

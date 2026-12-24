@@ -550,6 +550,59 @@ local function setFace(model: Model, name: string)
 	end
 end
 
+-- Something dropped into snow: a low skirt of powder thrown outwards, lumps kicked up and falling back, and the
+-- finest of it hanging in the air for a breath. (Never the hit effect: its dust and dark smoke read as rubble.)
+local function powder(at: Vector3)
+	if Vfx.quiet() then
+		return
+	end
+	local snow = Color3.fromRGB(232, 238, 248)
+	Vfx.Emit.burst(at + Vector3.new(0, 0.2, 0), {
+		tex = "VfxSmoke",
+		grid = 8,
+		mode = "OneShot",
+		color = snow,
+		light = 0.05,
+		lit = 0.55,
+		size = { { 0, 0.5 }, { 0.3, 1.7 }, { 1, 2.6 } },
+		alpha = { { 0, 0.35 }, { 0.4, 0.62 }, { 1, 1 } },
+		life = { 0.7, 1.15 },
+		speed = { 4, 7.5 },
+		spread = { 88, 180 },
+		drag = 4.5,
+		accel = Vector3.new(0, 0.5, 0),
+		rot = { 0, 360 },
+		spin = { -25, 25 },
+	}, 16)
+	Vfx.Emit.burst(at + Vector3.new(0, 0.25, 0), {
+		tex = "VfxGlow",
+		color = snow,
+		light = 0,
+		lit = 0.5,
+		size = { { 0, 0.26, 0.1 }, { 1, 0.16, 0.06 } },
+		alpha = { { 0, 0 }, { 0.8, 0.1 }, { 1, 1 } },
+		life = { 0.45, 0.8 },
+		speed = { 7, 13 },
+		spread = 62,
+		accel = Vector3.new(0, -34, 0),
+	}, 34)
+	Vfx.Emit.burst(at + Vector3.new(0, 0.6, 0), {
+		tex = "Snowflake",
+		color = snow,
+		light = 0.15,
+		lit = 0.6,
+		size = 0.08,
+		alpha = { { 0, 0.1 }, { 0.7, 0.35 }, { 1, 1 } },
+		life = { 1.2, 2.1 },
+		speed = { 2, 5.5 },
+		spread = 80,
+		drag = 2.4,
+		accel = Vector3.new(0, -1.4, 0),
+		rot = { 0, 360 },
+		spin = { -60, 60 },
+	}, 30)
+end
+
 local function runEvent(event: any, base: Vector3, token: number, options: Options, showing: Showing)
 	local closers = showing.closers
 	local kind = event.kind
@@ -679,7 +732,7 @@ local function runEvent(event: any, base: Vector3, token: number, options: Optio
 				end
 			end
 		elseif name == "snowburst" and at then
-			DeathFx.burst(at, Color3.fromRGB(235, 240, 248), 24)
+			powder(at)
 		elseif name == "burst" and at then
 			DeathFx.burst(at, Color3.fromRGB(event.r or 180, event.g or 20, event.b or 30), event.amount or 30)
 		elseif name == "screen" then
