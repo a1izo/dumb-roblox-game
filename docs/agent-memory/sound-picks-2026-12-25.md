@@ -28,9 +28,9 @@ same thing for osts but choose them based on ym spotify".
   110301431002910 (By Your Side, by Misaki). **A title there proves nothing**: compare the tune with the store's 30 s preview (chroma, all keys and
   speeds) and then the waveform. Every "Gaming Legends" track (Mantis Lords, Hornet's Dance, Spider Dance, City of Tears) only borrows the title;
   "another him" 139403654397147 is the original slowed down, so a repost: not used. No true cover of the others was found.
-- **The seven main spots wait for the owner's files** (2026-12-26: "i was gonna send you mp3 files to use i meant use jjs sounds for everything
-  else"): intro, results, musicOperative, bedButler, bedAce, bedMuerto, mapPianoFar. Until then they play what they played before. Don't fill them
-  with anything else. JJS songs were put there for an hour by mistake (v867) and taken out. The owner uploads the files to Roblox; never rip songs.
+- **The seven main spots keep the owner's old songs** (2026-12-26, their decision: "Keep my old songs"): intro, results, musicOperative, bedButler,
+  bedAce, bedMuerto, mapPianoFar. Settled: don't look for others or ask again. The MP3s they sent were the original recordings, so they were not
+  uploaded. JJS songs were there for an hour by mistake (v867) and taken out.
 - **JJS songs on the emotes** (v869, Jujutsu Shenanigans): the public songs Roblox links to it, by Sushi on DistrokidOfficial, play on the 11 plain
   dances and on every emote in [[emote-reference-songs]] but Animatronic Welcome, until that emote's own song is uploaded. The owner said not to
   spend more on checking them and to use them. Left out: "Merging Spectrum" 80767112039125, which matches the anime's "Hollow Purple" at 0.99, same
