@@ -30,6 +30,9 @@ same thing for osts but choose them based on ym spotify".
   "another him" 139403654397147 is the original slowed down, so a repost: not used. No true cover of the others was found.
 - **Still the old song**: intro, results, musicOperative, bedButler, bedAce, bedMuerto, mapPianoFar, and 42 emote songs
   ([[emote-reference-songs]]). They need a file the owner has the rights to upload. Never rip them from Spotify or YouTube.
+- **"use the ones jjs uses"** (2026-12-26, Jujutsu Shenanigans): nothing from it can go in. Its emotes and scenes play famous songs and the anime's
+  soundtrack (its wiki names them), and its group has nothing public. The public songs Roblox links to it (artist "Sushi" on DistrokidOfficial) are not
+  safe: "Merging Spectrum" matches the anime's "Hollow Purple" at 0.99, same speed and key. The owner said not to spend more on checking the rest.
 - Measure loudness in Studio (`PlaybackLoudness`), not from the downloaded file: short quiet clips come out up to 15 times louder in Studio
   (the gate and the scan did). A song by a small artist is mastered loud: the vote plays at 0.18.
 - An option on the page is only measured (length, loudness, hits) and named, nobody has heard it. A sound the owner already approved in a
