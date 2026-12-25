@@ -658,6 +658,7 @@ def pendant(s, x, ceiling_y, z, drop=4.0, shade="BlackMetal", color=WARM, range_
         s.light("point", (x, low - 0.3, z), color, range_, brightness, shadows, clear=True)
     else:
         s.light("spot", (x, low + 0.2, z), color, range_, brightness, shadows, "Bottom", 80)
+        s.lights[-1]["hang"] = True  # (SceneBuilder gives it a bounce light, or the hall's walls stay black)
 
 
 def chandelier(s, x, ceiling_y, z, r=2.4, drop=5.0, arms=8, color=WARM, range_=34, brightness=1.6, shadows=True):

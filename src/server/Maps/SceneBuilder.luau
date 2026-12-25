@@ -134,6 +134,8 @@ local SOFT = {
 -- (attribute LShadowGain) so the controller takes it back off whenever the key moves on and the lamp stops casting.
 -- lightbook.SHADOW_GAIN is the same number.
 local SHADOW_GAIN = 3
+-- The bounce of a lamp hanging in a hall, against its own spot: how strong, how wide, how far down.
+local HANG = { fill = 0.3, reach = 0.9, most = 26, at = 0.3 }
 
 local function addLight(b, folder: Instance, spec, showFixture: boolean?, where: CFrame?, soft: boolean?): BasePart
 	local at = spec.at
@@ -198,6 +200,22 @@ local function addLight(b, folder: Instance, spec, showFixture: boolean?, where:
 			light.Brightness = pool * SHADOW_GAIN
 			light:SetAttribute("LShadowGain", SHADOW_GAIN)
 		end
+	end
+	if soft and spec.hang then
+		-- A lamp hanging high in a hall (kit.pendant): its spot lights the floor only, and the walls beside it were black
+		-- (2026-12-25). The same bounce as a ceiling pool's, lower down and as wide as the hall.
+		local under = Create("Attachment", {
+			Name = "Bounce",
+			Position = Vector3.new(0, -spec.range * HANG.at, 0),
+			Parent = anchor,
+		})
+		Create("PointLight", {
+			Color = (color(spec.color) :: Color3):Lerp(Color3.new(1, 1, 1), 0.15),
+			Brightness = HANG.fill * math.clamp(spec.brightness / 2, 0.6, 1.4),
+			Range = math.min(spec.range * HANG.reach, HANG.most),
+			Shadows = false,
+			Parent = under,
+		})
 	end
 	if spec.flicker then
 		CollectionService:AddTag(anchor, "LFlicker")
@@ -1281,12 +1299,45 @@ local function addAmbience(b, folder: Instance, dressing)
 			CanQuery = false,
 			CanTouch = false,
 			CastShadow = false,
-			Material = Enum.Material.Fabric,
-			Color = Color3.fromRGB(186, 182, 172),
+			-- (plain and a warm grey, 2026-12-25: Roblox's Fabric at a blind's size read as a wall of coarse plaster, and
+			-- the pale cloth as a blank white board)
+			Material = Enum.Material.SmoothPlastic,
+			Color = Color3.fromRGB(86, 81, 74),
 			Size = Vector3.new(spec.w, spec.drop, 0.04),
 			CFrame = b:world(b:cf(spec.at[1], spec.at[2] - spec.drop / 2, spec.at[3], spec.rot)),
 			Parent = folder,
 		}) :: BasePart
+		-- The bar in its hem and the cord to pull it by; Blinds carries them along.
+		local function piece(name: string, size: Vector3, at: Vector3, material: Enum.Material, rgb: Color3)
+			Create("Part", {
+				Name = name,
+				Anchored = true,
+				CanCollide = false,
+				CanQuery = false,
+				CanTouch = false,
+				CastShadow = false,
+				Material = material,
+				Color = rgb,
+				Size = size,
+				CFrame = blind.CFrame * CFrame.new(at),
+				Parent = blind,
+			})
+		end
+		local low = -spec.drop / 2
+		piece(
+			"Hem",
+			Vector3.new(spec.w + 0.06, 0.16, 0.12),
+			Vector3.new(0, low, 0),
+			Enum.Material.Metal,
+			Color3.fromRGB(64, 62, 60)
+		)
+		piece(
+			"Cord",
+			Vector3.new(0.03, 1.3, 0.03),
+			Vector3.new(spec.w * 0.32, low - 0.7, 0),
+			Enum.Material.SmoothPlastic,
+			Color3.fromRGB(150, 146, 136)
+		)
 		CollectionService:AddTag(blind, SceneBuilder.BLIND_TAG)
 	end
 end

@@ -70,6 +70,7 @@ export type Real = {
 	-- times the lamps' brightness, by what they are
 	spot: number,
 	bounce: number, -- the round light low under a ceiling pool (SceneBuilder's SOFT)
+	reach: number, -- times that light's range: at the flat style's, a room's walls and floor went black between its lamps
 	point: number,
 	surface: number,
 	shadow: number, -- of the gain a lamp built for shadows carries, how much is kept while it casts them
@@ -124,6 +125,7 @@ export type Look = {
 	kinds: { spot: number, bounce: number, point: number, surface: number },
 	shadowGain: number,
 	widen: number,
+	bounceReach: number, -- times the bounce lights' range (Real.reach)
 }
 
 local rgb = Color3.fromRGB
@@ -144,6 +146,7 @@ LightingPresets.REAL = {
 	bloomThreshold = 0.4,
 	spot = 1.8,
 	bounce = 2.2,
+	reach = 1,
 	point = 0.9,
 	surface = 0.6,
 	shadow = 0.42,
@@ -160,9 +163,9 @@ local function real(overrides: { [string]: number }): Real
 end
 
 -- The Grey Realm's: its light is the sky's glow and its fill, hardly any of it lamps.
-local function realm(): Real
+local function realm(exposure: number?): Real
 	return real({
-		exposure = 0.85,
+		exposure = exposure or 0.85,
 		ambient = 1.5,
 		envDiffuse = 1.5,
 		bloom = 1,
@@ -228,8 +231,8 @@ LightingPresets.lobby = preset({
 	glare = 1.5,
 	atmosphereColor = rgb(176, 178, 184),
 	decay = rgb(30, 32, 38),
-	saturation = -0.78,
-	contrast = 0.16,
+	saturation = -0.68,
+	contrast = 0.21,
 	tint = rgb(212, 218, 230),
 	bloom = 0.25,
 	bloomSize = 18,
@@ -242,8 +245,9 @@ LightingPresets.lobby = preset({
 	snow = 0,
 	realmSky = true,
 	sunAim = Vector3.new(0, math.sin(math.rad(8)), -math.cos(math.rad(8))),
-	-- (still a dusk against the glow in the north, but a face and the rock behind it can be made out: 2026-12-25)
-	real = realm(),
+	-- (still a dusk against the glow in the north, but a face and the rock behind it can be made out; a stop up again the
+	-- same day: the statues, the stones and the ground's own detail were lost in one dark grey, 2026-12-25)
+	real = realm(1.65),
 })
 
 -- A dive into the rift, under the cloud the realm floats on: the night over Kagegaoka. Still no sun (the cloud
@@ -330,7 +334,7 @@ LightingPresets.meeting = preset({
 	glare = 0,
 	atmosphereColor = rgb(40, 34, 42),
 	decay = rgb(40, 22, 26),
-	saturation = -0.4,
+	saturation = -0.2,
 	contrast = 0.2,
 	tint = rgb(240, 238, 244),
 	bloom = 0.3,
@@ -342,7 +346,8 @@ LightingPresets.meeting = preset({
 	rain = 0,
 	lightning = false,
 	snow = 0,
-	real = real({ exposure = 0.85, ambient = 2, envDiffuse = 1.4, spot = 0.9, point = 1.5, surface = 1 }),
+	-- (its own lamps light it, 2026-12-25: on fill alone the wood and leather were grey and the lampshades looked switched off)
+	real = real({ exposure = 0.75, ambient = 1.2, envDiffuse = 1.4, spot = 1.45, point = 6, surface = 1 }),
 })
 
 LightingPresets.maps = {
@@ -360,8 +365,9 @@ LightingPresets.maps = {
 		exposure = 0.15,
 		-- (the fill turned right down, seen in a play test at full quality, 2026-11-02: at 44, 49, 66 it lit every
 		-- surface evenly and the rooms read flat; this low, the lamps' pools are the light and a corner still reads)
-		ambient = rgb(32, 35, 52),
-		outdoorAmbient = rgb(36, 40, 60),
+		-- (greyer and a little up, 2026-12-25: a wall no lamp reached was plain navy)
+		ambient = rgb(38, 39, 51),
+		outdoorAmbient = rgb(41, 43, 59),
 		envDiffuse = 0.28,
 		envSpecular = 0.4,
 		-- (thinner, 2026-11-16, the user of the view from the windows: "make it look like its not baseplate": at 0.22
@@ -386,7 +392,8 @@ LightingPresets.maps = {
 		lightning = true,
 		snow = 0,
 		sky = "Agency",
-		real = real({ exposure = 0.58, spot = 1.55 }),
+		-- (bounce and reach, 2026-12-25: the two office floors were black between the lamps)
+		real = real({ exposure = 0.5, ambient = 1.9, envDiffuse = 2.3, spot = 0.95, bounce = 1.8, reach = 1.55 }),
 	}),
 	-- University Campus: the eve of the entrance exam, a winter night in light snow. Low snow
 	-- clouds glow a faint orange with the city's light and the snow on the ground throws the warm
@@ -423,8 +430,9 @@ LightingPresets.maps = {
 		lightning = false,
 		snow = 0.85,
 		sky = "Campus",
-		-- (the snow throws every lamp back: at a room's gain the paths under the posts were white)
-		real = real({ exposure = 0.32, ambient = 1.4, spot = 0.55, bounce = 1.4, point = 0.6 }),
+		-- (the snow throws every lamp back: at a room's gain the paths under the posts were white. Its glow on the walls is the
+		-- fill, 2026-12-25: the brick was black away from a lamp)
+		real = real({ exposure = 0.28, ambient = 3, envDiffuse = 2.8, spot = 0.55, bounce = 1.4, point = 0.6 }),
 	}),
 	-- Inside the campus buildings: a plainer look a step darker than the snow outside, so lit
 	-- plaster and tiles never blow out. The snow stays at the outdoor amount: the flakes stop
@@ -439,8 +447,8 @@ LightingPresets.maps = {
 		clockTime = 0,
 		brightness = 0.5,
 		exposure = 0,
-		ambient = rgb(32, 31, 40),
-		outdoorAmbient = rgb(36, 36, 48),
+		ambient = rgb(39, 39, 48),
+		outdoorAmbient = rgb(41, 41, 52),
 		envDiffuse = 0.25,
 		envSpecular = 0.3,
 		density = 0,
@@ -461,7 +469,7 @@ LightingPresets.maps = {
 		lightning = false,
 		snow = 0.85,
 		sky = "Campus",
-		real = real({ exposure = 0.52, spot = 1.6 }),
+		real = real({ exposure = 0.38, spot = 1.05, bounce = 1.7, reach = 1.5 }),
 	}),
 	-- Tokyo District: neon night in the rain, but readable. A violet night glow fills the
 	-- streets so nothing is pitch black, lamps and shop windows make the pools of light, and the
@@ -1333,6 +1341,7 @@ function LightingPresets.resolve(p: Preset, m: Mood, options: Options?): Look
 		},
 		shadowGain = times(r.shadow),
 		widen = times(r.widen),
+		bounceReach = times(r.reach),
 	}
 end
 

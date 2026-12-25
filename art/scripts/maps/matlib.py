@@ -95,7 +95,8 @@ FLAT = {
     # the feet of walls so their edges step soft. Only the top face of each is drawn.
     "ContactDark": ("SmoothPlastic", (0, 0, 0), 0.9, 0),
     "GlassFrosted": ("Glass", (196, 204, 212), 0.2, 0.05),
-    "MirrorGlass": ("Glass", (30, 34, 40), 0.25, 0.6),
+    # (0.6 reflective, the mirror showed the lit room as one beige board, 2026-12-25)
+    "MirrorGlass": ("SmoothPlastic", (8, 10, 14), 0.25, 0.06),
     # The city seen from high up (Agency HQ's windows): flat, cheap, dark.
     "CityFacade": ("SmoothPlastic", (40, 42, 52), 0, 0),
     "CityFacadeWarm": ("SmoothPlastic", (54, 48, 46), 0, 0),
@@ -185,13 +186,17 @@ SHEETS = {"PrintsTokyo": "PrintsTokyo.png", "PrintsCampus": "PrintsCampus.png", 
           "GrimeWall": "GrimeWall.png", "PrintsAgencyNotes": "PrintsAgencyNotes.png",
           "ScratchNames": "ScratchNames.png", "WearOffice": "WearOffice.png",
           # Tokyo's lit rooms, painted shutters and murals (maps/nightlife.py)
-          "WindowRooms": "WindowRooms.jpg", "ShutterArt": "ShutterArt.jpg", "WallArt": "WallArt.jpg"}
+          "WindowRooms": "WindowRooms.jpg", "ShutterArt": "ShutterArt.jpg", "WallArt": "WallArt.jpg",
+          # HQ's desk screens and wall boards (maps/nightlife.py)
+          "ScreenArt": "ScreenArt.jpg", "BoardArt": "BoardArt.jpg",
+          # the campus's charts, notices and signboards
+          "CampusArt": "CampusArt.jpg"}
 # Sheets with a normal map of their own beside them (<name>_normal.jpg).
 SHEET_NORMALS = {"ShutterArt"}
 # Pictures that give off their own light. The mask that makes them glow is set on the import in Studio (scripts may not:
 # docs/agent-memory/tokyo-overhaul-2026-12.md); the game sets how strongly, and shows the flat look here where it is
 # missing, so a window is never black.
-GLOW = {"WindowRooms": (1.5, (150, 112, 72))}
+GLOW = {"WindowRooms": (1.5, (150, 112, 72)), "ScreenArt": (1.6, (70, 104, 130))}
 
 # Sheets whose alpha channel is their shape (maps/grime.py): the game shows them with the surface's
 # AlphaMode set to Transparency, and not at all where it cannot (SceneBuilder.dress).
@@ -201,6 +206,9 @@ ALPHA = {"GrimeWall", "ScratchNames", "WearOffice"}  # (ScratchNames: maps/scrat
 FALLBACK_KIND = [
     ("Prints", "SmoothPlastic"),
     ("WindowRooms", "SmoothPlastic"),
+    ("ScreenArt", "SmoothPlastic"),
+    ("BoardArt", "SmoothPlastic"),
+    ("CampusArt", "SmoothPlastic"),
     ("ShutterArt", "Metal"),
     ("WallArt", "Concrete"),
     ("Grime", "SmoothPlastic"),

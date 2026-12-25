@@ -147,7 +147,7 @@ def tower(s, rng, x0, z0, x1, z1, floors, lit):
     poly = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
     return skyline.block(s, poly, floors, random.Random(rng.random()), y=GY, lit=lit, styles=("NightOffice", "NightTile"),
                          detail=0, roof_mat="CityRoof", most=NEAR_LIT, setback=False,
-                         eye=P.L1)
+                         eye=P.L1, rooms=True)
 
 
 def blocks(s, rng):

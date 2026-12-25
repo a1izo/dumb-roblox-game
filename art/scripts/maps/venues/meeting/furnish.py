@@ -7,11 +7,17 @@ for what the game builds (the screen, the board, the seats, the Specters' spots)
 import math
 import random
 
-from maps import kit
+from maps import kit, shopfronts
 from maps.venues.meeting import plan as P
 
 IN = P.IN
 CHAIR_SCALE = 1.3  # src/shared/Seating.luau's SCALE
+
+# What is pinned up round the evidence board: pieces of the BoardArt sheet (its pixels: left, top, right, foot), notes,
+# parts of the precincts' map and the towers' drawing. (They were blank white cards, 2026-12-25.)
+CARDS = ((160, 805, 286, 971), (20, 22, 180, 124), (406, 801, 484, 906), (560, 830, 760, 996), (28, 847, 133, 988),
+         (336, 22, 500, 124), (190, 14, 340, 240), (314, 924, 470, 997), (312, 798, 387, 894), (770, 822, 930, 996),
+         (550, 304, 986, 490), (166, 130, 330, 240))
 
 
 def table(s):
@@ -59,15 +65,20 @@ def case_wall(s):
     pins = []
     for k, (zc, yc) in enumerate(((14.5, 8.5), (19.5, 6.0), (16.0, 4.0), (21.5, 9.5), (13.5, 10.5), (18.5, 11.0),
                                   (-13.0, 9.0), (-15.5, 5.5), (-12.0, 4.2), (-16.3, 11.0), (24.3, 5.0), (13.0, 6.5))):
-        wz, hy = rng.uniform(1.4, 2.3), rng.uniform(1.6, 2.4)
-        mat = rng.choice(("Photo", "PhotoPale", "Paper"))
-        tilt = rng.uniform(-6, 6)
+        left, top, right, foot = CARDS[k]
+        size = 2.35 if right - left > foot - top else 2.7
+        wz, hy = size * min(1.0, (right - left) / (foot - top)), size * min(1.0, (foot - top) / (right - left))
+        tilt = math.radians(rng.uniform(-6, 6))
         # (Each pinned over the last, a hair proud of it: overlapping in one plane they flickered.)
-        lay = face - 0.012 * k
-        s.obox(mat, (lay, yc, zc), (0.04, hy, wz), (1, 0, 0), (0, math.cos(math.radians(tilt)), math.sin(math.radians(tilt))),
-               (0, -math.sin(math.radians(tilt)), math.cos(math.radians(tilt))))
-        if mat != "Paper":
-            s.box("PhotoPale", (lay - 0.03, yc - hy / 2 + 0.25, zc), (0.03, 0.35, wz * 0.9))
+        lay = face - 0.02 * k
+
+        def at(u, v):
+            du, dv = u * wz / 2, v * hy / 2
+            return (lay, yc + dv * math.cos(tilt) + du * math.sin(tilt), zc + du * math.cos(tilt) - dv * math.sin(tilt))
+
+        u0, u1, v0, v1 = left / 1024, right / 1024, 1 - foot / 1024, 1 - top / 1024
+        shopfronts.facing_quad(s, "BoardArt", [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)], (-1, 0, 0),
+                               [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
         pin = (lay - 0.1, yc + hy / 2 - 0.2, zc)
         s.box("RedTrim", pin, (0.14, 0.14, 0.14))
         pins.append(pin)

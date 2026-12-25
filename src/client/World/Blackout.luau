@@ -37,6 +37,9 @@ local DARK = {
 	},
 }
 local darkened: { [BasePart]: { material: Enum.Material, color: Color3 } } = {}
+-- The pictures that glow (the desks' screens): how strongly each shone, and its tint.
+local PICTURES = { ScreenArt = true }
+local unlit: { [SurfaceAppearance]: { glow: number, color: Color3 } } = {}
 
 -- A glow in a safety colour (exit green, standby or emergency red) keeps its battery.
 local function safety(color: Color3): boolean
@@ -53,6 +56,13 @@ local function setGlows(map: Instance?, on: boolean)
 			end
 		end
 		table.clear(darkened)
+		for surface, was in pairs(unlit) do
+			if surface.Parent then
+				surface.EmissiveStrength = was.glow
+				surface.Color = was.color
+			end
+		end
+		table.clear(unlit)
 		return
 	end
 	local spec = if map then DARK[tostring(map:GetAttribute("MapId"))] else nil
@@ -61,7 +71,14 @@ local function setGlows(map: Instance?, on: boolean)
 	end
 	local low, high = Venues.MAP + spec.box[1], Venues.MAP + spec.box[2]
 	for _, item in ipairs(map:GetDescendants()) do
-		if item:IsA("BasePart") and item.Material == Enum.Material.Neon and not darkened[item] then
+		if item:IsA("SurfaceAppearance") and item.Parent then
+			local look = string.match(item.Parent.Name, "^Map_%a+_(%a+)_%d+$")
+			if look and PICTURES[look] and not unlit[item] then
+				unlit[item] = { glow = item.EmissiveStrength, color = item.Color }
+				item.EmissiveStrength = 0
+				item.Color = Color3.new(0.05, 0.05, 0.06)
+			end
+		elseif item:IsA("BasePart") and item.Material == Enum.Material.Neon and not darkened[item] then
 			local look = string.match(item.Name, "^Map_%a+_(%a+)_%d+$")
 			local glowing = (look ~= nil and spec.looks[look] == true)
 				or (

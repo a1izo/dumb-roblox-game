@@ -204,7 +204,7 @@ def science_exterior(s):
 
 
 def science_rooms(s, g):
-    for r, mat in ((P.SCI_HALL, "TerrazzoPolished"), (P.FORENSIC, "VinylLab"), (P.CHEMISTRY, "VinylClinic"),
+    for r, mat in ((P.SCI_HALL, "TerrazzoPolished"), (P.FORENSIC, "VinylLab"), (P.CHEMISTRY, "VinylLab"),
                    (P.SPECIMENS, "WoodFloorDark"), (P.LECTURE_ROOM, "WoodFloor")):
         fit.floor_faces(s, P.rect_of(r), 0.0, mat)
     ceiling(s, (SX0, SZ0, SX1, SZ1), holes=[stair_well(52.2, 90.0, 104.0)])
@@ -289,13 +289,43 @@ def chemistry(s):
         s.prop("Microscope", x, 51.0, 180, 1.0, tops[0])
         for j in range(4):
             s.cylinder("Glass", (x + 2.0 + j * 0.45, tops[0], 51.4), 0.16, 0.8, 8)
-    # A periodic table on the wall toward the specimen room.
-    for k in range(18):
-        for row in range(7):
-            if row == 0 and 0 < k < 17 or row in (1, 2) and 1 < k < 12:
-                continue
-            s.box("PaintYellow" if (k + row) % 3 == 0 else "WhiteTrim", (116.0 + k * 0.9, 9.8 - row * 0.62, 71.62),
-                  (0.8, 0.5, 0.05))
+    # A class's work left on the benches (2026-12-25: two bare counters in a white room): over the middle of each a rack of
+    # reagents, a sink at its end, burners on their hoses, flasks, stools along both sides.
+    bottles = ("BookBlue", "Coffee", "GlassFrosted", "PaintYellow", "BookGreen", "Glass", "MugWhite")
+    for n, z in enumerate((51.0, 63.0)):
+        top = tops[n]
+        for x in (120.6, 125.0, 129.4):
+            s.box("PipeSteel", (x, top + 0.9, z), (0.08, 1.8, 0.08))
+        for level in (0.95, 1.75):
+            s.box("Wood", (125.0, top + level, z), (9.2, 0.08, 0.7))
+            for k in range(17):
+                if (k * 7 + n * 3 + int(level * 10)) % 5 == 0:
+                    continue
+                tall = 0.34 + 0.05 * ((k * 5 + n) % 4)
+                bx = 120.9 + k * 0.512
+                s.cylinder(bottles[(k * 3 + n + int(level * 4)) % 7], (bx, top + level + 0.04, z), 0.14, tall, 8)
+                s.cylinder("BlackTrim", (bx, top + level + 0.04 + tall, z), 0.07, 0.1, 6)
+        s.box("PipeSteel", (117.9, top - 0.02, z), (1.5, 0.06, 1.7))
+        s.box("DarkMetal", (117.9, top + 0.015, z), (1.2, 0.03, 1.4))
+        s.tube("Chrome", (117.9, top, z + 0.95), (117.9, top + 1.1, z + 0.95), 0.06, 6)
+        s.tube("Chrome", (117.9, top + 1.1, z + 0.95), (117.9, top + 1.0, z + 0.3), 0.05, 6)
+        for x, dz in ((122.6, -0.95), (127.2, 0.95), (123.4, 0.95)):
+            s.cylinder("DarkMetal", (x, top, z + dz), 0.24, 0.07, 10)
+            s.cylinder("Brass", (x, top + 0.07, z + dz), 0.06, 0.62, 8)
+            s.tube("LineOrange", (x + 0.05, top + 0.12, z + dz), (x + 0.7, top + 0.04, z + dz * 0.45), 0.035, 5)
+        for k in range(4):
+            fx = 128.4 + k * 0.62
+            s.cylinder("Glass", (fx, top, z - 0.95), 0.24, 0.42, 10, radius_top=0.08)
+            s.cylinder("Glass", (fx, top + 0.42, z - 0.95), 0.08, 0.22, 8)
+            s.cylinder(("LineGreen", "LineOrange", "LinePurple", "BookBlue")[(k + n) % 4], (fx, top + 0.01, z - 0.95), 0.2, 0.16, 10,
+                       radius_top=0.15)
+        for x in (120.0, 124.0, 128.0, 131.6):
+            for dz, rot in ((-2.6, 180), (2.6, 0)):
+                if (x, dz) not in ((124.0, 2.6), (131.6, -2.6)):
+                    s.prop("CounterStool", x, z + dz, rot)
+    # The periodic table on the wall toward the specimen room, over the shelves; the clubs' cork by the door.
+    fit.picture(s, 136.0, 7.4, 71.7, 0, 9.0, 0)
+    fit.picture(s, 108.3, 6.2, 44.5, -90, 6.0, 5)
     # The safety shower and the eye wash by the door.
     s.tube("Steel", (110.0, 0.0, 70.8), (110.0, 9.0, 70.8), 0.12, 8)
     s.cylinder("PaintYellow", (110.0, 9.0, 70.0), 0.7, 0.3, 12)

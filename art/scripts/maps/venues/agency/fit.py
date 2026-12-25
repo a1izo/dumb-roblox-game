@@ -154,6 +154,60 @@ def framed(s, x, y, z, rot, w, index, frame="Wood", border=0.18):
     prints.paste(s, "Agency", a, b, y - h / 2, y + h / 2, out, index)
 
 
+def board(s, x, y, z, rot, w, index):
+    """A board or poster from BoardArt (nightlife.draw_board: 0 the precincts' map, 1 the night shift, 2 notices on cork,
+    3 who answers to whom, 4 "power cut? take the stairs", 5 "look twice", 6 the green notice board, 7 the towers' heights)
+    on a wall face: x, z at the face, y its middle, rot facing out of the wall, w its width (half as high)."""
+    from maps import nightlife, shopfronts
+
+    h = w / 2
+    c, out, right = turn(rot, 0, -0.06), turn(rot, 0, -1), turn(rot, 1, 0)
+    s.box("BlackTrim", (x + c[0], y, z + c[1]), (w + 0.12, h + 0.12, 0.12), rot, skip=("+z",))
+    f = turn(rot, 0, -0.16)
+    a, b = ((x + f[0] + right[0] * k * w / 2, z + f[1] + right[1] * k * w / 2) for k in (-1, 1))
+    u0, v0, u1, v1 = nightlife.board_cell(index)
+    shopfronts.facing_quad(s, "BoardArt", [(a[0], y - h / 2, a[1]), (b[0], y - h / 2, b[1]), (b[0], y + h / 2, b[1]),
+                                           (a[0], y + h / 2, a[1])], (out[0], 0, out[1]),
+                           [(u1, v0), (u0, v0), (u0, v1), (u1, v1)])
+
+
+def acoustic(s, x, y, z, rot, cols, rows, size=2.4):
+    """Padded squares on a wall face, as an interview room has: x, z the middle of the panel at the face, y its middle."""
+    for i in range(cols):
+        for j in range(rows):
+            p = turn(rot, (i - (cols - 1) / 2) * (size + 0.12), -0.12)
+            s.box("Fabric" if (i + j) % 2 else "PlasterDark",
+                  (x + p[0], y + (j - (rows - 1) / 2) * (size + 0.12), z + p[1]), (size, size, 0.24), rot, skip=("+z",))
+
+
+# The office desk's CRT (props_agency's BureauDesk), measured on the model: its face's sides (the desk's own x), and its
+# foot and head (y, z). The face leans back a little.
+SCREEN_X, SCREEN_FOOT, SCREEN_HEAD = (-1.28, 1.08), (3.515, 0.341), (4.827, 0.479)
+
+
+def screens(s):
+    """What each desk's computer was left showing (nightlife.ScreenArt), over the model's own plain glowing face."""
+    from maps import nightlife, shopfronts
+
+    last = None
+    for k, p in enumerate([p for p in s.props if p[0] == "BureauDesk"]):
+        _, x, y, z, rot, size = p[:6]
+        index = (k * 5 + int(abs(x) * 3 + abs(z) * 7)) % 8
+        index = (index + 1) % 8 if index == last else index  # (two desks back to back never show the same)
+        last = index
+
+        def at(lx, foot):
+            q = turn(rot, lx * size, (foot[1] - 0.03) * size)
+            return (x + q[0], y + foot[0] * size, z + q[1])
+
+        u0, v0, u1, v1 = nightlife.screen_cell(index)
+        out = turn(rot, 0, -1)
+        lo, hi = SCREEN_X[0] + 0.05, SCREEN_X[1] - 0.05
+        foot, head = (SCREEN_FOOT[0] + 0.05, SCREEN_FOOT[1] + 0.005), (SCREEN_HEAD[0] - 0.05, SCREEN_HEAD[1] - 0.005)
+        shopfronts.facing_quad(s, "ScreenArt", [at(lo, foot), at(hi, foot), at(hi, head), at(lo, head)], (out[0], 0, out[1]),
+                               [(u1, v0), (u0, v0), (u0, v1), (u1, v1)])
+
+
 def plaque(s, x, y, z, rot, w, h, text, fg=(236, 232, 220), bg=(24, 24, 28), glow=None):
     """A sign board on a wall face (room names, directions)."""
     p = turn(rot, 0, -0.06)

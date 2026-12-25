@@ -448,6 +448,7 @@ def write_scene_v2(scene, module, source):
         f'flicker = {"true" if li["flicker"] else "false"}'
         + (f', role = "{li["role"]}"' if li.get("role") else "")
         + (", clear = true" if li.get("clear") else "")
+        + (", hang = true" if li.get("hang") else "")
         + (f', fill = {num(li["fill"], 2)}' if li.get("fill") is not None else "")
         + (f', fillRange = {num(li["fillRange"], 1)}' if li.get("fillRange") else "")
         + (f', rot = {num(li["rot"], 1)}' if li.get("rot") else "")

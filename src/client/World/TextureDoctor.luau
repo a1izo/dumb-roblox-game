@@ -26,6 +26,8 @@ local queued: { string } = {}
 local flushScheduled = false
 local failedNames: { [string]: number } = {}
 local checked = 0
+-- seconds before each new try at a picture that did not load at first
+local RETRIES = { 2, 4, 8, 16, 30 }
 
 local function textureOf(part: MeshPart): string?
 	if part.TextureID ~= "" then
@@ -132,6 +134,28 @@ local function report()
 	end
 end
 
+-- Whether a picture that PreloadAsync called a failure loads after all. Roblox answers "Failure" for a new picture while
+-- it is still fetching another version of it, and it then draws fine a few seconds later (2026-12-25: the campus's and
+-- the desks' pictures were taken off the walls for the whole match). So ask again a few times before giving up on it.
+local function loadsLate(id: string): boolean
+	for _, wait in ipairs(RETRIES) do
+		task.wait(wait)
+		if ContentProvider:GetAssetFetchStatus(id) == Enum.AssetFetchStatus.Success then
+			return true
+		end
+		local got = false
+		pcall(function()
+			ContentProvider:PreloadAsync({ id }, function(_, status: Enum.AssetFetchStatus)
+				got = got or status == Enum.AssetFetchStatus.Success
+			end)
+		end)
+		if got then
+			return true
+		end
+	end
+	return false
+end
+
 local function flush()
 	flushScheduled = false
 	local batch = queued
@@ -141,15 +165,23 @@ local function flush()
 	end
 	pcall(function()
 		ContentProvider:PreloadAsync(batch, function(id: string, status: Enum.AssetFetchStatus)
-			if statuses[id] == nil then
-				settle(id, if status == Enum.AssetFetchStatus.Success then "ok" else "failed")
+			if statuses[id] == nil and status == Enum.AssetFetchStatus.Success then
+				settle(id, "ok")
 			end
 		end)
 	end)
+	local late = 0
 	for _, id in ipairs(batch) do
 		if statuses[id] == nil then
-			settle(id, "failed")
+			late += 1
+			task.spawn(function()
+				settle(id, if loadsLate(id) then "ok" else "failed")
+				late -= 1
+			end)
 		end
+	end
+	while late > 0 do
+		task.wait(1)
 	end
 	checked = 0
 	for _ in pairs(statuses) do

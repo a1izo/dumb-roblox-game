@@ -638,7 +638,8 @@ def oneside(tris, eyes):
     found = {}
     for i in range(len(tris.polys)):
         mat = tris.mats[i]
-        if see_through(mat) or tris.ground[tris.pieces[i]]:
+        if see_through(mat) or mat == "ScreenArt" or tris.ground[tris.pieces[i]]:
+            # (a desk's screen lies on the monitor, which is a prop)
             continue  # (a height field's faces all look up: what hides one from an eye is a prop, which is not here)
         a, b, c = tris.tri(i)
         n = (b - a).cross(c - a)

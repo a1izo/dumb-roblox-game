@@ -112,6 +112,7 @@ def build(s):
     shell.flush(s)  # the curtain wall, now that every inner wall is known (a mullion where one meets the glass)
     clutter.build(s)
     tidy.build(s)
+    fit.screens(s)
     outside.build(s)
     gameplay.build(s)
     mood.build(s)

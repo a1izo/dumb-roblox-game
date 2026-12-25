@@ -43,11 +43,9 @@ def club_exterior(s):
     masonry.flat_roof(s, CLUB, P.EAVES["club"])
     fit.plaque(s, -118.0, 10.4, CLUB[1] - 0.05, 0, 7.0, 1.1, "部室棟  CLUB HOUSE", (236, 232, 222), (30, 30, 34))
     fit.wall_lamp(s, -113.0, 9.6, CLUB[1] - 0.3, 0, color=fit.WARM, range_=20, brightness=1.0)
-    # Tatekan along the front, each with its brush lettering.
-    for x, text, colour in ((-144.0, "軽音楽部\n部員募集中!!", (30, 30, 34)), (-135.0, "映画研究会\n冬の上映会", (150, 24, 30)),
-                            (-101.0, "がんばれ\n受験生!!", (150, 24, 30))):
-        s.prop("Tatekan", x, 55.6, 0)
-        s.sign((x, 4.4, 55.45), 0, 5.2, 6.4, text, "GothamBlack", colour, None)
+    # Tatekan along the front: the light music club, the film club's winter screening, good luck to the candidates.
+    for k, x in enumerate((-144.0, -135.0, -101.0)):
+        fit.tatekan(s, x, 54.3, k)
     for x in (-131.0, -129.0):
         s.prop("Bicycle", x, 55.0, 0)
     s.prop("BikeRack", -108.8, 55.0, 0)

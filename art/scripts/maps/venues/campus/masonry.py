@@ -134,7 +134,7 @@ def window_room(s, a, t, n, at, w, sill, head, rng, look="lit"):
     """A shallow room behind an upper window's clear glass (the storeys above the ground floor are never
     visited), lit warm or cool: back wall, sides, floor and ceiling; now and then a curtain half drawn, or a
     dark shape of furniture against the back."""
-    back_mat, side_mat, ceiling_mat = ROOM_LOOKS[look]
+    _, side_mat, ceiling_mat = ROOM_LOOKS[look]
     lo, hi = sill - 0.6, head + 0.9
     u0, u1 = at - w / 2 - 0.5, at + w / 2 + 0.5
     face_in = -T / 2 - 0.02
@@ -143,7 +143,14 @@ def window_room(s, a, t, n, at, w, sill, head, rng, look="lit"):
     def p(u, y, d):
         return _world(a, t, n, u, y, d)
 
-    _face(s, back_mat, [p(u0, lo, back), p(u1, lo, back), p(u1, hi, back), p(u0, hi, back)], (n[0], n[2]))
+    # (its back is one of the rooms painted for Tokyo's windows, 2026-12-25: plain walls behind the glass read as an
+    # orange board from every path)
+    from maps import nightlife, shopfronts
+
+    pick = random.Random(round(a[0] * 7 + a[1] * 13 + at * 31 + lo * 17))
+    cu0, cv0, cu1, cv1 = nightlife.room_cell(pick.choice(nightlife.WARM if look == "lit" else nightlife.COOL), u1 - u0, hi - lo)
+    shopfronts.facing_quad(s, "WindowRooms", [p(u0, lo, back), p(u1, lo, back), p(u1, hi, back), p(u0, hi, back)],
+                           (n[0], 0, n[2]), [(cu1, cv0), (cu0, cv0), (cu0, cv1), (cu1, cv1)])
     for u, side in ((u0, 1), (u1, -1)):
         _face(s, side_mat, [p(u, lo, face_in), p(u, lo, back), p(u, hi, back), p(u, hi, face_in)],
               (t[0] * side, t[2] * side))
@@ -156,11 +163,8 @@ def window_room(s, a, t, n, at, w, sill, head, rng, look="lit"):
                                                        p(cut, head, face_in - 0.15), p(at - w / 2, head, face_in - 0.15)],
               (n[0], n[2]))
     elif roll < 0.65:
-        tall = rng.uniform(1.6, 3.2)
-        mid = at + rng.uniform(-0.5, 0.5)
-        _face(s, "RoomDark", [p(mid - w * 0.3, lo, back + 0.05), p(mid + w * 0.3, lo, back + 0.05),
-                              p(mid + w * 0.3, lo + tall, back + 0.05), p(mid - w * 0.3, lo + tall, back + 0.05)],
-              (n[0], n[2]))
+        # (the dark shape that stood here is in the picture now; the draws stay, so every later window keeps its look)
+        rng.uniform(1.6, 3.2), rng.uniform(-0.5, 0.5)
 
 
 # Built last: the shells wait (PENDING) until every inner wall of the build is known (flush).

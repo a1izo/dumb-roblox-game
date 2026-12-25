@@ -92,6 +92,36 @@ def booth(s):
     s.prop("FilingCabinet", 15.2, 105.3, 90)
 
 
+# What hangs on the walls that were bare (2026-12-25; the bare stretches measured on the built walls): (x, z at the face, rot
+# out of the wall, width, CampusArt's picture, y of its middle).
+PICTURES = [
+    (-50.0, -78.3, 0, 12.0, 7, 9.0), (-20.0, -78.3, 0, 12.0, 4, 9.0), (10.0, -78.3, 0, 12.0, 7, 9.0),  # the exam hall
+    (-53.0, -77.7, 180, 7.0, 4, 6.8), (-20.0, -77.7, 180, 6.0, 4, 6.4),  # exam HQ, the foyer
+    (59.4, -63.7, 180, 4.8, 1, 6.6), (71.7, -59.6, 90, 5.4, 7, 6.6),  # the library's hall
+    (71.7, -86.0, 90, 8.0, 1, 6.8), (71.7, -74.6, 90, 6.0, 3, 6.6),  # microfilm
+    (72.3, -103.6, -90, 6.0, 7, 6.4), (110.0, -84.3, 0, 7.0, 3, 6.4), (98.0, -84.3, 0, 6.0, 7, 6.4),  # the stacks
+    (-98.3, -99.4, 90, 8.0, 7, 7.0), (-121.7, -95.0, -90, 8.0, 3, 6.8), (-110.0, -80.3, 0, 7.0, 2, 7.6),  # the professor
+    (-97.7, -99.0, -90, 6.4, 1, 6.4), (-97.7, -83.2, -90, 5.4, 5, 6.2),  # the law hall
+    (-139.0, -80.3, 0, 7.0, 7, 7.0), (-122.3, -91.4, 90, 6.4, 5, 6.4),  # the seminar room
+    (-131.8, -79.7, 180, 5.4, 4, 6.6), (-113.0, -79.7, 180, 8.0, 1, 6.8),  # student affairs
+    (67.7, 75.2, 90, 5.6, 2, 6.4), (67.7, 100.4, 90, 7.0, 1, 6.6),  # the science hall
+    (68.3, 80.0, -90, 8.0, 2, 7.0), (68.3, 101.0, -90, 7.0, 3, 6.8), (98.6, 72.3, 180, 8.0, 3, 6.8),  # the specimen room
+    (107.7, 100.0, 90, 8.0, 2, 6.8), (82.2, 71.7, 0, 5.4, 3, 6.4),  # ...and the forensic lab
+    (-125.1, 70.7, 0, 4.4, 5, 6.2), (-104.6, 70.7, 0, 4.8, 5, 6.4), (-92.9, 70.7, 0, 4.8, 7, 6.4),  # the club house
+    (-125.4, 71.3, 180, 4.8, 5, 6.4), (-107.4, 71.3, 180, 5.4, 1, 6.4), (-92.9, 71.3, 180, 4.8, 5, 6.4),
+    (-145.0, 77.3, 180, 5.4, 7, 6.4), (-129.3, 98.6, 90, 6.4, 5, 6.6), (-92.9, 77.3, 180, 4.8, 5, 6.4),
+    (-108.7, 103.0, -90, 6.0, 5, 6.4),
+]
+
+
+def pictures(s):
+    for x, z, rot, w, index, y in PICTURES:
+        fit.picture(s, x, y, z, rot, w, index, frame="Brass" if index == 7 else "BlackTrim")
+    # The band room is padded on both its long walls.
+    fit.acoustic(s, -128.7, 6.2, 92.0, -90, 8, 2)
+    fit.acoustic(s, -109.3, 6.2, 85.0, 90, 5, 2)
+
+
 def build(s):
     science(s)
     library(s)
@@ -99,3 +129,4 @@ def build(s):
     clubs(s)
     foyer(s)
     booth(s)
+    pictures(s)

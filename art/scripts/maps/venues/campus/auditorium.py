@@ -94,10 +94,8 @@ def foyer(s):
     s.prop("StationClock", -20.0, -77.35, 180, 1.0, 10.8)
     fit.plaque(s, -32.0, 10.2, -77.6, 180, 5.4, 0.9, "試験場 A  HALL A")
     fit.plaque(s, -8.0, 10.2, -77.6, 180, 5.4, 0.9, "試験場 B  HALL B")
-    for x in (-40.0, 0.0):
-        s.prop("HallSignStand", x, -74.0, 180)
-    s.sign((-40.0, 5.2, -73.75), 180, 1.8, 4.4, "入\n学\n試\n験\n会\n場", "GothamBlack", (20, 20, 22), None)
-    s.sign((0.0, 5.2, -73.75), 180, 1.8, 4.4, "受\n験\n生\n入\n口", "GothamBlack", (20, 20, 22), None)
+    fit.standing_sign(s, -40.0, -74.0, 180, "入学試験会場", snow=False)
+    fit.standing_sign(s, 0.0, -74.0, 180, "受験生入口", snow=False)
     s.prop("PinBoard", -30.0, -63.54, 0, 1.0, 5.2)  # (the snow-roofed NoticeBoard belongs outdoors)
     s.sign((-30.0, 5.2, -63.7), 0, 4.6, 2.6, "座席表  SEAT CHART\n受験番号 10001 - 10240", "GothamBold", (30, 30, 34),
            (236, 232, 222))

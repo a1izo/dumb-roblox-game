@@ -214,12 +214,13 @@ NEAR_STYLES = ("NightBrick", "NightBrick", "NightTile", "NightFlats")
 FAR_STYLES = ("NightOffice",)  # (their lit stretches are one glow each: the skyline's triangles)
 
 
-def block(s, rng, lot, floors, lit, detail=1, styles=NEAR_STYLES, most=12):
+def block(s, rng, lot, floors, lit, detail=1, styles=NEAR_STYLES, most=12, rooms=False):
     """A block beyond the wall in a night facade (maps/skyline.py): its lit windows (lit: about the share lit),
     a cornice, snow on its roof, and on the nearer ones (detail 2) what stands on a roof. Returns the roof's
     height."""
     # (a building draws from its own generator, so tuning one never moves the layout round it)
-    return skyline.block(s, lot, floors, random.Random(rng.random()), lit=lit, styles=styles, detail=detail, roof_mat="Snow", most=most)
+    return skyline.block(s, lot, floors, random.Random(rng.random()), lit=lit, styles=styles, detail=detail, roof_mat="Snow", most=most,
+                         rooms=rooms)
 
 
 def far_city(s, rng):
@@ -244,7 +245,7 @@ def far_city(s, rng):
                     floors = rng.randint(14, 28)
                 detail = 2 if dist < 80 else (1 if dist < 240 else 0)
                 if dist < 160:
-                    block(s, rng, lot, floors, 0.22, detail, NEAR_STYLES, 20)
+                    block(s, rng, lot, floors, 0.22, detail, NEAR_STYLES, 20, rooms=dist < 80)
                 else:
                     block(s, rng, lot, floors, 0.3, detail, FAR_STYLES, 9)
             z += d
@@ -254,10 +255,10 @@ def far_city(s, rng):
         lot = P.box(float(a) + 1.0, SOUTH_ST[1] + 4.0, float(a) + 29.0, SOUTH_ST[1] + 24.0)
         if abs(a + 40) < 20:
             continue
-        block(s, rng, lot, rng.randint(2, 5), 0.3, 2)
+        block(s, rng, lot, rng.randint(2, 5), 0.3, 2, rooms=True)
     for a in range(-320, 90, 30):
         lot = P.box(EAST_ST[1] + 4.0, float(a) + 1.0, EAST_ST[1] + 24.0, float(a) + 29.0)
-        block(s, rng, lot, rng.randint(2, 6), 0.3, 2)
+        block(s, rng, lot, rng.randint(2, 6), 0.3, 2, rooms=True)
 
 
 def agency_tower(s, rng):

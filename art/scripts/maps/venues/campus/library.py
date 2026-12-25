@@ -49,7 +49,8 @@ def exterior(s):
 
 def rooms(s):
     """Floors, ceilings, the partitions and the gallery's slab."""
-    fit.floor_faces(s, P.rect_of(P.CIRCULATION), 0.0, "MarbleWhite")
+    # (oak, 2026-12-25: the white marble under two pendants was a blank glare)
+    fit.floor_faces(s, P.rect_of(P.CIRCULATION), 0.0, "WoodHerringbone")
     fit.floor_faces(s, P.rect_of(P.MICROFILM), 0.0, "CarpetTileBlue")
     fit.floor_faces(s, P.rect_of(P.READING), 0.0, "WoodHerringbone")
     fit.floor_faces(s, P.rect_of(P.STACKS), 0.0, "WoodFloorDark")

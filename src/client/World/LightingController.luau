@@ -82,6 +82,10 @@ local keys: { [Light]: boolean } = {}
 local lampModel: Instance? = nil
 local lampVenue = ""
 local lampKeyCount = -1
+-- A map reaches a client over several frames, its lamps last: the ones that came after the first count were never tuned
+-- and stood at their built strength for the whole match (found 2026-12-25). So a lamp that arrives later asks for a recount.
+local lampsStale = false
+local lampWatch: RBXScriptConnection? = nil
 
 local function focus(): Vector3
 	local camera = workspace.CurrentCamera
@@ -185,8 +189,22 @@ local function gatherLamps(venue: string, keyCount: number)
 	local model = workspace:FindFirstChild(
 		if venue == "lobby" then "LGameLobby" elseif venue == "sets" then "LGameSets" else "LGameMap"
 	)
-	if model == lampModel and venue == lampVenue and keyCount == lampKeyCount then
+	if model == lampModel and venue == lampVenue and keyCount == lampKeyCount and not lampsStale then
 		return
+	end
+	lampsStale = false
+	if model ~= lampModel then
+		if lampWatch then
+			lampWatch:Disconnect()
+			lampWatch = nil
+		end
+		if model then
+			lampWatch = model.DescendantAdded:Connect(function(item)
+				if item:IsA("Light") then
+					lampsStale = true
+				end
+			end)
+		end
 	end
 	lampModel = model
 	lampVenue = venue
@@ -268,7 +286,7 @@ local function applyLamps(look: LightingPresets.Look, time: number)
 			elseif at then
 				local key = keys[light] == true
 				local target = brightnessOf(lamp, key, look)
-				light.Range = lamp.range * look.rangeScale
+				light.Range = lamp.range * look.rangeScale * (if lamp.kind == "bounce" then look.bounceReach else 1)
 				if lamp.angle and light:IsA("SpotLight") then
 					light.Angle = math.max(lamp.angle, math.min(LightingPresets.WIDEST, lamp.angle * look.widen))
 				end
@@ -858,6 +876,9 @@ function LightingController.init()
 				update(true)
 			end
 			update()
+			if lampsStale and currentLook and not flashing then
+				applyLamps(currentLook, 0)
+			end
 			-- Move the shadow-casting keys along with the camera (one lamp at a time as you walk, held: pickKeys).
 			local look = currentLook
 			if look and lampVenue == currentVenue and not flashing then

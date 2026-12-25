@@ -52,6 +52,78 @@ def poster(s, x, y, z, rot, w, h, sheet, off=0.04):
     prints.paste(s, "Campus", a, b, y - h / 2, y + h / 2, out, sheet)
 
 
+def picture(s, x, y, z, rot, w, index, frame="BlackTrim"):
+    """A chart or picture from CampusArt (nightlife.draw_campus: 0 the periodic table, 1 the campus map, 2 moths, 3 the
+    ginkgo, 4 tomorrow's timetable, 5 the clubs' notices on cork, 7 the lake in oils) on a wall face: x, z at the face,
+    y its middle, rot facing out of the wall, w its width (half as high)."""
+    from maps import nightlife, shopfronts
+
+    h = w / 2
+    c, out, right = turn(rot, 0, -0.06), turn(rot, 0, -1), turn(rot, 1, 0)
+    s.box(frame, (x + c[0], y, z + c[1]), (w + 0.12, h + 0.12, 0.12), rot, skip=("+z",))
+    f = turn(rot, 0, -0.16)
+    a, b = ((x + f[0] + right[0] * k * w / 2, z + f[1] + right[1] * k * w / 2) for k in (-1, 1))
+    u0, v0, u1, v1 = nightlife.board_cell(index)
+    shopfronts.facing_quad(s, "CampusArt", [(a[0], y - h / 2, a[1]), (b[0], y - h / 2, b[1]), (b[0], y + h / 2, b[1]),
+                                            (a[0], y + h / 2, a[1])], (out[0], 0, out[1]),
+                           [(u1, v0), (u0, v0), (u0, v1), (u1, v1)])
+
+
+def standing_sign(s, x, z, rot, text, snow=True):
+    """A white board standing on its own feet, lettered down its front, facing rot. (Built here: the ExamSignStand and
+    HallSignStand models lean towards the reader, and the lettering stood inside their boards, 2026-12-25.)"""
+    def at(lx, y, lz):
+        p = turn(rot, lx, lz)
+        return (x + p[0], y, z + p[1])
+
+    s.box("BlackTrim", at(0, 3.75, 0.03), (2.7, 6.5, 0.14), rot, collide=True)
+    s.box("CreamTrim", at(0, 3.75, -0.06), (2.4, 6.2, 0.08), rot, skip=("+z",))
+    for sx in (-1.05, 1.05):
+        s.box("BlackTrim", at(sx, 0.12, 0), (0.18, 0.24, 2.0), rot)
+        s.tube("BlackTrim", at(sx, 0.2, 0.9), at(sx, 2.2, 0.1), 0.07, 6)
+    if snow:
+        s.box("Snow", at(0, 7.07, 0.02), (2.74, 0.16, 0.34), rot, skip=("-y",))
+    # (A sign to each character: one tall label shrank them all to a third of this.)
+    each = min(1.9, 5.8 / len(text))
+    for k, letter in enumerate(text):
+        s.sign(at(0, 3.75 + ((len(text) - 1) / 2 - k) * each, -0.13), rot, 1.9, each * 1.12, letter, "GothamBlack",
+               (20, 20, 22), None)
+
+
+def tatekan(s, x, z, cell):
+    """A club's painted signboard, leaning back on its frame and facing -z: z is its foot. cell: nightlife.tatekan_cell."""
+    from maps import nightlife, shopfronts
+
+    lean = math.tan(math.radians(8))
+    w, lo, hi = 2.9, 0.35, 8.75
+
+    def p(u, y, back=0.0):
+        return (x + u, y, z + (y - lo) * lean + back)
+
+    u0, v0, u1, v1 = nightlife.tatekan_cell(cell)
+    shopfronts.facing_quad(s, "CampusArt", [p(-w, lo), p(w, lo), p(w, hi), p(-w, hi)], (0, 0, -1),
+                           [(u1, v0), (u0, v0), (u0, v1), (u1, v1)])
+    shopfronts.facing_quad(s, "Wood", [p(-w, lo, 0.12), p(w, lo, 0.12), p(w, hi, 0.12), p(-w, hi, 0.12)], (0, 0, 1))
+    for a, b in (((-w, lo), (w, lo)), ((w, lo), (w, hi)), ((w, hi), (-w, hi)), ((-w, hi), (-w, lo))):
+        s.tube("BlackTrim", p(*a, 0.05), p(*b, 0.05), 0.12, 6)
+    for u in (-w + 0.4, w - 0.4):
+        s.tube("Wood", p(u, 0.0, 0.26), p(u, hi, 0.26), 0.14, 6)
+        s.tube("Wood", p(u, hi - 0.8, 0.3), (x + u, 0.0, z + 4.0), 0.13, 6)
+    s.tube("Wood", p(-w + 0.4, 3.0, 0.3), p(w - 0.4, 3.0, 0.3), 0.11, 6)
+    top = p(0, hi + 0.16, 0.05)
+    s.box("Snow", top, (2 * w + 0.2, 0.2, 0.45), 0)
+    s.collider((x, 4.4, z + 0.8), (2 * w + 0.2, 8.8, 1.6), 0, True, "Wood")
+
+
+def acoustic(s, x, y, z, rot, cols, rows, size=2.4):
+    """Padded squares on a wall face, as a band room has: x, z the middle at the face, y its middle."""
+    for i in range(cols):
+        for j in range(rows):
+            p = turn(rot, (i - (cols - 1) / 2) * (size + 0.12), -0.12)
+            s.box("Fabric" if (i + j) % 2 else "WoodPanel",
+                  (x + p[0], y + (j - (rows - 1) / 2) * (size + 0.12), z + p[1]), (size, size, 0.24), rot, skip=("+z",))
+
+
 # Walls -------------------------------------------------------------------------------------------------
 
 GLASS = {

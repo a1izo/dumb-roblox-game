@@ -19,11 +19,15 @@ local REACH = 60
 local MOST = 14
 local PICK = 0.5
 
-type Item = { part: BasePart, base: CFrame, hinge: CFrame, phase: number, moved: boolean, at: Vector3 }
+type Piece = { part: BasePart, offset: CFrame } -- the hem's bar and the cord
+type Item = { part: BasePart, pieces: { Piece }, base: CFrame, hinge: CFrame, phase: number, moved: boolean, at: Vector3 }
 
 local function put(item: Item, cframe: CFrame)
 	if item.part.Parent then
 		item.part.CFrame = cframe
+		for _, piece in ipairs(item.pieces) do
+			piece.part.CFrame = cframe * piece.offset
+		end
 	end
 end
 
@@ -31,8 +35,15 @@ function Blinds.build(index: Util.Index, _mapId: string): Util.Built?
 	local items: { Item } = {}
 	for _, part in ipairs(CollectionService:GetTagged(TAG)) do
 		if part:IsA("BasePart") and index.map:IsAncestorOf(part) then
+			local pieces: { Piece } = {}
+			for _, child in ipairs(part:GetChildren()) do
+				if child:IsA("BasePart") then
+					table.insert(pieces, { part = child, offset = part.CFrame:ToObjectSpace(child.CFrame) })
+				end
+			end
 			table.insert(items, {
 				part = part,
+				pieces = pieces,
 				base = part.CFrame,
 				hinge = CFrame.new(0, part.Size.Y / 2, 0), -- the top edge, in the part's own space
 				phase = LifePatterns.phaseOf(part.Position.X, part.Position.Z, 6.28),

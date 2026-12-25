@@ -96,9 +96,12 @@ def tents(s):
         s.collider((x + 1.4, 1.35, z), (2.4, 2.7, 6.0), 0, True, "WhiteTrim")
         s.prop("KeroseneHeater", x - 2.0, z + 3.2, 0)
         s.prop("Chair", x + 3.6, z - 1.5, 90)  # (behind the table, facing it and the avenue)
+        # The university's banners on the canvas: along both sides (it was all blank white from the paths).
+        for z1, rot in ((z - 5.08, 0), (z + 5.08, 180)):
+            fit.plaque(s, x, 5.5, z1, rot, 8.4, 1.5, "影ヶ丘大学  入学試験", (240, 238, 228), (34, 48, 92))
+    fit.plaque(s, 25.1, 5.0, 71.0, -90, 8.4, 2.6, "影ヶ丘大学\nKAGEGAOKA UNIVERSITY", (240, 238, 228), (34, 48, 92))
     s.prop("QueuePosts", -1.8, 71.0, 90)
-    s.prop("ExamSignStand", 13.0, 62.4, 0)
-    s.sign((13.0, 4.8, 62.1), 0, 2.0, 4.2, "受\n付", "GothamBlack", (20, 20, 22), None)
+    fit.standing_sign(s, 13.0, 62.4, 0, "受付")
     s.sound("mapHeaterHum", (13.0, 3.0, 71.0), 22.0, 0.3)
     fit.plaque(s, 13.0, 9.2, 76.4, 0, 8.0, 1.0, "受験生受付  CANDIDATES' CHECK-IN", (250, 240, 220), (40, 50, 96))
     for x in (8.8, 17.2):
@@ -125,9 +128,8 @@ def gate(s):
             s.prop("Barricade", x, a[1] - 3.2, 180 + rng.uniform(-8, 8))
         else:
             s.prop("TrafficCone", x + rng.uniform(-1, 1), a[1] - 3.0, rng.uniform(0, 90))
-    for x, text in ((-12.4, "入\n学\n試\n験\n会\n場"),):
-        s.prop("ExamSignStand", x, 101.0, 180)
-        s.sign((x, 4.9, 101.3), 180, 1.8, 4.6, text, "GothamBlack", (20, 20, 22), None)
+    for x, text in ((-12.4, "入学試験会場"),):
+        fit.standing_sign(s, x, 101.0, 180, text)
     s.prop("PostBox", -39.0, 95.0, 90)
 
 
