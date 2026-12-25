@@ -27,6 +27,7 @@ local AT_ONCE_ON_TOUCH = 3 -- (a phone's memory: fewer)
 local PIECES_TIMEOUT = 20 -- the longest to wait for the map's pieces to arrive
 local MAP_NAME = "LGameMap"
 local LOBBY_NAME = "LGameLobby"
+local SETS_NAME = "LGameSets" -- the cutscene sets, which stand all the time
 local ASSETS = "DeathsGambitAssets"
 local LOCAL = Players.LocalPlayer
 
@@ -209,6 +210,10 @@ local function onMap(model: Model, quiet: boolean?)
 	-- 2. Everything it, the props and the avatars are made of.
 	local list, seen = {}, {}
 	contentOf(model, list, seen)
+	local sets = workspace:FindFirstChild(SETS_NAME)
+	if sets then
+		contentOf(sets, list, seen)
+	end
 	local store = ReplicatedStorage:FindFirstChild(ASSETS)
 	if store then
 		storeContent(store, list, seen)

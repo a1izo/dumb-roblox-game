@@ -53,7 +53,7 @@ ids to `Config.DEBUG_USER_IDS` (bots stay Studio-only).
 - **Chat**: `TextChatService.ChatVersion` must be `TextChatService` (the default for new places).
 - **Voice chat**: the game mutes match players through the audio API. To guarantee that voice is
   off, turn voice chat off in **Game Settings > Communication** too.
-- `default.project.json` sets `Lighting.Technology = Future`, `Workspace.StreamingEnabled = false`
+- `default.project.json` sets `Lighting.LightingStyle = Realistic`, `Workspace.StreamingEnabled = false`
   and `Players.CharacterAutoLoads = false`. If you edited the project file while `rojo serve` was
   running, restart the server so those properties sync.
 - **Private servers** (optional): enable them in **Game Settings > Permissions** for the Director

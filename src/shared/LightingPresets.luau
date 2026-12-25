@@ -52,6 +52,28 @@ export type Preset = {
 	-- A map's own overcast sky: the six faces Sky<name>Ft..Dn (art/scripts/skies.py, carried in its FBX).
 	-- Under it there are no stars and no moon's disc; the moon is only a dim cold light through the cloud.
 	sky: string?,
+	-- What changes under Roblox's realistic lighting (realReady below); a place without one of its own takes REAL.
+	real: Real?,
+}
+
+-- Every number above was judged under the "Soft" lighting style, a flat look with no gloss and no shape, which the place
+-- was set to until 2026-12-25. Under "Realistic" the same lamps read about half as bright, so a client that draws it gets
+-- these on top. Roblox only draws it from graphics level REAL_FROM up and falls back to the flat one below, where these
+-- would blow every wall out: that is why both sets of numbers stay.
+export type Real = {
+	exposure: number, -- added
+	ambient: number, -- times the fill (ambient and outdoorAmbient)
+	envDiffuse: number, -- times
+	envSpecular: number, -- times
+	bloom: number, -- times
+	bloomThreshold: number, -- added
+	-- times the lamps' brightness, by what they are
+	spot: number,
+	bounce: number, -- the round light low under a ceiling pool (SceneBuilder's SOFT)
+	point: number,
+	surface: number,
+	shadow: number, -- of the gain a lamp built for shadows carries, how much is kept while it casts them
+	widen: number, -- times a spot's angle (up to WIDEST): its edge is sharp here and was a blur there
 }
 
 export type Mood = {
@@ -98,12 +120,91 @@ export type Look = {
 	sky: string?,
 	realmSky: boolean,
 	sunAim: Vector3?,
+	-- the lamps by kind, the shadow lamps' gain and the spots' angle (Real; all 1 under the flat style)
+	kinds: { spot: number, bounce: number, point: number, surface: number },
+	shadowGain: number,
+	widen: number,
 }
 
 local rgb = Color3.fromRGB
 
 local function preset(p: Preset): Preset
 	return p
+end
+
+-- Realistic lighting ---------------------------------------------------------------------------
+
+-- Tuned in a play test at full quality through the player's own camera (2026-12-25, HQ's rooms).
+LightingPresets.REAL = {
+	exposure = 0.65,
+	ambient = 1.75,
+	envDiffuse = 1.9,
+	envSpecular = 1.75,
+	bloom = 0.85,
+	bloomThreshold = 0.4,
+	spot = 1.8,
+	bounce = 2.2,
+	point = 0.9,
+	surface = 0.6,
+	shadow = 0.42,
+	widen = 1.45,
+} :: Real
+
+-- REAL with some of it changed.
+local function real(overrides: { [string]: number }): Real
+	local r: { [string]: any } = table.clone(LightingPresets.REAL :: any)
+	for key, value in pairs(overrides) do
+		r[key] = value
+	end
+	return r :: any
+end
+
+-- The Grey Realm's: its light is the sky's glow and its fill, hardly any of it lamps.
+local function realm(): Real
+	return real({
+		exposure = 0.85,
+		ambient = 1.5,
+		envDiffuse = 1.5,
+		bloom = 1,
+		bloomThreshold = 0.2,
+		point = 0.5,
+	})
+end
+
+-- A scene death's: each was lit by hand with its own few lamps close to the actors, so it needs far less than a map
+-- (at a map's gains the candle scene burnt out and the snow scene lost its night sky).
+local function staged(overrides: { [string]: number }?): Real
+	local r: { [string]: any } = table.clone(real({
+		exposure = 0.12,
+		ambient = 1.2,
+		envDiffuse = 1.1,
+		envSpecular = 1.4,
+		bloomThreshold = 0.3,
+		spot = 1.15,
+		bounce = 1.4,
+		point = 0.7,
+		shadow = 0.6,
+	}) :: any)
+	for key, value in pairs(overrides or {}) do
+		r[key] = value
+	end
+	return r :: any
+end
+
+LightingPresets.WIDEST = 150 -- degrees: the widest a spot is opened to
+-- Enum.QualityLevel's value from which Roblox draws the realistic style (seen 2026-12-25: 15 does, 14 does not).
+LightingPresets.REAL_FROM = 15
+-- On Automatic no script can tell which one is drawn. A computer usually sits high and a phone in between, so each gets a
+-- mix that reads under either: a little moody under the realistic style, a little bright under the flat one.
+local AUTO_COMPUTER = 0.85
+local AUTO_TOUCH = 0.35
+
+-- How much of a place's Real numbers a client gets, 0 to 1 (`level` as for lowness).
+function LightingPresets.realness(level: number?, touch: boolean?): number
+	if level == nil or level <= 0 then
+		return if touch then AUTO_TOUCH else AUTO_COMPUTER
+	end
+	return if level >= LightingPresets.REAL_FROM then 1 else 0
 end
 
 -- Venues -------------------------------------------------------------------------------------
@@ -141,6 +242,8 @@ LightingPresets.lobby = preset({
 	snow = 0,
 	realmSky = true,
 	sunAim = Vector3.new(0, math.sin(math.rad(8)), -math.cos(math.rad(8))),
+	-- (still a dusk against the glow in the north, but a face and the rock behind it can be made out: 2026-12-25)
+	real = realm(),
 })
 
 -- A dive into the rift, under the cloud the realm floats on: the night over Kagegaoka. Still no sun (the cloud
@@ -177,6 +280,7 @@ LightingPresets.lobbyBelow = preset({
 	lightning = false,
 	snow = 0,
 	realmSky = true,
+	real = realm(),
 })
 
 -- The last stretch of a dive, nearing the city: the haze thins, so the roof coming up is sharp.
@@ -206,6 +310,7 @@ LightingPresets.lobbyCity = preset({
 	lightning = false,
 	snow = 0,
 	realmSky = true,
+	real = realm(),
 })
 
 -- The meeting room: one hard key light over the table, the rest of the room dim but readable. 2026-11-24 (the owner:
@@ -237,6 +342,7 @@ LightingPresets.meeting = preset({
 	rain = 0,
 	lightning = false,
 	snow = 0,
+	real = real({ exposure = 0.85, ambient = 2, envDiffuse = 1.4, spot = 0.9, point = 1.5, surface = 1 }),
 })
 
 LightingPresets.maps = {
@@ -280,6 +386,7 @@ LightingPresets.maps = {
 		lightning = true,
 		snow = 0,
 		sky = "Agency",
+		real = real({ exposure = 0.58, spot = 1.55 }),
 	}),
 	-- University Campus: the eve of the entrance exam, a winter night in light snow. Low snow
 	-- clouds glow a faint orange with the city's light and the snow on the ground throws the warm
@@ -316,6 +423,8 @@ LightingPresets.maps = {
 		lightning = false,
 		snow = 0.85,
 		sky = "Campus",
+		-- (the snow throws every lamp back: at a room's gain the paths under the posts were white)
+		real = real({ exposure = 0.32, ambient = 1.4, spot = 0.55, bounce = 1.4, point = 0.6 }),
 	}),
 	-- Inside the campus buildings: a plainer look a step darker than the snow outside, so lit
 	-- plaster and tiles never blow out. The snow stays at the outdoor amount: the flakes stop
@@ -352,6 +461,7 @@ LightingPresets.maps = {
 		lightning = false,
 		snow = 0.85,
 		sky = "Campus",
+		real = real({ exposure = 0.52, spot = 1.6 }),
 	}),
 	-- Tokyo District: neon night in the rain, but readable. A violet night glow fills the
 	-- streets so nothing is pitch black, lamps and shop windows make the pools of light, and the
@@ -426,6 +536,7 @@ LightingPresets.maps = {
 		lightning = false,
 		snow = 0,
 		sky = "Tokyo",
+		real = real({ exposure = 0.55 }),
 	}),
 	-- Inside Tokyo's shops and rooms: the street's exposure and bloom would blow their lit walls
 	-- out to white, so indoors the camera takes a plainer look, a step darker than the street.
@@ -461,6 +572,7 @@ LightingPresets.maps = {
 		lightning = false,
 		snow = 0,
 		sky = "Tokyo",
+		real = real({ exposure = 0.5, spot = 1.5 }),
 	}),
 } :: { [string]: Preset }
 
@@ -528,6 +640,7 @@ local function scene(overrides: { [string]: any }): Preset
 		rain = 0,
 		lightning = false,
 		snow = 0,
+		real = staged(),
 	}
 	for key, value in pairs(overrides) do
 		p[key] = value
@@ -612,6 +725,7 @@ LightingPresets.scenes = {
 	}),
 	-- A battlefield's orange dusk under smoke: the sun low behind the warlord's army (silhouettes), ember fill.
 	ironMan = scene({
+		real = staged({ exposure = -0.3 }),
 		clockTime = 18,
 		sunAim = aim(-0.28, 0.1, -0.95),
 		brightness = 2.0,
@@ -789,6 +903,7 @@ LightingPresets.scenes = {
 	}),
 	-- The clock tower over the town at night (2026-12-23): the lit dial is the light, the town below stays dark.
 	clock = scene({
+		real = staged({ exposure = -0.05 }),
 		clockTime = 0,
 		brightness = 0.6,
 		ambient = rgb(56, 61, 82),
@@ -1149,6 +1264,7 @@ export type Options = {
 	fewShadows: boolean?, -- at most two shadow-casting lamps, shorter lamp range (its third)
 	shadows: number?, -- the Shadows setting: 0 low (as fewShadows), 1 normal (the preset's keys), 2 high (two more)
 	progress: number?, -- how far through the phase (0 to 1), for moods that creep
+	real: number?, -- LightingPresets.realness: how much of the place's Real numbers (0 = the flat style's own)
 }
 
 -- The values to apply for a venue preset under a mood.
@@ -1172,14 +1288,21 @@ function LightingPresets.resolve(p: Preset, m: Mood, options: Options?): Look
 			math.max(p.ambient.R, p.ambient.G, p.ambient.B, p.outdoorAmbient.R, p.outdoorAmbient.G, p.outdoorAmbient.B)
 		fill = math.max(1, math.min(1 + LOW_FILL * k, FILL_CAP / math.max(brightest, 0.001)))
 	end
+	local r = p.real or LightingPresets.REAL
+	local much = math.clamp(o.real or 0, 0, 1)
+	-- (a factor of the realistic set, by how much of it this client gets)
+	local function times(value: number): number
+		return 1 + (value - 1) * much
+	end
+	fill *= times(r.ambient)
 	return {
 		clockTime = p.clockTime,
 		brightness = p.brightness * m.brightness,
-		exposure = exposure,
+		exposure = exposure + r.exposure * much,
 		ambient = scaled(p.ambient, m.ambient * fill),
 		outdoorAmbient = scaled(p.outdoorAmbient, m.ambient * fill),
-		envDiffuse = p.envDiffuse,
-		envSpecular = p.envSpecular,
+		envDiffuse = math.min(1, p.envDiffuse * times(r.envDiffuse)),
+		envSpecular = math.min(1, p.envSpecular * times(r.envSpecular)),
 		density = math.clamp((p.density + m.density) * (if noGlow then 0.6 else 1) * (1 + LOW_DENSITY * k), 0, 1),
 		haze = if noGlow then 0 else p.haze,
 		glare = if noGlow then 0 else p.glare,
@@ -1188,9 +1311,9 @@ function LightingPresets.resolve(p: Preset, m: Mood, options: Options?): Look
 		saturation = math.clamp(p.saturation + m.saturation + LOW_SATURATION * k, -1, 1),
 		contrast = math.clamp(p.contrast + m.contrast + LOW_CONTRAST * k, -1, 1),
 		tint = tint,
-		bloom = if noGlow then 0 else p.bloom * m.bloom,
+		bloom = if noGlow then 0 else p.bloom * m.bloom * times(r.bloom),
 		bloomSize = p.bloomSize,
-		bloomThreshold = p.bloomThreshold,
+		bloomThreshold = p.bloomThreshold + r.bloomThreshold * much,
 		keyScale = p.lamps * m.key,
 		fillScale = p.lamps * m.fill,
 		rangeScale = p.lampRange * (if fewShadows then 0.8 else 1),
@@ -1202,6 +1325,14 @@ function LightingPresets.resolve(p: Preset, m: Mood, options: Options?): Look
 		sky = p.sky,
 		realmSky = p.realmSky == true,
 		sunAim = p.sunAim,
+		kinds = {
+			spot = times(r.spot),
+			bounce = times(r.bounce),
+			point = times(r.point),
+			surface = times(r.surface),
+		},
+		shadowGain = times(r.shadow),
+		widen = times(r.widen),
 	}
 end
 

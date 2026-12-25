@@ -151,6 +151,33 @@ return function(t)
 			expect(LightingPresets.meeting.sky).to.equal(nil)
 			expect(LightingPresets.resolve(LightingPresets.lobby, LightingPresets.NEUTRAL).realmSky).to.equal(true)
 		end)
+		it("uses the realistic numbers only where Roblox draws the realistic style", function()
+			expect(LightingPresets.realness(LightingPresets.REAL_FROM - 1)).to.equal(0)
+			expect(LightingPresets.realness(LightingPresets.REAL_FROM)).to.equal(1)
+			expect(LightingPresets.realness(21, true)).to.equal(1)
+			-- (Automatic hides the level: a phone leans to the flat look, a computer to the realistic one)
+			local phone, computer = LightingPresets.realness(0, true), LightingPresets.realness(0, false)
+			expect(phone > 0 and phone < computer and computer < 1).to.equal(true)
+			expect(LightingPresets.realness(nil, false)).to.equal(computer)
+		end)
+		it("leaves the flat look as it was and lifts every place under the realistic style", function()
+			local places = { lobby = LightingPresets.lobby, meeting = LightingPresets.meeting }
+			for id, p in pairs(LightingPresets.maps) do
+				places[id] = p
+			end
+			for _, p in pairs(places) do
+				local flat = LightingPresets.resolve(p, LightingPresets.NEUTRAL)
+				local none = LightingPresets.resolve(p, LightingPresets.NEUTRAL, { real = 0 })
+				local full = LightingPresets.resolve(p, LightingPresets.NEUTRAL, { real = 1 })
+				expect(none.exposure).to.equal(flat.exposure)
+				expect(none.kinds.spot).to.equal(1)
+				expect(none.shadowGain).to.equal(1)
+				expect(none.widen).to.equal(1)
+				expect(full.exposure > flat.exposure).to.equal(true)
+				expect(full.ambient.G > flat.ambient.G).to.equal(true)
+				expect(full.envDiffuse <= 1 and full.envSpecular <= 1).to.equal(true)
+			end
+		end)
 		it("never lets bloom catch lit skin", function()
 			for _, venue in ipairs({ "lobby", "meeting" }) do
 				expect(LightingPresets.pick(venue).bloomThreshold >= 1.8).to.equal(true)

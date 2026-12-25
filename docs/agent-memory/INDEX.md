@@ -223,3 +223,4 @@
 - [Texture overhaul](texture-overhaul-2026-12.md) - 2026-12-24: which surfaces are flat or wrong and why, the first 32 approved and in the place (v820, maps/worked.py), square blotches in Roblox and their cure, swapping pictures without an import, how to make the rest
 - [Cutscene sweep](cutscene-sweep.md) - 2026-12-24: play every cutscene and effect in Studio and list crashes, sounds and effects; scripts/check_calls.py finds calls to deleted functions
 - [Pin explosion](pin-explosion-2026-12-25.md) - 2026-12-25: the remade blast (Vfx/Fresh/Blast), how a fireball is built from our sheets, and why big sheets must be warmed up before they are seen; approved 2026-12-25
+- [Realistic lighting](realistic-lighting-2026-12-25.md) - 2026-12-25: the place was on the flat lighting style; now Realistic, with its own numbers per place (`real`), drawn only from graphics 8 of 10; the cutscene sets stand all the time

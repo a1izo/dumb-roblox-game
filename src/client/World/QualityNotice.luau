@@ -21,7 +21,7 @@ local LightingController = require(script.Parent.LightingController)
 
 local QualityNotice = {}
 
-local LOW_UNDER = 7 -- the saved levels 1 to 6 (and Automatic) are told; 7 and up have the full lighting
+local LOW_UNDER = 8 -- the saved levels 1 to 7 (and Automatic) are told; 8 and up have the realistic lighting
 local TEXT = "Raise Graphics Quality in the Roblox menu to see the full lighting."
 local SHOW_TIME = 12
 local CHECK_EVERY = 2

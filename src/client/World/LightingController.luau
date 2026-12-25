@@ -12,6 +12,7 @@ local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Assets = require(Shared:WaitForChild("Assets"))
@@ -41,7 +42,16 @@ local CREEP_BLEND = 0.6 -- the vote's slow creep, applied in small steps
 
 -- gain: how much brighter a lamp built for shadows was built (SceneBuilder's SHADOW_GAIN), for the lamp to be as bright
 -- as its neighbours while it casts them; without them it is brought back down by this.
-type Lamp = { brightness: number, range: number, shadows: boolean, canShadow: boolean, gain: number }
+-- kind and angle: which of the look's lamp scales it takes (LightingPresets.Real), and a spot's angle as built.
+type Lamp = {
+	brightness: number,
+	range: number,
+	shadows: boolean,
+	canShadow: boolean,
+	gain: number,
+	kind: string,
+	angle: number?,
+}
 
 local atmosphere: Atmosphere
 local grade: ColorCorrectionEffect
@@ -161,9 +171,20 @@ local function pickKeys(keyCount: number): { Light }
 	return changed
 end
 
+local function kindOf(light: Light): string
+	if light:IsA("SpotLight") then
+		return "spot"
+	elseif light:IsA("SurfaceLight") then
+		return "surface"
+	end
+	return if light.Parent and light.Parent.Name == "Bounce" then "bounce" else "point"
+end
+
 -- Finds the venue's lamps (once per venue and build) and picks the ones that cast shadows.
 local function gatherLamps(venue: string, keyCount: number)
-	local model = workspace:FindFirstChild(if venue == "lobby" then "LGameLobby" else "LGameMap")
+	local model = workspace:FindFirstChild(
+		if venue == "lobby" then "LGameLobby" elseif venue == "sets" then "LGameSets" else "LGameMap"
+	)
 	if model == lampModel and venue == lampVenue and keyCount == lampKeyCount then
 		return
 	end
@@ -190,6 +211,8 @@ local function gatherLamps(venue: string, keyCount: number)
 							gain = if item.Shadows
 								then math.max(1, tonumber(item:GetAttribute("LShadowGain")) or 1)
 								else 1,
+							kind = kindOf(item),
+							angle = if item:IsA("SpotLight") then item.Angle else nil,
 						}
 					end
 					table.insert(venueLamps, item)
@@ -215,8 +238,12 @@ end
 -- What a lamp is worth under the look: its built brightness scaled by the look, and a lamp built for shadows that is not
 -- casting them now (it is not one of the keys) taken back off its gain.
 local function brightnessOf(lamp: Lamp, key: boolean, look: LightingPresets.Look): number
-	local scale = if key then look.keyScale else look.fillScale
-	return lamp.brightness * scale / (if lamp.canShadow and not key then lamp.gain else 1)
+	local scale = (if key then look.keyScale else look.fillScale) * ((look.kinds :: any)[lamp.kind] or 1)
+	if lamp.canShadow and lamp.gain > 1 then
+		-- (the realistic style draws a lamp just as bright with shadows as without, so little of the gain is wanted there)
+		scale *= if key then look.shadowGain else 1 / lamp.gain
+	end
+	return lamp.brightness * scale
 end
 
 -- The brightness a lamp should have right now (the flicker returns lamps to this).
@@ -242,6 +269,9 @@ local function applyLamps(look: LightingPresets.Look, time: number)
 				local key = keys[light] == true
 				local target = brightnessOf(lamp, key, look)
 				light.Range = lamp.range * look.rangeScale
+				if lamp.angle and light:IsA("SpotLight") then
+					light.Angle = math.max(lamp.angle, math.min(LightingPresets.WIDEST, lamp.angle * look.widen))
+				end
 				light.Shadows = key
 				if time > 0 then
 					TweenService:Create(light, info, { Brightness = target }):Play()
@@ -474,6 +504,15 @@ local function qualityLevel(): number?
 end
 local quality: number? = qualityLevel()
 
+-- How much of a place's realistic numbers this screen gets (LightingPresets.Real). The style is the place's own property,
+-- which no game script may write (default.project.json asks for Realistic; it is set in Studio, in Lighting).
+local function realness(): number
+	if Lighting.LightingStyle ~= Enum.LightingStyle.Realistic then
+		return 0
+	end
+	return LightingPresets.realness(quality, UserInputService.TouchEnabled and not UserInputService.MouseEnabled)
+end
+
 local function resolve(): LightingPresets.Look
 	return LightingPresets.resolve(currentPreset, moodOf(moodName()), {
 		-- (only the maps: the Grey Realm is grey on purpose and the meeting room is lit by its own key)
@@ -483,6 +522,7 @@ local function resolve(): LightingPresets.Look
 		fewShadows = Governor.cut("shadows"),
 		shadows = tonumber(Settings.get("shadowQuality")) or 1,
 		progress = progress(),
+		real = realness(),
 	})
 end
 

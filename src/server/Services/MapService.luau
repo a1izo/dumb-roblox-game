@@ -41,6 +41,7 @@ local MEETING_ORIGIN = Venues.MEETING
 
 local lobbyInfo = nil
 local lobbyModel: Model? = nil
+local setsModel: Model? = nil
 local currentModel: Model? = nil
 local rotationIndex = 0
 -- The debug panel can pick the next map (it is used once).
@@ -116,6 +117,19 @@ function MapService.lobbySpawn(): CFrame
 	return if lobbyInfo then lobbyInfo.spawnCFrame else CFrame.new(LOBBY_ORIGIN + Vector3.new(0, 3, 14))
 end
 
+-- The cutscene sets, far off along X (the role, death and win cutscenes play there). They stand all the time: built with
+-- each case's map, as they were at first, a death or a win tried in the lobby's shop played on no ground at all (seen
+-- 2026-12-25: the golf hill was missing).
+local function buildSets()
+	if setsModel then
+		setsModel:Destroy()
+	end
+	local model = newModel("LGameSets")
+	SceneBuilder.build(Builder.new(model, Venues.SETS), "Sets")
+	model.Parent = workspace
+	setsModel = model
+end
+
 -- Rebuilds the lobby (after switching between the Blender scene and its greybox).
 function MapService.rebuildLobby()
 	if lobbyModel then
@@ -127,6 +141,7 @@ function MapService.rebuildLobby()
 	lobbyModel = model
 	LeaderboardService.setLabels(lobbyInfo.boards)
 	LobbyGameService.setup(lobbyInfo.games)
+	buildSets()
 end
 
 -- True while a map is built outside a match (a debug preview).
@@ -202,8 +217,6 @@ function MapService.build(mapId: string, players: { number }?)
 
 	local meeting = MeetingRoom.build(Builder.new(model, MEETING_ORIGIN))
 	info.meeting = meeting
-	-- The cutscene sets, far off along X (role and win cutscenes play there).
-	SceneBuilder.build(Builder.new(model, Venues.SETS), "Sets")
 
 	-- For the clients' preloader (Presentation/MapPreloader) and the load gate (LoadGate): how many pieces
 	-- to wait for, and which build this is.
@@ -331,6 +344,7 @@ function MapService.init()
 	lobbyModel = model
 	LeaderboardService.setLabels(lobbyInfo.boards)
 	LobbyGameService.setup(lobbyInfo.games)
+	buildSets()
 end
 
 return MapService
