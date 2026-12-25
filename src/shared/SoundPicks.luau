@@ -5,7 +5,8 @@
 --
 -- volume: the clip measured in Studio and brought level with the owner's own sounds. start: seconds of silence at the head
 -- of the clip, skipped so that a hit lands on its moment (Audio/Sfx). stop: seconds it plays for, when the clip holds
--- several takes one after another. over: the owner chose this one over the id in Shared/Assets.
+-- several takes one after another. speed: how fast it plays. also: other takes of the same thing, one of them picked each time; a
+-- loop with others plays them one after another. over: the owner chose this one over the id in Shared/Assets.
 --
 -- Require this before reading Assets.sfx for an id (Audio/AudioCheck and Services/ClipLengths do).
 
@@ -13,49 +14,71 @@ local Assets = require(script.Parent.Assets)
 
 local SoundPicks = {}
 
-export type Pick = { id: string, volume: number, start: number?, stop: number?, over: boolean? }
+export type Take = { id: string, volume: number, start: number?, stop: number? }
+export type Pick = {
+	id: string,
+	volume: number,
+	start: number?,
+	stop: number?,
+	speed: number?,
+	also: { Take }?,
+	over: boolean?,
+}
 
 SoundPicks.sfx = {
-	uiHover = { id = "10066931761", volume = 1.2 }, -- RBLX UI Hover 01 (Roblox)
+	uiHover = { id = "9119717950", volume = 0.45 }, -- Switch Clicks Metallic Dull Pops 7 (ProSoundEffects)
 	toast = { id = "9126073001", volume = 1.2 }, -- Synth Sparkle Tone High Pitch Bell Tone Ding (ProSoundEffects)
 	coin = { id = "9113849731", volume = 0.6 }, -- Coin Throws 2 (ProSoundEffects)
-	flashChime = { id = "9126108836", volume = 1.03 }, -- Tonal Beeps Modulated Ring Various Pitches U (ProSoundEffects)
-	select = { id = "9125531911", volume = 0.35, start = 0.18 }, -- Electronic Blips Sharp Crystalline Beeps Gat (ProSoundEffects)
+	flashChime = { id = "9126073001", volume = 1.6, start = 0.09 }, -- Synth Sparkle Tone High Pitch Bell Tone Ding (ProSoundEffects)
+	select = { id = "9120089181", volume = 0.9 }, -- Toggle Switches Moviola Editing Machine 7 (ProSoundEffects)
 	holdTick = { id = "12222170", volume = 1 }, -- switch.wav (Roblox)
 	slam = { id = "9125404320", volume = 0.82 }, -- Boom Impact Deep Distant Thumping Hits Boomi (ProSoundEffects)
-	glitch = { id = "9120426323", volume = 1.6 }, -- Video Static Distortion Short Bursts Rizzy 3 (ProSoundEffects)
+	glitch = { id = "9126160991", volume = 0.62, start = 0.35, stop = 0.55, speed = 1.7 }, -- Video Static Distortion Short And Long Burst (ProSoundEffects)
 	stamp = { id = "9125482360", volume = 1.35, start = 0.28 }, -- Date Stamp Big Office Impact Squeak Reverber (ProSoundEffects)
-	error = { id = "9113085665", volume = 0.8 }, -- Alarm Buzzer 3 (ProSoundEffects)
+	error = { id = "9120757022", volume = 1.6 }, -- Window Knocks 8 (ProSoundEffects)
 	flatline = { id = "120522903801665", volume = 0.45 }, -- Cardio monitor flatline (Friendly_Joemama)
-	bell = { id = "1835336539", volume = 1.12 }, -- Death Toll Church Bell (APMOfficial)
+	bell = { id = "9113804175", volume = 2.4 }, -- Church Bell Single Hits Double At Head 2 (ProSoundEffects)
 	gavel = { id = "9114559389", volume = 0.81 }, -- Gavel Hits Big Impacts Reverberant 5 (ProSoundEffects)
 	eyesOpen = { id = "9120697984", volume = 1.14, start = 0.43 }, -- Whoosh By Howling Wind Light Rumbling 6 (ProSoundEffects)
 	wisp = { id = "9114618924", volume = 3.5 }, -- Glass Tinks 5 (ProSoundEffects)
 	hauntWhisper = { id = "9126213993", volume = 2.47, start = 0.20 }, -- Whisper Bursts Unintelligible Eerie Evil Gho (ProSoundEffects)
 	hauntMist = { id = "9114229142", volume = 4, start = 0.67 }, -- Eerie Wind Distant Airy Swells 1 (ProSoundEffects)
-	hauntFlicker = { id = "9114246318", volume = 2.23, start = 0.65 }, -- Electricity Static 1 (ProSoundEffects)
+	hauntFlicker = { id = "9114247527", volume = 3.8 }, -- Electricity Static 23 (ProSoundEffects)
 	tokyoStationBed = { id = "9112888887", volume = 2.25 }, -- Train Station 2 (ProSoundEffects)
 	introTokyoDrone = { id = "9114353056", volume = 1.1 }, -- Evil Drone Deep Airy Swell 2 (ProSoundEffects)
 	bookShut = { id = "9118833191", volume = 0.7 }, -- Scrapbook Close 1 (ProSoundEffects)
 	doorRiser = { id = "9126102694", volume = 0.73 }, -- Time Warp Searing Build Up Large Suck Rumble (ProSoundEffects)
 	mapOfficeHum = { id = "9112838060", volume = 1.88 }, -- Office Hallway Ambience 2 (ProSoundEffects)
-	mapRainGlass = { id = "9112855479", volume = 1.05 }, -- Rain On Water 3 (ProSoundEffects)
-	mapServerHum = { id = "4799902395", volume = 1.02 }, -- Server Room Ambience (InfiniteGalaxiiBoy)
+	mapRainGlass = { id = "9112856768", volume = 4.4 }, -- Rain On Window 3 (ProSoundEffects)
+	mapServerHum = { id = "9112825373", volume = 10 }, -- Machine Room 3 (ProSoundEffects)
 	mapPhoneRing = { id = "9117304992", volume = 4 }, -- Phone Ring Czech Mid- 1950S Dual Bell 3 (ProSoundEffects)
 	mapSirenFar = { id = "9112871933", volume = 3.46 }, -- Siren Composite 2 (ProSoundEffects)
 	mapHelicopter = { id = "9125390086", volume = 0.43 }, -- Bell Huey Helicopter Short Maneuver Overhead (ProSoundEffects)
-	mapWindSnow = { id = "9114228832", volume = 1.1 }, -- Eerie Wind Constant 2 (ProSoundEffects)
-	mapHeaterHum = { id = "171186876", volume = 0.28 }, -- Vending Machine Hum (Loopable!) (Zusik)
-	mapTowerBell = { id = "9113804189", volume = 2.53 }, -- Church Bell Single Hits Double At Head 3 (ProSoundEffects)
-	mapBreakerClunk = { id = "9125626484", volume = 2.35, start = 0.13 }, -- Lever Mechanism Crank Clicks Big Metal Clunk (ProSoundEffects)
+	mapWindSnow = { id = "9125515916", volume = 2.3 }, -- Eastern Wind Constant Resonant Humming Ambie (ProSoundEffects)
+	mapHeaterHum = { id = "9125446564", volume = 0.15 }, -- Command Room Tone Deep Air Conditioning Hum (ProSoundEffects)
+	mapTowerBell = { id = "9113804171", volume = 3.2 }, -- Church Bell Single Hits Double At Head 4 (ProSoundEffects)
+	mapBreakerClunk = { id = "9125626478", volume = 3.4 }, -- Lever Mechanism Crank Clicks Big Metal Clunk (ProSoundEffects)
 	mapPowerDown = { id = "9117869522", volume = 1.38, start = 0.43 }, -- Power Down 3 (ProSoundEffects)
-	mapPowerUp = { id = "9117882661", volume = 1.51, start = 0.99 }, -- Power Up Accelerating Motors 3 (ProSoundEffects)
+	mapPowerUp = { id = "9117887138", volume = 2.5, start = 0.31 }, -- Power Up Sweeteners 3 (ProSoundEffects)
 	mapCarHorn = { id = "9114402206", volume = 0.64, start = 0.20 }, -- Ferrari 308 Car Honking Dual Air Horns 1 (ProSoundEffects)
-	mapCarPass = { id = "9120392725", volume = 0.69, start = 0.43 }, -- Vehicle Pass By Through Water 3 (ProSoundEffects)
+	mapCarPass = { id = "9120392379", volume = 3.3, start = 0.35, stop = 8 }, -- Vehicle Pass By Through Water 2 (ProSoundEffects)
 	mapPianoFar = { id = "1838635121", volume = 0.5 }, -- Sad End (Solo Piano) (APMOfficial)
-	mapNewsRadio = { id = "9117088979", volume = 1.61 }, -- News Report Single Voice Talking Male 4 (ProSoundEffects)
-	mapWindWaste = { id = "102354126031648", volume = 0.3 }, -- desert_wind_loop (Vibe Shift Studios)
-	mapRiftHum = { id = "9114353261", volume = 0.82 }, -- Evil Drone Deep Unsetting Rumbly Keening 1 (ProSoundEffects)
+	-- (the owner: "a lot of them cycling through": seven newsreaders and a weather report)
+	mapNewsRadio = {
+		id = "9117088979", -- News Report Single Voice Talking Male 4 (ProSoundEffects)
+		volume = 1.61,
+		also = {
+			{ id = "9117089087", volume = 1.61 },
+			{ id = "9117088813", volume = 1.61 },
+			{ id = "9117088690", volume = 1.61 },
+			{ id = "9117088825", volume = 1.61 },
+			{ id = "9117089056", volume = 1.61 },
+			{ id = "9117089172", volume = 1.61 },
+			{ id = "9120626872", volume = 2.2 },
+		},
+	},
+	mapWindWaste = { id = "9114057128", volume = 6 }, -- Desert Wind Whistley Light Gusts 2 (ProSoundEffects)
+	mapRiftHum = { id = "9114353038", volume = 2 }, -- Evil Drone Deep Airy Swell 1 (ProSoundEffects)
 	winRain = { id = "1516791621", volume = 1.25 }, -- Rain Effect (Roblox)
 	winBookShut = { id = "9113549210", volume = 0.9 }, -- Book Impact 2 (ProSoundEffects)
 	winCandleOut = { id = "9113702955", volume = 2 }, -- Candles Blow Out Airy Breath Exhale 2 (ProSoundEffects)
@@ -88,10 +111,10 @@ SoundPicks.sfx = {
 	penStop = { id = "9117286180", volume = 2.5 }, -- Pen Taps Many Versions 5 (ProSoundEffects)
 	bookImpact = { id = "9113526423", volume = 0.88, start = 0.22 }, -- Body Impact 9 (ProSoundEffects)
 	screenStatic = { id = "9118027586", volume = 2.05, start = 0.11 }, -- Radio Static 9 (ProSoundEffects)
-	introEyeOpen = { id = "9116418035", volume = 2.77, start = 0.67 }, -- Magic Tone Falling Shimmer Flanged 3 (ProSoundEffects)
-	introAmbience = { id = "9112795583", volume = 0.21 }, -- Hollow Rumble 3 (ProSoundEffects)
-	loadAppleFall = { id = "9125806038", volume = 2.1 }, -- Rising Whoosh Hissing Build Up Ascending Swo (ProSoundEffects)
-	loadAppleCatch = { id = "9113730389", volume = 0.97 }, -- Catch Ball 2 (ProSoundEffects)
+	introEyeOpen = { id = "9125641284", volume = 2.1, start = 0.3 }, -- Magic Synth Stinger Glassine Multi Tone Burs (ProSoundEffects)
+	introAmbience = { id = "9114353539", volume = 0.69 }, -- Evil Drone Eerie 2 (ProSoundEffects)
+	loadAppleFall = { id = "9125805781", volume = 0.87, start = 0.08 }, -- Rising Whoosh Hissing Build Up Ascending Swo (ProSoundEffects)
+	loadAppleCatch = { id = "9113818931", volume = 1.1 }, -- Cloth Flap 12 (ProSoundEffects)
 	realmDrone = { id = "9112795571", volume = 0.26 }, -- Hollow Rumble 2 (ProSoundEffects)
 	-- (slots of their own: Assets.luau does not name them, an id written there would win)
 	ticketDing = { id = "9114302200", volume = 1.5 }, -- Elevator Bell Synth Chimes 4 (ProSoundEffects)
@@ -138,7 +161,7 @@ SoundPicks.sfx = {
 	stoneHum = { id = "9125548386", volume = 0.45 }, -- Energy Pass Bys Slow Buzzing Synth Drone Hum (ProSoundEffects)
 	stoneIn = { id = "9125973984", volume = 0.8 }, -- Spaceship Blast High Pitch Energy Charge Up (ProSoundEffects)
 	stoneRing = { id = "9126073318", volume = 1 }, -- Synth Sparkle Tone High Pitch Bell Tone Ding (ProSoundEffects)
-	warWind = { id = "9114228774", volume = 0.35 }, -- Eerie Wind Constant 1 (ProSoundEffects)
+	warWind = { id = "9114228918", volume = 0.35 }, -- Eerie Wind Constant 4 (ProSoundEffects)
 	-- (Dead by selection, 2026-12-23)
 	phonePing = { id = "9125397351", volume = 1.4 }, -- Blip Tone Single High Pitch Synth Blip Stacc (ProSoundEffects)
 	nightCrickets = { id = "9112764546", volume = 0.45 }, -- Crickets Night 1 (ProSoundEffects)
@@ -336,37 +359,50 @@ SoundPicks.sfx = {
 	emWound = { id = "9114485646", volume = 1.4, start = 0.38 }, -- Flesh Slash 10 (ProSoundEffects)
 	emWoundTwo = { id = "9114483898", volume = 0.9 }, -- Flesh Slash 14 (ProSoundEffects)
 	kneel = { id = "9113469691", volume = 0.28, start = 0.48 }, -- Body Fall Dirt 1 (ProSoundEffects)
-	mapTubeBuzz = { id = "9112889303", volume = 5 }, -- Transformer Hum 2 (ProSoundEffects)
+	mapTubeBuzz = { id = "9112889082", volume = 5 }, -- Transformer Hum 1 (ProSoundEffects)
 	boilerPaper = { id = "9125723592", volume = 2.4, start = 0.44 }, -- Paper Movement Cu Handling Grabs Flips Waving (ProSoundEffects)
 	boilerDoor = { id = "9125661443", volume = 0.5, start = 0.16 }, -- Metal Bangs Shaking Large Aircraft Fuselage (ProSoundEffects)
-	-- 2026-12-25: moments of play that made no sound at all. The owner picks from four options for each on the sound page
-	-- (docs/agent-memory/sound-picks-2026-12-25.md); these are the first picks until then.
-	voteCast = { id = "9114348888", volume = 1.35, stop = 0.19 }, -- Envelope Slam Down 16 (ProSoundEffects)
-	voteOther = { id = "9125721943", volume = 0.22, start = 2.88 }, -- Paper Bundle Drop On Linoleum Floor In Hall (ProSoundEffects)
-	lastSeconds = { id = "9114213569", volume = 4 }, -- Dvd Player Button 1 (ProSoundEffects)
+	-- 2026-12-25: moments of play that made no sound at all. The owner has chosen from the sound page; the ones they turned
+	-- down play the first of the new options until they choose again (docs/agent-memory/sound-picks-2026-12-25.md).
+	voteCast = { id = "9114348266", volume = 1.45 }, -- Envelope Slam Down 3 (ProSoundEffects)
+	voteOther = { id = "9118106802", volume = 1.6 }, -- Record Sleeve Pulled Out Back In 9 (ProSoundEffects)
+	lastSeconds = { id = "9114215204", volume = 1.75, stop = 0.39 }, -- Dvd Player Button 7 (ProSoundEffects)
 	phaseTurn = { id = "9114630613", volume = 0.57, stop = 4.8 }, -- Gong No Hit 2 (ProSoundEffects)
-	puzzlePick = { id = "9117310183", volume = 1.3 }, -- Photograph Paper 9 (ProSoundEffects)
-	puzzleRight = { id = "9114302200", volume = 0.62, start = 0.14 }, -- Elevator Bell Synth Chimes 4 (ProSoundEffects)
-	puzzleWrong = { id = "9126267420", volume = 0.87 }, -- Wood Hit Giant Wood Beam Dull Thuds Knocks 1 (ProSoundEffects)
-	hackStart = { id = "9113867985", volume = 1.8 }, -- Computer Boot 5 (ProSoundEffects)
-	hackRight = { id = "9125540237", volume = 1.15 }, -- Electronic Tinkles Sharp Relay Falling Beeps (ProSoundEffects)
-	hackWrong = { id = "9113085764", volume = 0.48 }, -- Alarm Buzzer 5 (ProSoundEffects)
-	fileDone = { id = "9114348424", volume = 1.45, start = 0.58 }, -- Envelope Slam Down 7 (ProSoundEffects)
-	objectiveDone = { id = "9116398156", volume = 1.4, start = 0.07, stop = 0.7 }, -- Magic Marker 1 (ProSoundEffects)
-	noteArrive = { id = "9125723307", volume = 2.4, start = 0.14 }, -- Paper Movement Cu Handling Grabs Flips Wavin (ProSoundEffects)
-	noteBurn = { id = "9120930142", volume = 2.5 }, -- Wood Matches 2 (ProSoundEffects)
+	puzzlePick = { id = "9117309702", volume = 1.35 }, -- Photograph Paper 3 (ProSoundEffects)
+	puzzleRight = { id = "9114132095", volume = 0.25 }, -- Door Chime 2 (ProSoundEffects)
+	puzzleWrong = { id = "9120757555", volume = 1.75, stop = 0.19 }, -- Window Knocks 15 (ProSoundEffects)
+	hackStart = { id = "9113405222", volume = 1.5 }, -- Beeps Squawks Static Sporadic Buzzy Bursts 2 (ProSoundEffects)
+	hackRight = { id = "9113400139", volume = 1.2 }, -- Beeps Simple Multiple Variations 8 (ProSoundEffects)
+	hackWrong = { id = "9126117155", volume = 0.56 }, -- Tone Clusters Bursts Of High Pitch Beeps Ui (ProSoundEffects)
+	fileDone = { id = "9118833449", volume = 0.4 }, -- Scrapbook Close 3 (ProSoundEffects)
+	objectiveDone = { id = "9119802022", volume = 1.3 }, -- Synth Chime Single Synth Tone 2 (ProSoundEffects)
+	noteArrive = { id = "9125723208", volume = 2.5, start = 0.18 }, -- Paper Movement Cu Handling Grabs Flips Wavin (ProSoundEffects)
+	noteBurn = { id = "9114447022", volume = 0.55, start = 0.19 }, -- Fire Whoosh 19 (ProSoundEffects)
 	candleLight = { id = "9120930385", volume = 2.6, stop = 0.87 }, -- Wood Matches 4 (ProSoundEffects)
-	candleOut = { id = "9113702967", volume = 1.6 }, -- Candles Blow Out Airy Breath Exhale 1 (ProSoundEffects)
-	countTick = { id = "9120089728", volume = 1.5 }, -- Toggle Switches Moviola Editing Machine 17 (ProSoundEffects)
-	rewardClaim = { id = "9113728049", volume = 0.9 }, -- Cash Register 2 (ProSoundEffects)
-	stepHard = { id = "9114523345", volume = 1.5 }, -- Foot Stomp 3 (ProSoundEffects)
+	candleOut = { id = "9114440272", volume = 0.4, start = 0.4 }, -- Fire Whoosh 20 (ProSoundEffects)
+	countTick = { id = "9117028601", volume = 1.2 }, -- Moviola Toggle Switch Single Clicks Sharp 6 (ProSoundEffects)
+	rewardClaim = { id = "9113849011", volume = 0.8 }, -- Coins Drop Wood Table Hits Brass Gear 6 (ProSoundEffects)
+	stepHard = { id = "9118247951", volume = 0.48 }, -- Robot Footsteps On Concrete 1 (ProSoundEffects)
 	stepWood = { id = "9125817534", volume = 0.32 }, -- Robot Footsteps On Wood Various Constant Spe (ProSoundEffects)
 	stepSoft = { id = "9113562156", volume = 0.26, start = 0.24, stop = 0.6 }, -- Boxer Feet Shuffle 3 (ProSoundEffects)
-	stepWet = { id = "9117942473", volume = 1.3, stop = 0.6 }, -- Puddle Impact Big Puddle Splash Footsteps 20 (ProSoundEffects)
-	stepMetal = { id = "9125684118", volume = 0.53, start = 0.49, stop = 0.6 }, -- Metal Rattle Stepping On 4 Metal Bars In Dir (ProSoundEffects)
-	moveJump = { id = "9113840530", volume = 0.58, start = 0.81, stop = 0.8 }, -- Cloth Whooshes Pass Bys Light And Air Wind 1 (ProSoundEffects)
-	moveLand = { id = "9114523636", volume = 1.2 }, -- Foot Stomp 5 (ProSoundEffects)
+	-- (the owner: "variations of 20 and 4")
+	stepWet = {
+		id = "9117942473", -- Puddle Impact Big Puddle Splash Footsteps 20 (ProSoundEffects)
+		volume = 1.3,
+		stop = 0.6,
+		also = { { id = "9117940443", volume = 0.65, stop = 0.6 } }, -- the same, 4
+	},
+	stepMetal = { id = "9118247951", volume = 0.48 }, -- Robot Footsteps On Concrete 1 (ProSoundEffects)
 	mapCrowd = { id = "9112879470", volume = 0.9 }, -- Street Crowd 1 (ProSoundEffects)
+	-- 2026-12-25: library sounds the owner chose over their own uploads.
+	uiClick = { id = "9119717523", volume = 1, over = true }, -- Switch Click On Or Off Toggle Button 2 (ProSoundEffects)
+	uiOpen = { id = "9125654187", volume = 1.4, start = 0.15, over = true }, -- Map Movement Opening Closing Rustling Paper (ProSoundEffects)
+	clockTick = { id = "9117029050", volume = 0.8, over = true }, -- Moviola Toggle Switch Single Clicks Sharp 14 (ProSoundEffects)
+	pageTurn = { id = "9118835414", volume = 0.6, over = true }, -- Scrapbook Open And Turn Pages 2 (ProSoundEffects)
+	penScratch = { id = "9117286784", volume = 1.2, over = true }, -- Pen Write Cu Scribble On Paper 1 (ProSoundEffects)
+	handcuffs = { id = "9116171586", volume = 2.8, over = true }, -- Keys Grab Set Down 24 (ProSoundEffects)
+	mapCityHum = { id = "9112759731", volume = 0.3, over = true }, -- City Night Ambience 3 (ProSoundEffects)
+	mapStationChime = { id = "9114134656", volume = 1.6, over = true }, -- Door Chime Various Two Three Note Melodies 2 (ProSoundEffects)
 } :: { [string]: Pick }
 
 -- Songs for the music slots with none (Assets.music): the role cards' beds. The owner's own uploads, used again (their
@@ -399,6 +435,25 @@ end
 function SoundPicks.stop(slot: string, contentId: string): number?
 	local pick = SoundPicks.sfx[slot]
 	return if pick and Assets.contentId(pick.id) == contentId then pick.stop else nil
+end
+
+-- How fast it plays.
+function SoundPicks.speed(slot: string, contentId: string): number
+	local pick = SoundPicks.sfx[slot]
+	return if pick and pick.speed and Assets.contentId(pick.id) == contentId then pick.speed else 1
+end
+
+-- The takes a slot can play, when it is the pick that plays and it has others beside it (nil: only the one).
+function SoundPicks.takes(slot: string, contentId: string): { Take }?
+	local pick = SoundPicks.sfx[slot]
+	if not pick or not pick.also or Assets.contentId(pick.id) ~= contentId then
+		return nil
+	end
+	local list: { Take } = { { id = pick.id, volume = pick.volume, start = pick.start, stop = pick.stop } }
+	for _, take in ipairs(pick.also) do
+		table.insert(list, take)
+	end
+	return list
 end
 
 local function put(entry: any, pick: Pick)

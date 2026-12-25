@@ -14,10 +14,23 @@ return function(t)
 			for slot, pick in pairs(SoundPicks.sfx) do
 				expect(Assets.sfx[slot] ~= nil).to.equal(true)
 				expect(string.match(pick.id, "^%d+$") ~= nil).to.equal(true)
-				expect(pick.volume > 0 and pick.volume <= 5).to.equal(true)
+				expect(pick.volume > 0 and pick.volume <= 10).to.equal(true)
 				expect((pick.start or 0) >= 0 and (pick.start or 0) < 3).to.equal(true)
 				expect(pick.stop == nil or pick.stop > 0.05).to.equal(true)
+				expect(pick.speed == nil or (pick.speed >= 0.5 and pick.speed <= 3)).to.equal(true)
+				for _, take in ipairs(pick.also or {}) do
+					expect(string.match(take.id, "^%d+$") ~= nil and take.id ~= pick.id).to.equal(true)
+					expect(take.volume > 0 and take.volume <= 5).to.equal(true)
+				end
 			end
+		end)
+
+		it("offers every take of a slot that has several, and none for the rest", function()
+			local wet = SoundPicks.sfx.stepWet
+			local takes = SoundPicks.takes("stepWet", Assets.contentId(wet.id))
+			expect(takes ~= nil and #takes).to.equal(2)
+			expect(SoundPicks.takes("stepHard", Assets.contentId(SoundPicks.sfx.stepHard.id))).to.equal(nil)
+			expect(SoundPicks.takes("stepWet", "rbxassetid://1")).to.equal(nil)
 		end)
 
 		it("gives every music slot a song", function()

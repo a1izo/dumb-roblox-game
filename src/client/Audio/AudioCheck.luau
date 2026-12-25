@@ -8,7 +8,7 @@ local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 
 local Assets = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Assets"))
-require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SoundPicks")) -- (fills the slots with no id)
+local SoundPicks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SoundPicks")) -- (fills the slots with no id)
 
 local AudioCheck = {}
 
@@ -85,6 +85,11 @@ local function collect(): { [string]: { string } }
 	end
 	for key, entry in pairs(Assets.sfx) do
 		add("sound " .. key, entry)
+	end
+	for key, pick in pairs(SoundPicks.sfx) do
+		for _, take in ipairs(pick.also or {}) do
+			add("sound " .. key, { id = take.id, ref = key, fallbackId = "" })
+		end
 	end
 	return uses
 end

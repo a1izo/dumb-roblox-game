@@ -1,7 +1,8 @@
 --!strict
 -- The sound of walking (2026-12-25): one step each time a stride plants a foot (Anim/LocomotionController.Footfall), by
 -- what is underfoot, in place of Roblox's one looped plastic patter for every floor. The map's floors say what they are
--- in their Look attribute (server Maps/SceneBuilder, names from Shared/SceneMaterials). A jump and a landing too.
+-- in their Look attribute (server Maps/SceneBuilder, names from Shared/SceneMaterials).
+-- (Nobody can jump here, so a jump and a landing have no sound.)
 
 local Players = game:GetService("Players")
 
@@ -140,18 +141,9 @@ end
 
 local function watch(character: Model)
 	local root = character:WaitForChild("HumanoidRootPart", 10)
-	local humanoid = character:WaitForChild("Humanoid", 10)
-	if not root or not humanoid or not humanoid:IsA("Humanoid") then
-		return
+	if root then
+		hush(root)
 	end
-	hush(root)
-	humanoid.StateChanged:Connect(function(_, state)
-		if state == Enum.HumanoidStateType.Jumping then
-			play(character, "moveJump", 0.6)
-		elseif state == Enum.HumanoidStateType.Landed then
-			play(character, "moveLand", 0.8)
-		end
-	end)
 end
 
 function Footsteps.init()

@@ -8,16 +8,24 @@ metadata:
 2026-12-25, the owner: "make an artifact here where you list all sounds give me 3-4 options for each and i choose which one sounds best,
 same thing for osts but choose them based on ym spotify".
 
-- **The page**: https://claude.ai/artifact/6YigaJ426QQAASW1MoLajA (private, 402 rows). The choices are in its database, collection `picks`,
-  one document a slot: `{ slot, choice, note }`. `choice` is an asset id, `none` (nothing fits, read `note`) or empty (undone). A slot with no
-  document keeps what is in the game.
-- **The copy on the owner's PC**, the one where every song plays in the page: `Desktop/roblox games/sound-picks`, opened with
-  `Open sound page.bat` (http://localhost:8765). Its choices are in `picks.json` there, apart from the web page's: read both, the newer `at`
-  wins. An artifact page cannot hold Spotify's or YouTube's player (other sites are blocked) and the Spotify connector's own app answers
-  "fallback failed" in it, so do not try again. Spotify's player gives a 30 second preview unless signed in.
+- **The page**: https://claude.ai/artifact/6YigaJ426QQAASW1MoLajA (private, 431 rows). The choices are in its database, collection `picks`,
+  one document a slot: `{ slot, choice, note, at }`. `choice` is an asset id, `none` ("None of these", so find new options, `note` may say
+  what for) or empty (undone). A slot with no document keeps what is in the game. **This is the owner's one page**: they were annoyed
+  (2026-12-25) that a second copy split their choices. Never send them to another one.
+- The copy on the PC, `Desktop/roblox games/sound-picks` (http://localhost:8765, choices in `picks.json`), only exists because an artifact
+  cannot hold Spotify's or YouTube's player (other sites are blocked; the Spotify connector's own app fails in it too). If choices turn up there,
+  move them over: put them in the artifact's `choices.json` (`{ slot: { choice, note, at } }`), and the page takes each one that is newer than its own.
 - **Putting a choice in**: `SoundPicks.sfx`, `.music` or `.dances` (Shared/SoundPicks), never Assets.luau. When the slot has an id of the
   owner's own in Assets, add `over = true`. Volumes: bring the clip level with its neighbours; the page plays everything at one loudness.
   `stop` cuts a clip that holds several takes to its first.
+- **In the game (v864)**: the owner's list of 105. `Pick` has `also` (other takes: a random one each time, a loop plays them one after another, so the
+  newsreaders cycle and wet steps vary) and `speed` (the title glitch). Jump and landing sounds are gone, nobody can jump.
+- "None of these" (uiHover, select, error, loadAppleCatch, voteOther, fileDone, objectiveDone, candleOut, rewardClaim, bell) play the first
+  of the new options until they choose again; `stepMetal` plays the tile step (the library has few metal steps).
+- **Waiting for the owner's uploads**: intro, vote, defeat, results, musicOperative, bedButler, bedAce (Spotify picks), bedMuerto ("Pathetic House",
+  the slow Undertale song with Dummy!'s melody, is my guess at the one they half remembered) and `mapPianoFar` (sad piano versions of their songs and
+  of "Your Reality", all in turn by `also`). The old song plays until then.
+- Choices made on the page after 22:54 on 2026-12-25 (lobby world, lobby games, openings, deaths) are not in the game yet.
 - An option on the page is only measured (length, loudness, hits) and named, nobody has heard it. A sound the owner already approved in a
   scene stays until they choose.
 - **New slots** (silent before): votes, last ten seconds, phase turn, puzzles, hacking, case file and goal done, notes, lobby candles and

@@ -20,6 +20,33 @@ export type Options = {
 	looped: boolean?,
 }
 
+-- One of the takes at random, not the last one and none that is known to be blocked.
+local function pickTake(takes: { SoundPicks.Take }, last: SoundPicks.Take?): SoundPicks.Take
+	local open = {}
+	for _, take in ipairs(takes) do
+		if take ~= last and AudioCheck.status(Assets.contentId(take.id)) ~= "failed" then
+			table.insert(open, take)
+		end
+	end
+	return if #open > 0 then open[math.random(#open)] else last or takes[1]
+end
+
+-- A loop made of several takes: when one ends another begins.
+local function follow(sound: Sound, takes: { SoundPicks.Take }, first: SoundPicks.Take)
+	local last = first
+	sound.Ended:Connect(function()
+		if not sound.Parent then
+			return
+		end
+		local take = pickTake(takes, last)
+		sound.Volume *= take.volume / last.volume
+		last = take
+		sound.SoundId = Assets.contentId(take.id)
+		sound.TimePosition = 0
+		sound:Play()
+	end)
+end
+
 -- Plays the effect and returns the Sound (nil when the slot is empty). Looped sounds must be
 -- destroyed by the caller; one-shots clean themselves up.
 function Sfx.play(key: string, options: Options?): Sound?
@@ -28,15 +55,26 @@ function Sfx.play(key: string, options: Options?): Sound?
 	if not id then
 		return nil
 	end
+	local takes = SoundPicks.takes(key, id)
+	local take = if takes then pickTake(takes) else nil
+	local own = entry.volume or 1
+	local loud = if options and options.volume then options.volume else 1
+	local start, stop = SoundPicks.start(key, id), SoundPicks.stop(key, id)
+	if take then
+		id, own, start, stop = Assets.contentId(take.id), take.volume, take.start or 0, take.stop
+	end
 	local sound = Instance.new("Sound")
 	sound.Name = "Sfx_" .. key
 	sound.SoundId = id
-	sound.Volume = (if options and options.volume then options.volume else 1) * (entry.volume or 1)
-	sound.PlaybackSpeed = if options and options.pitch then options.pitch else 1
-	sound.Looped = options ~= nil and options.looped == true
+	sound.Volume = loud * own
+	sound.PlaybackSpeed = (if options and options.pitch then options.pitch else 1) * SoundPicks.speed(key, id)
+	local looped = options ~= nil and options.looped == true
+	sound.Looped = looped and takes == nil
 	sound.SoundGroup = Mixer.group(if options and options.group then options.group else "Sfx")
 	sound.Parent = if options and options.parent then options.parent else SoundService
-	if not sound.Looped then
+	if looped and takes then
+		follow(sound, takes, take :: SoundPicks.Take)
+	elseif not looped then
 		sound.Ended:Once(function()
 			sound:Destroy()
 		end)
@@ -45,10 +83,7 @@ function Sfx.play(key: string, options: Options?): Sound?
 				sound:Destroy()
 			end
 		end)
-	end
-	if not sound.Looped then
-		sound.TimePosition = SoundPicks.start(key, id)
-		local stop = SoundPicks.stop(key, id)
+		sound.TimePosition = start
 		if stop then
 			task.delay(stop / sound.PlaybackSpeed, function()
 				if sound.Parent then
