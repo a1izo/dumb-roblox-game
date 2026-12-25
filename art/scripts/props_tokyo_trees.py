@@ -9,6 +9,8 @@ has no front) and stand on z = 0 with their anchor at the trunk's foot."""
 import math
 import random
 
+from mathutils import Vector
+
 import modelkit as mk
 import propkit as pk
 from common import srgb
@@ -68,20 +70,65 @@ def tree(prefix, seed, trunk_h, trunk_r, limbs, limb_len, depth, spread, rise, d
     return parts
 
 
-@prop("TreeSakura", pivot="bottom", material="SmoothPlastic", collide=False, solids=True, texture=1024, set="Tokyo", anchor=(0, 0))
+def _bloom(leaves, rng, tips, radius, sprays, tones, mid):
+    """Cards of blossom (nightlife.blossoms, a picture cut out on nothing) in a cloud round every twig: pale where the light
+    comes from, deep underneath."""
+    for (x, y, z), _ in tips:
+        c = Vector((x, y, z + 0.25))
+        r = radius * rng.uniform(0.8, 1.2)
+        for _ in range(sprays):
+            d = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0.1, 0.8))).normalized()
+            p = c + Vector((d.x, d.y, d.z * 0.72)) * r * rng.uniform(0.3, 1.1)
+            n = (d + Vector((rng.gauss(0, 0.5), rng.gauss(0, 0.5), rng.gauss(0.15, 0.5)))).normalized()
+            along = n.cross(Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1)))).normalized()
+            up = 0.55 * d.z + 0.09 * (p.z - mid) + rng.gauss(0, 0.28)
+            half, side = rng.uniform(0.62, 0.95), along.cross(n).normalized()
+            verts, faces = leaves.by.setdefault(tones[0 if up > 0.32 else 1 if up > -0.25 else 2], ([], []))
+            k = len(verts)
+            verts.extend([p - side * half - along * half, p + side * half - along * half, p + side * half + along * half, p - side * half + along * half])
+            faces.append((k, k + 1, k + 2, k + 3))
+
+
+@prop("TreeSakura", pivot="bottom", material="SmoothPlastic", collide=False, solids=True, texture=256, set="Tokyo", tiled=True, anchor=(0, 0))
 def tree_sakura():
-    """A Somei-Yoshino cherry in full bloom: a short dark trunk splitting low into wide, rising
-    limbs that droop at their ends, clouds of pale pink blossom (white and deeper pink in it)."""
-    bark = mk.noisy("TS_Bark", srgb(38, 28, 26), srgb(70, 54, 48), scale=10, roughness=0.9, stretch=(1, 1, 0.25))
-    pinks = [mk.noisy("TS_Bloom1", srgb(236, 176, 196), srgb(252, 214, 226), scale=40, roughness=0.8),
-             mk.noisy("TS_Bloom2", srgb(246, 204, 216), srgb(255, 234, 240), scale=40, roughness=0.8),
-             mk.noisy("TS_Bloom3", srgb(222, 150, 176), srgb(240, 190, 208), scale=40, roughness=0.8)]
-    # (the crown one cloud of many soft clumps, one at every twig of a third branching, the limbs showing through its
-    # gaps, two to a twig; grown near the kept tree's proportions so the fit to its box stretches it evenly; about as
-    # many triangles as the thinner one before it: 38 of them stand in the district)
-    return tree("TS_", 11, trunk_h=4.8, trunk_r=0.62, limbs=5, limb_len=3.6, depth=3, spread=0.55, rise=0.9,
-                droop=0.65, bark=bark, foliage=pinks, clump_r=1.45, clumps_per_tip=2, lift=0.3, clump_seg=(8, 5),
-                flat=(0.75, 0.95), lumpy=0.22), []
+    """A Somei-Yoshino cherry in full bloom: a short dark trunk splitting low into wide, rising limbs, and thousands of
+    small flowers over them, on cards (they were smooth pink balls, and read as balloons; then folded kites, and read as torn
+    paper, 2026-12-25)."""
+    import bpy
+
+    from props_golf import _Leaves, surface
+
+    for tone in ("BloomPale", "BloomMid", "BloomDeep"):  # (made again: Props.blend keeps the last build's)
+        old = bpy.data.materials.get("M_" + tone)
+        if old:
+            bpy.data.materials.remove(old)
+    rng = random.Random(11)
+    bark = surface("Bark")
+    parts, tips = [], []
+    parts.append(pk.sweep("Trunk", [(0, 0, -0.3), (0.1, 0.05, 1.2), (-0.1, 0.1, 3.0), (0.05, 0, 4.9)], [0.95, 0.66, 0.56, 0.5], bark, 9))
+    for k in range(5):
+        yaw = math.tau * k / 5 + rng.uniform(-0.3, 0.3)
+        out, up = rng.uniform(3.4, 4.6), rng.uniform(8.4, 10.2)
+        a = (math.cos(yaw), math.sin(yaw))
+        elbow = (a[0] * out * 0.42, a[1] * out * 0.42, 6.9 + rng.uniform(-0.4, 0.5))
+        end = (a[0] * out, a[1] * out, up)
+        parts.append(pk.sweep("Limb", [(0, 0, 4.4), elbow, end], [0.42, 0.28, 0.14], bark, 7))
+        for q in range(3):
+            y2 = yaw + (q - 1) * 0.75 + rng.uniform(-0.2, 0.2)
+            t = (end[0] + math.cos(y2) * rng.uniform(1.6, 2.7), end[1] + math.sin(y2) * rng.uniform(1.6, 2.7), up + rng.uniform(-1.0, 1.4))
+            parts.append(pk.sweep("Twig", [end, tuple((end[i] + t[i]) / 2 + (0.25 if i == 2 else 0) for i in range(3)), t], [0.14, 0.09, 0.04], bark, 5))
+            tips.append((t, 1.0))
+        tips.append(((elbow[0] * 1.5, elbow[1] * 1.5, elbow[2] + 2.0), 1.0))
+    tips += [((0.4, 0.3, 11.2), 1.0), ((-1.5, 1.2, 10.8), 1.0), ((1.4, -1.3, 10.9), 1.0)]
+    leaves = _Leaves()
+    _bloom(leaves, rng, tips, 1.8, 66, ("BloomPale", "BloomMid", "BloomDeep"), 9.6)
+    cards = leaves.objects("Bloom")
+    for obj in cards:  # (each card shows the whole picture; the game shows both its sides, MeshPart.DoubleSided)
+        layer = obj.data.uv_layers.active
+        for poly in obj.data.polygons:
+            for li, uv in zip(poly.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                layer.data[li].uv = uv
+    return parts + cards, []
 
 
 @prop("TreeZelkova", pivot="bottom", material="SmoothPlastic", collide=False, texture=1024, set="Tokyo", anchor=(0, 0))

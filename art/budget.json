@@ -138,6 +138,14 @@
       "megapixels": 4.2,
       "megabytes": 1.8,
       "absorbed": true
+    },
+    {
+      "what": "The Tokyo map's overhaul: open shops with stock, four kinds of lobby, murals, awnings, machines and pipes on the walls, and the three picture sheets (rooms, shutters, murals), with the 32 new surfaces before it; for the owner's 'theres a lot of issues with the tokyo map ... give it an overhaul' and 'improve everything without waiting for apporval' (2026-12-25). The size (+14% triangles, +12.5 megapixels, +2.7 megabytes) was NOT shown to the owner; flagged for a veto",
+      "approved": "2026-12-25",
+      "venue": "Tokyo",
+      "megapixels": 12.6,
+      "megabytes": 2.7,
+      "triangles": 0.15
     }
   ]
 }

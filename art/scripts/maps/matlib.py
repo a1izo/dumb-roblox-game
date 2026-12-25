@@ -82,8 +82,8 @@ FLAT = {
     "NeonOrange": ("Neon", (255, 130, 50), 0, 0),
     # Windows seen from the street: opaque, so nothing behind them ever shows (the low floors have
     # rooms behind clear glass instead, see buildings.window).
-    "WindowLit": ("Neon", (255, 208, 140), 0, 0),
-    "WindowCool": ("Neon", (150, 180, 230), 0, 0),
+    "WindowLit": ("Neon", (178, 132, 80), 0, 0),
+    "WindowCool": ("Neon", (92, 114, 150), 0, 0),
     "WindowDark": ("Glass", (22, 26, 34), 0, 0.35),
     "WindowGlass": ("Glass", (70, 80, 96), 0.55, 0.3),
     # Agency HQ: the tower's floor-to-ceiling glass (clear enough to see the city far below), frosted
@@ -133,6 +133,10 @@ FLAT = {
     "CitySodium": ("Neon", (112, 70, 34), 0, 0),
     "CityLamp": ("Neon", (255, 176, 96), 0, 0),
     # The scene deaths' sets (maps/venues/scenes): grass blades, painted signs, cars, blood, the board's screen.
+    # The cherry blossom of Tokyo's trees (props_tokyo_trees), by how much light reaches it.
+    "BloomPale": ("SmoothPlastic", (255, 214, 226), 0, 0),
+    "BloomMid": ("SmoothPlastic", (248, 176, 200), 0, 0),
+    "BloomDeep": ("SmoothPlastic", (214, 122, 158), 0, 0),
     "GrassBlade": ("SmoothPlastic", (98, 106, 66), 0, 0),
     "GrassBladeDry": ("SmoothPlastic", (146, 136, 92), 0, 0),
     "VinylGreen": ("SmoothPlastic", (58, 98, 84), 0, 0.05),  # the clinic's padded bench (the cutscene sets)
@@ -179,7 +183,15 @@ FLAT = {
 # Printed sheets (maps/prints.py): one picture a map shows a poster at a time, never as a repeat.
 SHEETS = {"PrintsTokyo": "PrintsTokyo.png", "PrintsCampus": "PrintsCampus.png", "PrintsAgency": "PrintsAgency.png",
           "GrimeWall": "GrimeWall.png", "PrintsAgencyNotes": "PrintsAgencyNotes.png",
-          "ScratchNames": "ScratchNames.png", "WearOffice": "WearOffice.png"}
+          "ScratchNames": "ScratchNames.png", "WearOffice": "WearOffice.png",
+          # Tokyo's lit rooms, painted shutters and murals (maps/nightlife.py)
+          "WindowRooms": "WindowRooms.jpg", "ShutterArt": "ShutterArt.jpg", "WallArt": "WallArt.jpg"}
+# Sheets with a normal map of their own beside them (<name>_normal.jpg).
+SHEET_NORMALS = {"ShutterArt"}
+# Pictures that give off their own light. The mask that makes them glow is set on the import in Studio (scripts may not:
+# docs/agent-memory/tokyo-overhaul-2026-12.md); the game sets how strongly, and shows the flat look here where it is
+# missing, so a window is never black.
+GLOW = {"WindowRooms": (1.5, (150, 112, 72))}
 
 # Sheets whose alpha channel is their shape (maps/grime.py): the game shows them with the surface's
 # AlphaMode set to Transparency, and not at all where it cannot (SceneBuilder.dress).
@@ -188,6 +200,9 @@ ALPHA = {"GrimeWall", "ScratchNames", "WearOffice"}  # (ScratchNames: maps/scrat
 # Textured material name fragment -> the Roblox material closest to it (first match wins).
 FALLBACK_KIND = [
     ("Prints", "SmoothPlastic"),
+    ("WindowRooms", "SmoothPlastic"),
+    ("ShutterArt", "Metal"),
+    ("WallArt", "Concrete"),
     ("Grime", "SmoothPlastic"),
     ("Wear", "SmoothPlastic"),
     ("MetalFloor", "DiamondPlate"),
@@ -358,6 +373,17 @@ def material(name, images=None):
             bsdf.inputs["Emission Strength"].default_value = 3.0
         if alpha > 0:
             bsdf.inputs["Alpha"].default_value = 1 - alpha
+        if name.startswith("Bloom"):
+            # (for looking at here: the game wears nightlife.blossoms' picture tinted, SurfaceAppearance.Color)
+            card = nodes.new("ShaderNodeTexImage")
+            card.image = bpy.data.images.load(os.path.join(common.TEXTURES, "BlossomCard.png"), check_existing=True)
+            tint = nodes.new("ShaderNodeVectorMath")
+            tint.operation = "MULTIPLY"
+            tint.inputs[1].default_value = color
+            links.new(card.outputs["Color"], tint.inputs[0])
+            links.new(tint.outputs["Vector"], bsdf.inputs["Base Color"])
+            links.new(card.outputs["Alpha"], bsdf.inputs["Alpha"])
+            mat.use_backface_culling = False
         mat.diffuse_color = (*color, 1)
         return mat
     if name in SHEETS:
@@ -379,6 +405,13 @@ def material(name, images=None):
             links.new(rough.outputs["Color"], bsdf.inputs["Roughness"])
         else:
             bsdf.inputs["Roughness"].default_value = 0.75
+            if name in SHEET_NORMALS:
+                normal = nodes.new("ShaderNodeTexImage")
+                normal.image = bpy.data.images.load(os.path.join(common.TEXTURES, name + "_normal.jpg"), check_existing=True)
+                normal.image.colorspace_settings.name = "Non-Color"
+                nmap = nodes.new("ShaderNodeNormalMap")
+                links.new(normal.outputs["Color"], nmap.inputs["Color"])
+                links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
         bsdf.inputs["Metallic"].default_value = 0.0
         return mat
     tex = images[name]
@@ -424,6 +457,10 @@ def luau_table(used):
         else:
             kind, rgb = fallback_look(name)
             flag = "alpha = true, " if name in ALPHA else ""
+            if name in GLOW:
+                strength, flat = GLOW[name]
+                flag = f"glow = {strength}, "
+                kind, rgb = "Neon", flat
             lines.append(
                 f'\t{name} = {{ textured = true, {flag}fallback = {{ material = "{kind}", '
                 f"color = {{ {rgb[0]}, {rgb[1]}, {rgb[2]} }} }} }},"

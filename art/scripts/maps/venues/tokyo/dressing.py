@@ -147,9 +147,10 @@ def streets(s):
     power_line(s, "kita", -1, [34.0, 64.0, 94.0])
     power_line(s, "minami", 1, [18.0, 46.0, 70.0])
     # (The first stands clear of the shop door it used to block.)
-    for u in (63.0, 136.0):
+    for u in (63.0, 104.0, 136.0, 172.0, 206.0):
         street_light(s, "east", 1, u)
-    street_light(s, "kita", 1, 50.0)
+    for u in (22.0, 50.0, 82.0):
+        street_light(s, "kita", 1, u)
     street_light(s, "minami", -1, 36.0)  # (it had none: the power poles stand on its other side)
     # The frontage road under the expressway lies in the pier lamps' light (edges.py).
     # Vending machines against walls, bins beside them, bikes and scooters left by the doors.
@@ -277,7 +278,7 @@ def riverside(s):
     avoid = [(P.FOOTBRIDGE_X, 9.0)]
     for h in g2.polyline_hits(P.STREETS["ave_se"]["points"], R.inner_river()):
         avoid.append((h[0], 30.0))
-    for offset, start, step in ((19.0, -188.0, 16.0), (-12.0, -182.0, 17.0)):
+    for offset, start, step in ((18.1, -188.0, 16.0), (-11.1, -182.0, 17.0)):
         trees = []
         x = start
         while x < 190.0:
@@ -287,7 +288,7 @@ def riverside(s):
                 p = (cx + n[0] * offset, cz + n[1] * offset)
                 turn, size = RNG.uniform(0, 360), RNG.uniform(0.85, 1.05)
                 trunk_at(s, "TreeSakura", p[0], p[1], turn, size)
-                # The trunk only (the promenade is 6 studs wide, the trees down its middle).
+                # The trunk only. (By the railing: down the middle of a 6-stud promenade they stood in everyone's way.)
                 s.collider((p[0], 3.5, p[1]), (0.8, 7.0, 0.8), 0, True, None)
                 trees.append((x, p, d))
             x += step
@@ -297,14 +298,14 @@ def riverside(s):
             (xa, pa, da), (xb, pb, db) = a, b
             mid = ((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)
             span = math.dist(pa, pb)
-            s.prop("LanternString", mid[0], mid[1], g2.rot_of(da), span / 12.0, 6.6, dark=k % 3 != 1)
+            s.prop("LanternString", mid[0], mid[1], g2.rot_of(da), span / 12.0, 9.6, dark=k % 3 != 1)  # (over heads: at 6.6 they hung in every face)
         for x in range(int(start) + 24, 180, 64):
             if any(abs(x - ax) < reach + 6 for ax, reach in avoid):
                 continue
             (cx, cz), d = P.river_frame(x)
             n = g2.normal_left(d)
             side = 1 if offset > 0 else -1
-            p = (cx + n[0] * (offset - side * 1.6), cz + n[1] * (offset - side * 1.6))
+            p = (cx + n[0] * (offset - side * 0.7), cz + n[1] * (offset - side * 0.7))
             if any(math.dist(p, tp) < 4.5 for _, tp, _ in trees):
                 continue  # not under a tree's trunk
             s.prop("Bench", p[0], p[1], facing(-n[0] * side, -n[1] * side))

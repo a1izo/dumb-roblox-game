@@ -52,3 +52,7 @@ Tokyo's Layout, which is kept formatted; ModelCatalog.luau is kept formatted too
 run Tokyo's `--split 2` in the main checkout itself, then restore the blend and Layout it rewrote. One upload in six ends in
 "Unknown Error": send it again. After the import look for surfaces with no texture pack (serialize, count the ids: a new one
 hits the 429 limit) and set ColorMap to "" and back on those. `ContentProvider:PreloadAsync` on a stuck picture hangs for good.
+
+2026-12-25: the creator is **whoever is signed in to that Studio**, not a fixed id. On the owner's own PC that is realALEXTEM
+(409214934, who also owns the game); 1503130900 above is the partner's account and is refused there with "unauthorized to
+create an Model asset as User ...". Ask `StudioService:GetUserId()` first.

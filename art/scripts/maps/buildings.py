@@ -21,7 +21,7 @@ city beyond the map.
 import math
 import random
 
-from maps import city, lightbook
+from maps import city, lightbook, nightlife, shopfronts
 from maps import geo2d as g2
 
 FLOOR_GF = 14.0
@@ -60,6 +60,13 @@ SIGN_COLOURS = {
     "purple": ((150, 70, 200), (255, 255, 255)),
     "cyan": ((60, 210, 240), (20, 24, 30)),
     "black": ((24, 24, 28), (250, 214, 70)),
+    # Quieter boards, so a street is not all of one shout.
+    "wood": ((78, 50, 34), (246, 228, 192)),
+    "navy": ((28, 42, 78), (240, 236, 222)),
+    "forest": ((34, 74, 58), (244, 236, 212)),
+    "char": ((40, 40, 44), (236, 232, 222)),
+    "cream": ((236, 224, 196), (58, 40, 30)),
+    "wine": ((96, 30, 40), (244, 230, 206)),
 }
 
 
@@ -245,46 +252,13 @@ def room_light(rng, lit):
     return "dark"
 
 
-ROOM_LOOKS = {  # back, sides, floor, ceiling
-    "lit": ("RoomLitBack", "RoomLitSide", "WoodFloor", "RoomLitCeiling"),
-    "curtain": ("RoomLitBack", "RoomLitSide", "WoodFloor", "RoomLitCeiling"),
-    "cool": ("RoomCoolBack", "RoomCoolSide", "CarpetGrey", "RoomCoolCeiling"),
-    "dark": ("RoomDark", "RoomDark", "RoomDark", "RoomDark"),
-}
+def room_picture(s, e, u0, u1, y0, y1, out, look, rng):
+    """A lit room seen through a window: one of the sixteen painted for it (nightlife.WindowRooms), cropped to it."""
+    pool = {"lit": nightlife.WARM, "cool": nightlife.COOL, "curtain": nightlife.CURTAIN}[look]
+    shopfronts.picture(s, "WindowRooms", e, u0, u1, y0, y1, out, nightlife.room_cell(rng.choice(pool), u1 - u0, y1 - y0))
 
 
-def room_span(e, u0, u1, y0, y1, depth, reach=0.5, level=None):
-    """Claims the room behind a window (Recesses): (w0, w1, lo, hi) of the room, or None when
-    no room fits there (near a sharp corner, or crossing the rooms of the next wall)."""
-    # Each wall's rooms sit a hair higher or lower than the next wall's (a leftover of the days
-    # rooms crossed at corners; harmless, and it keeps the floors of rooms that meet apart).
-    nudge = (round(e.rot) % 360) / 360.0 * 0.24
-    lo = (y0 - SILL if level is None else level) + nudge
-    hi = y1 + 1.0 - nudge
-    span = recess(e, u0 - reach, u1 + reach, depth + ROOM_DEPTH, lo, hi, need=(u0, u1))
-    return None if span is None else (span[0], span[1], lo, hi)
-
-
-def fake_room(s, e, u0, u1, y0, y1, depth, look, rng, span):
-    """A shallow room behind clear glass: its back wall, sides, floor (at the floor level, a sill
-    below the window) and ceiling, lit or dark, now and then a piece of furniture against the
-    back and a ceiling light. span: the room's extent (room_span)."""
-    back, side, floor, ceiling = ROOM_LOOKS[look]
-    w0, w1, lo, hi = span
-    e.niche(s, w0, w1, lo, hi, depth + ROOM_DEPTH, side, back=back, floor=floor, ceiling=ceiling, front=depth)
-    if look in ("lit", "cool") and rng.random() < 0.6:
-        # A desk, a shelf or a sofa against the back wall, in silhouette.
-        kind = rng.random()
-        mid = (u0 + u1) / 2 + rng.uniform(-0.6, 0.6)
-        # (Never their undersides: those would lie on the ceiling of a real room below.)
-        if kind < 0.4:
-            e.box(s, "RoomDark", mid, lo + 1.3, -(depth + ROOM_DEPTH - 0.8), ((u1 - u0) * 0.5, 2.6, 1.4), skip=("-y",))
-        elif kind < 0.7:
-            e.box(s, "RoomDark", mid, lo + 3.0, -(depth + ROOM_DEPTH - 0.4), ((u1 - u0) * 0.6, 6.0, 0.8), skip=("-y",))
-        else:
-            e.box(s, "RoomDark", mid, lo + 1.0, -(depth + ROOM_DEPTH - 0.9), ((u1 - u0) * 0.7, 2.0, 1.6), skip=("-y",))
-    if look == "lit" and rng.random() < 0.5:
-        e.box(s, "NeonWarm", (u0 + u1) / 2, hi - 0.1, -(depth + ROOM_DEPTH / 2), ((u1 - u0) * 0.5, 0.12, 0.5))
+SET_BACK = 0.7  # how far behind its glass a low window's room starts
 
 
 class _Void:
@@ -366,32 +340,23 @@ def band(s, e, mat, y, out, size, over, back, tall=None):
 
 def window(s, e, u0, u1, y0, y1, frame, rng, lit, depth=0.45, sill=True, mullion=True, room=False, reach=0.5,
            level=None):
-    """A recessed window between u0..u1 and y0..y1 on edge e, the glass set `depth` back. With
-    room, clear glass and a shallow room behind it; without, an opaque pane that glows like a lit
-    room, or shows a cool-lit or dark one. Where something covers it (covered), the wall goes on
+    """A recessed window between u0..u1 and y0..y1 on edge e, the glass set `depth` back: a picture of
+    a lit room (behind clear glass with `room`), or dark glass. Where something covers it (covered), the wall goes on
     plain instead ("covered")."""
     if e.clad and not isinstance(s, _Void) and covered(e, u0, u1, y0, y1):
         window(_Void(), e, u0, u1, y0, y1, frame, rng, lit, depth, sill, mullion, room, reach, level)
         e.quad(s, e.clad, u0, u1, y0, y1)
         return "covered"
     look = room_light(rng, lit)
-    span = room_span(e, u0, u1, y0, y1, depth, reach, level) if room else None
-    if span:
+    if look == "dark":
+        e.quad(s, "WindowDark", u0, u1, y0, y1, -depth)
+    elif room and recess(e, u0, u1, depth + SET_BACK, y0, y1) is not None:
+        # Near enough to look into: the glass, and the room a little way behind it.
         e.quad(s, "WindowGlass", u0, u1, y0, y1, -depth)
-        fake_room(s, e, u0, u1, y0, y1, depth, look, rng, span)
-        if look == "curtain":
-            cut = u0 + (u1 - u0) * rng.uniform(0.3, 0.7)
-            e.quad(s, rng.choice(("Fabric", "FabricRed", "CreamTrim")), u0, cut, y0, y1, -depth - 0.15)
+        e.niche(s, u0, u1, y0, y1, depth + SET_BACK, frame, floor=frame, ceiling=frame, front=depth)
+        room_picture(s, e, u0, u1, y0, y1, -depth - SET_BACK, look, rng)
     else:
-        glass = {"lit": "WindowLit", "cool": "WindowCool", "curtain": "WindowLit", "dark": "WindowDark"}[look]
-        e.quad(s, glass, u0, u1, y0, y1, -depth)
-        if look == "curtain":
-            # Curtains drawn across part of a lit room.
-            cut = u0 + (u1 - u0) * rng.uniform(0.3, 0.7)
-            e.quad(s, rng.choice(("Fabric", "FabricRed", "CreamTrim")), u0, cut, y0, y1, -depth + 0.05)
-        elif look == "lit" and rng.random() < 0.5:
-            # A ceiling light strip seen at the top of the room.
-            e.quad(s, "NeonWarm", u0 + 0.3, u1 - 0.3, y1 - 0.5, y1 - 0.25, -depth + 0.03)
+        room_picture(s, e, u0, u1, y0, y1, -depth, look, rng)
     # Reveals: the jambs and head of the opening, facing into it (and the bottom where no sill
     # covers it).
     p0, p1 = e.at(u0), e.at(u1)
@@ -400,11 +365,14 @@ def window(s, e, u0, u1, y0, y1, frame, rng, lit, depth=0.45, sill=True, mullion
     city.vquad(s, frame, p1, q1, y0, y1, (-e.t[0], -e.t[1]))
     city.down_face(s, frame, [p0, q0, q1, p1], y1)
     if sill:
-        e.box(s, frame, (u0 + u1) / 2, y0 - 0.12, 0.1, (u1 - u0 + 0.5, 0.24, 0.9 + depth))
+        # (Far up, only the faces the street sees: the sill's front and underside.)
+        e.box(s, frame, (u0 + u1) / 2, y0 - 0.12, 0.1, (u1 - u0 + 0.5, 0.24, 0.9 + depth),
+              skip=("+z", "-x", "+x") if y0 > 36 else ("+z",))
     else:
         city.up_face(s, frame, [p0, p1, q1, q0], y0)
     if mullion and u1 - u0 > 3.2:
-        e.box(s, frame, (u0 + u1) / 2, (y0 + y1) / 2, -depth + 0.08, (0.18, y1 - y0, 0.16))
+        e.box(s, frame, (u0 + u1) / 2, (y0 + y1) / 2, -depth + 0.08, (0.18, y1 - y0, 0.16),
+              skip=("+z", "+y", "-y", "-x", "+x") if y0 > 36 else ("+z", "+y", "-y"))
     return look
 
 
@@ -451,8 +419,10 @@ def punched(s, e, y0, y1, levels, style, rng):
             mid = (u0 + u1) / 2
             w0, w1 = mid - win / 2, mid + win / 2
             e.quad(s, clad, cursor, w0, wy0, wy1)
-            window(s, e, w0, w1, wy0, wy1, trim, rng, style.get("lit", 0.45), room=room_at(style, wy0))
+            look = window(s, e, w0, w1, wy0, wy1, trim, rng, style.get("lit", 0.45), room=room_at(style, wy0))
             cursor = w1
+            if look != "covered" and k < 3 and win > 2.6 and rng.random() < 0.2:
+                shopfronts.unit(s, e, mid, wy0 - 1.35)  # (a machine under every fifth window, as they are)
         e.quad(s, clad, cursor, e.length, wy0, wy1)
         # A band at the floor line.
         band(s, e, trim, level + 0.15, 0.15, (0.3, 0.3), 0.15, 0.35)
@@ -485,7 +455,7 @@ def ribbon(s, e, y0, y1, levels, style, rng):
                           mullion=False, room=room_at(style, wy0), reach=0.0)
             if look != "covered":
                 open_ += 1
-                e.box(s, trim, u1, (wy0 + wy1) / 2, 0.02, (0.25, wy1 - wy0, 0.25))
+                e.box(s, trim, u1, (wy0 + wy1) / 2, 0.02, (0.25, wy1 - wy0, 0.25), skip=("+z", "+y", "-y"))
         if open_:
             # (None where every pane of the floor is covered: in a slot a stud wide it would run into the
             # neighbour's.)
@@ -501,9 +471,14 @@ def curtain(s, e, y0, y1, levels, style, rng):
     for k, level in enumerate(levels):
         top = levels[k + 1] if k + 1 < len(levels) else y1
         e.box(s, trim, e.length / 2, level + 0.3, 0.15, (e.length, 0.6, 0.3))
-        if rng.random() < lit and e.length > 2.0:
-            e.quad(s, "WindowCool" if rng.random() < 0.6 else "WindowLit", 0.6, e.length - 0.6, level + 1.2,
-                   top - 1.2, -0.05)
+        # (Room by room, two bays each: a floor lit end to end in one flat sheet was a white slab in the sky.)
+        rooms = max(1, round((e.length - 1.2) / 7.0)) if e.length > 2.0 else 0
+        busy = rng.random() < lit * 1.3
+        for i in range(rooms):
+            if rng.random() < (0.75 if busy else 0.12):
+                w = (e.length - 1.2) / rooms
+                room_picture(s, e, 0.6 + w * i, 0.6 + w * (i + 1), level + 1.2, top - 1.2, -0.05,
+                             "cool" if rng.random() < 0.75 else "lit", rng)
     step = style.get("bay", 4.0)
     count = max(1, round(e.length / step))
     for i in range(count + 1):
@@ -602,134 +577,16 @@ def fascia(s, e, text, colour, y=11.4, h=3.0, u0=None, u1=None):
 
 
 def shutters(s, e, style, rng):
-    """Roll shutters down over closed shops, each in a closed recess (jambs, floor, the box
-    over it), so there is no gap to see past."""
-    spans = bays(e.length, 12.0, margin=0.8) or [(0.8, max(1.0, e.length - 0.8))]
-    cursor = 0.0
-    for u0, u1 in spans:
-        a, b = u0 + 0.4, u1 - 0.4
-        e.quad(s, style["clad"], cursor, a, 0, 9.4)
-        recess(e, a, b, 0.3, 0.0, 9.4)
-        e.niche(s, a, b, 0.0, 9.4, 0.3, style["clad"], floor="ConcreteDark", ceiling=style["trim"])
-        e.quad(s, "Shutter", a, b, 0, 8.6, -0.3)
-        e.quad(s, style["trim"], a, b, 8.6, 9.4, -0.3)
-        e.box(s, "DarkMetal", (u0 + u1) / 2, 9.0, 0.2, (u1 - u0 - 0.8, 0.8, 0.6))
-        cursor = b
-    e.quad(s, style["clad"], cursor, e.length, 0, 9.4)
-    e.quad(s, style["clad"], 0, e.length, 9.4, FLOOR_GF)
-
-
-SHOP_SETS = [  # back wall, floor, shelf and goods colours of a shop seen through its window
-    ("PlasterLight", "TileWhite", "WhiteTrim", ("RedTrim", "PaintYellow", "CreamTrim")),
-    ("WoodPanel", "WoodFloor", "Wood", ("CreamTrim", "FabricRed", "BlackTrim")),
-    ("PlasterGrey", "TileWhite", "Steel", ("NeonCyan", "WhiteTrim", "RedTrim")),
-    ("Wallpaper", "WoodFloorDark", "Brass", ("CreamTrim", "Fabric", "PaintYellow")),
-]
-SET_DEPTH = 4.0
-
-
-def shop_set(s, e, u0, u1, y0, y1, rng, lit=True, depth=SET_DEPTH):
-    """A shop behind a window, `depth` deep (claimed with Recesses by the caller): its back wall
-    with shelves of goods, a floor, a ceiling with a light fitting (and its light), side walls
-    from the wall's face (the reveals of the opening) back."""
-    back, floor, shelf, goods = rng.choice(SHOP_SETS)
-    e.niche(s, u0, u1, y0, y1, depth, back, back=back, floor=floor, ceiling="Ceiling")
-    width = u1 - u0
-    for k, h in enumerate((2.2, 4.4, 6.6)):
-        if h > y1 - y0 - 1.0 or depth < 1.9:
-            break
-        e.box(s, shelf, (u0 + u1) / 2, y0 + h, -(depth - 0.6), (width - 0.6, 0.15, 1.0))
-        n = max(2, int(width / 1.1))
-        for i in range(n):
-            if rng.random() < 0.25:
-                continue
-            u = u0 + 0.6 + (width - 1.2) * (i + 0.5) / n
-            hh = rng.uniform(0.6, 1.4)
-            e.box(s, rng.choice(goods), u, y0 + h + 0.08 + hh / 2, -(depth - 0.6), (0.7, hh, 0.6))
-    if lit:
-        # (Behind the glass, which stands 0.3 back from the wall: in a shallow set the strip would reach it.)
-        e.box(s, "NeonWarm", (u0 + u1) / 2, y1 - 0.15, -depth / 2, (width * 0.6, 0.1, min(0.6, depth - 0.7)))
-        x, z = e.at((u0 + u1) / 2, -depth / 2)
-        lightbook.ceiling(s, (x, y1 - lightbook.CEILING_DROP, z), (255, 220, 180), 12, 0.7)
-
-
-SET_DEPTHS = (SET_DEPTH, 3.0, 2.0, 1.2)  # shallower sets where a full one does not fit
+    """Shops after hours: most of them down, a few still open (shopfronts.parade)."""
+    shopfronts.parade(s, e, 0.0, e.length, style, rng, 0.3)
 
 
 def display(s, e, style, rng):
-    """Lit shop windows with the shop behind them, a glass door between them. A bay with no
-    room for a shop behind it (by a sharp corner) is shuttered."""
-    spans = bays(e.length, 10.0, margin=0.8) or [(0.8, max(1.0, e.length - 0.8))]
-    cursor = 0.0
-    for i, (u0, u1) in enumerate(spans):
-        a, b = u0 + 0.3, u1 - 0.3
-        e.quad(s, style["trim"], cursor, a, 0, 9.4)
-        depth = recess_depth(e, a, b, SET_DEPTHS, 0.0, 9.4)
-        if depth is None:
-            e.quad(s, "Shutter", a, b, 0, 8.6)
-        elif i == len(spans) // 2 and len(spans) > 1:
-            # The glass door: the shop behind it lit like its windows (dark, it was a black hole in the
-            # street front under the fascia).
-            e.quad(s, "WindowGlass", a, b, 0, 8.6, -0.3)
-            shop_set(s, e, a, b, 0.0, 8.6, rng, depth=depth)
-        else:
-            e.quad(s, "WindowGlass", a, b, 1.0, 8.6, -0.3)
-            e.quad(s, style["trim"], a, b, 0, 1.0)
-            city.up_face(s, style["trim"], [e.at(a, 0.0), e.at(b, 0.0), e.at(b, -0.3), e.at(a, -0.3)], 1.0)
-            shop_set(s, e, a, b, 0.0, 8.6, rng, depth=depth)
-        e.quad(s, style["trim"], a, b, 8.6, 9.4)
-        e.box(s, style["trim"], (u0 + u1) / 2, 8.9, 0.15, (u1 - u0, 0.6, 0.3))
-        cursor = b
-    e.quad(s, style["trim"], cursor, e.length, 0, 9.4)
-    e.quad(s, style["clad"], 0, e.length, 9.4, FLOOR_GF)
+    """Shops still open, one or two shut."""
+    shopfronts.parade(s, e, 0.0, e.length, style, rng, 0.62)
 
 
-def lobby(s, e, style, rng):
-    """An office entrance: a glass front with the lit lobby behind (a stone floor, a reception
-    counter against the back wall, a ceiling light), a canopy over the doors."""
-    mid = e.length / 2
-    w = min(12.0, e.length - 2.0)
-    a, b = mid - w / 2, mid + w / 2
-    depth = recess_depth(e, a, b, (SET_DEPTH, 3.0, 2.4), 0.0, 10.0) if w >= 3 else None
-    if depth is None:
-        plain_wall(s, e, 0, FLOOR_GF, style["clad"])
-        return
-    e.quad(s, style["clad"], 0, a, 0, FLOOR_GF)
-    e.quad(s, style["clad"], b, e.length, 0, FLOOR_GF)
-    e.quad(s, style["clad"], a, b, 10.0, FLOOR_GF)
-    e.quad(s, "WindowGlass", a, b, 0, 10.0, -0.3)
-    e.niche(s, a, b, 0.0, 10.0, depth, "PlasterLight", back="MarbleWhite", floor="MarbleWhite", ceiling="Ceiling")
-    counter = min(6.0, w - 2.0)
-    e.box(s, "WoodPanel", mid, 1.8, -(depth - 1.0), (counter, 3.6, 1.4))
-    e.box(s, "MarbleBlack", mid, 3.65, -(depth - 1.0), (counter + 0.2, 0.1, 1.6))
-    # Downlights over the desk, a tenant board on the back wall, potted plants by the glass.
-    for du in (-w / 4, w / 4):
-        e.box(s, "PanelWarm", mid + du, 9.9, -depth / 2, (1.2, 0.08, 1.2))
-    x, z = e.at(mid, -depth / 2)
-    lightbook.ceiling(s, (x, 9.9 - lightbook.CEILING_DROP, z), (255, 222, 180), 14, 0.7)
-    if w >= 8.0 and depth >= 3.0:
-        bx, bz = e.at(a + 1.6, -(depth - 0.16))
-        s.sign((bx, 6.2, bz), e.rot, 2.2, 3.0, "テナント\nご案内\n\n1F  受付\n2F-  各社", "GothamBlack",
-               (230, 226, 214), (34, 36, 42), glow=None)
-        for u in (a + 1.2, b - 1.2):
-            px, pz = e.at(u, -1.4)
-            potted_plant(s, px, pz)
-    for k in range(5):
-        u = a + w * k / 4
-        e.box(s, "DarkMetal", u, 5.0, -0.2, (0.25, 10.0, 0.3))
-    # The canopy (its back, against the wall, left out): across an alley from another building's door it
-    # takes half the way over at most, so the two never meet.
-    deep = min(4.0, max(1.0, clear_ahead(e, a - 1.0, b + 1.0, CANOPY_ROOM) / 2 - 0.1))
-    e.box(s, style["trim"], mid, 10.6, deep / 2, (w + 2.0, 0.5, deep), skip=("+z",))
-    e.cover(s, mid, 10.6, deep / 2, (w + 2.0, 0.8, deep))  # the canopy keeps the rain off the doors
-
-
-def potted_plant(s, x, z):
-    """A tall potted plant for a lobby behind glass (drawn, not a prop: nobody reaches it)."""
-    s.cylinder("BlackTrim", (x, 0.0, z), 0.7, 1.6, segments=10, radius_top=0.8)
-    s.lathe("Foliage", (x, 1.4, z), [(0.2, 0.0), (0.9, 0.6), (1.1, 1.6), (0.8, 2.6), (0.0, 3.2)], 9)
-
-
+SET_DEPTH = 4.0
 BOTTLES = ("GlassDark", "Glass", "LacquerRed", "Brass", "GlassDark", "PaintTeal")
 
 
@@ -785,6 +642,15 @@ def tin_front(s, e, style, rng):
             u = a + 0.6 + k * 0.62
             e.box(s, "CreamTrim", u, 6.7 + rng.uniform(-0.05, 0.05), -(depth - 0.03), (0.4, 1.1, 0.02),
                   skip=("+z", "-y", "+y"))
+        # a lattice window in the boards on the wider side, the room's light behind it
+        lo, hi = (0.0, a) if a > e.length - b else (b, e.length)
+        if hi - lo > 4.4:
+            c = (lo + hi) / 2 + (0.5 if lo == 0.0 else -0.5) * 0.6
+            shopfronts.picture(s, "WindowRooms", e, c - 1.2, c + 1.2, 3.4, 6.0, 0.03, nightlife.room_cell(12 if rng.random() < 0.6 else 15, 2.4, 2.6))
+            for u in (-1.25, -0.75, -0.25, 0.25, 0.75, 1.25):
+                e.box(s, "Wood", c + u, 4.7, 0.12, (0.13, 2.9, 0.16), skip=("+z",))
+            for y in (3.3, 6.1):
+                e.box(s, "Wood", c, y, 0.14, (2.9, 0.18, 0.24), skip=("+z",))
         # the upright sign beside the door, lit, its name down it, above heads
         name = (style.get("fascia") or ("酒場", None))[0]
         glyphs = "\n".join(ch for ch in name if ch != " ")[:11]
@@ -793,8 +659,8 @@ def tin_front(s, e, style, rng):
         if (side < 0 and a > 1.4) or (side > 0 and e.length - b > 1.4):
             e.box(s, "WhiteTrim", u, 6.9, 0.22, (0.9, 2.6, 0.36))
             x, z = e.at(u, 0.41)
-            s.sign((x, 6.9, z), e.rot, 0.8, 2.5, glyphs, "GothamBlack", (40, 22, 18), bg=(246, 240, 226),
-                   glow=(255, 230, 190))
+            s.sign((x, 6.9, z), e.rot, 0.8, 2.5, glyphs, "GothamBlack", (40, 22, 18), bg=(226, 200, 158),
+                   glow=(255, 214, 160))
     else:
         e.quad(s, "TimberBoards", 0, e.length, 1.0, 9.0)
         e.quad(s, "Slate", 0, e.length, 0, 1.0)
@@ -803,7 +669,7 @@ def tin_front(s, e, style, rng):
     e.cover(s, e.length / 2, 9.6, 0.7, (e.length, 0.8, 1.4))  # the awning over the door
 
 
-GROUNDS = {"shutters": shutters, "display": display, "lobby": lobby, "tin": tin_front}
+GROUNDS = {"shutters": shutters, "display": display, "lobby": shopfronts.lobby, "tin": tin_front}
 
 
 # Roofs, signs, screens ---------------------------------------------------------------------------------
@@ -1065,7 +931,9 @@ def build(s, b, style, others=(), fronts=None, y=0.0):
     # The solid body: all of it, or above the rooms of an interior (one floor, or two).
     rooms = style.get("rooms", 1) if interior else 0
     bottom = y + (FLOOR_GF + FLOOR_UP * (rooms - 1) if rooms else 0.0)
-    style = dict(style, rooms_from=bottom)
+    style = dict(style, rooms_from=bottom, kind=b["kind"], deck=[])
+    # A glass tower stands on a stone ground floor: shop fronts framed in see-through glass showed the backs of their rooms.
+    street = dict(style, clad="Slate") if style["clad"] == "GlassDark" else style
     for e in edges:
         hidden = e.party
         if hidden < 1.0:
@@ -1075,9 +943,11 @@ def build(s, b, style, others=(), fronts=None, y=0.0):
         if hidden < FLOOR_GF - 0.5 and not interior:
             ground = GROUNDS.get(style.get("ground", "shutters"), shutters) if e.front else None
             if ground:
-                ground(s, e, style, rng)
+                e.clad = street["clad"]
+                ground(s, e, street, rng)
+                e.clad = style["clad"]
             else:
-                plain_wall(s, e, y, y + FLOOR_GF, style["clad"])
+                shopfronts.blank(s, e, y, y + FLOOR_GF, street["clad"], rng)
         if levels and hidden < top - 0.5:
             if hidden > levels[0] + 0.5:
                 plain_wall(s, e, hidden, top, style["clad"])
@@ -1097,10 +967,8 @@ def build(s, b, style, others=(), fronts=None, y=0.0):
             if hidden < 1.0:
                 # The corner pier stands a little proud of the walls: solid where people walk.
                 s.collider((x, y + PIER_SOLID / 2, z), (0.8, PIER_SOLID, 0.8), e.rot, False, None)
-        if e.front and style.get("fascia") and not interior and hidden < 1:
-            # (Over a lobby the board goes up clear of its canopy, 10.35 to 10.85: across it, the canopy hid the
-            # name from the street.)
-            fascia(s, e, *style["fascia"], y=12.6 if style.get("ground") == "lobby" else 11.4)
+        if e.front and style.get("one_sign") and not interior and hidden < 1:
+            fascia(s, e, *style["fascia"], y=11.6, h=2.4)
     if signs_at:
         vertical_signs(s, signs_at[0], top, style["vsign"], signs_at[1])
     if screen_edge:
@@ -1153,4 +1021,4 @@ def far(s, poly, floors, seed, y=0.0, lit=0.35, bay=7.0):
 
     near = bay <= 7.0
     return skyline.block(s, poly, floors, random.Random(seed), y=y, lit=lit * 0.8, detail=1 if near else 0,
-                         most=22 if near else 12)
+                         most=22 if near else 12, rooms=near)

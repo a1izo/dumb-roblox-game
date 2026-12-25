@@ -8,7 +8,7 @@ return {
 	MapsMeeting = 10,
 	MapsScenes = 15,
 	MapsSets = 42,
-	MapsTokyo = 52,
+	MapsTokyo = 55,
 	ModelsAgency = 21,
 	ModelsCampus = 19,
 	ModelsCars = 3,
@@ -18,5 +18,5 @@ return {
 	ModelsMeeting = 22,
 	ModelsScenes = 3,
 	ModelsShops = 1,
-	ModelsTokyo = 26,
+	ModelsTokyo = 29,
 }

@@ -460,10 +460,7 @@ def surface(scan, colour, studs, where="wall", n=1, organic=False, keep=0.5, con
 # name -> (generator, studs covered by one repeat of the image)
 LIBRARY = {
     # Stone, concrete, plaster.
-    "MarbleWhite": surface("marble_01", (204, 200, 192), 12, "floor", 2, keep=0.6, contrast=0.6, rough=0.16, quiet=True, seed=12),
     # (the Muerto's flat: dark teal marble, its veins pale, polished)
-    "Concrete": surface("concrete_wall_008", (114, 114, 116), 16, "wall", 2, True, keep=0.6, seed=20),
-    "ConcreteDark": surface("concrete_floor_worn_001", (64, 64, 68), 16, "floor", 2, True, keep=0.6, seed=21),
     # The Campus's rooms: a warm cream over the dado, and the 1960s block's painted sage dado.
     # (The scan's own normal map has its red and green swapped, and its height map is blank: both come from
     # the height art/scripts/heightmap.py rebuilt. StoneRelief is the same wall where its joints are cut
@@ -502,10 +499,6 @@ LIBRARY = {
     "TileChecker": surface("floor_tiles_06", (128, 126, 124), 10, "floor", 1, keep=0.8, rough=0.14, quiet=True, seed=18),
     "TileMetroFloor": surface("interior_tiles", (118, 120, 124), 6, "floor", 1, keep=0.3, rough=0.3, seed=43),
     "TileMetroGrey": surface("long_white_tiles", (150, 154, 156), 4, "wall", 1, keep=0.4, rough=0.16, seed=44),
-    "VinylLab": surface("linoleum_brown", (150, 162, 156), 12, "floor", 2, True, keep=0.2, contrast=0.5, rough=0.3, quiet=True, seed=62),
-    "VinylClinic": surface("linoleum_brown", (186, 196, 200), 12, "floor", 2, True, keep=0.2, contrast=0.5, rough=0.3, quiet=True,
-                           seed=63),
-    "Linoleum": surface("linoleum_brown", (122, 92, 66), 12, "floor", 2, True, keep=0.5, contrast=0.6, rough=0.34, quiet=True, seed=64),
     "Ceiling": surface("polystyrene", (176, 176, 172), 8, "ceiling", 2, True, keep=0.2, contrast=0.6, joint=(4, 4), seed=36),
     "CeilingDark": surface("polystyrene", (92, 94, 98), 8, "ceiling", 2, True, keep=0.2, contrast=0.6, joint=(4, 4), seed=45),
     # Metal.
@@ -546,14 +539,7 @@ LIBRARY = {
     # What used to be one flat colour each: the metals, the painted trims, cloth, leather, paper, wood
     # and bark that frame everything else. Small textures (they are narrow), from the scans the props
     # use, so a door frame and the filing cabinet beside it are the same steel.
-    "Vermilion": surface("beige_wall_001", (170, 44, 32), 4, "wall", 1, True, keep=0.0, rough=0.3, quiet=True, seed=93),
-    "BlindSlat": surface("beige_wall_001", (150, 140, 118), 4, "wall", 1, True, keep=0.1, rough=0.5, quiet=True, seed=95),
-    "Rubber": surface("rubber_tiles", (30, 30, 32), 4, "wall", 1, True, keep=0.0, rough=0.85, seed=96),
-    "Paper": surface("Paper001", (226, 220, 205), 2, "wall", 2, True, keep=0.2, rough=0.8, quiet=True, seed=97),
-    "Photo": surface("Paper001", (70, 72, 74), 2, "wall", 2, True, keep=0.0, rough=0.35, quiet=True, seed=98),
     "PhotoPale": surface("Paper001", (178, 176, 168), 2, "wall", 2, True, keep=0.0, rough=0.35, quiet=True, seed=99),
-    "TarpBlue": surface("rough_linen", (36, 78, 150), 2, "wall", 2, keep=0.0, rough=0.55, seed=102),
-    "RedString": surface("rough_linen", (170, 24, 32), 2, "wall", 2, keep=0.0, rough=0.9, seed=103),
     "Wood": surface("oak_veneer_01", (86, 58, 38), 6, "wall", 1, keep=0.5, rough=0.5, quiet=True, seed=105),
     "Bamboo": surface("bamboo_wall", (156, 138, 88), 7, "wall", 1, keep=0.5, rough=0.5, seed=106),
     "Bark": surface("sakura_bark", (60, 44, 34), 6, "wall", 1, keep=0.5, seed=107),

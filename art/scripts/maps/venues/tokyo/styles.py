@@ -22,7 +22,7 @@ SHOPS = ["ドラッグ まつや", "書店 文林", "眼鏡 ミライ", "靴 ア
          "カフェ 珈", "時計 秒", "百円 ショップ", "帽子 ボウ", "文具 ペン", "薬局 あおば", "果物 みかん", "化粧品 ハル"]
 HOTELS = ["ホテル 月光", "ビジネスホテル 旭", "ホテル 銀河", "ホテル サクラ"]
 OFFICES = ["影ヶ丘ビル", "第二 明星ビル", "東雲ビル", "朝日ビル", "丸山ビル", "新光ビル", "北斗ビル", "若葉ビル"]
-COLOURS = ["white", "yellow", "red", "pink", "blue", "green", "orange", "purple", "cyan"]
+COLOURS = ["white", "yellow", "red", "pink", "blue", "green", "orange", "purple", "cyan", "navy", "wood", "cream", "forest"]
 
 CLADS = {
     "zakkyo": ["FacadeTile", "FacadeTileGrey", "PlasterLight", "PlasterGrey", "BrickDark"],
@@ -44,7 +44,7 @@ HAND = {
                           roof=("antenna",)),
     "station_annex": dict(clad="Concrete", trim="WhiteTrim", windows="band", bay=5.0, lit=0.3, ground="shutters"),
     "station_north": dict(clad="ConcreteDark", trim="Steel", windows="punched", bay=6.0, lit=0.3, ground="shutters",
-                          fascia=("駅北口 NORTH EXIT", "white")),
+                          fascia=("駅北口 NORTH EXIT", "white"), one_sign=True),
     "glass_tower": dict(clad="GlassDark", trim="Steel", windows="curtain", bay=4.0, lit=0.5, ground="display",
                         screen=(30.0, 18.0), roof=("antenna",)),
     "dept_store": dict(clad="Stone", trim="Gold", windows="punched", bay=8.0, win=5.0, lit=0.6, ground="interior",
@@ -131,6 +131,7 @@ def style(b):
         s["ground"] = "interior"
     if not s.get("fascia"):
         s.pop("fascia", None)
+    s["names"] = SHOPS
     return s
 
 

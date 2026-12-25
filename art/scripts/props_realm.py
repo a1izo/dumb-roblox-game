@@ -35,6 +35,8 @@ def tile_uvs(obj):
     tiles = [matlib.tile_size(m.name[2:] if m.name.startswith("M_") else m.name) for m in mesh.materials]
     for poly in mesh.polygons:
         n = poly.normal
+        if mesh.materials and mesh.materials[poly.material_index].name.startswith("M_Bloom"):
+            continue  # (a card of blossom shows its whole picture: props_tokyo_trees)
         tile = tiles[poly.material_index] if tiles else 4.0
         ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
         for li in poly.loop_indices:

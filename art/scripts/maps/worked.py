@@ -130,7 +130,7 @@ def _warp(field, du, dv):
     return field[(v + dv.astype(int)) % size, (u + du.astype(int)) % size]
 
 
-def marble(colour, vein, seed, size, slabs=2, strength=0.75, rough=0.12):
+def marble(colour, vein, seed, size, slabs=2, strength=0.75, rough=0.12, cloud=0.10):
     """Polished slabs with veins: thin bright lines that wander, split and fade, over the stone's own cloudy ground."""
     r = np.random.default_rng(seed)
     grain, _ = _grain("granite_tile", size, 2, seed)
@@ -157,7 +157,7 @@ def marble(colour, vein, seed, size, slabs=2, strength=0.75, rough=0.12):
             where = (u == i) & (v == j)
             cut[where] = np.roll(lines, (int(r.integers(size)), int(r.integers(size))), axis=(0, 1))[where]
             tint[where] = r.uniform(-0.10, 0.10)
-    tone = 0.10 * ground + 0.05 * _level(grain, 1.0) + tint
+    tone = cloud * ground + 0.5 * min(cloud, 0.1) * _level(grain, 1.0) + tint * min(1.0, cloud * 10)
     color = _tinted(colour, tone, size, vein, np.clip(cut * strength, 0, 1).astype(np.float32))
     up = np.dstack([np.zeros((size, size)), np.zeros((size, size)), np.ones((size, size))]).astype(np.float32)
     out = scanlib.joints({"color": color, "normal": up, "rough": np.full((size, size), rough, dtype=np.float32) + 0.05 * cut},
@@ -177,6 +177,147 @@ def scanned(scan, colour, seed, size, n, tone=0.12, relief=1.6, rough=0.8, keep=
         color = color * (1 - keep) + grade(np.clip(maps["color"], 0, 1), colour, 1.0, 1.2) * keep
     normal = _unit(maps["normal"] * np.array([relief, relief, 1.0], dtype=np.float32))
     return _out(color, normal, rough + 0.08 * _level(maps["rough"], 1.0))
+
+
+def _up(size):
+    return np.dstack([np.zeros((size, size)), np.zeros((size, size)), np.ones((size, size))]).astype(np.float32)
+
+
+def _cracks(r, size, thin=0.0025):
+    """Hairline cracks: a few long bent lines that come and go (the lines of a slanted wave, as marble's veins)."""
+    v, u = np.mgrid[0:size, 0:size] / size
+    out = np.zeros((size, size), dtype=np.float32)
+    for weight, au, av in ((1.0, 1, 1), (0.7, -1, 2)):
+        fold = 0.5 * (drift(r, size, 1.0, 3.0, 2.2) - 0.5) + 0.22 * (drift(r, size, 5.0, 40.0, 1.7) - 0.5)
+        wave = (au * u + av * v + 1.6 * fold + r.uniform()) % 1.0
+        fade = smoothstep(0.55, 0.72, drift(r, size, 1.0, 5.0, 2.0))
+        out = np.maximum(out, weight * fade * np.exp(-np.square(np.minimum(wave, 1 - wave) / thin)))
+    return out
+
+
+def formwork(colour, seed, size, cols=2, rows=4, tone=0.075, rough=0.8):
+    """Cast concrete as it leaves its boards: panels with a seam between them, each poured a shade apart, the ties' round
+    holes, air bubbles, and rain's long stains down it."""
+    grain, maps = _grain("concrete_wall_008", size, 2, seed)
+    r = np.random.default_rng(seed)
+    cloud = _level(drift(r, size, 1.0, 14.0, 1.9), 1.0)
+    stain = _level(_blur(_level(drift(r, size, 6.0, 60.0, 1.4), 1.0), 1.5, size * 0.12), 1.0)
+    fine = _level(grain, 1.0)
+    pores = smoothstep(2.1, 2.6, _level(_blur(r.normal(0, 1, (size, size)), 1.3, 1.3), 1.0))
+    v, u = np.mgrid[0:size, 0:size] / size
+    pu, pv = np.floor(u * cols).astype(int) % cols, np.floor(v * rows).astype(int) % rows
+    shade = r.normal(0, 0.035, (rows, cols))[pv, pu]
+    hole = np.zeros((size, size), dtype=np.float32)
+    ring = np.zeros((size, size), dtype=np.float32)
+    lu, lv = (u * cols) % 1.0, (v * rows) % 1.0
+    for a in (0.18, 0.82):
+        d = np.hypot((lu - a) / cols, (lv - 0.5) / rows)
+        hole = np.maximum(hole, 1 - smoothstep(0.0045, 0.0062, d))
+        ring = np.maximum(ring, np.exp(-np.square((d - 0.0075) / 0.0018)))
+    crack = _cracks(r, size, 0.0018)
+    t = tone * (0.55 * cloud + 0.55 * stain + 0.5 * fine) + shade - 0.45 * hole + 0.05 * ring - 0.3 * pores - 0.35 * crack
+    height = _level(maps["height"], 1.0) * 0.4 - 3.5 * hole - 1.8 * pores - 1.5 * crack
+    sx, sy = _slopes(height, 0.32)
+    normal = _tilt(_unit(maps["normal"]), sx, sy)
+    out = scanlib.joints({"color": _tinted(colour, t, size), "normal": normal,
+                          "rough": np.full((size, size), rough, dtype=np.float32) + 0.04 * fine}, cols, rows, 0.002, 0.68, 0.7)
+    return _out(out["color"], out["normal"], out["rough"])
+
+
+def slab(colour, seed, size, tone=0.09, rough=0.7, cuts=0):
+    """A worn concrete floor: its aggregate rubbed through, tyre and boot scuffs, hairline cracks; cuts: sawn joints."""
+    grain, maps = _grain("concrete_floor_worn_001", size, 2, seed)
+    r = np.random.default_rng(seed)
+    cloud = _level(drift(r, size, 1.0, 16.0, 1.8), 1.0)
+    stone = _level(_blur(r.normal(0, 1, (size, size)), 1.6, 1.6), 1.0)
+    chips = smoothstep(1.7, 2.3, stone) * smoothstep(0.4, 0.75, drift(r, size, 2.0, 12.0, 1.8))
+    # (Scuffs run every way: along and across the scan only, they wove into cloth.)
+    swept = _level(_blur(r.normal(0, 1, (size, size)), 1.0, 1.0), 1.0)
+    bend = 14.0 * (drift(r, size, 1.0, 5.0, 2.0) - 0.5) * size / 256
+    scuff = _level(_blur(_warp(_blur(swept, size * 0.02, 0.8), bend * 1.7, bend * 2.3), 0.7, 0.7), 1.0)
+    grit = _level(_blur(r.normal(0, 1, (size, size)), 0.8, 0.8), 1.0)
+    fine = _level(grain, 1.0)
+    crack = _cracks(r, size, 0.0016)
+    t = tone * (0.7 * cloud + 0.3 * scuff + 0.12 * fine + 0.4 * grit) + 0.2 * chips - 0.45 * crack
+    sx, sy = _slopes(_level(maps["height"], 1.0) * 0.4 - 2.0 * crack, 0.3)
+    out = {"color": _tinted(colour, t, size), "normal": _tilt(_unit(maps["normal"]), sx, sy),
+           "rough": np.full((size, size), rough, dtype=np.float32) + 0.05 * cloud + 0.04 * fine}
+    if cuts:
+        out = scanlib.joints(out, cuts, cuts, 0.0024, 0.5, 1.2)
+    return _out(out["color"], out["normal"], out["rough"])
+
+
+def vinyl(colour, light, dark, seed, size, tiles=6, rough=0.3):
+    """Vinyl tiles: chips of a lighter and a darker colour pressed through each, the swirl of one laid across its neighbour's."""
+    r = np.random.default_rng(seed)
+    v, u = np.mgrid[0:size, 0:size] * tiles // size
+    turned = (u + v) % 2 == 1
+
+    def flecks(sigma, over):
+        a = r.normal(0, 1, (size, size))
+        along, across = _level(_blur(a, sigma * 3.0, sigma), 1.0), _level(_blur(a, sigma, sigma * 3.0), 1.0)
+        field = np.where(turned, along, across)
+        return smoothstep(over, over + 0.5, field).astype(np.float32)
+
+    pale, deep = flecks(size / 620.0, 1.15), flecks(size / 560.0, 1.3)
+    swirl = np.where(turned, _level(_blur(r.normal(0, 1, (size, size)), 26, 5), 1.0), _level(_blur(r.normal(0, 1, (size, size)), 5, 26), 1.0))
+    wear = _level(drift(r, size, 1.0, 5.0, 2.2), 1.0)
+    shade = r.normal(0, 0.022, (tiles, tiles))[v, u]
+    base = _tinted(colour, 0.02 * swirl + 0.02 * wear + shade, size, light, 0.55 * pale)
+    lin = to_linear(base)
+    lin = lin * (1 - 0.5 * deep[..., None]) + to_linear(_flat(dark, size)[0]) * 0.5 * deep[..., None]
+    out = scanlib.joints({"color": to_srgb(lin).astype(np.float32), "normal": _up(size),
+                          "rough": np.full((size, size), rough, dtype=np.float32) + 0.04 * wear}, tiles, tiles, 0.0016, 0.35, 0.5)
+    return _out(out["color"], out["normal"], out["rough"])
+
+
+def paper(colour, seed, size, tone=0.022, rough=0.8, handled=1.0):
+    """Paper that has been handled: its fibres, a few long soft creases, corners gone a little brown."""
+    grain, _ = _grain("Paper001", size, 1, seed)
+    r = np.random.default_rng(seed)
+    fibre = _level(_blur(grain, 2.2, 0.5) + _blur(grain, 0.5, 2.2), 1.0)
+    crease = _cracks(r, size, 0.006)
+    age = _level(drift(r, size, 1.0, 5.0, 2.0), 1.0)
+    sx, sy = _slopes(0.3 * fibre + 5.0 * handled * _blur(crease, 1.5, 1.5), 0.04)
+    return _out(_tinted(colour, tone * fibre + tone * 0.9 * age - 0.07 * handled * crease, size), _tilt(_up(size), sx, sy), rough + 0.03 * fibre)
+
+
+def rubber(colour, seed, size, ribs=16, rough=0.82):
+    """Ribbed rubber, a little dust in its grooves."""
+    r = np.random.default_rng(seed)
+    v, _ = np.mgrid[0:size, 0:size] / size
+    rib = 0.5 + 0.5 * np.cos(2 * np.pi * ribs * v)
+    crown = smoothstep(0.25, 0.6, rib).astype(np.float32)
+    grain = _level(_blur(r.normal(0, 1, (size, size)), 0.7, 0.7), 1.0)
+    dust = _level(drift(r, size, 1.0, 12.0, 1.8), 1.0)
+    sx, sy = _slopes(crown * 3.0, 0.22)
+    return _out(_tinted(colour, 0.16 * (1 - crown) * (1 + 0.5 * dust) + 0.07 * grain + 0.06 * dust, size),
+                _tilt(_up(size), sx, sy), rough + 0.05 * (1 - crown))
+
+
+def tarp(colour, seed, size):
+    """Woven plastic sheet: flat tapes over and under each other, with the soft folds it was packed in."""
+    r = np.random.default_rng(seed)
+    n = 32
+    v, u = np.mgrid[0:size, 0:size] / size
+    over = (np.floor(u * n) + np.floor(v * n)) % 2
+    a, b = np.abs((u * n) % 1.0 - 0.5) * 2, np.abs((v * n) % 1.0 - 0.5) * 2
+    tape = np.where(over == 1, 1 - a ** 3 * 0.8 - 0.25 * b ** 2, 1 - b ** 3 * 0.8 - 0.25 * a ** 2)
+    fold = _level(drift(r, size, 1.0, 5.0, 2.4), 1.0)
+    sheen = np.where(over == 1, 0.05, -0.05)
+    sx, sy = _slopes(1.2 * tape + 5.0 * _blur(fold, 2, 2), 0.16)
+    return _out(_tinted(colour, 0.16 * (tape - tape.mean()) + sheen + 0.08 * fold, size), _tilt(_up(size), sx, sy), 0.5 - 0.06 * over)
+
+
+def twine(colour, seed, size, strands=8):
+    """Twisted cotton: strands lying slantwise, each round, with loose fibre."""
+    r = np.random.default_rng(seed)
+    v, u = np.mgrid[0:size, 0:size] / size
+    wave = (strands * u + strands * v) % 1.0
+    round_ = np.sqrt(np.clip(1 - np.square(2 * wave - 1), 0, 1))
+    fuzz = _level(r.normal(0, 1, (size, size)), 1.0)
+    sx, sy = _slopes(round_, 0.5)
+    return _out(_tinted(colour, 0.34 * (round_ - round_.mean()) + 0.05 * fuzz, size), _tilt(_up(size), sx, sy), 0.9 + 0.0 * round_)
 
 
 # name -> (its average colour in the game, studs one repeat covers, where it is seen (lookbook), a faint relief (half size normal
@@ -214,6 +355,22 @@ RECIPES = {
     "BlackTrim": ((39, 38, 44), 4, "wall", True, lambda s: paint((26, 26, 30), 91, s, 0.35, 0.09)),
     "RedTrim": ((141, 36, 41), 4, "wall", True, lambda s: paint((150, 22, 32), 92, s, 0.4, 0.05)),
     "PaintYellow": ((216, 190, 97), 4, "wall", True, lambda s: paint((222, 190, 60), 94, s, 0.45, 0.035)),
+    # The last fifteen flat ones (2026-12-25).
+    "Concrete": ((114, 116, 117), 16, "wall", False, lambda s: formwork((114, 114, 116), 20, s)),
+    "ConcreteDark": ((64, 64, 68), 16, "floor", False, lambda s: slab((64, 64, 68), 21, s, 0.1)),
+    "LabFloor": ((142, 152, 161), 16, "floor", False, lambda s: slab((140, 152, 160), 307, s, 0.06, 0.45, 2)),
+    "LabWall": ((115, 125, 131), 12, "wall", False, lambda s: formwork((112, 122, 128), 308, s, 2, 3, 0.06)),
+    "Linoleum": ((119, 94, 74), 12, "floor", True, lambda s: vinyl((122, 92, 66), (168, 138, 104), (70, 48, 34), 64, s, 6, 0.34)),
+    "VinylLab": ((151, 162, 158), 12, "floor", True, lambda s: vinyl((150, 162, 156), (196, 206, 200), (96, 112, 108), 62, s)),
+    "VinylClinic": ((187, 198, 198), 12, "floor", True, lambda s: vinyl((186, 196, 200), (220, 226, 228), (132, 150, 158), 63, s)),
+    "Paper": ((224, 221, 210), 2, "wall", True, lambda s: paper((226, 220, 205), 97, s)),
+    "Photo": ((71, 73, 75), 2, "wall", True, lambda s: paper((70, 72, 74), 98, s, 0.05, 0.35, 0.5)),
+    "Rubber": ((38, 39, 40), 4, "wall", False, lambda s: rubber((30, 30, 32), 96, s)),
+    "TarpBlue": ((46, 79, 145), 2, "wall", False, lambda s: tarp((36, 78, 150), 102, s)),
+    "Vermilion": ((161, 55, 48), 4, "wall", True, lambda s: paint((170, 44, 32), 93, s, 0.3, 0.06)),
+    "RedString": ((160, 42, 45), 2, "wall", False, lambda s: twine((170, 24, 32), 103, s)),
+    "BlindSlat": ((147, 141, 123), 4, "wall", True, lambda s: paint((150, 140, 118), 95, s, 0.5, 0.05)),
+    "MarbleWhite": ((198, 197, 192), 12, "floor", True, lambda s: marble((206, 203, 196), (112, 114, 120), 12, s, 2, 0.8, 0.14, 0.04)),
 }
 
 
@@ -225,7 +382,7 @@ ONE_HUE = {name for name in RECIPES if name.startswith(("Plaster", "Ceiling"))} 
 # Roblox stores colour in steps of 8 (of 255), 4x4 pixels at a time. On a dark smooth surface one step is a seventh of its
 # brightness, so faint tones came out as square blotches of pink and green (the HQ's dark ceiling, 2026-12-24). A fine
 # grain makes each block hold both sides of the step, and they even out.
-GRAINED = {name for name in RECIPES if "Plaster" in name} | {"BlackTrim", "BlackMetal", "DarkMetal"}
+GRAINED = {name for name in RECIPES if "Plaster" in name} | {"BlackTrim", "BlackMetal", "DarkMetal", "ConcreteDark", "Photo"}
 
 
 def _one_hue(color):
@@ -259,4 +416,5 @@ SURFACES = {name: ((lambda scale=1, name=name: _fitted(name, scale)), spec[1]) f
 QUALITY = {"RealmAsh": (68, 54), "CarpetRed": (80, 70), "CarpetGreen": (80, 72), "CarpetPurple": (80, 72), "CarpetGrey": (82, 68),
            "CarpetNavy": (82, 68), "CarpetTile": (82, 68), "CarpetTileBlue": (82, 68), "Ash": (80, 72), "MarbleBlack": (88, 68)}
 QUALITY.update({name: (82, 74) for name in GRAINED})
+QUALITY.update({name: (84, 72) for name in ("Concrete", "ConcreteDark", "LabFloor", "LabWall", "Linoleum", "VinylLab", "VinylClinic", "MarbleWhite")})
 SMOOTH = (95, 78)

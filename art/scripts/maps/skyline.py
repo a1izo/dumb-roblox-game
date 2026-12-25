@@ -114,11 +114,12 @@ def roof_things(s, rng, poly, top, roof_mat, detail):
 
 
 def block(s, poly, floors, rng, *, y=0.0, lit=0.3, style=None, styles=None, detail=1, roof_mat="ConcreteDark",
-          most=None, setback=True, eye=None):
+          most=None, setback=True, eye=None, rooms=False):
     """A building beyond the map on footprint poly [(x, z)], floors high from y. detail 0: walls, glows and roof
     only (the far skyline); 1: a cornice and a lift room; 2: also a water tank and plant (blocks people look at
     across a street). A tall block (16 floors and more) may step back for its top third. eye: the height players see
     it from, when `most` should go mostly to the floors from 120 studs under it up (a tower beside a high office).
+    rooms: its lit windows show rooms (nightlife.WindowRooms), for blocks near enough to look into.
     Returns the roof's height."""
     style = style or rng.choice(styles or list(STYLES))
     top = y + buildings.height(floors)
@@ -157,7 +158,13 @@ def block(s, poly, floors, rng, *, y=0.0, lit=0.3, style=None, styles=None, deta
             take = min(len(near), round(most * 0.75))
             glows = rng.sample(near, take) + rng.sample(rest, min(len(rest), most - take))
     for mat, e, u0, u1, g0, g1 in glows:
-        e.quad(s, mat, u0, u1, g0, g1, 0.06)
+        if rooms:
+            n = max(1, round((u1 - u0) / 5.0))
+            for k in range(n):
+                buildings.room_picture(s, e, u0 + (u1 - u0) * k / n, u0 + (u1 - u0) * (k + 1) / n, g0, g1, 0.06,
+                                       "cool" if mat == "WindowCool" else "lit", rng)
+        else:
+            e.quad(s, mat, u0, u1, g0, g1, 0.06)
     final = parts[-1][0]
     if detail < 1 or roof_mat == "Snow":
         for piece in g2.convex_pieces(final):

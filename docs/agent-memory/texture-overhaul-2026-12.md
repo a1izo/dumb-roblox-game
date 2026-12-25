@@ -26,8 +26,9 @@ pictures were then replaced: 32 from swatches 113580640082062, ten of those agai
 
 **To add more.** Write a recipe in `worked.py`, take its old entry out of `scanlib.LIBRARY`, remake just those with
 `matlib.make_textures(names, force=True)` (seconds; `--retexture` remakes all 116), raise `scanlib.REVISION`, export every venue without
-`--retexture`, one at a time (24 cores but little free memory). Still to make: Concrete, ConcreteDark, LabFloor, LabWall, Linoleum, the vinyls,
-Paper, Photo, Rubber, TarpBlue, Vermilion, RedString, BlindSlat, MarbleWhite. Then the props' own textures, which were not judged one by one.
+`--retexture`, one at a time (24 cores but little free memory). The last fifteen flat ones
+(Concrete to MarbleWhite) were made 2026-12-25 and go in as pictures only (swatches 140452355046214), so `REVISION` stays at 2 and no map needs
+a new import; the FBX of a map not exported since then still carries the old pictures. Then the props' own textures, which were not judged one by one.
 
 **Traps.**
 - Metal bands: a slope over about 0.012 on brushed metal bends every reflection into stripes.

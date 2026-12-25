@@ -439,6 +439,12 @@ def build_one(key):
         for obj in _piece_objects(key):
             bpy.data.objects.remove(obj, do_unlink=True)
         pieces.update(_split_surfaces(main, key))
+        for name, obj in pieces.items():
+            if name.startswith("Bloom"):
+                # (cards of blossom are lit as the one round crown they make up, not each by the way it happens to face)
+                mid = sum((v.co for v in obj.data.vertices), Vector()) / len(obj.data.vertices) - Vector((0, 0, 3.0))
+                obj.data.polygons.foreach_set("use_smooth", [True] * len(obj.data.polygons))
+                obj.data.normals_split_custom_set_from_vertices([(v.co - mid).normalized() for v in obj.data.vertices])
     elif pieces:
         # Faces that carry pictures are laid by hand, where the builder's own coordinates still hold.
         mk.unwrap(main, laid=more.get("laid"), into=more.get("into", (0.0, 0.0, 1.0, 1.0)), least=_sliver(spec), texels=_texels(main, spec, where))

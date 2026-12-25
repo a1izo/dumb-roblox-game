@@ -62,6 +62,20 @@ local function dress(part: BasePart, material: string)
 		end
 		return
 	end
+	local surface = if look and look.glow then part:FindFirstChildWhichIsA("SurfaceAppearance") else nil
+	if surface then
+		-- A picture that gives off its own light (Tokyo's lit rooms). Its mask can only be set in Studio, on the import;
+		-- where it is missing the window glows in one flat colour instead of standing there black.
+		if surface.EmissiveMaskContent.SourceType ~= Enum.ContentSourceType.None then
+			surface.EmissiveStrength = look.glow
+			part.CastShadow = false
+			return
+		end
+		surface:Destroy()
+		if part:IsA("MeshPart") then
+			part.TextureID = ""
+		end
+	end
 	if look and look.textured and look.fallback and not hasTexture(part) then
 		-- A material that has a texture now, on a mesh imported before it had one (a venue whose file
 		-- is older than the material): its fallback look, so it does not show as bare grey.
@@ -218,6 +232,33 @@ local function addSign(b, spec)
 		board.Transparency = 1
 	end
 	label.TextXAlignment = (Enum.TextXAlignment :: any)[spec.align] or Enum.TextXAlignment.Center
+	if spec.glow and bg and spec.w * spec.h >= 6 then
+		-- A lit box, not a flat card: brighter through the middle where its tubes are, darker to its edges, in a thin frame.
+		local face = Create("Frame", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BorderSizePixel = 0,
+			ZIndex = 0,
+			Parent = label.Parent,
+		})
+		local dim = bg:Lerp(Color3.new(0, 0, 0), 0.42)
+		Create("UIGradient", {
+			Rotation = if spec.w >= spec.h then 90 else 0,
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, dim),
+				ColorSequenceKeypoint.new(0.3, bg),
+				ColorSequenceKeypoint.new(0.7, bg),
+				ColorSequenceKeypoint.new(1, dim),
+			}),
+			Parent = face,
+		})
+		Create("UIStroke", {
+			Color = bg:Lerp(Color3.new(0, 0, 0), 0.7),
+			Thickness = 3,
+			BorderStrokePosition = Enum.BorderStrokePosition.Inner,
+			Parent = face,
+		})
+	end
 	if spec.glow then
 		Create("SurfaceLight", {
 			Face = Enum.NormalId.Front,

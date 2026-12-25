@@ -5,8 +5,10 @@ viaduct's piers and the expressway's, flyers taped round poles, hanging signs, c
 walls, and a few bikes, crates and cones. Every one is placed by hand below (a wall and how far
 along it), kept off the walking lines and away from the case files' spots."""
 
+import random
+
 from maps import geo2d as g2
-from maps import prints
+from maps import prints, shopfronts
 from maps.buildings import edges_of
 from maps.venues.tokyo import plan as P
 from maps.venues.tokyo.dressing import kerb
@@ -84,9 +86,7 @@ def potted_plants(s, e, u, out):
     pots = [(0.0, 0.0, 0.5, 1.0, "BlackTrim"), (0.95, 0.25, 0.38, 0.75, "BrickRed"), (-0.85, 0.2, 0.34, 0.7, "Stone")]
     for du, dout, r, h, mat in pots:
         x, z = e.at(u + du, out + dout)
-        s.cylinder(mat, (x, 0.0, z), r, h, segments=10, radius_top=r * 1.15)
-        s.lathe("Foliage", (x, h - 0.05, z), [(0.1, 0.0), (r * 1.5, 0.3), (r * 1.7, 0.9), (r * 1.1, 1.5), (0.0, 1.9)],
-                8)
+        shopfronts.plant(s, x, z, random.Random(f"{x:.1f}"), size=r * 1.5, pot=mat)
     x, z = e.at(u, out + 0.15)
     s.collider((x, 1.2, z), (2.4, 2.4, 1.3), e.rot, True, None)
     note("plants", x, z, 1.3, 0.0, 2.6)

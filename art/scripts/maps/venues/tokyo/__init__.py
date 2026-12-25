@@ -71,7 +71,12 @@ CHECKS = {
     # The station's east door: its frame posts' backs lie in the plane of the hall's inside wall, both hidden, so a
     # pane check ray beside the shop window there meets one or the other by the order of the scene's faces (it
     # flipped when the far city changed, 2026-11-05). Nothing cuts the window.
-    "finds_ok": ["pane Glass DarkMetal at -109,-39"],
+    "finds_ok": [
+        "pane Glass DarkMetal at -109,-39",
+        # (a shop's side wall, "seen from behind" from a spot in a doorway's recess: looked at from there, 2026-12-25, a shut door)
+        "oneside PlasterLight at -17,-7",
+        "oneside PlasterLight at 151,1",
+    ],
     # (lightbook's rules, 2026-11-13: at most this many lit lamps reach any point at eye height; the signs' coloured
     # lights, lightbook.sign_glow, and the street lamps share it)
     "lamp_budget": 12,

@@ -221,6 +221,7 @@
 - [Credits, and a camera over a flat page](credits-and-flat-page.md) - 2026-12-24: where references are credited and what may be said; cutting a drawn screen like a film; sounds in scene deaths
 - [Emote sounds](emote-sounds.md) - 2026-12-24: EmoteCues and how sounds and effects are timed to the clips (scripts/emote_moments.py); PreloadAsync lies about blocked sounds; how to see whether a surface is built
 - [Texture overhaul](texture-overhaul-2026-12.md) - 2026-12-24: which surfaces are flat or wrong and why, the first 32 approved and in the place (v820, maps/worked.py), square blotches in Roblox and their cure, swapping pictures without an import, how to make the rest
+- [Tokyo overhaul 2026-12](tokyo-overhaul-2026-12.md) — shop parades, painted shutters, glowing room pictures (mask must be set after every import), new cherry trees
 - [Cutscene sweep](cutscene-sweep.md) - 2026-12-24: play every cutscene and effect in Studio and list crashes, sounds and effects; scripts/check_calls.py finds calls to deleted functions
 - [Pin explosion](pin-explosion-2026-12-25.md) - 2026-12-25: the remade blast (Vfx/Fresh/Blast), how a fireball is built from our sheets, and why big sheets must be warmed up before they are seen; approved 2026-12-25
 - [Realistic lighting](realistic-lighting-2026-12-25.md) - 2026-12-25: the place was on the flat lighting style; now Realistic, with its own numbers per place (`real`), drawn only from graphics 8 of 10; the cutscene sets stand all the time

@@ -12,10 +12,10 @@ see. A safety net stands behind the outermost buildings, where nobody can get to
 import math
 import random
 
-from maps import buildings, catalog, city
+from maps import buildings, catalog, city, lightbook, shopfronts
 from maps import geo2d as g2
 from maps.venues.tokyo import plan as P
-from maps.venues.tokyo import river
+from maps.venues.tokyo import river, styles
 
 FAR = 700.0  # how far the ground runs past the map
 BLOCK_H = 40.0  # the invisible wall over a barrier or edge wall
@@ -107,6 +107,7 @@ def expressway(s):
             s.box("Concrete", (c[0], 7.0, c[1]), (g0 - cursor, 14.0, 1.2), 0, collide=True)
             s.box("ConcreteDark", (c[0], 14.2, c[1]), (g0 - cursor, 0.4, 1.6), 0)
             s.collider((c[0], 14.0 + BLOCK_H / 2, c[1]), (g0 - cursor, BLOCK_H, 1.2), 0, False, None)
+            retaining_wall(s, cursor, g0)
         cursor = g1
     x = -186.0
     while x < P.X1 + 20:
@@ -122,6 +123,44 @@ def expressway(s):
     s.zone("offlimits", P.box(P.X0, -150, P.X1, -147.2), 0.0)
 
 
+def retaining_wall(s, x0, x1):
+    """The face of the wall on the frontage road (it was 390 studs of bare concrete): a stone foot, ribs, a long mural
+    between each pair of the deck's piers, pipes along the top, cabinets, and a caged lamp over every mural."""
+    e = buildings.Edge((x1, -148.0), (x0, -148.0))  # (its outside looks south, to the road)
+    if e.n[1] < 0:
+        e = buildings.Edge((x0, -148.0), (x1, -148.0))
+
+    def at(x):
+        return (x - e.a[0]) * e.t[0]
+
+    e.box(s, "Slate", e.length / 2, 0.9, 0.12, (e.length, 1.8, 0.24), skip=("+z",))
+    for y, r in ((12.4, 0.34), (11.7, 0.2), (11.35, 0.14)):
+        e.box(s, "PipeSteel", e.length / 2, y, 0.52 - r / 2, (e.length - 0.4, r, r), skip=("+z",))
+    k = 0
+    x = -186.0
+    while x < P.X1 + 20:
+        if x0 + 1.5 < x < x1 - 1.5:
+            e.box(s, "ConcreteDark", at(x), 7.0, 0.2, (4.4, 14.0, 0.4), skip=("+z", "-y"))
+            e.box(s, "Steel", at(x) + 1.1, 3.4, 0.7, (1.5, 3.2, 0.7), skip=("+z",))
+        mid = x + 24.0
+        lo, hi = max(x0 + 1.5, mid - 17.0), min(x1 - 1.5, mid + 17.0)
+        if hi - lo > 33.9:
+            shopfronts.mural(s, e, *sorted((at(lo), at(hi))), 2.2, 10.7, k)
+            for du in (-17.3, 17.3):
+                e.box(s, "ConcreteDark", at(mid + du), 7.0, 0.14, (0.6, 14.0, 0.28), skip=("+z", "-y"))
+            for du in (-9.0, 9.0):
+                u = at(mid + du)
+                e.box(s, "BlackMetal", u, 13.3, 0.9, (0.9, 0.5, 1.8), skip=("+z",))
+                e.box(s, "PanelWarm", u, 13.02, 1.5, (0.7, 0.06, 0.5), skip=("+y",))
+                lx, lz = e.at(u, 2.0)
+                lightbook.facade(s, (lx, 12.6, lz), lightbook.facing(e.n[0], e.n[1]), (255, 220, 180), 22, 1.0)
+        k += 1
+        x += 48.0
+
+
+BARS_AT = (-178.0, -118.0, -34.0, 2.0, 122.0, 158.0)  # the arches with a lantern and a noren (dressing.viaduct_lane)
+
+
 def viaduct(s):
     """Brick arches along the south edge carrying the railway; the avenue passes under a steel
     span. Each arch is a shallow niche with a shutter; the bars in some of them are dressed by
@@ -134,6 +173,8 @@ def viaduct(s):
     gap = (hits[0][0] - half - 4, hits[0][0] + half + 8) if hits else (1e9, 1e9)
     niche = 3.0
     pier = 2.6
+    rng = random.Random(77)
+    arches = []
     bay = 12.0
     x = -FAR
     while x < FAR:
@@ -153,7 +194,14 @@ def viaduct(s):
         # deck and the viaduct's body).
         s.box("BrickDark", ((x + nxt) / 2 + pier / 2, top - 2.5, z0 + niche / 2), (nxt - x - pier, 5.0, niche), 0,
               skip=("+y", "+z"))
-        city.vquad(s, "Shutter", (x + pier, z0 + niche), (nxt, z0 + niche), 0.0, top - 5.0, (0, -1))
+        if P.X0 - 2 < x and nxt < P.X1 + 2:
+            # Under the arches: workshops, eating places and shut fronts, as under every line in the city.
+            e = buildings.Edge((x + pier, z0 + niche), (nxt, z0 + niche))
+            bar = any(x + 1 < bx < nxt + 1 for bx in BARS_AT)
+            shopfronts.parade(s, e, 0.0, e.length, dict(clad="BrickDark", trim="DarkMetal", deck=arches, names=styles.SHOPS),
+                              rng, 0.35, force="counter" if bar else None)
+        else:
+            city.vquad(s, "Shutter", (x + pier, z0 + niche), (nxt, z0 + niche), 0.0, top - 5.0, (0, -1))
         x = nxt
     for a, b in ((-FAR, gap[0]), (gap[1], FAR)):
         if b - a > 1:
@@ -178,6 +226,19 @@ def viaduct(s):
         # so its ends lie inside the brick, never in the plane of a pier's face.)
         s.box("DarkMetal", ((gap[0] + gap[1]) / 2, top - 1.0, (z0 + z1) / 2),
               (gap[1] - gap[0] + 4.06, 2.0, z1 - z0 + 0.06), 0)
+        # Under the span: a mural on each abutment, and two lamps on the steel over each pavement (it was a black hole).
+        for k, (e, x) in enumerate(((buildings.Edge((gap[0], z1), (gap[0], z0)), gap[0]),
+                                    (buildings.Edge((gap[1], z0), (gap[1], z1)), gap[1]))):
+            if (e.n[0] > 0) != (k == 0):
+                e = buildings.Edge(e.b, e.a)
+            long = e.length - 1.2
+            high = min(long / 4, 9.0) if long > 24 else long / 4
+            shopfronts.mural(s, e, 0.6, e.length - 0.6, 2.4, 2.4 + max(high, 5.0), 1 if k else 0)
+            for du in (0.25, 0.75):
+                px, pz = e.at(e.length * du, 2.6)
+                s.box("BlackMetal", (px, top - 2.2, pz), (1.6, 0.4, 0.8), e.rot)
+                s.box("PanelWarm", (px, top - 2.43, pz), (1.3, 0.08, 0.5), e.rot, skip=("+y",))
+                lightbook.ceiling(s, (px, top - 2.5 - lightbook.CEILING_DROP, pz), (255, 214, 168), 24, 1.1)
     s.zone("offlimits", P.box(P.X0, z0 + niche, P.X1, z1), 0.0)
 
 

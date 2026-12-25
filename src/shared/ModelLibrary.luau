@@ -668,6 +668,25 @@ local FLAT: { [string]: { color: Color3, material: Enum.Material, transparency: 
 		transparency = 0,
 		reflectance = 0,
 	},
+	-- (the cherry blossom: props_tokyo_trees.py, 2026-12-25)
+	BloomPale = {
+		color = Color3.fromRGB(255, 214, 226),
+		material = Enum.Material.SmoothPlastic,
+		transparency = 0,
+		reflectance = 0,
+	},
+	BloomMid = {
+		color = Color3.fromRGB(248, 176, 200),
+		material = Enum.Material.SmoothPlastic,
+		transparency = 0,
+		reflectance = 0,
+	},
+	BloomDeep = {
+		color = Color3.fromRGB(214, 122, 158),
+		material = Enum.Material.SmoothPlastic,
+		transparency = 0,
+		reflectance = 0,
+	},
 	PineDeep = {
 		color = Color3.fromRGB(30, 54, 40),
 		material = Enum.Material.SmoothPlastic,
@@ -688,7 +707,11 @@ local FLAT: { [string]: { color: Color3, material: Enum.Material, transparency: 
 	},
 }
 
-local function paintFlat(part: BasePart, flat)
+local function paintFlat(part: BasePart, flat, name: string?)
+	if name and name:sub(1, 5) == "Bloom" and part:FindFirstChildWhichIsA("SurfaceAppearance") then
+		-- (the cherry's cards wear a picture of blossom, tinted, set on the import in Studio)
+		return
+	end
 	part.Color = flat.color
 	part.Material = flat.material
 	part.Transparency = flat.transparency
@@ -778,7 +801,7 @@ local function build(key: string): Model?
 			end
 			local flat = FLAT[name]
 			if flat then
-				paintFlat(part, flat)
+				paintFlat(part, flat, name)
 				part.CastShadow = false -- (petals, leaves and water by the hundred: no shadows from them)
 			end
 		end

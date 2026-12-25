@@ -12,22 +12,22 @@ from props import prop
 WARM_LIGHT = (255, 232, 196)
 
 
-def _lantern(prefix, x, y, z, r, h, paper, band, ribs=10):
+def _lantern(prefix, x, y, z, r, h, paper, band, ribs=10, sides=28, rows=14):
     """A paper lantern at (x, y, z): the ribbed paper body (lathe), black lacquered caps, the
     ribs showing as fine rings."""
     # (a smooth barrel, 2026-11-09: eight points made a faceted lozenge in the alleys, where they hang at eye height)
     def radius(t):
         return r * (0.55 + 0.45 * math.sin(math.pi * t) ** 0.7)
 
-    profile = [(0.0, -h / 2)] + [(radius(k / 14), -h / 2 + h * k / 14) for k in range(15)] + [(0.0, h / 2)]
-    parts = [mk.lathe(prefix + "Paper", profile, (x, y, z), mat=paper, segments=28)]
+    profile = [(0.0, -h / 2)] + [(radius(k / rows), -h / 2 + h * k / rows) for k in range(rows + 1)] + [(0.0, h / 2)]
+    parts = [mk.lathe(prefix + "Paper", profile, (x, y, z), mat=paper, segments=sides)]
     for k in range(1, ribs):
         t = k / ribs
         zz = -h / 2 + h * t
         rr = radius(t) * 1.006
-        parts.append(mk.torus(prefix + "Rib", rr, 0.01, (x, y, z + zz), mat=band, major_segments=28, minor_segments=3))
-    parts += [mk.cylinder(prefix + "CapT", r * 0.6, h * 0.08, (x, y, z + h / 2 + h * 0.03), mat=band, verts=16),
-              mk.cylinder(prefix + "CapB", r * 0.6, h * 0.08, (x, y, z - h / 2 - h * 0.03), mat=band, verts=16)]
+        parts.append(mk.torus(prefix + "Rib", rr, 0.01, (x, y, z + zz), mat=band, major_segments=sides, minor_segments=3))
+    parts += [mk.cylinder(prefix + "CapT", r * 0.6, h * 0.08, (x, y, z + h / 2 + h * 0.03), mat=band, verts=min(16, sides)),
+              mk.cylinder(prefix + "CapB", r * 0.6, h * 0.08, (x, y, z - h / 2 - h * 0.03), mat=band, verts=min(16, sides))]
     return parts
 
 
@@ -73,8 +73,8 @@ def lantern_string():
         t = (k + 0.5) / 7
         x = -6.0 + 12.0 * t
         z = -0.9 * 4 * t * (1 - t) - 0.55
-        paper = pk.glow("LS_White", (250, 240, 220), 2.4) if k % 2 == 0 else pk.glow("LS_Red", (240, 70, 50), 2.4)
-        made = _lantern(f"LS{k}_", x, 0, z, 0.24, 0.66, paper, band, ribs=5)
+        paper = pk.glow("LS_White", (222, 176, 116), 2.4) if k % 2 == 0 else pk.glow("LS_Red", (206, 60, 40), 2.4)
+        made = _lantern(f"LS{k}_", x, 0, z, 0.24, 0.66, paper, band, ribs=4, sides=12, rows=6)  # (small and overhead: 12,000 triangles a string at full smoothness)
         parts += [p for p in made if "Rib" in p.name or "Cap" in p.name]
         glows += [p for p in made if "Paper" in p.name]
     return parts, glows

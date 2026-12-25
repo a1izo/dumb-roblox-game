@@ -13,13 +13,13 @@ more than 24 hours with no push from its holder may be questioned through the hu
 
 | Shared file | Held by (who, since when, plan) |
 |---|---|
-| The place (imports, script syncs, saves) | a1izo coordinator, 2026-12-25, the graphics pass and the Tokyo overhaul |
+| The place (imports, script syncs, saves) | a1izo coordinator, 2026-12-25, the graphics pass (the last fifteen map surfaces) |
 | `art/blend/Animations.blend` (clip builds, `run_anims.py`) |  |
 | Scenes venue export (death sets) | |
 | Sets venue export (win rooms) | |
 | Agency venue export | |
 | Campus venue export | |
-| Tokyo venue export | a1izo coordinator, 2026-12-25, the Tokyo overhaul the owner asked for |
+| Tokyo venue export | |
 | `art/blend/Props.blend`, the Agency and Campus prop sets | free |
 | Core props export (Ryuk, badge, suits) | |
 | Fx props export (effect textures) | |

@@ -98,7 +98,5 @@ SURFACES = {
     # The car park: worn floor slab, the pillars' and ceiling's board-marked concrete.
     "ParkFloor": S("concrete_floor_worn_001", (92, 90, 86), 16, "floor", 2, True, keep=0.6, seed=309),
     "ParkConcrete": S("concrete_wall_008", (142, 136, 124), 10, "wall", 1, True, keep=0.6, seed=310),
-    # The asylum's lab: a pale blue-grey floor and walls.
-    "LabFloor": S("concrete_floor_worn_001", (140, 152, 160), 16, "floor", 2, True, keep=0.6, seed=307),
-    "LabWall": S("concrete_wall_008", (112, 122, 128), 12, "wall", 2, True, keep=0.6, seed=308),
+    # (The asylum's lab floor and walls: maps/worked.py.)
 }
