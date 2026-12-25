@@ -8,6 +8,7 @@ local Net = require(Shared:WaitForChild("Net"))
 
 local Kit = require(script.Parent.Kit)
 local Motion = require(script.Parent.Core.Motion)
+local UiSound = require(script.Parent.Core.UiSound)
 local Screens = require(script.Parent.Screens)
 
 local Toasts = {}
@@ -56,6 +57,7 @@ function Toasts.show(text: string, kind: string?)
 	local group = Kit.slip({ text = text, kind = kind, LayoutOrder = -order, Parent = holder })
 	group.Name = "Toast"
 	trim(holder)
+	UiSound.play(if kind == "bad" then "error" elseif kind == "coin" then "coin" else "toast")
 	Motion.slideIn(group, Vector2.new(40, 0), Kit.Tokens.motion.slow)
 
 	task.delay(LIFETIME, function()

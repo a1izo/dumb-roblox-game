@@ -1,6 +1,6 @@
 --!strict
--- The owner's sounds and faces for emotes, by id. Every slot starts empty: an empty sound plays nothing,
--- an empty face leaves the player's own face on. To fill one, upload the file to Roblox (a sound you made
+-- The owner's sounds and faces for emotes, by id. Every slot starts empty: an empty sound plays the song picked for that
+-- dance (Shared/SoundPicks dances) or nothing, an empty face leaves the player's own face on. To fill one, upload the file to Roblox (a sound you made
 -- or have a licence for; Roblox removes copyrighted songs) and paste its number between the quotes,
 -- for example `wave = "1234567890",`.
 --
@@ -165,7 +165,17 @@ end
 
 -- The sound for an emote, as a content id, or nil.
 function EmoteMedia.sound(clip: string): string?
-	return content(EmoteMedia.SOUNDS[clip])
+	local pick = SoundPicks.dances[clip]
+	return content(EmoteMedia.SOUNDS[clip]) or (if pick then content(pick.id) else nil)
+end
+
+-- How loud it plays, and where in the song it begins (seconds).
+function EmoteMedia.level(clip: string): (number, number)
+	local pick = SoundPicks.dances[clip]
+	if pick == nil or content(EmoteMedia.SOUNDS[clip]) then
+		return EmoteMedia.VOLUME, 0
+	end
+	return EmoteMedia.VOLUME * pick.volume, pick.start or 0
 end
 
 -- The slot a clip's sound comes from. The part a press of Y plays (`from`: the clip the press was in) has a slot
@@ -198,7 +208,7 @@ local function made(clip: string): { Cue }
 					loud = options.loud,
 					pitch = options.pitch,
 					start = SoundPicks.start(row[2], id),
-					till = options.till,
+					till = options.till or SoundPicks.stop(row[2], id),
 					every = options.every,
 					once = options.once,
 				} :: Cue

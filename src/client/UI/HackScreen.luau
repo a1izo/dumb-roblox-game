@@ -20,6 +20,7 @@ local Net = require(Shared:WaitForChild("Net"))
 local Kit = require(script.Parent.Kit)
 local Device = require(script.Parent.Core.Device)
 local Router = require(script.Parent.Core.Router)
+local UiSound = require(script.Parent.Core.UiSound)
 local Toasts = require(script.Parent.Toasts)
 
 local HackRemote = Net.event("Hack")
@@ -369,6 +370,7 @@ local function miss()
 	hack.state = "wait"
 	Kit.setEnabled(actionButton, false)
 	setStatus("Missed", C.danger)
+	UiSound.play("hackWrong")
 	report(hack.stage, false)
 end
 
@@ -385,6 +387,7 @@ local function confirm()
 	-- is done, so the whole hack takes as long as a person plays it.
 	Kit.setEnabled(actionButton, false)
 	setStatus("Cracked", C.good)
+	UiSound.play("hackRight")
 	if hack.stage < hack.stages then
 		report(hack.stage, true)
 	end
@@ -444,6 +447,7 @@ local function start(payload, practice: ((boolean) -> ())?)
 	stageLabel.Text = "CONNECTING"
 	targetText:set("--")
 	setStatus("Hacking")
+	UiSound.play("hackStart")
 	Kit.setText(actionButton, buttonText(game))
 	Kit.setEnabled(actionButton, false)
 	Router.open("hack")

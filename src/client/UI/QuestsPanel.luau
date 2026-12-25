@@ -16,6 +16,7 @@ local Device = require(script.Parent.Core.Device)
 local LobbyChrome = require(script.Parent.Core.LobbyChrome)
 local LobbyPanel = require(script.Parent.LobbyPanel)
 local Router = require(script.Parent.Core.Router)
+local UiSound = require(script.Parent.Core.UiSound)
 local Screens = require(script.Parent.Screens)
 
 local ProfileRequest = Net.event("ProfileRequest")
@@ -191,6 +192,7 @@ local function rebuild()
 		Position = UDim2.new(1, 0, 0, 4),
 		Parent = streakRow,
 	}, function()
+		UiSound.play("rewardClaim")
 		ProfileRequest:FireServer({ action = "streak" })
 	end)
 	Kit.setEnabled(claim, claimable)
@@ -249,6 +251,7 @@ local function buildPopup()
 				text = "Claim",
 				icon = "real",
 				onClick = function()
+					UiSound.play("rewardClaim")
 					ProfileRequest:FireServer({ action = "streak" })
 					popup.Visible = false
 				end,

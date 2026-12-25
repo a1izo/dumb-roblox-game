@@ -10,7 +10,7 @@ local Sfx = require(script.Parent.Parent.Parent.Audio.Sfx)
 
 local UiSound = {}
 
-local GAPS: { [string]: number } = { uiHover = 0.07, glitch = 0.4, select = 0.05 }
+local GAPS: { [string]: number } = { uiHover = 0.07, glitch = 0.4, select = 0.05, toast = 0.3, voteOther = 0.25 }
 local last: { [string]: number } = {}
 
 function UiSound.play(key: string)

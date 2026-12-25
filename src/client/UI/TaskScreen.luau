@@ -16,6 +16,7 @@ local TaskTypes = require(Tasks:WaitForChild("TaskTypes"))
 local ClientState = require(script.Parent.Parent.ClientState)
 local Kit = require(script.Parent.Kit)
 local Router = require(script.Parent.Core.Router)
+local UiSound = require(script.Parent.Core.UiSound)
 local Common = require(script.Parent:WaitForChild("Puzzles"):WaitForChild("Common"))
 local Toasts = require(script.Parent.Toasts)
 
@@ -71,6 +72,7 @@ local function mountPuzzle(task_)
 				return false
 			end
 			task_.solved = true
+			UiSound.play("puzzleRight")
 			task_.answer = answer
 			hintLabel.Text = "Solved. Filing it."
 			hintLabel.TextColor3 = C.bone
@@ -81,6 +83,7 @@ local function mountPuzzle(task_)
 				return
 			end
 			missCount += 1
+			UiSound.play("puzzleWrong")
 			local mine = missCount
 			lockedUntil = os.clock() + MISS_LOCK
 			hintLabel.Text = text or "Not that one."

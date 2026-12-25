@@ -122,6 +122,8 @@ local GhostController = require(Specter:WaitForChild("GhostController"))
 
 local Audio = script:WaitForChild("Audio")
 local AudioCheck = require(Audio:WaitForChild("AudioCheck"))
+local Footsteps = require(Audio:WaitForChild("Footsteps"))
+local Moments = require(Audio:WaitForChild("Moments"))
 local Mixer = require(Audio:WaitForChild("Mixer"))
 local Muffle = require(Audio:WaitForChild("Muffle"))
 local MusicController = require(Audio:WaitForChild("MusicController"))
@@ -213,6 +215,8 @@ Cinema.init()
 Cutscenes.init()
 PoseController.init()
 LocomotionController.init()
+Footsteps.init()
+Moments.init()
 ActingController.init()
 
 -- The world: the governor that lightens it on slow devices, lighting per venue, rain and snow (and

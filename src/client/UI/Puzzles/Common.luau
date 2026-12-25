@@ -10,6 +10,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Kit = require(script.Parent.Parent.Kit)
 local Motion = require(script.Parent.Parent.Core.Motion)
+local UiSound = require(script.Parent.Parent.Core.UiSound)
 
 local C = Kit.color
 local T = Kit.Tokens
@@ -177,6 +178,7 @@ function Common.target(ctx: Context, props: { [string]: any }, onClick: (() -> (
 	if onClick then
 		button.Activated:Connect(function()
 			if button.Active and not ctx.busy() then
+				UiSound.play("puzzlePick")
 				onClick()
 			end
 		end)

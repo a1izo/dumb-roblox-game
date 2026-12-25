@@ -23,6 +23,7 @@ local function takeKeys(): { Enum.KeyCode }
 	return if #keys > 0 then keys else { Enum.KeyCode.X, Enum.KeyCode.ButtonL1 }
 end
 local Kit = require(script.Parent.Kit)
+local UiSound = require(script.Parent.Core.UiSound)
 local Screens = require(script.Parent.Screens)
 
 local T = Kit.Tokens
@@ -108,6 +109,7 @@ local function onOffer(payload)
 		return
 	end
 	if payload.state == "offered" then
+		UiSound.play("noteArrive")
 		show(payload, "receiver")
 	elseif payload.state == "pending" then
 		show(payload, "giver")

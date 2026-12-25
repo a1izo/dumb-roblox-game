@@ -48,6 +48,14 @@ function Sfx.play(key: string, options: Options?): Sound?
 	end
 	if not sound.Looped then
 		sound.TimePosition = SoundPicks.start(key, id)
+		local stop = SoundPicks.stop(key, id)
+		if stop then
+			task.delay(stop / sound.PlaybackSpeed, function()
+				if sound.Parent then
+					sound:Destroy()
+				end
+			end)
+		end
 	end
 	sound:Play()
 	return sound

@@ -564,7 +564,9 @@ function EmoteController.sound(
 	from: string?
 ): () -> ()
 	local item = Cosmetics.emote(clip)
-	local id = EmoteMedia.sound(EmoteMedia.slot(clip, if item then item.emote else clip, from))
+	local slot = EmoteMedia.slot(clip, if item then item.emote else clip, from)
+	local id = EmoteMedia.sound(slot)
+	local volume, opening = EmoteMedia.level(slot)
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if not id or not root then
 		return function() end
@@ -585,7 +587,7 @@ function EmoteController.sound(
 	local sound = Instance.new("Sound")
 	sound.Name = "EmoteSound"
 	sound.SoundId = id
-	sound.Volume = EmoteMedia.VOLUME
+	sound.Volume = volume
 	sound.Looped = looped
 	sound.RollOffMode = Enum.RollOffMode.InverseTapered
 	sound.RollOffMinDistance = 8
@@ -594,8 +596,10 @@ function EmoteController.sound(
 	sound.Parent = root
 	local began = os.clock()
 	local function start()
-		if looped and phase and sound.TimeLength > 0 then
-			sound.TimePosition = (phase + os.clock() - began) % sound.TimeLength
+		if looped and phase and sound.TimeLength > opening then
+			sound.TimePosition = opening + (phase + os.clock() - began) % (sound.TimeLength - opening)
+		else
+			sound.TimePosition = opening
 		end
 		sound:Play()
 	end
@@ -815,9 +819,11 @@ function EmoteController.previewSound(clip: string, seconds: number): () -> ()
 		local sound = Instance.new("Sound")
 		sound.Name = "EmotePreview"
 		sound.SoundId = id
-		sound.Volume = EmoteMedia.VOLUME
+		local volume, opening = EmoteMedia.level(clip)
+		sound.Volume = volume
 		sound.SoundGroup = Mixer.group("Music")
 		sound.Parent = SoundService
+		sound.TimePosition = opening
 		sound:Play()
 		table.insert(playing, sound)
 	end

@@ -4,7 +4,8 @@
 -- licenses for every experience. They only ever fill a gap: an id the owner puts in Shared/Assets always plays instead.
 --
 -- volume: the clip measured in Studio and brought level with the owner's own sounds. start: seconds of silence at the head
--- of the clip, skipped so that a hit lands on its moment (Audio/Sfx).
+-- of the clip, skipped so that a hit lands on its moment (Audio/Sfx). stop: seconds it plays for, when the clip holds
+-- several takes one after another. over: the owner chose this one over the id in Shared/Assets.
 --
 -- Require this before reading Assets.sfx for an id (Audio/AudioCheck and Services/ClipLengths do).
 
@@ -12,7 +13,7 @@ local Assets = require(script.Parent.Assets)
 
 local SoundPicks = {}
 
-export type Pick = { id: string, volume: number, start: number? }
+export type Pick = { id: string, volume: number, start: number?, stop: number?, over: boolean? }
 
 SoundPicks.sfx = {
 	uiHover = { id = "10066931761", volume = 1.2 }, -- RBLX UI Hover 01 (Roblox)
@@ -338,6 +339,72 @@ SoundPicks.sfx = {
 	mapTubeBuzz = { id = "9112889303", volume = 5 }, -- Transformer Hum 2 (ProSoundEffects)
 	boilerPaper = { id = "9125723592", volume = 2.4, start = 0.44 }, -- Paper Movement Cu Handling Grabs Flips Waving (ProSoundEffects)
 	boilerDoor = { id = "9125661443", volume = 0.5, start = 0.16 }, -- Metal Bangs Shaking Large Aircraft Fuselage (ProSoundEffects)
+	-- 2026-12-25: moments of play that made no sound at all. The owner picks from four options for each on the sound page
+	-- (docs/agent-memory/sound-picks-2026-12-25.md); these are the first picks until then.
+	voteCast = { id = "9114348888", volume = 1.35, stop = 0.19 }, -- Envelope Slam Down 16 (ProSoundEffects)
+	voteOther = { id = "9125721943", volume = 0.22, start = 2.88 }, -- Paper Bundle Drop On Linoleum Floor In Hall (ProSoundEffects)
+	lastSeconds = { id = "9114213569", volume = 4 }, -- Dvd Player Button 1 (ProSoundEffects)
+	phaseTurn = { id = "9114630613", volume = 0.57, stop = 4.8 }, -- Gong No Hit 2 (ProSoundEffects)
+	puzzlePick = { id = "9117310183", volume = 1.3 }, -- Photograph Paper 9 (ProSoundEffects)
+	puzzleRight = { id = "9114302200", volume = 0.62, start = 0.14 }, -- Elevator Bell Synth Chimes 4 (ProSoundEffects)
+	puzzleWrong = { id = "9126267420", volume = 0.87 }, -- Wood Hit Giant Wood Beam Dull Thuds Knocks 1 (ProSoundEffects)
+	hackStart = { id = "9113867985", volume = 1.8 }, -- Computer Boot 5 (ProSoundEffects)
+	hackRight = { id = "9125540237", volume = 1.15 }, -- Electronic Tinkles Sharp Relay Falling Beeps (ProSoundEffects)
+	hackWrong = { id = "9113085764", volume = 0.48 }, -- Alarm Buzzer 5 (ProSoundEffects)
+	fileDone = { id = "9114348424", volume = 1.45, start = 0.58 }, -- Envelope Slam Down 7 (ProSoundEffects)
+	objectiveDone = { id = "9116398156", volume = 1.4, start = 0.07, stop = 0.7 }, -- Magic Marker 1 (ProSoundEffects)
+	noteArrive = { id = "9125723307", volume = 2.4, start = 0.14 }, -- Paper Movement Cu Handling Grabs Flips Wavin (ProSoundEffects)
+	noteBurn = { id = "9120930142", volume = 2.5 }, -- Wood Matches 2 (ProSoundEffects)
+	candleLight = { id = "9120930385", volume = 2.6, stop = 0.87 }, -- Wood Matches 4 (ProSoundEffects)
+	candleOut = { id = "9113702967", volume = 1.6 }, -- Candles Blow Out Airy Breath Exhale 1 (ProSoundEffects)
+	countTick = { id = "9120089728", volume = 1.5 }, -- Toggle Switches Moviola Editing Machine 17 (ProSoundEffects)
+	rewardClaim = { id = "9113728049", volume = 0.9 }, -- Cash Register 2 (ProSoundEffects)
+	stepHard = { id = "9114523345", volume = 1.5 }, -- Foot Stomp 3 (ProSoundEffects)
+	stepWood = { id = "9125817534", volume = 0.32 }, -- Robot Footsteps On Wood Various Constant Spe (ProSoundEffects)
+	stepSoft = { id = "9113562156", volume = 0.26, start = 0.24, stop = 0.6 }, -- Boxer Feet Shuffle 3 (ProSoundEffects)
+	stepWet = { id = "9117942473", volume = 1.3, stop = 0.6 }, -- Puddle Impact Big Puddle Splash Footsteps 20 (ProSoundEffects)
+	stepMetal = { id = "9125684118", volume = 0.53, start = 0.49, stop = 0.6 }, -- Metal Rattle Stepping On 4 Metal Bars In Dir (ProSoundEffects)
+	moveJump = { id = "9113840530", volume = 0.58, start = 0.81, stop = 0.8 }, -- Cloth Whooshes Pass Bys Light And Air Wind 1 (ProSoundEffects)
+	moveLand = { id = "9114523636", volume = 1.2 }, -- Foot Stomp 5 (ProSoundEffects)
+	mapCrowd = { id = "9112879470", volume = 0.9 }, -- Street Crowd 1 (ProSoundEffects)
+} :: { [string]: Pick }
+
+-- Songs for the music slots with none (Assets.music): the role cards' beds.
+SoundPicks.music = {
+	-- (the id in Assets is the Bureau's victory song, pasted twice)
+	defeat = { id = "1838635121", volume = 1.11, over = true }, -- Sad End (Solo Piano) (Romain Paillot)
+	musicOperative = { id = "9045137520", volume = 0.37 }, -- Boiling Point Underscore (2nd Foundation Music)
+	bedDiavolo = { id = "9043359699", volume = 0.26 }, -- DARK DRONE 12 (Epic Score)
+	bedMuerto = { id = "1843840861", volume = 0.35 }, -- Rhythm Drone 64 (Tom Antonius R G Habes)
+	bedButler = { id = "139053896078359", volume = 0.33 }, -- Eerie Music Box (Leo Daniel Nissim)
+	bedAce = { id = "1839613394", volume = 0.17 }, -- Effective Thinking Strings (Kosinus)
+} :: { [string]: Pick }
+
+-- Songs for the dances, by clip (Shared/EmoteMedia SOUNDS wins). start: where in the song the dance begins.
+SoundPicks.dances = {
+	dance = { id = "130633590241078", volume = 0.46, start = 144 }, -- Disco Funk Groove (Roy Garza)
+	dance2 = { id = "1836798379", volume = 0.39, start = 110 }, -- Until Sunrise (Andy Danza)
+	dance3 = { id = "139838794512700", volume = 0.43, start = 101 }, -- Nu Disco Groove (ARVO Ambient Field)
+	officeParty = { id = "1835725225", volume = 0.45, start = 9 }, -- Disco Sapiens (Eddy David Abidi)
+	twoLeggedBop = { id = "1843784816", volume = 0.54, start = 51 }, -- Play Hard - Underscore (Ty Noam Frankel)
+	boatAura = { id = "14145627857", volume = 0.32, start = 39 }, -- Phonk Vol. 1 - Catch My Drift (Perfect Time Music)
+	jackpotShuffle = { id = "99503408651514", volume = 0.35, start = 107 }, -- Melbourne Bounce (Axby)
+	theClassic = { id = "90409233638163", volume = 0.59, start = 74 }, -- Glass Cities 80s Synth Pop | Cold Neon Aesth (Love Sleep Repeat)
+	smilingLord = { id = "106143727151845", volume = 0.32, start = 32 }, -- After Dark Swing (One Eyed Men)
+	bouncePump = { id = "82150659389900", volume = 0.25, start = 69 }, -- tail (Jersey Club) (prodbyultra07')
+	ratDance = { id = "1839223310", volume = 0.25, start = 17 }, -- Goofy Dance (Kosinus)
+	bunnyEars = { id = "113848651821914", volume = 0.59, start = 108 }, -- Doki Love (QTB RaDiO)
+	puppetPop = { id = "1837432993", volume = 0.56, start = 48 }, -- Freak Circus (Gum Collections)
+	excuseMeSir = { id = "9043067384", volume = 0.91, start = 74 }, -- House Of Intrigue B (Sonoton Vanguard)
+	glitchStep = { id = "1840963785", volume = 0.35, start = 45 }, -- Glitch (a) (Joe Henson)
+	goalCelebration = { id = "1845455356", volume = 0.52, start = 110 }, -- Samba Street Party (Heinz Eckert)
+	takeTheL = { id = "1838271469", volume = 1.25, start = 44 }, -- Circus Clowns (Ronald Hanmer)
+	twoWeeksNotice = { id = "1847578113", volume = 0.51, start = 124 }, -- Corporate Funk A (Alan Fillip)
+	puppetDance = { id = "9040116827", volume = 2.33, start = 16 }, -- Fish-Eye (Solo Cimbalom) 6 (JW Vault Collection)
+	theLongClimb = { id = "128241859640193", volume = 0.55, start = 54 }, -- Galactic Uplifting Trance (George Kraniotakis)
+	griddy = { id = "9047039375", volume = 0.56, start = 46 }, -- Hype Tension Hip Hop (Jim Condelli)
+	mushroomStroll = { id = "1837768517", volume = 0.56, start = 14 }, -- Bossa Me (a) (Peter Christiansen)
+	walkItOff = { id = "73069288137237", volume = 0.53, start = 82 }, -- Luxe Life (Ryan Huntley Andrews)
 } :: { [string]: Pick }
 
 -- The clip a slot plays, when it is the pick that plays and not the owner's own.
@@ -349,16 +416,33 @@ function SoundPicks.start(slot: string, contentId: string): number
 	return 0
 end
 
-for slot, pick in pairs(SoundPicks.sfx) do
-	local entry = Assets.sfx[slot]
-	if not entry then
-		(Assets.sfx :: any)[slot] = { id = "", ref = slot, fallbackId = pick.id, volume = pick.volume }
+-- How long it plays for (nil: to its end).
+function SoundPicks.stop(slot: string, contentId: string): number?
+	local pick = SoundPicks.sfx[slot]
+	return if pick and Assets.contentId(pick.id) == contentId then pick.stop else nil
+end
+
+local function put(entry: any, pick: Pick)
+	if pick.over then
+		entry.id, entry.volume = pick.id, pick.volume
 	elseif entry.fallbackId == "" then
 		entry.fallbackId = pick.id
 		if entry.id == "" then
 			entry.volume = pick.volume
 		end
 	end
+end
+
+for slot, pick in pairs(SoundPicks.sfx) do
+	local entry = Assets.sfx[slot]
+	if not entry then
+		(Assets.sfx :: any)[slot] = { id = "", ref = slot, fallbackId = pick.id, volume = pick.volume }
+	else
+		put(entry, pick)
+	end
+end
+for slot, pick in pairs(SoundPicks.music) do
+	put(Assets.music[slot], pick)
 end
 
 return SoundPicks

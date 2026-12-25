@@ -8,6 +8,7 @@
 
 local CollectionService = game:GetService("CollectionService")
 
+local Sfx = require(script.Parent.Parent.Audio.Sfx)
 local ClientState = require(script.Parent.Parent.ClientState)
 local Fresh = require(script.Parent.Parent.Presentation.Vfx.Fresh)
 
@@ -15,7 +16,7 @@ local ReadyCircle = {}
 
 local TAG = "LReadyCandle"
 
-type Candle = { index: number, flame: any, lit: boolean, flaring: boolean }
+type Candle = { index: number, flame: any, wick: BasePart, lit: boolean, flaring: boolean }
 
 local candles: { [Model]: Candle } = {}
 
@@ -24,8 +25,10 @@ local function set(candle: Candle, on: boolean, flare: boolean)
 		candle.lit = on
 		if on then
 			candle.flame.set(1, 0.4)
+			Sfx.play("candleLight", { parent = candle.wick })
 		else
 			candle.flame.out()
+			Sfx.play("candleOut", { parent = candle.wick })
 		end
 	end
 	local burning = on and flare
@@ -81,6 +84,7 @@ local function register(item: Instance)
 	candles[item] = {
 		index = index,
 		flame = flame,
+		wick = wick,
 		lit = false,
 		flaring = false,
 	}

@@ -14,6 +14,7 @@ local Clock = require(script.Parent.Core.Clock)
 local Kit = require(script.Parent.Kit)
 local MeetingPanel = require(script.Parent.MeetingPanel)
 local Router = require(script.Parent.Core.Router)
+local UiSound = require(script.Parent.Core.UiSound)
 local Screens = require(script.Parent.Screens)
 local Toasts = require(script.Parent.Toasts)
 
@@ -129,6 +130,9 @@ function VotePanel.init()
 	})
 	renderChoices = Kit.pickGrid(grid, UDim2.new(0.5, -T.space.s, 0, 48), function(choice)
 		if ClientState.isLiving() then
+			if choice ~= myVote then
+				UiSound.play("voteCast")
+			end
 			myVote = choice
 			VoteRemote:FireServer(choice)
 			rebuild()
@@ -156,9 +160,15 @@ function VotePanel.init()
 		if type(payload) ~= "table" or type(payload.voted) ~= "table" then
 			return
 		end
+		local before = voted
+		local someone = false
 		voted = {}
 		for _, userId in ipairs(payload.voted) do
 			voted[userId] = true
+			someone = someone or (before[userId] == nil and userId ~= LocalPlayer.UserId)
+		end
+		if someone then
+			UiSound.play("voteOther")
 		end
 		if Router.isOpen("vote") then
 			rebuild()

@@ -8,6 +8,7 @@
 
 local CollectionService = game:GetService("CollectionService")
 
+local Sfx = require(script.Parent.Parent.Audio.Sfx)
 local Vfx = require(script.Parent.Parent.Presentation.Vfx)
 local Fresh = require(script.Parent.Parent.Presentation.Vfx.Fresh)
 
@@ -63,6 +64,7 @@ local function burn(mark: Instance)
 		lit = false,
 	})
 	flame.set(1, 0.25)
+	Sfx.play("noteBurn", { parent = mark })
 	burning[mark] = flame
 	-- the paper curling into ash: dark flakes with glowing edges lifting off it, and a thin grey smoke rising for as
 	-- long as the mark stays

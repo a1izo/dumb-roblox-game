@@ -28,6 +28,7 @@ local Clock = require(script.Parent.Core.Clock)
 local Glitch = require(script.Parent.Core.Glitch)
 local Motion = require(script.Parent.Core.Motion)
 local Router = require(script.Parent.Core.Router)
+local UiSound = require(script.Parent.Core.UiSound)
 local Kit = require(script.Parent.Kit)
 local Keys = require(script.Parent.Parent.Input.Keys)
 local Screens = require(script.Parent.Screens)
@@ -98,6 +99,7 @@ local TOUCH_CHIP = 72
 -- The Bureau's task bar: a thin track that fills as case files are done (nobody's share is shown).
 local TASK_BAR_WIDTH = 120
 local barFill: Frame? = nil
+local barDone = 0
 local barLabel: TextLabel? = nil
 
 local function renderMarks(done: number, total: number)
@@ -130,6 +132,10 @@ local function renderMarks(done: number, total: number)
 			Parent = marks,
 		})
 	end
+	if done > barDone and done > 0 then
+		UiSound.play("fileDone")
+	end
+	barDone = done
 	local share = if total > 0 then math.clamp(done / total, 0, 1) else 0
 	if barFill then
 		barFill.Size = UDim2.fromScale(share, 1)
@@ -152,6 +158,9 @@ local function updateBanner()
 	local phase = state.phase
 	if phase ~= lastPhase then
 		lastPhase = phase
+		if banner.Visible then
+			UiSound.play("phaseTurn")
+		end
 		bannerText:set(Terms.phase(phase))
 		bannerGlitch:enter()
 		Motion.slideIn(banner, Vector2.new(0, -24), T.motion.slow)

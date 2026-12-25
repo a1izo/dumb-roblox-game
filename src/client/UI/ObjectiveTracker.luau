@@ -11,12 +11,14 @@ local Hud = require(script.Parent.Hud)
 local Kit = require(script.Parent.Kit)
 local Keys = require(script.Parent.Parent.Input.Keys)
 local Settings = require(script.Parent.Core.Settings)
+local UiSound = require(script.Parent.Core.UiSound)
 
 local C = Kit.color
 
 local ObjectiveTracker = {}
 
 local lastKey = ""
+local open: { [string]: boolean } = {} -- the goals still to do at the last look
 
 local function line(parent: Instance, entry, index: number)
 	local row = Kit.frame({
@@ -72,6 +74,15 @@ local function render()
 		return
 	end
 	lastKey = key
+	local still: { [string]: boolean } = {}
+	for _, entry in ipairs(lines) do
+		if not entry.done then
+			still[entry.text] = true
+		elseif open[entry.text] then
+			UiSound.play("objectiveDone")
+		end
+	end
+	open = still
 	Kit.clear(container)
 	for index, entry in ipairs(lines) do
 		line(container, entry, index)

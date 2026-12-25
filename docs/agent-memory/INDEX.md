@@ -228,3 +228,4 @@
 - [Effect pictures redrawn 2026-12-25](effect-pictures-2026-12-25.md) - ten cartoon effect sheets remade; a particle is drawn at twice its Size, Emit.FOOT stands dust on the floor, Emit.warm, pillar without neon
 - [HQ and campus overhaul](hq-campus-overhaul-2026-12-25.md) - 2026-12-25: every map after Tokyo; late lamps and stripped pictures fixed; the import recipe that keeps surfaces built; v853 saved and published
 - [Tokyo people](tokyo-people-2026-12-25.md): 45 hand-matched people in painted clothes, how to add one, the hair that works, the glowing crossings
+- [Sound picks page](sound-picks-2026-12-25.md): the owner picks every sound and song on a private page; reading the choices, new slots, footsteps by floor and weather

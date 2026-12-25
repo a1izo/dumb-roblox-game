@@ -504,6 +504,17 @@ function Crowd.init()
 	RunService.PreSimulation:Connect(draw)
 end
 
+-- How many people of the crowd are drawn within `reach` studs of a place (their murmur follows it, Audio/Moments).
+function Crowd.near(at: Vector3, reach: number): number
+	local near = 0
+	for _, rig in pairs(rigs) do
+		if rig.drawn and (rig.root.Position - at).Magnitude <= reach then
+			near += 1
+		end
+	end
+	return near
+end
+
 -- For the debug panel: how many bodies are out.
 function Crowd.count(): number
 	local drawn = 0
