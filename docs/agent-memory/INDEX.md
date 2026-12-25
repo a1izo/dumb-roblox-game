@@ -226,4 +226,4 @@
 - [Pin explosion](pin-explosion-2026-12-25.md) - 2026-12-25: the remade blast (Vfx/Fresh/Blast), how a fireball is built from our sheets, and why big sheets must be warmed up before they are seen; approved 2026-12-25
 - [Realistic lighting](realistic-lighting-2026-12-25.md) - 2026-12-25: the place was on the flat lighting style; now Realistic, with its own numbers per place (`real`), drawn only from graphics 8 of 10; the cutscene sets stand all the time
 - [Effect pictures redrawn 2026-12-25](effect-pictures-2026-12-25.md) - ten cartoon effect sheets remade; a particle is drawn at twice its Size, Emit.FOOT stands dust on the floor, Emit.warm, pillar without neon
-- [HQ and campus overhaul](hq-campus-overhaul-2026-12-25.md) - 2026-12-25: every map after Tokyo; late lamps and stripped pictures fixed; the import recipe that keeps surfaces built; v853 saved, not published
+- [HQ and campus overhaul](hq-campus-overhaul-2026-12-25.md) - 2026-12-25: every map after Tokyo; late lamps and stripped pictures fixed; the import recipe that keeps surfaces built; v853 saved and published
