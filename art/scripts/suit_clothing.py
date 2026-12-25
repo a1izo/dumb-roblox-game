@@ -305,4 +305,5 @@ def main():
     save(pants, "trousers.png")
 
 
-main()
+if __name__ == "__main__":
+    main()

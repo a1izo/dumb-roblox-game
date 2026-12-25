@@ -53,7 +53,7 @@ FLAT = {
     "Glass": ("Glass", (150, 180, 210), 0.6, 0.2),
     "GlassDark": ("Glass", (40, 52, 66), 0.35, 0.25),
     "Water": ("Glass", (40, 90, 120), 0.35, 0.3),
-    "Puddle": ("Glass", (16, 16, 22), 0.15, 0.35),
+    "Puddle": ("Glass", (16, 16, 22), 1, 0),
     "Screen": ("SmoothPlastic", (14, 16, 22), 0, 0.1),
     # A ceiling panel switched off: pale plastic that takes the room's light (a glowing look there lit nothing).
     "DiffuserOff": ("SmoothPlastic", (150, 154, 160), 0, 0.05),

@@ -41,6 +41,8 @@ local function hasTexture(part: BasePart): boolean
 	return part:IsA("MeshPart") and (part :: MeshPart).TextureID ~= ""
 end
 
+local ROAD_PAINT = Color3.fromRGB(122, 122, 127)
+
 local function dress(part: BasePart, material: string)
 	part.Anchored = true
 	part.CanCollide = false
@@ -82,6 +84,13 @@ local function dress(part: BasePart, material: string)
 		look = look.fallback
 	elseif not look or look.textured then
 		part.CastShadow = true
+		-- Tokyo's white trim is mostly its crossings and road lines: worn wet paint, or the street lamps make it glow.
+		if material == "WhiteTrim" and string.sub(part.Name, 1, 9) == "Map_Tokyo" then
+			local paint = part:FindFirstChildWhichIsA("SurfaceAppearance")
+			if paint then
+				paint.Color = ROAD_PAINT
+			end
+		end
 		return
 	end
 	local enum = (Enum.Material :: any)[look.material] or Enum.Material.SmoothPlastic

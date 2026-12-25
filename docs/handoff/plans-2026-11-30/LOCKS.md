@@ -13,7 +13,7 @@ more than 24 hours with no push from its holder may be questioned through the hu
 
 | Shared file | Held by (who, since when, plan) |
 |---|---|
-| The place (imports, script syncs, saves) | free |
+| The place (imports, script syncs, saves) | a1izo, 2026-12-25: Tokyo people and the sound pass |
 | `art/blend/Animations.blend` (clip builds, `run_anims.py`) |  |
 | Scenes venue export (death sets) | |
 | Sets venue export (win rooms) | |

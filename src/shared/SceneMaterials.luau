@@ -180,7 +180,7 @@ return {
 	PrintsAgencyNotes = { textured = true, fallback = { material = "SmoothPlastic", color = { 194, 188, 156 } } },
 	PrintsCampus = { textured = true, fallback = { material = "SmoothPlastic", color = { 164, 158, 139 } } },
 	PrintsTokyo = { textured = true, fallback = { material = "SmoothPlastic", color = { 173, 162, 149 } } },
-	Puddle = { material = "Glass", color = { 16, 16, 22 }, transparency = 0.15, reflectance = 0.35 },
+	Puddle = { material = "Glass", color = { 16, 16, 22 }, transparency = 1, reflectance = 0 },
 	RealmAsh = { textured = true, fallback = { material = "Sand", color = { 95, 96, 99 } } },
 	RealmCrust = { textured = true, fallback = { material = "Salt", color = { 69, 69, 69 } } },
 	RedString = { textured = true, fallback = { material = "Fabric", color = { 160, 42, 45 } } },
