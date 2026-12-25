@@ -6,7 +6,7 @@ metadata:
 ---
 
 The owner, 2026-12-25: "publish it and do the same with every other map in the game". v843 was published that day; the result
-of this pass is v853, saved and **not published**.
+of this pass is v853, published the same evening at their word.
 
 **What went in:** Agency v51 (asset 77368811851126), Campus v51 (81012070986113), Meeting v11 (76097479681360). Printed
 sheets drawn by `maps/nightlife.py`: BoardArt (123600142612812), ScreenArt (107356894236349, glows), CampusArt
