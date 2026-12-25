@@ -7,10 +7,10 @@ shadow), then reframed, eroded where a one-shot has to break into islands, close
 and packed into a 1024 x 1024 sheet with vfx/draw.py. White and grey, so the game tints it; the grey is the smoke's own
 light and shade. (Why not Cycles: a headless Cycles render of the fluid domain showed nothing from the baked cache, so
 the baked density is rendered by this file's own ray-marcher. The simulation itself is Blender's.)
-VfxMist and VfxDustRoll are the exceptions: the mist is a layered 3D noise volume whose noise drifts a whole period
-per loop (it closes exactly), and the dust is a made-up cast of billowing cloudlets flown out along the floor (six
-baked sims of a floor burst all rolled up instead of along). Neither is a simulation; both are lit and packed by the
-same code.
+VfxSmokePuff (since 2026-12-25), VfxMist and VfxDustRoll are the exceptions: the puff is a cast of cloudlets thrown out from
+a point, the mist is a layered 3D noise volume whose noise drifts a whole period per loop (it closes exactly), and the dust
+is a made-up cast of billowing cloudlets flown out along the floor (six baked sims of a floor burst all rolled up instead
+of along). None is a simulation; all are lit and packed by the same code.
 
     blender -b --factory-startup --python art/scripts/vfx/tex_smoke.py -- [names] [--sim] [--post] [--cache DIR]
 
@@ -59,18 +59,11 @@ def smoothstep(e0, e1, x):
 SIM = {}
 
 SIM["VfxSmokePuff"] = dict(
-    grid=8, mode="oneshot", cell=128,
-    sim=dict(
-        domain_scale=(1.0, 1.0, 1.0), res=128, vorticity=0.35, buoy_density=1.0, buoy_heat=0.2, time_scale=1.3,
-        dissolve=0, frames=64,
-        flows=[dict(pos=(0.0, 0.0, -0.1), radius=0.28, density=1.0, temperature=0.15, v_normal=4.5, v_random=1.0,
-                    on=1, off=11, grow=(1, 9, 0.2, 1.0))],
-        forces=[dict(type="TURBULENCE", strength=0.8, size=0.3, flow=0.5)],
-    ),
-    look=dict(
-        sigma=lambda life: 0.20, blur=1, lump=(0.9, 1.4), blur_after=1, follow="xy",
-        erode=lambda life: 0.0 if life < 0.4 else 1.9 * ((life - 0.4) / 0.6) ** 1.3,
-    ),
+    # (2026-12-25: 16 frames of 256 pixels, was 64 of 128: blown up to the 8 studs it is played at, 128 was a blur. The
+    # game blends one frame into the next, so 16 play as smoothly. And no longer the gas simulation: its puff was a smooth
+    # ball for the first quarter of its life, a moon. This one is cloudlets pushing one another out, puff_volume.)
+    grid=4, mode="oneshot", cell=256, procedural="puff", frames=16, dims=(200, 120, 200),
+    look=dict(sigma=lambda life: 0.2, sun=1.0, amb=0.5, fill=0.16, k_sun=0.42, k_amb=0.1, follow="xy", fit=0.92),
 )
 
 SIM["VfxSmokePlume"] = dict(
@@ -94,9 +87,10 @@ SIM["VfxDustRoll"] = dict(
     # route: a slam at the left sends a rolling wave to the right. The head is a ring of cloudlets orbiting a core
     # (a torus seen from the side, the top turning forward), a low tapering body is left behind with wisps, spray
     # stands over the head, and the rising cut eats it into islands. Lit and packed like the others.
-    grid=8, mode="oneshot", cell=128, procedural="dust", frames=64, dims=(240, 36, 152),
+    # (2026-12-25: 16 frames of 256 pixels, as the puff)
+    grid=4, mode="oneshot", cell=256, procedural="dust", frames=64, dims=(384, 58, 243),
     look=dict(
-        sigma=lambda life: 0.24, sun=1.0, amb=0.55, fill=0.18, k_sun=0.5, k_amb=0.12, follow="floor", fit=0.92,
+        sigma=lambda life: 0.15, sun=1.0, amb=0.55, fill=0.18, k_sun=0.5, k_amb=0.12, follow="floor", fit=0.92, soft_foot=True,
         box_alpha=0.15,
     ),
 )
@@ -341,7 +335,7 @@ def blur3(a):
     return out
 
 
-LUMP_N = 96
+LUMP_N = 144
 
 
 def lump_volume(seed):
@@ -553,16 +547,73 @@ def dust_volume(k, n, dims):
         cut = 3.2 * ((tau - 0.42) / 0.58) ** 1.1
         eat = N.fbm3(gx[:, None, None] * 3.5 + 3.0 * tau, gz[None, None, :] * 4.5, gy[None, :, None] * 4.0, octaves=4, seed=77)
         d = np.maximum(d - cut * (0.12 + 0.55 * (0.5 + eat)), 0.0)
-    return blur3(d.astype(np.float32))
+    return blur3(blur3(d.astype(np.float32)))
+
+
+_PUFF = {}
+
+
+def puff_volume(k, n, dims):
+    """Frame k of n of a puff of smoke: forty cloudlets thrown out from the middle, each swelling and rolling over as it goes,
+    with thin creases between them; from a third of its life on it is eaten in lumps till wisps are left. Index
+    (x, depth, up)."""
+    if not _PUFF:
+        rng = np.random.default_rng(19)
+        cast = []
+        for i in range(40):  # evenly round a ball, none quite in its place
+            z = 1 - 2 * (i + 0.5) / 40
+            a = i * 2.39996 + rng.normal(0, 0.35)
+            h = math.sqrt(1 - z * z)
+            cast.append(dict(d=(h * math.cos(a), h * math.sin(a), z), far=rng.uniform(0.38, 0.72), r=rng.uniform(0.2, 0.4),
+                             off=rng.uniform(0, 60, 3), lag=rng.uniform(0, 0.05), up=rng.uniform(0.0, 0.22)))
+        ax = np.arange(TILE_N, dtype=np.float32) / TILE_N * 4.0
+        x, y, z = np.meshgrid(ax, ax, ax, indexing="ij")
+        b = np.abs(N.fbm3(x, y, z, octaves=2, period=(4, 4, 4), seed=5))  # noise folded at its middle: round heads, sharp creases
+        _PUFF["tile"] = (np.clip(b / np.percentile(b, 92), 0, 1) ** 0.8).astype(np.float32)
+        _PUFF["cast"] = cast
+    tile = _PUFF["tile"]
+    nx, ny, nz = dims
+    tau = (k + 0.6) / n
+    gx, gz = (np.linspace(-1.25, 1.25, m, dtype=np.float32) for m in (nx, nz))
+    gy = np.linspace(-0.75, 0.75, ny, dtype=np.float32)
+    d = np.zeros(dims, dtype=np.float32)
+
+    def near(g, c, r):
+        i0, i1 = np.searchsorted(g, c - r), np.searchsorted(g, c + r)
+        return slice(int(i0), int(i1))
+
+    for c in _PUFF["cast"] + [dict(d=(0, 0, 0), far=0, r=0.5, off=np.array([7.0, 3.0, 5.0]), lag=0, up=0.05)]:
+        t = max(0.0, tau - c["lag"])
+        g = 1 - (1 - min(1.0, t / 0.34)) ** 2.6
+        far = c["far"] * (0.16 + 0.84 * g + 0.12 * tau)
+        cx, cy, cz = c["d"][0] * far, c["d"][1] * far * 0.6, c["d"][2] * far * 0.86 + c["up"] * tau
+        R = c["r"] * (0.3 + 0.7 * g + 0.15 * tau)
+        sx, sy, sz = near(gx, cx, R * 1.5), near(gy, cy, R * 1.5), near(gz, cz, R * 1.5)
+        X, Y, Z = (gx[sx] - cx)[:, None, None], (gy[sy] - cy)[None, :, None], (gz[sz] - cz)[None, None, :]
+        dist = np.sqrt(X * X + Y * Y + Z * Z) / R
+        roll = tau * 1.4  # the lumps turn over outward as it swells
+        ca, sa = math.cos(roll), math.sin(roll)
+        U, V = X * ca - Z * sa, X * sa + Z * ca
+        s = TILE_N * 0.32 / R / 1.2
+        q = [((w * s + o).astype(np.int64)) % TILE_N for w, o in zip((U, np.broadcast_to(Y, dist.shape), V), c["off"])]
+        body = np.clip((1.0 - dist + 0.62 * (tile[q[0], q[1], q[2]] - 0.42)) * 4.5, 0, 1)
+        d[sx, sy, sz] = np.maximum(d[sx, sy, sz], body)
+    cut = max(0.0, (tau - 0.3) / 0.7)
+    if cut > 0:
+        eat = 0.5 + N.fbm3(gx[:, None, None] * 2.4, gz[None, None, :] * 2.4 - tau * 0.8, gy[None, :, None] * 2.4, octaves=4, seed=12)
+        rim = np.sqrt(gx[:, None, None] ** 2 + (gy[None, :, None] * 1.5) ** 2 + gz[None, None, :] ** 2)
+        d = np.clip(d - 2.0 * cut**1.35 * (0.1 + eat) - 0.5 * cut * np.clip(rim - 0.35, 0, 1), 0, 1) * (1 - 0.55 * cut)
+    return blur3(d)
 
 
 def render_frames(name, work, spec):
-    if spec.get("procedural") == "dust":
+    if spec.get("procedural") in ("dust", "puff"):
+        volume = dust_volume if spec["procedural"] == "dust" else puff_volume
         look = spec["look"]
         n = spec["frames"]
         rads, alphas = [], []
         for k in range(n):
-            d = dust_volume(k, n, spec["dims"])
+            d = volume(k, n, spec["dims"])
             sigma = d * look["sigma"](k / n)
             rad, alpha = march(sigma, light_depth(sigma), look)
             rads.append(rad)
@@ -767,15 +818,38 @@ def edge_window(cell, clear=4, ramp=10):
     return smoothstep(clear, clear + ramp, np.minimum(y[:, None], y[None, :]))
 
 
+def soft_foot(frames, seed=6):
+    """The dust ends in straight lines where its made-up air does: at the floor, at the top and at the left. Each is let go over a
+    few pixels, the floor's along a torn line, so it lies on any ground without a cut edge."""
+    cell = frames[0].shape[0]
+    x = np.arange(cell, dtype=np.float32)
+    torn = 0.5 + N.fbm3(x[None, :] / cell * 9.0, x[None, :] * 0.0, x[None, :] * 0.0 + 2.0, octaves=4, seed=seed)
+    y = x[:, None]
+    foot = smoothstep(0.945, 0.945 - 0.08 - 0.2 * np.clip(torn, 0, 1), y / cell)
+    top = smoothstep(0.32, 0.43, y / cell)
+    side = smoothstep(0.035, 0.12, x[None, :] / cell)
+    out = []
+    for f in frames:
+        g = f.copy()
+        g[..., 3] *= foot * top * side
+        out.append(g)
+    return out
+
+
 def build_sheet(name, work, spec):
     cell = SHEET // spec["grid"]
     rads, alphas, meta = render_frames(name, work, spec)
     frames = frame_images(rads, alphas, spec, cell)
+    room = spec["grid"] ** 2
+    if len(frames) > room:  # (more was rendered than the sheet holds: keep an even share, the first and last clear ones too)
+        frames = [frames[int(round(1 + (len(frames) - 2) * i / (room - 1)))] for i in range(room)]
     if "calm_thin" in spec["look"]:
         frames = calm_thin(frames, *spec["look"]["calm_thin"])
     if "flatten" in spec["look"]:
         frames = flatten(frames, *spec["look"]["flatten"])
     frames = tonemap(frames, spec["look"])
+    if spec["look"].get("soft_foot"):
+        frames = soft_foot(frames)
     win = edge_window(cell)
     for f in frames:
         f[..., 3] *= win

@@ -57,6 +57,23 @@ Tex.FALLBACK = {
 -- Remade after the Fx file was imported: worn in place of the file's own until its next import (then take the line out).
 local REMADE: { [string]: string } = {
 	VfxMist = "rbxassetid://127818090399681", -- 2026-12-24: round, where the file's was a soft square
+	-- 2026-12-25 (art/scripts/vfx/redraw.py): these were flat cartoon shapes; same grids, same share of the cell
+	VfxSmokePuff = "rbxassetid://128208293514783", -- (this and the next are 16 finer frames now: Vfx/Sheets)
+	VfxDustRoll = "rbxassetid://71826521332931",
+	VfxDust = "rbxassetid://105445199343462",
+	VfxSmoke = "rbxassetid://92162980828255",
+	VfxChunk = "rbxassetid://133682032894407",
+	VfxAsh = "rbxassetid://109836626401364",
+	VfxFeather = "rbxassetid://93568859194573",
+	VfxMoth = "rbxassetid://109134145055046",
+	VfxBurst = "rbxassetid://119323551447411",
+	VfxImpactC = "rbxassetid://132776919457623",
+}
+
+-- Old names that wear a newer picture of the same thing (same grid, same loop): the first flames were plain cones.
+local WEARS: { [string]: string } = {
+	VfxFlame = "VfxFire",
+	VfxCandleFlame = "VfxCandle",
 }
 
 local found: { [string]: string } = {}
@@ -70,7 +87,7 @@ function Tex.id(name: string): string
 	if known then
 		return known
 	end
-	local id = REMADE[name] or ModelLibrary.carrierTexture(name)
+	local id = REMADE[name] or ModelLibrary.carrierTexture(WEARS[name] or name)
 	if id and id ~= "" then
 		found[name] = id
 		return id
@@ -90,7 +107,7 @@ function Tex.real(name: string): boolean
 	if found[name] then
 		return true
 	end
-	local id = ModelLibrary.carrierTexture(name)
+	local id = REMADE[name] or ModelLibrary.carrierTexture(name)
 	return id ~= nil and id ~= ""
 end
 

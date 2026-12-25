@@ -197,9 +197,9 @@ function Styles.write(clip: Frame, label: TextLabel, shown: number, pace: number
 				mark(page, Vector2.new(x, clip.Position.Y.Offset + height * 0.55), {
 					-- (a small puff of the machine's dust off the strike, drawn growing and thinning in its sheet)
 					tex = "VfxSmokePuff",
-					grid = 8,
+					grid = 4,
 					once = true,
-					fps = 64 / 0.4,
+					fps = 16 / 0.4,
 					color = Color3.fromRGB(96, 88, 80),
 					size = { height * 0.5, height * 0.8 },
 					alpha = { 0.3, 0.9 },
@@ -306,9 +306,9 @@ function Styles.write(clip: Frame, label: TextLabel, shown: number, pace: number
 			mark(page, at, {
 				-- (dust shaken off the chalk: a soft puff that rolls and thins in its sheet)
 				tex = "VfxDustRoll",
-				grid = 8,
+				grid = 4,
 				once = true,
-				fps = 64 / 0.6,
+				fps = 16 / 0.6,
 				color = CHALK,
 				size = { height * 0.6, height * 0.9 },
 				alpha = { 0.3, 0.95 },
@@ -358,9 +358,9 @@ function Styles.write(clip: Frame, label: TextLabel, shown: number, pace: number
 					mark(page, at, {
 						-- (thin smoke off a dying stroke: a billow that thins to wisps in its own sheet)
 						tex = "VfxSmokePuff",
-						grid = 8,
+						grid = 4,
 						once = true,
-						fps = 64 / 1.6,
+						fps = 16 / 1.6,
 						color = Color3.fromRGB(120, 112, 106),
 						size = { height * 0.7, height * 1.5 },
 						alpha = { 0.35, 0.95 },
@@ -447,9 +447,9 @@ function Styles.write(clip: Frame, label: TextLabel, shown: number, pace: number
 				mark(page, along(clip, rng, shown), {
 					-- (the last breath of smoke off the burnt letters, in its own sheet, charred brown not grey)
 					tex = "VfxSmokePuff",
-					grid = 8,
+					grid = 4,
 					once = true,
-					fps = 64 / 1.4,
+					fps = 16 / 1.4,
 					color = Color3.fromRGB(86, 66, 54),
 					size = { height * 0.8, height * 1.7 },
 					alpha = { 0.3, 0.95 },

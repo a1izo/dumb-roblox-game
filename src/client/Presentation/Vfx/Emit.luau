@@ -18,6 +18,10 @@
 --   face    "camera" | "up" (camera, world up) | "along" (velocity parallel) | "flat" (velocity perpendicular)
 --   locked  LockedToPart;  rate;  inherit  VelocityInheritance;  shape  Enum.ParticleEmitterShape, shapeStyle,
 --   shapeInOut, shapePartial;  timeScale;  wind (WindAffectsDrag)
+--   foot    studs up off the floor a burst's picture is held (Emit.FOOT of its size for a sheet that stands ON the floor:
+--           without it the floor cuts the picture through its middle in a straight line)
+
+local ContentProvider = game:GetService("ContentProvider")
 
 local Tex = require(script.Parent.Tex)
 local Clock = require(script.Parent.Clock)
@@ -231,7 +235,14 @@ function Emit.burst(at: CFrame | Vector3, spec: Spec | { any }, count: number?, 
 	local longest = 0
 	for _, entry in ipairs(list) do
 		local s, n = entry[1], entry[2]
-		local e = Emit.make(holder, s)
+		local from: Instance = holder
+		if s.foot then
+			local lifted = Instance.new("Attachment")
+			lifted.Position = Vector3.new(0, s.foot, 0)
+			lifted.Parent = holder
+			from = lifted
+		end
+		local e = Emit.make(from, s)
 		local made = math.max(1, math.floor(n * Emit.share() + 0.5))
 		e:Emit(made)
 		if Probe.on then
@@ -243,6 +254,52 @@ function Emit.burst(at: CFrame | Vector3, spec: Spec | { any }, count: number?, 
 		holder:Destroy()
 	end)
 	return holder
+end
+
+-- How far above its floor the middle of VfxDustRoll is held, as a share of its size: the dust stands on row 0.88 of its cell, and
+-- Roblox draws a particle TWICE its Size across (measured 2026-12-25), so 0.38 of the picture is 0.76 of the size.
+-- Throw such a picture level (no spread): tilted down, the floor cuts it again.
+Emit.FOOT = 0.76
+
+-- The sheets a match's own effects play (the deaths, the blows, the dive), drawn ahead of time by Emit.warm.
+Emit.MATCH = {
+	"VfxSmokePuff",
+	"VfxDustRoll",
+	"VfxImpactA",
+	"VfxImpactB",
+	"VfxImpactC",
+	"VfxShock",
+	"VfxShards",
+	"VfxSmoke",
+	"VfxDust",
+	"VfxCrackA",
+	"VfxMist",
+	"VfxGlint",
+	"VfxSparks",
+	"VfxAshFlakes",
+}
+
+-- Makes sheets sharp before they are needed. A sheet's sharp picture only loads once it has been drawn: until then every puff
+-- is a flat square for up to half a second. So each is fetched, then drawn all but unseen in front of the camera.
+function Emit.warm(names: { string }, rounds: number?)
+	local ids: { any } = {}
+	for _, name in ipairs(names) do
+		table.insert(ids, Tex.id(name))
+	end
+	task.spawn(function()
+		pcall(ContentProvider.PreloadAsync, ContentProvider, ids)
+		for _ = 1, rounds or 3 do
+			for i, name in ipairs(names) do
+				Emit.burst(workspace.CurrentCamera.CFrame * CFrame.new(0, 0, -12), {
+					{ { tex = name, size = 9, alpha = 0.995, life = 1, light = 0, locked = true }, 1 },
+				})
+				if i % 3 == 0 then
+					task.wait()
+				end
+			end
+			task.wait(1)
+		end
+	end)
 end
 
 -- An emitter held on `parent` (a part or an attachment), making particles at its rate until the returned stop is

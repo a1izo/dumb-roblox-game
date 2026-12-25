@@ -82,9 +82,9 @@ DECLARED = {
     "VfxPage": dict(grid=1, mode="single", exempt=("fill", "edge")),
     "VfxFeather": dict(grid=1, mode="single", exempt=("fill", "edge")),
     # plan Part 5 (not made yet)
-    "VfxSmokePuff": dict(grid=8, mode="oneshot"),
+    "VfxSmokePuff": dict(grid=4, mode="oneshot"),
     "VfxSmokePlume": dict(grid=8, mode="loop"),
-    "VfxDustRoll": dict(grid=8, mode="oneshot"),
+    "VfxDustRoll": dict(grid=4, mode="oneshot"),
     "VfxMist": dict(grid=4, mode="loop"),
     "VfxFire": dict(grid=8, mode="loop"),
     "VfxFireBurst": dict(grid=8, mode="oneshot"),

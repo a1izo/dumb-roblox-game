@@ -1,8 +1,8 @@
 --!strict
 -- Smoke puff, dust kick and mist (the plan's V2.5, against art/refs/vfx/smoke_dust.toml): matter, laid over the scene (light 0,
 -- lit by it), lit from above with a dark belly, rising and slowing, outliving the hit by a second or two as a faint haze.
--- The 8 x 8 one-shot sheets (VfxSmokePuff, VfxDustRoll) hold 64 frames and the flipbook rate caps at 30, so their particles
--- live two seconds or more.
+-- The one-shot sheets (VfxSmokePuff, VfxDustRoll) hold 16 frames of 256 pixels, blended one into the next (64 of 128 until 2026-12-25:
+-- a blur at this size, and the flipbook rate caps at 30, so a puff that lived under two seconds never got past its start).
 --
 --   smokePuff   a billow from a point: a spark of fire at its heart, a dark billow behind, a wisp climbing, a thin haze left
 --   dustKick    dust thrown along the floor by a foot or a blow: a roll, chips, a scuff of sparks, a darker roll under it
@@ -176,11 +176,11 @@ function Smoke.dustKick(at: CFrame, options: KickOptions?): () -> ()
 						tex = "VfxDustRoll",
 						ramp = ramp,
 						size = C.size("VfxDustRoll", 7.6 * s, { { 0, 3 * s }, { 1, 7.6 * s } }),
+						foot = 7.6 * s * Emit.FOOT,
 						alpha = { { 0, 1 }, { 0.1, 0.3 }, { 0.7, 0.5 }, { 1, 1 } },
 						life = { 2.1, 2.4 },
 						speed = { 3 * s, 7 * s },
 						drag = 1.6,
-						spread = 8,
 						dir = Enum.NormalId.Front,
 						face = "up",
 						light = 0,
@@ -227,11 +227,11 @@ function Smoke.dustKick(at: CFrame, options: KickOptions?): () -> ()
 				tex = "VfxDustRoll",
 				ramp = shade,
 				size = C.size("VfxDustRoll", 6.6 * s, { { 0, 3 * s }, { 1, 7 * s } }),
+				foot = 6.6 * s * Emit.FOOT,
 				alpha = { { 0, 1 }, { 0.15, 0.55 }, { 0.7, 0.7 }, { 1, 1 } },
 				life = { 2.2, 2.5 },
 				speed = { 2 * s, 4 * s },
 				drag = 1.4,
-				spread = 10,
 				dir = Enum.NormalId.Front,
 				face = "up",
 				light = 0,

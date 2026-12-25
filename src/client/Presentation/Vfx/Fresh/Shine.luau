@@ -3,7 +3,7 @@
 -- arc of lightning between two points, and a charge that gathers, holds and can be released.
 --
 --   glint    a star that grows two arms (one longer), holds a moment and drops back to a dot; a dark halo behind it
---   pillar   a ring on the floor, then rays that merge into a column with dark gaps, rings lifting off it, a scorch left
+--   pillar   a ring on the floor, then rays that merge into a soft-sided column of light, rings lifting off it, a scorch left
 --   arc      a small bright ball, then straight kinked strokes that jump (never glide), a dark mark and smoke where it lands
 --   charge   specks drawn in round a dark heart that holds; release() is the hit
 
@@ -183,39 +183,38 @@ function Shine.pillar(at: CFrame, options: PillarOptions?): () -> ()
 					1,
 				},
 			}, nil, box)
-			-- the column: a white-hot core, the body, and a dark shell laid over (it is not added)
-			local grow = { seconds = 0.16, hold = seconds, fade = 0.5, ease = Ease.outExpo }
-			Shape.grow("tube", at, {
-				size = r * 0.7,
-				height = height,
-				seconds = grow.seconds,
-				hold = grow.hold,
-				fade = grow.fade,
-				ease = grow.ease,
-				color = ramp[1],
-				transparency = 0.1,
-			})
-			Shape.grow("tube", at, {
-				size = r * 2,
-				height = height,
-				seconds = grow.seconds + 0.04,
-				hold = grow.hold,
-				fade = grow.fade,
-				ease = grow.ease,
-				color = ramp[2],
-				transparency = 0.55,
-			})
-			Shape.grow("tube", at, {
-				size = r * 2.8,
-				height = height,
-				seconds = grow.seconds + 0.08,
-				hold = grow.hold,
-				fade = grow.fade,
-				ease = grow.ease,
-				color = shade[1],
-				material = Enum.Material.SmoothPlastic,
-				transparency = 0.72,
-			})
+			-- the column: a white-hot core in a wide soft body, drawn as light with soft sides that lets go at the top. (Three
+			-- solid glowing tubes until 2026-12-25: a flat yellow post with hard edges.)
+			local top = base + up * height
+			for _, layer in
+				{
+					{ color = ramp[2], width = r * 11, bright = 1.3, light = 0.6, hide = 0.25, z = 0 },
+					{ color = ramp[1], width = r * 5.5, bright = 2.6, light = 1, hide = 0, z = 0.3 },
+				}
+			do
+				local beam, stop = Beams.line(base, top, {
+					tex = "VfxColumn",
+					color = layer.color,
+					width = 0.1,
+					bright = layer.bright,
+					light = layer.light,
+					alpha = NumberSequence.new({
+						NumberSequenceKeypoint.new(0, layer.hide),
+						NumberSequenceKeypoint.new(0.55, layer.hide + 0.1),
+						NumberSequenceKeypoint.new(1, 1),
+					}),
+					repeats = height * 0.6,
+					speed = 2.5,
+					z = layer.z,
+				})
+				Clock.tween(0.18, Ease.outExpo, function(u)
+					local wide = layer.width * math.max(0.02, u)
+					beam.Width0, beam.Width1 = wide, wide * 0.85
+				end)
+				Clock.after(seconds, function()
+					stop(0.5)
+				end)
+			end
 			-- the light: up with the column, drawn back after it
 			local holder = Emit.point(base + up * (height * 0.3))
 			local _, release = Light.hold(holder, ramp[2], height * 1.6, 3.2, 0.15)

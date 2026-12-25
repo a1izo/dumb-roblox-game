@@ -197,6 +197,7 @@ local function build(at: CFrame, o: Options, name: string, onFloor: boolean): ()
 						tex = "VfxDustRoll",
 						ramp = dust,
 						size = C.size("VfxDustRoll", 6 * s, { { 0, 3 * s }, { 1, 7 * s } }),
+						foot = 6 * s * Emit.FOOT,
 						alpha = { { 0, 1 }, { 0.1, 0.35 }, { 0.7, 0.55 }, { 1, 1 } },
 						life = { 2.1, 2.4 },
 						speed = { 2, 4 },

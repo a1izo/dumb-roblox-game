@@ -30,9 +30,9 @@ Sheets.OLD = {
 -- The new sheets (the declared table of art/scripts/vfx/check_textures.py); fps is for a loop only. A one-shot sheet's rate
 -- comes from the life, a random one has none. VfxCrackA/B, VfxScorch and VfxSigil are single images: not here.
 Sheets.NEW = {
-	VfxSmokePuff = { grid = 8, mode = "oneshot" },
+	VfxSmokePuff = { grid = 4, mode = "oneshot" },
 	VfxSmokePlume = { grid = 8, mode = "loop", fps = 24 },
-	VfxDustRoll = { grid = 8, mode = "oneshot" },
+	VfxDustRoll = { grid = 4, mode = "oneshot" },
 	VfxMist = { grid = 4, mode = "loop", fps = 12 },
 	VfxFire = { grid = 8, mode = "loop", fps = 30 },
 	VfxFireBurst = { grid = 8, mode = "oneshot" },

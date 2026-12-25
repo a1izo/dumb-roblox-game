@@ -17,12 +17,9 @@
 -- Blast.warm() goes first, seconds ahead: a sheet's sharp picture only loads once it has been drawn, and until then every billow
 -- is one flat square of colour (seen 2026-12-25).
 
-local ContentProvider = game:GetService("ContentProvider")
-
 local Motion = require(script.Parent.Parent.Parent.Parent.UI.Core.Motion)
 local Clock = require(script.Parent.Parent.Clock)
 local Emit = require(script.Parent.Parent.Emit)
-local Tex = require(script.Parent.Parent.Tex)
 local C = require(script.Parent.Common)
 local Win = require(script.Parent.Win)
 
@@ -70,24 +67,9 @@ local SHEETS = {
 	"VfxGlow",
 }
 
--- Loads the pictures ahead of the blast: fetched, then each drawn all but unseen in front of the camera so its sharp one comes in.
+-- Loads the pictures ahead of the blast (Emit.warm).
 function Blast.warm()
-	local ids: { any } = {}
-	for _, name in ipairs(SHEETS) do
-		table.insert(ids, Tex.id(name))
-	end
-	task.spawn(function()
-		pcall(ContentProvider.PreloadAsync, ContentProvider, ids)
-		for _ = 1, 3 do
-			local camera = workspace.CurrentCamera
-			for _, name in ipairs(SHEETS) do
-				Emit.burst(camera.CFrame * CFrame.new(0, 0, -12), {
-					{ { tex = name, size = 9, alpha = 0.995, life = 1, light = 0, locked = true }, 1 },
-				})
-			end
-			task.wait(1)
-		end
-	end)
+	Emit.warm(SHEETS)
 end
 
 -- A burning piece thrown from `from` at `velocity`, falling, its fire and smoke left hanging along its path.

@@ -33,9 +33,9 @@ return function(t)
 
 		it("plays a real one-shot at the rate that lands its last frame at the death", function()
 			local plan = Sheets.plan({ tex = "VfxSmokePuff", life = 2 }, true, fallback)
-			expect(plan.grid).to.equal(8)
+			expect(plan.grid).to.equal(4)
 			expect(plan.mode).to.equal("OneShot")
-			expect(plan.fps).to.equal(32)
+			expect(plan.fps).to.equal(8)
 			expect(plan.startRandom).to.equal(false)
 		end)
 

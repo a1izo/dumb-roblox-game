@@ -10,7 +10,8 @@
 --   residue  the last pollen drifting up
 --
 -- All of it is parts shaped by a sphere mesh (a leaf, a petal and a wing are squashed spheres): no new picture, no particles but
--- the pollen. Reduce motion: the garden is there at once and fades in, the butterflies hang still. Low graphics
+-- the pollen. It is polished gold, lit by its own soft light, and only the flowers' hearts glow: all of it glowing was flat yellow
+-- shapes with no form (2026-12-25). Reduce motion: the garden is there at once and fades in, the butterflies hang still. Low graphics
 -- (`particles = false`): four shoots, one butterfly, no pollen.
 
 local Clock = require(script.Parent.Parent.Clock)
@@ -45,6 +46,8 @@ local SEGMENTS = 9 -- pieces of one stem
 local STAGGER = 0.11 -- seconds between shoots
 local GROW = 0.75 -- seconds for a shoot to reach its height
 
+local GOLD = Enum.Material.SmoothPlastic
+
 -- A squashed sphere: a block part wearing a sphere mesh, so it can be as thin and long as a leaf.
 local function leaf(size: Vector3, colour: Color3, material: Enum.Material?): Part
 	local p = C.part({
@@ -58,6 +61,9 @@ local function leaf(size: Vector3, colour: Color3, material: Enum.Material?): Pa
 	local mesh = Instance.new("SpecialMesh")
 	mesh.MeshType = Enum.MeshType.Sphere
 	mesh.Parent = p
+	if material == GOLD then
+		p.Reflectance = 0.16
+	end
 	return p
 end
 
@@ -108,6 +114,14 @@ function Bloom.bloom(root: BasePart, options: Options?): Handle
 		})
 	end
 
+	-- the light the gold is seen by, coming up as the garden grows
+	local lamp = Emit.point(floor + Vector3.new(0, 1.6, 0))
+	local glow = Instance.new("PointLight")
+	glow.Color = Color3.fromRGB(255, 214, 140)
+	glow.Range = 9
+	glow.Brightness = 0
+	glow.Parent = lamp
+
 	-- one shoot's pieces, laid out in the world now and revealed as it grows (from..to are shares of the growth)
 	local function plant(k: number): Shoot
 		local spec = SHOOTS[k]
@@ -126,7 +140,7 @@ function Bloom.bloom(root: BasePart, options: Options?): Handle
 			local long = (b - a).Magnitude
 			local thick = 0.16 * (1 - 0.6 * (i / SEGMENTS))
 			local frame = CFrame.lookAt((a + b) / 2, b)
-			local part = leaf(Vector3.new(thick, thick, long * 1.5), deep, Enum.Material.Neon)
+			local part = leaf(Vector3.new(thick, thick, long * 1.5), deep, GOLD)
 			table.insert(pieces, {
 				part = part,
 				size = part.Size,
@@ -142,7 +156,7 @@ function Bloom.bloom(root: BasePart, options: Options?): Handle
 			local way = side * (if i == 1 then 1 else -1) + Vector3.new(0, 0.5, 0)
 			local long = 0.55 + height * 0.1
 			local frame = CFrame.lookAt(at, at + way) * CFrame.new(0, 0, -long / 2) * CFrame.Angles(0, 0, math.rad(35))
-			local part = leaf(Vector3.new(long * 0.55, 0.06, long), gold, Enum.Material.Neon)
+			local part = leaf(Vector3.new(long * 0.55, 0.06, long), gold, GOLD)
 			table.insert(
 				pieces,
 				{ part = part, size = part.Size, at = frame, from = u * 0.8, to = u * 0.8 + 0.2, solid = 0.85 }
@@ -154,8 +168,7 @@ function Bloom.bloom(root: BasePart, options: Options?): Handle
 		local wide = 0.34 + height * 0.07
 		for i = 0, 4 do
 			local frame = facing * CFrame.Angles(0, 0, math.rad(i * 72 + k * 17)) * CFrame.new(0, wide * 0.62, -0.04)
-			local part = leaf(Vector3.new(wide * 0.8, wide * 1.15, 0.1), if i % 2 == 0 then pale else gold)
-			part.Material = Enum.Material.Neon
+			local part = leaf(Vector3.new(wide * 0.8, wide * 1.15, 0.1), if i % 2 == 0 then pale else gold, GOLD)
 			table.insert(pieces, { part = part, size = part.Size, at = frame, from = 0.8, to = 1, solid = 0.9 })
 		end
 		local heart = leaf(Vector3.new(wide * 0.6, wide * 0.6, 0.22), gold:Lerp(Color3.fromRGB(255, 150, 40), 0.45))
@@ -172,9 +185,9 @@ function Bloom.bloom(root: BasePart, options: Options?): Handle
 	end
 
 	local function butterfly(i: number): Fly
-		local body = leaf(Vector3.new(0.09, 0.09, 0.38), deep, Enum.Material.Neon)
-		local left = leaf(Vector3.new(0.46, 0.04, 0.34), pale, Enum.Material.Neon)
-		local right = leaf(Vector3.new(0.46, 0.04, 0.34), pale, Enum.Material.Neon)
+		local body = leaf(Vector3.new(0.09, 0.09, 0.38), deep, GOLD)
+		local left = leaf(Vector3.new(0.46, 0.04, 0.34), pale, GOLD)
+		local right = leaf(Vector3.new(0.46, 0.04, 0.34), pale, GOLD)
 		return {
 			body = body,
 			left = left,
@@ -236,6 +249,7 @@ function Bloom.bloom(root: BasePart, options: Options?): Handle
 		end
 		table.clear(shoots)
 		table.clear(flies)
+		lamp:Destroy()
 		if holder then
 			local point = holder
 			Clock.after(1.6, function()
@@ -279,6 +293,7 @@ function Bloom.bloom(root: BasePart, options: Options?): Handle
 			end
 		end
 		local age = t - first
+		glow.Brightness = 1.5 * math.clamp(age / 0.9, 0, 1) * (1 - down)
 		for _, fly in ipairs(flies) do
 			flap(fly, now, age, math.clamp(age / 0.6, 0, 1) * (1 - down), if still then 0 else down * 2)
 		end

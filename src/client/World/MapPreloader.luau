@@ -12,6 +12,7 @@ local TeleportService = game:GetService("TeleportService")
 
 local Net = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Net"))
 local Device = require(script.Parent.Parent.UI.Core.Device)
+local Emit = require(script.Parent.Parent.Presentation.Vfx.Emit)
 
 local AppleLoading = require(script.Parent.Parent.UI.AppleLoading)
 local Router = require(script.Parent.Parent.UI.Core.Router)
@@ -186,6 +187,9 @@ local function onMap(model: Model, quiet: boolean?)
 	if loader and MapPreloader.behindBlack and not Device.touch() then
 		putAway = MapPreloader.behindBlack()
 	end
+	if loader then
+		Emit.warm(Emit.MATCH) -- (the match's effects, sharp from the first one)
+	end
 	local function set(fraction: number)
 		if loader then
 			loader.progress(fraction)
@@ -312,6 +316,7 @@ function MapPreloader.init()
 		end
 		preload(list)
 		joinDone = true
+		Emit.warm(Emit.MATCH)
 	end)
 end
 

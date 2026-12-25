@@ -10,6 +10,8 @@ and the quick part of the effect is a separate short layer (the white-hot core i
 `Common.size(texture, flat, grown)` gives a sheet that is really there a flat size (its frames already grow and erode) and
 the old still picture that stands in until the Fx import a size grown by hand.
 
+(2026-12-25: VfxSmokePuff and VfxDustRoll are 16-frame sheets now, see [[effect-pictures-2026-12-25]].)
+
 **Why:** a hit has to read in two or three frames, but a sheet is a whole life. **How to apply:** when a recipe's particle
 must be short, use a short sheet (a glint) or a second layer; do not shorten a sheet below frames / 30. Unchecked: whether the
 engine clamps at 30 or skips frames; judge it by eye in the booth after the import. Related: [[vfx-sheets-fallback-grid]],
