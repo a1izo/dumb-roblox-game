@@ -19,6 +19,19 @@ Measured: 2,089 texture ids in the place; in the user's 21:04 session 201 were w
 Agency 7, Campus 5, Tokyo 5) and 184 TexturePacks, some baked 2026-11-05 16:03Z by the owner account (waiting 29 h),
 some baked 2026-11-06 16:10Z at our save. Packs do complete over hours (155 of one day's 172 had), but not all.
 
+**Read this first (2026-12-25, Studio 0.751): packs are built when somebody asks, in about a minute.** Studio now asks for
+three sizes of a pack (fidelity `QEA=`, `AEA=`, `IEA=`), no longer for the full one (`/////AE=`). The old check below asks for
+the full one, which is never built now: it answers 406 for ever, even for surfaces that show fine. It cost seven hours. Use
+`bash art/scripts/ask_packs.sh ID ...`: it asks the way Studio does, and the asking starts the build. New SurfaceAppearances:
+put them on a MeshPart in ServerStorage, read their pack ids (SerializeInstancesAsync), run the script twice a minute
+apart, then put them on the map. Check every pack in the place after an import (565 packs, 80 seconds).
+- **A surface picture must have power-of-two sides.** BlossomCard was 352 by 352: its pack answered 401 (built), nothing failed
+  in the log, and the trees stayed flat pink cards. The same picture at 512 worked at once. Screen pictures may be any size.
+- **403** means one of the surface's own pictures is refused (BoilerShovel's rough map). Curl each picture's id, upload the
+  403 one again, and set it.
+- A Studio window still remembers a pack that failed. To see it without a restart, change the combination (a black
+  EmissiveMask at strength 0, or a newly uploaded picture) and ask for the new pack before anything draws it.
+
 How to check (no screen):
 - Studio logs (`%LOCALAPPDATA%\Roblox\logs\*_Studio_*_last.log`, open with FileShare ReadWrite):
   `ContentId: rbxassetid://<id> failed due to: Asset content representation is being generated`; the

@@ -20,7 +20,7 @@ cherry trees like balloons, lantern strings at head height, unlit east streets, 
   the strength (matlib GLOW, SceneBuilder.dress). Without the mask the window falls back to one flat glowing colour.
 - **Cherry blossom:** the tree (`props_tokyo_trees.tree_sakura`) hangs cards of a painted spray (`nightlife.blossoms`, BlossomCard.png, `-- blossoms`)
   round its twigs. The three meshes `TreeSakura_BloomPale/Mid/Deep` need this set by hand in Edit after EVERY import of Models Tokyo:
-  a SurfaceAppearance with ColorMap 112816708568302, AlphaMode Transparency, Color (255,226,236) / (252,190,212) / (222,136,172), and
+  a SurfaceAppearance with ColorMap 112377187891747 (512 by 512; the first, 352 by 352, never drew: [[stuck-texture-packs]]), AlphaMode Transparency, Color (255,226,236) / (252,190,212) / (222,136,172), and
   DoubleSided on. ModelLibrary leaves them alone when it finds one, else paints flat pink squares. Their normals point out of the whole crown
   (build_props), so it is lit as one round thing. 3,684 triangles; smooth balls read as balloons and folded kites as torn paper.
 - **In the place (v833):** Maps Tokyo 55 in three parts: 74387429920182, 116475893416882, 138381874227070. Models Tokyo 28 is 137955062217355; only the

@@ -718,7 +718,7 @@ def _write(name, array, quality):
     print("[nightlife]", name)
 
 
-def blossoms(size=352, seed=4):
+def blossoms(size=512, seed=4):
     """A spray of cherry blossom, about 26 flowers and a few buds, on nothing. Pale: each part of the crown tints it."""
     rng = np.random.default_rng(seed)
     v, u = np.mgrid[0:size, 0:size] / size
