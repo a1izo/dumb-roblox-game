@@ -24,11 +24,18 @@ same thing for osts but choose them based on ym spotify".
   countdown, rewards, steps, jump, landing, Tokyo's murmur (`Audio/Moments`, `Audio/Footsteps`).
 - **Footsteps** replace Roblox's one plastic loop. The floor a ray finds is the unseen Collider, and its `Look` is the main one of the whole floor
   ("Concrete" on Tokyo's soaked road), so hard ground under the open sky is `stepWet` in rain and `stepSoft` in snow.
-- `defeat` in Assets has the same id as `winAgency`. The owner chose that song for both on the page (2026-12-25): leave it, do not override.
-- **Songs: only from the owner's own list** (2026-12-25, "what are these horrible music suggestions", "dont choose from robloxs licesned music
-  libraries", with 1680 liked Spotify songs). No APM, DistroKid or other library songs for music, dances included. They kept every song of
-  their own. The `ref` names in Assets.music are out of date; the real names came from `MarketplaceService:GetProductInfo`: soundtracks of
-  Black Souls, Fear & Hunger 2 Termina, NieR Automata, OMORI, Persona 5 Royal, Calamity, Deltarune. Match that taste.
+- `defeat` in Assets has the same id as `winAgency`. On the page the owner moved `defeat` to Nanami's End of Journey (Spotify, 2026-12-25), so it waits for their upload.
+- **Songs: never with lyrics** (2026-12-25, the owner: "the music options dont have to be only from my liked songs, just in a similar taster, what
+  IS mandatory tho is that theyre all without lyrics"). Any song close to their taste may be offered, liked or not, as long as nobody sings
+  words in it. Still no APM, DistroKid or other library songs ("what are these horrible music suggestions", "dont choose from robloxs
+  licesned music libraries"), dances included. They kept every song of their own. The `ref` names in Assets.music are out of date; the real
+  names came from `MarketplaceService:GetProductInfo`: soundtracks of Black Souls, Fear & Hunger 2 Termina, NieR Automata, OMORI, Persona 5
+  Royal, Calamity, Deltarune. Match that taste.
+- **How to check a song has no lyrics**: `https://lrclib.net/api/search?track_name=&artist_name=` says `instrumental` or gives the words. Five
+  requests at a time, more gets errors. It does not catch humming or chopped voices, so also look at the credits: a singer named there (Lyn on
+  "Tokyo Daylight") means leave it out. The search on Spotify may return another version or another artist: compare name and artist.
+- The 144 songs now on the page passed that check. The owner's own "Faltering Prayer" (NieR, `winAgency`) may have sung vocals, and the
+  four uploads without a real name cannot be checked: the owner was told.
 - An option taken from Spotify is saved as `sp:<track id>`: a wish, not a sound the game can play. The owner uploads the file, then its id goes
   into `SoundPicks.dances` or `.music`. Never rip or upload songs for them. Explicit songs are left out.
 - Until then the role cards play the owner's own uploads again, and the dances are silent (`SoundPicks.dances` is empty).
