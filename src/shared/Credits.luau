@@ -119,6 +119,7 @@ local Credits: { Group } = {
 			{ work = "The Griddy", by = "Allen Davis", inspired = { "Griddy" } },
 			{ work = "Bye Bye Bye", by = "*NSYNC and Darrin Henson", inspired = { "Puppet Pop" } },
 			{ work = "I Want You Back", by = "*NSYNC and Brotherhood", inspired = { "Office Party" } },
+			{ work = "Join Us for a Bite", by = "JT Music", inspired = { "Animatronic Welcome" } },
 			{ work = "Smooth Criminal", by = "Michael Jackson", inspired = { "Impossible Lean" } },
 			{ work = "Caramelldansen", by = "Caramell", inspired = { "Bunny Ears" } },
 			{ work = "The Rat Dance, to Chess Type Beat", by = "Joyful", inspired = { "Rat Dance" } },

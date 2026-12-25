@@ -38,8 +38,9 @@ same thing for osts but choose them based on ym spotify".
   four uploads without a real name cannot be checked: the owner was told.
 - An option taken from Spotify is saved as `sp:<track id>`: a wish, not a sound the game can play. The owner uploads the file, then its id goes
   into `SoundPicks.dances` or `.music`. Never rip or upload songs for them. Explicit songs are left out.
-- Until then the role cards play the owner's own uploads again, and the dances are silent (`SoundPicks.dances` is empty).
-- **The library**: only ProSoundEffects, APM and Distrokid Official clips are open to every game. Uploads by other users mostly answer 403,
+- Until then the role cards play the owner's own uploads again, and the dances are silent, except the emotes that copy something
+  real: those get its own music, sung or not ([[emote-reference-songs]]).
+- **The library**: only ProSoundEffects, APM, Distrokid Official and Too Lost clips are open to every game. Uploads by other users mostly answer 403,
   and many are ripped from other games: never use them.
 - `execute_luau`'s `require` in a play test gets its own copy of a module, not the running game's: its state is empty. Test through
   the remotes.

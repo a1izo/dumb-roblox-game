@@ -379,9 +379,12 @@ SoundPicks.music = {
 	bedAce = { id = "102705059219535", volume = 0.35 }, -- the owner's upload "dark"
 } :: { [string]: Pick }
 
--- Songs for the dances, by clip (Shared/EmoteMedia SOUNDS wins). start: where in the song the dance begins. Empty until
--- the owner chooses on the sound page and uploads the songs (2026-12-25: the library songs were rejected).
-SoundPicks.dances = {} :: { [string]: Pick }
+-- Songs for the emotes, by clip (Shared/EmoteMedia SOUNDS wins). start: where in the song the emote begins. An emote that
+-- copies something real plays that thing's own music (the owner, 2026-12-25); the rest wait for the owner's choices and
+-- uploads (docs/agent-memory/emote-reference-songs.md lists every one).
+SoundPicks.dances = {
+	animatronicWelcome = { id = "120683235010406", volume = 0.5, start = 22.4 }, -- JT Music: Join Us for a Bite (Remastered), sung
+} :: { [string]: Pick }
 
 -- The clip a slot plays, when it is the pick that plays and not the owner's own.
 function SoundPicks.start(slot: string, contentId: string): number
