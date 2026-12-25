@@ -121,9 +121,22 @@ local Credits: { Group } = {
 			{ work = "I Want You Back", by = "*NSYNC and Brotherhood", inspired = { "Office Party" } },
 			{ work = "Join Us for a Bite", by = "JT Music", inspired = { "Animatronic Welcome" } },
 			{
-				work = "Hornet, from Hollow Knight",
-				by = "Christopher Larkin, played by pian0",
-				inspired = { "the vote's music" },
+				work = "Hornet and Mantis Lords, from Hollow Knight",
+				by = "Christopher Larkin",
+				inspired = { "the vote's music", "the Operative's scene" },
+			},
+			{ work = "Title, from It Follows", by = "Disasterpeace", inspired = { "the opening's music" } },
+			{ work = "Sunset Bridge, from Persona 5", by = "ATLUS", inspired = { "the results' music" } },
+			{
+				work = "The Day of Night, from Silent Hill 2",
+				by = "Akira Yamaoka",
+				inspired = { "the Butler's scene" },
+			},
+			{ work = "Night Life in Twin Peaks", by = "Angelo Badalamenti", inspired = { "Ace's scene" } },
+			{
+				work = "in the pool, from Chainsaw Man: Reze Arc",
+				by = "Kensuke Ushio",
+				inspired = { "the piano on the campus" },
 			},
 			{
 				work = "By Your Side, from OMORI",

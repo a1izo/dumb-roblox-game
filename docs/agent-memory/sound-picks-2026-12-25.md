@@ -24,13 +24,15 @@ same thing for osts but choose them based on ym spotify".
   plays the recommended option, and the ones they turned down (heartbeat, gaspScared, machineButton, winCandleOut, gameFinish, gameWrong) play a
   new sound. Don't send them back to the page. `winMatchStrike` keeps the old one: the recommended clip is next to silent.
 - **"figure out the imports without bothering me"** (songs): Roblox has covers put there by the distributors themselves, creators DistrokidOfficial
-  (7135127272) and TooLostOfficial (11051342035), free for every experience. In the game: `vote` 112443545214138 (Hornet, by pian0) and `defeat`
+  (7135127272) and TooLostOfficial (11051342035), free for every experience. In the game: `defeat`
   110301431002910 (By Your Side, by Misaki). **A title there proves nothing**: compare the tune with the store's 30 s preview (chroma, all keys and
   speeds) and then the waveform. Every "Gaming Legends" track (Mantis Lords, Hornet's Dance, Spider Dance, City of Tears) only borrows the title;
   "another him" 139403654397147 is the original slowed down, so a repost: not used. No true cover of the others was found.
-- **The seven main spots keep the owner's old songs** (2026-12-26, their decision: "Keep my old songs"): intro, results, musicOperative, bedButler,
-  bedAce, bedMuerto, mapPianoFar. Settled: don't look for others or ask again. The MP3s they sent were the original recordings, so they were not
-  uploaded. JJS songs were there for an hour by mistake (v867) and taken out.
+- **The main spots have the owner's own uploads** (2026-12-26, they sent the ids): intro 108820679374799, vote 90910271623739, results
+  128161164730434, musicOperative 79254916125102, bedButler 100387728375716, bedAce 79120041210915, mapPianoFar 76529307551065. Each has the song it
+  replaced as `fallback`, which plays while Roblox blocks it. Butler and Ace were blocked on that day ("not approved for the requester"): when they
+  play, measure them and set their volume. Muerto keeps the old song: "coldnt choose". The files are the original recordings, uploaded by the owner,
+  who was told a copyright claim would land on their account. Never upload or rip songs for them.
 - **JJS songs on the emotes** (v869, Jujutsu Shenanigans): the public songs Roblox links to it, by Sushi on DistrokidOfficial, play on the 11 plain
   dances and on every emote in [[emote-reference-songs]] but Animatronic Welcome, until that emote's own song is uploaded. The owner said not to
   spend more on checking them and to use them. Left out: "Merging Spectrum" 80767112039125, which matches the anime's "Hollow Purple" at 0.99, same

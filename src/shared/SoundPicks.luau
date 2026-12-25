@@ -7,6 +7,7 @@
 -- of the clip, skipped so that a hit lands on its moment (Audio/Sfx). stop: seconds it plays for, when the clip holds
 -- several takes one after another. speed: how fast it plays. also: other takes of the same thing, one of them picked each time; a
 -- loop with others plays them one after another. over: the owner chose this one over the id in Shared/Assets.
+-- fallback: what plays while Roblox blocks it (with over).
 --
 -- Require this before reading Assets.sfx for an id (Audio/AudioCheck and Services/ClipLengths do).
 
@@ -23,6 +24,7 @@ export type Pick = {
 	speed: number?,
 	also: { Take }?,
 	over: boolean?,
+	fallback: string?,
 }
 
 SoundPicks.sfx = {
@@ -62,7 +64,7 @@ SoundPicks.sfx = {
 	mapPowerUp = { id = "9117887138", volume = 2.5, start = 0.31 }, -- Power Up Sweeteners 3 (ProSoundEffects)
 	mapCarHorn = { id = "9114402206", volume = 0.64, start = 0.20 }, -- Ferrari 308 Car Honking Dual Air Horns 1 (ProSoundEffects)
 	mapCarPass = { id = "9120392379", volume = 3.3, start = 0.35, stop = 8 }, -- Vehicle Pass By Through Water 2 (ProSoundEffects)
-	mapPianoFar = { id = "1838635121", volume = 0.5 }, -- Sad End (Solo Piano) (APMOfficial)
+	mapPianoFar = { id = "76529307551065", volume = 0.5, over = true, fallback = "1838635121" }, -- In The Pool On Old Piano, the owner's upload; else Sad End (APMOfficial)
 	-- (the owner: "a lot of them cycling through": seven newsreaders and a weather report)
 	mapNewsRadio = {
 		id = "9117088979", -- News Report Single Voice Talking Male 4 (ProSoundEffects)
@@ -417,18 +419,19 @@ SoundPicks.sfx = {
 	gameWrong = { id = "9118588165", volume = 1, start = 0.05, over = true }, -- Rock Drop On Concrete Drops Breaks 10 (ProSoundEffects)
 } :: { [string]: Pick }
 
--- Songs for the music slots with none (Assets.music): the role cards' beds. The owner's own uploads, used again (their
--- word, 2026-12-25: no songs from Roblox's licensed libraries).
+-- Songs for the music slots. The owner's own uploads (their word, 2026-12-25: no songs from Roblox's licensed libraries);
+-- the ones of 2026-12-26 have the song they took the place of as their fallback.
 SoundPicks.music = {
-	-- The owner's Spotify picks, as covers their makers put on Roblox through DistroKid. Compared with the real songs: same
-	-- tune, same speed, a recording of their own. No voice in either.
-	vote = { id = "112443545214138", volume = 0.18, over = true }, -- Hornet (Hollow Knight), played by pian0
-	defeat = { id = "110301431002910", volume = 1, over = true }, -- By Your Side (OMORI), Comfy Chillout Edit by Misaki
-	musicOperative = { id = "129636839800962", volume = 0.35 }, -- Fear & Hunger 2 Termina: Desperation
+	intro = { id = "108820679374799", volume = 0.35, over = true, fallback = "129636839800962" }, -- It Follows: Title
+	results = { id = "128161164730434", volume = 0.5, over = true, fallback = "70827276394245" }, -- Persona 5: Sunset Bridge
+	vote = { id = "90910271623739", volume = 0.4, over = true, fallback = "90401963211160" }, -- Hollow Knight: Hornet
+	musicOperative = { id = "79254916125102", volume = 0.35, over = true, fallback = "129636839800962" }, -- Hollow Knight: Mantis Lords
+	bedButler = { id = "100387728375716", volume = 0.35, over = true, fallback = "85538418554276" }, -- Silent Hill 2: The Day of Night
+	bedAce = { id = "79120041210915", volume = 0.35, over = true, fallback = "102705059219535" }, -- Night Life in Twin Peaks
 	bedDiavolo = { id = "132995375905574", volume = 0.3 }, -- Deltarune: ANOTHER HIM
 	bedMuerto = { id = "90401963211160", volume = 0.3 }, -- Fear & Hunger 2 Termina: Under The Sulfur Sun
-	bedButler = { id = "85538418554276", volume = 0.35 }, -- OMORI: Waiting For
-	bedAce = { id = "102705059219535", volume = 0.35 }, -- the owner's upload "dark"
+	-- A cover its maker put on Roblox through DistroKid. Compared with the real song: same tune, a recording of its own.
+	defeat = { id = "110301431002910", volume = 1, over = true }, -- By Your Side (OMORI), Comfy Chillout Edit by Misaki
 } :: { [string]: Pick }
 
 -- Songs for the emotes, by clip (Shared/EmoteMedia SOUNDS wins). start: where in the song the emote begins. An emote that
@@ -539,6 +542,7 @@ end
 local function put(entry: any, pick: Pick)
 	if pick.over then
 		entry.id, entry.volume = pick.id, pick.volume
+		entry.fallbackId = pick.fallback or entry.fallbackId
 	elseif entry.fallbackId == "" then
 		entry.fallbackId = pick.id
 		if entry.id == "" then
