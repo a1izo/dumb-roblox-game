@@ -131,9 +131,9 @@ local Credits: { Group } = {
 				inspired = { "the music when you lose" },
 			},
 			{
-				work = "Infinitely Expanding, Walk Ahead, The Assassin, Desperate Gamble and other songs",
+				work = "Switching Spots, Desperate Gamble, The Strongest, Cursed Showdown and other songs",
 				by = "Sushi",
-				inspired = { "the opening, the results, role scenes and dances" },
+				inspired = { "the music of most dances and emotes" },
 			},
 			{ work = "Smooth Criminal", by = "Michael Jackson", inspired = { "Impossible Lean" } },
 			{ work = "Caramelldansen", by = "Caramell", inspired = { "Bunny Ears" } },

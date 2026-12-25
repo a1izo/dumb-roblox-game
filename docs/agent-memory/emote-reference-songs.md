@@ -11,6 +11,7 @@ emotes ([[sound-picks-2026-12-25]]), an official instrumental first when there i
 
 - **In the game (v862)**: only `animatronicWelcome`, 120683235010406, "Join Us for a Bite (Remastered)" by JT Music, uploaded by their distributor
   (TooLostOfficial, 11051342035), begins at 22.4 s ("Can't wait to..."). Loaded and heard in a play test. 83766160071361 is a bootleg of it.
+- **Since v869** the rest play a stand-in, a JJS song by Sushi ([[sound-picks-2026-12-25]]). Put the real song in its place when it is uploaded.
 - No other song below is on Roblox from its own maker (DistroKid and Too Lost were searched; the "Tuca Donka", "Chess Type Beat", "Smooth
   Criminal" and "Caramelldansen" there are other artists). They wait for the owner's uploads, then go in `SoundPicks.dances[clip]`, any clip, pose or
   dance. Look at `audioDetails.artist` before trusting a title.
