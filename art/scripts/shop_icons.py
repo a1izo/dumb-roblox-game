@@ -1,6 +1,6 @@
 """The pictures for the premium shop's passes and products on Roblox (plan 18): 512 x 512, the game's look (the near
 black of the UI, paper white lettering in the game's own Head face, the red of its danger colour, gold for VIP).
-Ten icons: the four Real packs, the three passes (VIP, More Emotes, Mass Murderer) and the three gifts.
+Ten icons: the four Real packs, the three passes (VIP, More Emotes, More Deaths, which the game calls Mass Murderer) and the three gifts.
 
 Run with Blender's own Python (numpy and the image writer are in it; no other packages):
 
@@ -249,11 +249,11 @@ def crown(canvas, cx, cy, s=1.0):
 
 
 def wheel(canvas, cx, cy, radius=128, plate=27):
-    """The emote wheel: twelve chambers, the four everyone has in paper, the eight More Emotes adds in red."""
-    for k in range(12):
-        a = math.radians(k * 30)
+    """The emote wheel: eight chambers, the four everyone has in paper, the four More Emotes adds in red."""
+    for k in range(8):
+        a = math.radians(k * 45)
         x, y = cx + math.sin(a) * radius, cy - math.cos(a) * radius
-        new = k not in (0, 3, 6, 9)
+        new = k % 2 == 1
         over(canvas, aa(sd_circle(x, y, plate + 5)), VOID, 0.9)
         over(canvas, aa(np.abs(sd_circle(x, y, plate + 5)) - 1.5), STEEL, 1.0)
         over(canvas, aa(sd_circle(x, y, plate - 4)), RED if new else BONE)
@@ -330,19 +330,20 @@ def vip_icon():
 
 def more_emotes_icon():
     canvas = background(12, glow=RED * 0.5)
-    wheel(canvas, 256, 196)
-    draw_text(canvas, "+8", 256, 232, 96, BONE)
+    wheel(canvas, 256, 196, plate=34)
+    draw_text(canvas, "+4", 256, 232, 96, BONE)
     draw_text(canvas, "EMOTES", 256, 432, 76, BONE, track=4)
-    draw_text(canvas, "12 SLOTS", 256, 468, 28, RED, track=10, shadow=False)
+    draw_text(canvas, "8 SLOTS", 256, 468, 28, RED, track=10, shadow=False)
     return canvas
 
 
 def murderer_icon():
     canvas = background(13, glow=RED * 0.9)
     book(canvas, 250, 160, 0.78)
-    draw_text(canvas, "MASS", 256, 352, 50, BONE, track=10)
-    draw_text(canvas, "MURDERER", 256, 420, 74, BONE, track=2)
-    draw_text(canvas, "8 DEATHS", 256, 464, 28, RED, track=10, shadow=False)
+    # (Roblox's filter blanks the words "Mass Murderer" in an item's name, so the picture does not say them either)
+    draw_text(canvas, "MORE", 256, 352, 50, BONE, track=10)
+    draw_text(canvas, "DEATHS", 256, 420, 74, BONE, track=2)
+    draw_text(canvas, "8 SLOTS", 256, 464, 28, RED, track=10, shadow=False)
     return canvas
 
 
@@ -370,7 +371,7 @@ ICONS = {
     "pass_mass_murderer": murderer_icon,
     "gift_vip": lambda: gift_icon(21, "VIP", 70),
     "gift_more_emotes": lambda: gift_icon(22, "MORE EMOTES", 52),
-    "gift_mass_murderer": lambda: gift_icon(23, "MASS MURDERER", 46),
+    "gift_mass_murderer": lambda: gift_icon(23, "MORE DEATHS", 52),
 }
 
 
@@ -422,4 +423,5 @@ def main():
         sheet(made, os.path.join(out, "sheet.png"))
 
 
-main()
+if __name__ == "__main__":
+    main()
