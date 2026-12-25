@@ -8,8 +8,11 @@ metadata:
 **What happened.** The owner asked for the game page, the Robux items, badges and private servers. All ten items were created off sale
 through Open Cloud. Roblox's text filter turned "Mass Murderer" and "Gift Mass Murderer" into "#####" (the pictures carried the same
 words). About 19 seconds after the pass, and right as the first badge was made, the account was kicked from Team Create and every call
-answered 403 "User is moderated". The timing points at that name or its pictures; Roblox's own notice had not been read when this was
-written, so the cause is not proven (the owner's song uploads of the same day are another candidate).
+answered 403 "User is moderated". The owner's
+notice confirms it: suspended for 1 day from 2026-12-26 00:44 their time, "Real-World Sensitive Events", an automatic decision about the
+picture of "Gift Mass Murderer" (asset 91042153721850), which an agent uploaded. The owner's songs were not the reason.
+
+**In the game too:** the pass's shown name in Products.luau and its gift become "More Deaths" (key `mass_murderer` stays) at the next sync.
 
 **Never again:** put a name or a picture's words through a harmless check first, one item, and stop at the first "####". Do not send the
 words "Mass Murderer" to Roblox. The agreed plan was "More Deaths" and "Gift More Deaths"; art/export/shop_icons has the new pictures.
