@@ -6,7 +6,7 @@ verdict, the Deathsinger drawn out of the dark behind him laughing with him. Cut
 "I like the camera concept, mix it around"), what the hidden cameras in the room see: a good student at his books.
 
 A  0.0-3.2   The hidden camera in the front corner, black and white: a student at his desk at night, writing; a hand
-             goes into the bag on the dossier and a crisp is eaten without looking up.
+             goes into the bag by his books and a crisp is eaten without looking up.
 B  3.2-5.4   Low over the desk, the page in the foreground and him beyond: the pen writes a name in hard quick
              strokes and underlines it with a flick.
 C  5.4-7.0   Close, from in front on his left: the eyes come up off the page to the television.
@@ -22,9 +22,9 @@ F  12.8-15.6 Low and wide from the room, rising: he leans back into the chair la
 G  15.6-19.6 The hidden camera in the corner behind him: a student at his desk, writing. Nothing behind him.
 
 The study (maps/venues/sets/study.py, Sets scene space): the room x -12..12, z -10..10, 14 high; the window in the
-north wall; the desk before it at (0, -5.4) (x -3.3..3.3, z -7.0..-3.8, top 2.7): its banker's lamp at x -2.3 (on his
-right), the pen stand at (1.3, -6.2) and the dossier at (1.4, -5.2) (on his left), the knee hole between the
-pedestals; the chair behind it at (0, -8.0); the television across the room at (1, 6.6) facing the desk. He sits
+north wall; the desk before it at (0, -5.4) (x -3.3..3.3, z -7.0..-3.8, top 2.7), bare but for a
+banker's lamp at x -2.65 (on his right): the open Manual (x -0.97..1.23, z -6.88..-5.22) needs all the room before him,
+and the crisps stand clear of it on his left; the chair behind it at (0, -8.0); the television across the room at (1, 6.6) facing the desk. He sits
 facing south (180), so his right is -x."""
 
 import math
@@ -49,9 +49,9 @@ MANUAL = 0.55  # Death's Manual at this size
 BOOK = (-0.4, -6.05)  # its middle (the written page is centred on it): in front of him, a little to his right
 BOOK_Y = TOP + 0.01 + 0.215 * MANUAL  # on the leather inlay (its pivot is its middle)
 PAGE_Y = BOOK_Y + 0.139 * MANUAL  # the page's face (ModelCatalog Grimoire.page.at)
-BAG = (1.6, -5.72)  # the bag of crisps stood on the dossier, by his left hand (clear of his face from the front)
+BAG = (1.86, -5.72)  # the bag of crisps by his left hand, clear of the open Manual and of his face from the front
 BAG_SCALE = 1.15
-BAG_Y = TOP + 0.12
+BAG_Y = TOP + 0.01
 SINGER = (-2.2, -9.6)  # where he hangs: the floor under him, at the wall behind the chair, on his right
 ABOVE = 0.78  # the fist this far over the page puts the nib on it (PEN_GRIP)
 

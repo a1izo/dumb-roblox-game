@@ -13,7 +13,7 @@ more than 24 hours with no push from its holder may be questioned through the hu
 
 | Shared file | Held by (who, since when, plan) |
 |---|---|
-| The place (imports, script syncs, saves) | a1izo, 2026-12-25: the sound choices, the notebook in Diavolo's intro and Ryuk |
+| The place (imports, script syncs, saves) | |
 | `art/blend/Animations.blend` (clip builds, `run_anims.py`) |  |
 | Scenes venue export (death sets) | |
 | Sets venue export (win rooms) | |
@@ -34,6 +34,7 @@ then a play test and a save (never a publish). Anyone may add a line; the keeper
 
 | Asked by | When (UTC) | What (commit on main, files to import, why) | Done (place version, date) |
 |---|---|---|---|
+| a1izo coordinator | 2026-12-25 | Script sync of this commit, no imports: the notebook in Diavolo's intro, Ryuk's hair, mane and belt on springs, the owner's own songs back on the role cards. | Done: place v860, 2026-12-25 (Tokyo match, Diavolo's intro and the Eyes deal watched, 638 specs 0 failed, saved not published) |
 | a1izo coordinator | 2026-12-25 | The headquarters, campus, meeting room and lobby overhaul: Maps Agency 51 (77368811851126), Campus 51 (81012070986113), Meeting 11 (76097479681360) and the script sync of this commit. | Done: place v853, 2026-12-25 (all three maps, the lobby and a meeting played, 636 specs 0 failed), saved, then published 2026-12-25 at the owner's word |
 | a1izo coordinator | 2026-12-25 | The last fifteen surfaces on 149 map pieces, the cherry trees' flowers and the boiler shovel's surface, by hand in Edit (no imports, scripts as in 6ac814db). | Done: place v843, 2026-12-25 (all three maps played, 636 specs 0 failed, saved not published) |
 | a1izo coordinator | 2026-12-25 | The pin explosion, then the realistic lighting style with its script sync (no imports). | Done: place v821 published 2026-12-25 at the owner's word; v824 (lighting) saved, not published. 636 specs 0 failed |

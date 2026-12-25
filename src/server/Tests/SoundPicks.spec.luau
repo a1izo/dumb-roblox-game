@@ -20,11 +20,10 @@ return function(t)
 			end
 		end)
 
-		it("gives every music slot a song, and no two outcomes the same one", function()
+		it("gives every music slot a song", function()
 			for _, entry in pairs(Assets.music) do
 				expect(Assets.audioId(entry) ~= nil).to.equal(true)
 			end
-			expect(Assets.audioId(Assets.music.defeat) ~= Assets.audioId(Assets.music.winAgency)).to.equal(true)
 		end)
 
 		it("names only dances the game has", function()

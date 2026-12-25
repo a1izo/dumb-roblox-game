@@ -64,7 +64,7 @@ def depth(a, b):
 
 # Desks are open underneath: a seated body's legs go under the top. For these the check uses the top
 # slab alone (its height above the floor), not the whole bounding box down to the floor.
-DESK_TOPS = {"Desk": 3.05, "ExecutiveDesk": 2.7}
+DESK_TOPS = {"Desk": 3.05, "ExecutiveDesk": 2.7, "WriterDesk": 2.7}
 SLAB = 0.35
 # Round things, checked as the upright cylinder they are (radius: half their size across), not their square box: the
 # war room's table is 26 across, and its box's corners stood 18.5 out on the diagonals, among the standing places.

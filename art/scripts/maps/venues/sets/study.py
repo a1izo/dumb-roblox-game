@@ -46,10 +46,13 @@ def build(s):
     px, pz = at(7.6, 8.5)
     s.prop("Sideboard", px, pz, 180, 0.7)  # against the south wall, east of the door
     # The desk in front of the window, its chair behind (Diavolo writes with the rain at his back); the desk
-    # carries its own banker's lamp (west end), pen stand, nameplate and dossier, and the point light is its
-    # lamp's. Across the room, facing him, an old television on its legs, the news on.
+    # is bare but for a banker's lamp (west end, clear of his writing arm), whose light the point light is: the director's
+    # desk that stood here carries a phone, a pen stand and a dossier in one piece with it, and the open Manual lay
+    # through all three. Across the room, facing him, an old television on its legs, the news on.
     px, pz = at(0.0, -5.4)
-    s.prop("ExecutiveDesk", px, pz, 180)
+    s.prop("WriterDesk", px, pz, 180)
+    px, pz = at(-2.65, -5.7)
+    s.prop("BankerLamp", px, pz, 180, y=2.7, dark=True)
     px, pz = at(0.0, -8.0)
     s.prop("OfficeChair", px, pz, 180)
     s.light("point", (OX - 2.3, 3.55, OZ - 5.75), (255, 214, 150), 20, 2.6, shadows=True)  # under the shade

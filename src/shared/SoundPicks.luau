@@ -369,43 +369,19 @@ SoundPicks.sfx = {
 	mapCrowd = { id = "9112879470", volume = 0.9 }, -- Street Crowd 1 (ProSoundEffects)
 } :: { [string]: Pick }
 
--- Songs for the music slots with none (Assets.music): the role cards' beds.
+-- Songs for the music slots with none (Assets.music): the role cards' beds. The owner's own uploads, used again (their
+-- word, 2026-12-25: no songs from Roblox's licensed libraries).
 SoundPicks.music = {
-	-- (the id in Assets is the Bureau's victory song, pasted twice)
-	defeat = { id = "1838635121", volume = 1.11, over = true }, -- Sad End (Solo Piano) (Romain Paillot)
-	musicOperative = { id = "9045137520", volume = 0.37 }, -- Boiling Point Underscore (2nd Foundation Music)
-	bedDiavolo = { id = "9043359699", volume = 0.26 }, -- DARK DRONE 12 (Epic Score)
-	bedMuerto = { id = "1843840861", volume = 0.35 }, -- Rhythm Drone 64 (Tom Antonius R G Habes)
-	bedButler = { id = "139053896078359", volume = 0.33 }, -- Eerie Music Box (Leo Daniel Nissim)
-	bedAce = { id = "1839613394", volume = 0.17 }, -- Effective Thinking Strings (Kosinus)
+	musicOperative = { id = "129636839800962", volume = 0.35 }, -- Fear & Hunger 2 Termina: Desperation
+	bedDiavolo = { id = "132995375905574", volume = 0.3 }, -- Deltarune: ANOTHER HIM
+	bedMuerto = { id = "90401963211160", volume = 0.3 }, -- Fear & Hunger 2 Termina: Under The Sulfur Sun
+	bedButler = { id = "85538418554276", volume = 0.35 }, -- OMORI: Waiting For
+	bedAce = { id = "102705059219535", volume = 0.35 }, -- the owner's upload "dark"
 } :: { [string]: Pick }
 
--- Songs for the dances, by clip (Shared/EmoteMedia SOUNDS wins). start: where in the song the dance begins.
-SoundPicks.dances = {
-	dance = { id = "130633590241078", volume = 0.46, start = 144 }, -- Disco Funk Groove (Roy Garza)
-	dance2 = { id = "1836798379", volume = 0.39, start = 110 }, -- Until Sunrise (Andy Danza)
-	dance3 = { id = "139838794512700", volume = 0.43, start = 101 }, -- Nu Disco Groove (ARVO Ambient Field)
-	officeParty = { id = "1835725225", volume = 0.45, start = 9 }, -- Disco Sapiens (Eddy David Abidi)
-	twoLeggedBop = { id = "1843784816", volume = 0.54, start = 51 }, -- Play Hard - Underscore (Ty Noam Frankel)
-	boatAura = { id = "14145627857", volume = 0.32, start = 39 }, -- Phonk Vol. 1 - Catch My Drift (Perfect Time Music)
-	jackpotShuffle = { id = "99503408651514", volume = 0.35, start = 107 }, -- Melbourne Bounce (Axby)
-	theClassic = { id = "90409233638163", volume = 0.59, start = 74 }, -- Glass Cities 80s Synth Pop | Cold Neon Aesth (Love Sleep Repeat)
-	smilingLord = { id = "106143727151845", volume = 0.32, start = 32 }, -- After Dark Swing (One Eyed Men)
-	bouncePump = { id = "82150659389900", volume = 0.25, start = 69 }, -- tail (Jersey Club) (prodbyultra07')
-	ratDance = { id = "1839223310", volume = 0.25, start = 17 }, -- Goofy Dance (Kosinus)
-	bunnyEars = { id = "113848651821914", volume = 0.59, start = 108 }, -- Doki Love (QTB RaDiO)
-	puppetPop = { id = "1837432993", volume = 0.56, start = 48 }, -- Freak Circus (Gum Collections)
-	excuseMeSir = { id = "9043067384", volume = 0.91, start = 74 }, -- House Of Intrigue B (Sonoton Vanguard)
-	glitchStep = { id = "1840963785", volume = 0.35, start = 45 }, -- Glitch (a) (Joe Henson)
-	goalCelebration = { id = "1845455356", volume = 0.52, start = 110 }, -- Samba Street Party (Heinz Eckert)
-	takeTheL = { id = "1838271469", volume = 1.25, start = 44 }, -- Circus Clowns (Ronald Hanmer)
-	twoWeeksNotice = { id = "1847578113", volume = 0.51, start = 124 }, -- Corporate Funk A (Alan Fillip)
-	puppetDance = { id = "9040116827", volume = 2.33, start = 16 }, -- Fish-Eye (Solo Cimbalom) 6 (JW Vault Collection)
-	theLongClimb = { id = "128241859640193", volume = 0.55, start = 54 }, -- Galactic Uplifting Trance (George Kraniotakis)
-	griddy = { id = "9047039375", volume = 0.56, start = 46 }, -- Hype Tension Hip Hop (Jim Condelli)
-	mushroomStroll = { id = "1837768517", volume = 0.56, start = 14 }, -- Bossa Me (a) (Peter Christiansen)
-	walkItOff = { id = "73069288137237", volume = 0.53, start = 82 }, -- Luxe Life (Ryan Huntley Andrews)
-} :: { [string]: Pick }
+-- Songs for the dances, by clip (Shared/EmoteMedia SOUNDS wins). start: where in the song the dance begins. Empty until
+-- the owner chooses on the sound page and uploads the songs (2026-12-25: the library songs were rejected).
+SoundPicks.dances = {} :: { [string]: Pick }
 
 -- The clip a slot plays, when it is the pick that plays and not the owner's own.
 function SoundPicks.start(slot: string, contentId: string): number

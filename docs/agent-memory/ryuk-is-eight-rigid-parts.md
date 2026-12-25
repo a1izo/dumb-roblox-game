@@ -17,6 +17,10 @@ Diavolo role card (`art/scripts/cinema/shots/role_kira.py`) and the Oculus deal 
   needs Luau only, no import: built 2026-11-14 as `Presentation/SpecterPose.luau` (the owner chose it); a shot keys the
   head with `prop.look(t, pitch, yaw, roll)`, the Oculus deal drives it from `HEAD_KEYS`. The neck point and the
   limits (yaw 25, nod 15 down and 10 up, roll 10) were checked on the exported FBX in Blender, not yet in the game.
+- 2026-12-25 ("give him joints and animate him properly everywhere he appears"): `SpecterPose` now hangs the hair, the mane and
+  the gear on springs driven by how he moves and turns, and the mane breathes. Both scenes go through it. The gear holds the
+  shoes and the bracelets, so it may leave its place by 1.5 degrees at most. Arms and legs that bend need a new body, which
+  waits for the permission wording to be seen (or an original design of our own).
 - `Materialize.appear` fades each PART by where its centre stands on the model (body and skirt 0.4 of his height,
   mane 0.7, head and eyes 0.8), so he dissolves in as slabs, head last (from about 0.65 of the time), not as a wipe up
   his body. Time the shot's camera and the cut so the head's arrival is on screen.

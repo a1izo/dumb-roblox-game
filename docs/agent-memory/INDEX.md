@@ -229,3 +229,4 @@
 - [HQ and campus overhaul](hq-campus-overhaul-2026-12-25.md) - 2026-12-25: every map after Tokyo; late lamps and stripped pictures fixed; the import recipe that keeps surfaces built; v853 saved and published
 - [Tokyo people](tokyo-people-2026-12-25.md): 45 hand-matched people in painted clothes, how to add one, the hair that works, the glowing crossings
 - [Sound picks page](sound-picks-2026-12-25.md): the owner picks every sound and song on a private page; reading the choices, new slots, footsteps by floor and weather
+- [Desk props in one mesh](desk-props-one-mesh.md) - ExecutiveDesk has its phone and folders baked in, the clearance check cannot see them; use WriterDesk plus separate props
