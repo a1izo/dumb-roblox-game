@@ -37,6 +37,7 @@
 --
 -- Fresh.Defs is the pure declaration of all of them (textures, moments, parameters, booth variants).
 
+local Blast = require(script.Blast)
 local Bloom = require(script.Bloom)
 local Charge = require(script.Charge)
 local Coin = require(script.Coin)
@@ -92,6 +93,7 @@ Fresh.sigil = Floor.sigil
 Fresh.Small = Small
 Fresh.Gameplay = Gameplay -- (the dive's crash)
 Fresh.Win = Win -- (the win cuts' sparks and dust)
+Fresh.Blast = Blast -- (the pin win's explosion)
 Fresh.tap = Small.tap
 Fresh.stepDust = Small.stepDust
 Fresh.spores = Small.spores

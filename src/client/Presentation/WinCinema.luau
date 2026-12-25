@@ -30,6 +30,7 @@ local SceneDeaths = require(script.Parent:WaitForChild("SceneDeaths"))
 local PoseController = require(script.Parent.Parent.Anim.PoseController)
 local Sfx = require(script.Parent.Parent.Audio.Sfx)
 local ClientState = require(script.Parent.Parent.ClientState)
+local Motion = require(script.Parent.Parent.UI.Core.Motion)
 local LightingController = require(script.Parent.Parent.World.LightingController)
 local EmoteController = require(script.Parent.Parent.Controllers.EmoteController)
 local CameraDirector = require(script.Parent.CameraDirector)
@@ -958,128 +959,15 @@ ACTS.spark = function(refs, event)
 	end)
 end
 
--- The blast: a cluster of burning balls thrown open from one point, white at its heart and orange at its rim, going to
--- red and then to smoke as it climbs; fire sheets and sparks through it, a ring along the ground, petals torn off the
--- bushes, and its light over everything.
-local HEAT = {
-	{ 0, Color3.fromRGB(255, 250, 226) },
-	{ 0.12, Color3.fromRGB(255, 200, 104) },
-	{ 0.3, Color3.fromRGB(255, 126, 18) },
-	{ 0.5, Color3.fromRGB(200, 44, 6) },
-	{ 0.78, Color3.fromRGB(64, 12, 6) },
-	{ 1, Color3.fromRGB(22, 14, 14) },
-}
-local function heatAt(u: number): Color3
-	for k = 2, #HEAT do
-		local a, b = HEAT[k - 1] :: any, HEAT[k] :: any
-		if u <= b[1] then
-			return a[2]:Lerp(b[2], (u - a[1]) / (b[1] - a[1]))
-		end
-	end
-	return (HEAT[#HEAT] :: any)[2]
-end
-
+local WHITE_HOT = Color3.fromRGB(255, 226, 170)
+-- The blast (Vfx/Fresh/Blast draws it), and its light over everything: white, then orange, guttering as the fire climbs.
 ACTS.blast = function(refs, event)
 	local at = refs.origin * CFrame.new(vec(event.place))
 	local s, seconds = event.scale or 1, event.seconds or 2
-	local random = Random.new(23)
-	local balls: { { part: BasePart, dir: Vector3, reach: number, size: number, cool: number, late: number } } = {}
-	local count = event.count or 64
-	for k = 1, count do
-		local rim = (k - 1) / (count - 1) -- (0 the heart, 1 the rim)
-		local a, y = random:NextNumber(0, math.pi * 2), random:NextNumber(-0.15, 1)
-		local flat = math.sqrt(math.max(0, 1 - y * y))
-		table.insert(balls, {
-			part = piece(refs, {
-				Name = "Fireball",
-				Shape = Enum.PartType.Ball,
-				Size = Vector3.one * 0.1,
-				Material = Enum.Material.Neon,
-				Anchored = true,
-				CFrame = at,
-			}),
-			dir = Vector3.new(math.cos(a) * flat, y, math.sin(a) * flat),
-			reach = s * (0.6 + 9.6 * rim ^ 0.8) * random:NextNumber(0.8, 1.15),
-			size = s * (7.4 - 4.8 * rim ^ 0.7) * random:NextNumber(0.75, 1.25),
-			cool = 0.75 + 0.45 * rim * random:NextNumber(0.7, 1.3), -- (the rim goes red first)
-			late = 0.05 * rim,
-		})
-	end
-	over(refs, seconds, function(u)
-		local t = u * seconds
-		for _, ball in ipairs(balls) do
-			local mine = math.max(0, t - ball.late)
-			local open = 1 - (1 - math.clamp(mine / 0.5, 0, 1)) ^ 4
-			local age = math.clamp(u * ball.cool * 1.15, 0, 1)
-			local swell = open * (1 - math.clamp((age - 0.2) / 0.5, 0, 1) ^ 1.4)
-			ball.part.Size = Vector3.one * math.max(0.05, ball.size * swell)
-			ball.part.CFrame =
-				CFrame.new(at.Position + ball.dir * ball.reach * open + Vector3.new(0, 2.6 * s * u * u, 0))
-			ball.part.Color = heatAt(age)
-		end
-	end, function()
-		for _, ball in ipairs(balls) do
-			ball.part:Destroy()
-		end
-	end)
-	local fire =
-		{ Color3.fromRGB(255, 226, 150), Color3.fromRGB(255, 112, 22), Color3.fromRGB(120, 22, 6) } :: Palette.Ramp
-	for k, off in ipairs({
-		{ 0, 2, -3, 2.6, 0 },
-		{ -5, 1, -4, 1.9, 0.08 },
-		{ 5, 2.5, -4, 1.9, 0.12 },
-		{ 0, 7, -2, 2.1, 0.3 },
-		{ -7, 5, -3, 1.6, 0.42 },
-		{ 7, 6, -3, 1.6, 0.5 },
-		{ 1, 11, -2, 1.7, 0.62 },
-	}) do
-		Vfx.Clock.after(off[5], function()
-			if refs.folder.Parent then
-				Fresh.fireBurst(at * CFrame.new(Vector3.new(off[1], off[2], off[3]) * s), {
-					ramp = fire,
-					scale = s * off[4],
-					lead = if k == 1 then 0.04 else 0.08,
-				})
-			end
-		end)
-	end
-	Fresh.Win.wave(at * CFrame.new(0, 0.2 - (event.place[2] or 0), 0), { to = 30, from = 2, seconds = 1.1 }, fire[2], s)
-	Vfx.Emit.burst(at, {
-		{
-			{
-				tex = "VfxSparks",
-				ramp = fire,
-				size = { { 0, 1.1 * s }, { 1, 0.1 * s } },
-				life = { 0.7, 1.9 },
-				speed = { 26 * s, 70 * s },
-				drag = 2,
-				accel = Vector3.new(0, -26, 0),
-				spread = 180,
-				face = "along",
-				bright = 2.2,
-				z = 2,
-			},
-			70,
-		},
-		{
-			{
-				tex = "VfxAshFlakes",
-				color = rgb(event.petals, Color3.fromRGB(226, 96, 128)),
-				size = { { 0, 0.6 }, { 1, 0.4 } },
-				alpha = { { 0, 0 }, { 0.8, 0.2 }, { 1, 1 } },
-				life = { 2.5, 5 },
-				speed = { 14, 40 },
-				drag = 2.2,
-				accel = Vector3.new(0, -2.4, 0),
-				spread = 180,
-				light = 0.2,
-				lit = 0.8,
-				rot = { 0, 360 },
-				spin = { -160, 160 },
-			},
-			90,
-		},
-	})
+	table.insert(
+		refs.cleanups,
+		Fresh.Blast.play(at, { scale = s, petals = event.petals and rgb(event.petals), floor = event.place[2] })
+	)
 	local sun = piece(refs, {
 		Name = "BlastLight",
 		Size = Vector3.one * 0.1,
@@ -1087,10 +975,24 @@ ACTS.blast = function(refs, event)
 		Anchored = true,
 		CFrame = at * CFrame.new(0, 4, 0),
 	})
-	local light = Create("PointLight", { Color = fire[1], Range = 60, Brightness = 6, Shadows = true, Parent = sun })
+	local calm = Motion.isReduced() or Motion.flashesOff()
+	local light = Create(
+		"PointLight",
+		{ Color = WHITE_HOT, Range = 60, Brightness = if calm then 0 else 7, Shadows = true, Parent = sun }
+	)
+	-- (the fire's own warmth on the agents and the grass: no shadows, so it reaches the sides the camera sees)
+	local warm = Create(
+		"PointLight",
+		{ Color = Color3.fromRGB(255, 128, 44), Range = 48, Brightness = 0, Shadows = false, Parent = sun }
+	)
 	over(refs, seconds, function(u)
-		light.Brightness = 6 * (1 - u) ^ 2
-		light.Color = fire[1]:Lerp(Color3.fromRGB(255, 96, 34), math.min(1, u * 2))
+		-- (Reduce motion: it swells and goes, no flash and no guttering)
+		local gutter = if calm
+			then 0.5 * math.min(1, u * 6)
+			else 1 + 0.16 * math.sin(u * seconds * 31) * math.sin(u * seconds * 19)
+		light.Brightness = 7 * (1 - u) ^ 1.8 * gutter
+		warm.Brightness = 9 * math.min(1, u * 14) * (1 - u) ^ 1.5 * gutter
+		light.Color = WHITE_HOT:Lerp(Color3.fromRGB(255, 96, 34), math.min(1, u * 3.5))
 	end)
 end
 
@@ -1761,6 +1663,14 @@ local function perform(name: string, options: Options?): () -> ()
 	end)
 	if done then
 		return finish
+	end
+
+	-- (the blast's pictures are loaded while the scene is still quiet)
+	for _, event in ipairs(cut.events or {}) do
+		if event.act == "blast" then
+			task.delay(0.3, Fresh.Blast.warm)
+			break
+		end
 	end
 
 	-- everything timed, in the cutscene's seconds

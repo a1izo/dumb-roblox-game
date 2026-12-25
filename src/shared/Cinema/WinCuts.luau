@@ -640,7 +640,7 @@ return {
 			{ at = 5.3, act = "dim", target = "Trees", to = 0.2, seconds = 0.8 },
 			-- the spark, the blast
 			{ at = 6.2, act = "spark", place = { 0.05, 1.0, -0.66 }, seconds = 1.62, size = 0.75 },
-			{ at = 7.8, act = "blast", place = { 0, 2.5, 0 }, scale = 1.25, seconds = 1.8 },
+			{ at = 7.8, act = "blast", place = { 0, 2.5, 0 }, scale = 1.25, seconds = 2.6 },
 			{ at = 7.95, act = "hide", targets = { "Bush1", "Bush2", "Back1", "Back2", "Back3", "Back4" } },
 			{
 				at = 8.2,
@@ -1088,7 +1088,7 @@ return {
 			{ at = 5.3, act = "dim", target = "Trees", to = 0.2, seconds = 0.8 },
 			-- the spark, the blast
 			{ at = 6.2, act = "spark", place = { 0.05, 1.0, -0.66 }, seconds = 1.62, size = 0.75 },
-			{ at = 7.8, act = "blast", place = { 0, 2.5, 0 }, scale = 1.25, seconds = 1.8 },
+			{ at = 7.8, act = "blast", place = { 0, 2.5, 0 }, scale = 1.25, seconds = 2.6 },
 			{ at = 7.95, act = "hide", targets = { "Bush1", "Bush2", "Back1", "Back2", "Back3", "Back4" } },
 			{
 				at = 8.2,
