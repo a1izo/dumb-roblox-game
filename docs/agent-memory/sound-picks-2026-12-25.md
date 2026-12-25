@@ -20,12 +20,18 @@ same thing for osts but choose them based on ym spotify".
   `stop` cuts a clip that holds several takes to its first.
 - **In the game (v864)**: the owner's list of 105. `Pick` has `also` (other takes: a random one each time, a loop plays them one after another, so the
   newsreaders cycle and wet steps vary) and `speed` (the title glitch). Jump and landing sounds are gone, nobody can jump.
-- "None of these" (uiHover, select, error, loadAppleCatch, voteOther, fileDone, objectiveDone, candleOut, rewardClaim, bell) play the first
-  of the new options until they choose again; `stepMetal` plays the tile step (the library has few metal steps).
-- **Waiting for the owner's uploads**: intro, vote, defeat, results, musicOperative, bedButler, bedAce (Spotify picks), bedMuerto ("Pathetic House",
-  the slow Undertale song with Dummy!'s melody, is my guess at the one they half remembered) and `mapPianoFar` (sad piano versions of their songs and
-  of "Your Reality", all in turn by `also`). The old song plays until then.
-- Choices made on the page after 22:54 on 2026-12-25 (lobby world, lobby games, openings, deaths) are not in the game yet.
+- **Everything is decided (v866)**: the owner sent the rest and said "the rest just go with recommended i cant be bothered". So every slot they left
+  plays the recommended option, and the ones they turned down (heartbeat, gaspScared, machineButton, winCandleOut, gameFinish, gameWrong) play a
+  new sound. Don't send them back to the page. `winMatchStrike` keeps the old one: the recommended clip is next to silent.
+- **"figure out the imports without bothering me"** (songs): Roblox has covers put there by the distributors themselves, creators DistrokidOfficial
+  (7135127272) and TooLostOfficial (11051342035), free for every experience. In the game: `vote` 112443545214138 (Hornet, by pian0) and `defeat`
+  110301431002910 (By Your Side, by Misaki). **A title there proves nothing**: compare the tune with the store's 30 s preview (chroma, all keys and
+  speeds) and then the waveform. Every "Gaming Legends" track (Mantis Lords, Hornet's Dance, Spider Dance, City of Tears) only borrows the title;
+  "another him" 139403654397147 is the original slowed down, so a repost: not used. No true cover of the others was found.
+- **Still the old song**: intro, results, musicOperative, bedButler, bedAce, bedMuerto, mapPianoFar, and 42 emote songs
+  ([[emote-reference-songs]]). They need a file the owner has the rights to upload. Never rip them from Spotify or YouTube.
+- Measure loudness in Studio (`PlaybackLoudness`), not from the downloaded file: short quiet clips come out up to 15 times louder in Studio
+  (the gate and the scan did). A song by a small artist is mastered loud: the vote plays at 0.18.
 - An option on the page is only measured (length, loudness, hits) and named, nobody has heard it. A sound the owner already approved in a
   scene stays until they choose.
 - **New slots** (silent before): votes, last ten seconds, phase turn, puzzles, hacking, case file and goal done, notes, lobby candles and

@@ -120,6 +120,16 @@ local Credits: { Group } = {
 			{ work = "Bye Bye Bye", by = "*NSYNC and Darrin Henson", inspired = { "Puppet Pop" } },
 			{ work = "I Want You Back", by = "*NSYNC and Brotherhood", inspired = { "Office Party" } },
 			{ work = "Join Us for a Bite", by = "JT Music", inspired = { "Animatronic Welcome" } },
+			{
+				work = "Hornet, from Hollow Knight",
+				by = "Christopher Larkin, played by pian0",
+				inspired = { "the vote's music" },
+			},
+			{
+				work = "By Your Side, from OMORI",
+				by = "the OMORI music team, arranged by Misaki",
+				inspired = { "the music when you lose" },
+			},
 			{ work = "Smooth Criminal", by = "Michael Jackson", inspired = { "Impossible Lean" } },
 			{ work = "Caramelldansen", by = "Caramell", inspired = { "Bunny Ears" } },
 			{ work = "The Rat Dance, to Chess Type Beat", by = "Joyful", inspired = { "Rat Dance" } },
