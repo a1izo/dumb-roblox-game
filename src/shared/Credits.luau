@@ -130,6 +130,11 @@ local Credits: { Group } = {
 				by = "the OMORI music team, arranged by Misaki",
 				inspired = { "the music when you lose" },
 			},
+			{
+				work = "Infinitely Expanding, Walk Ahead, The Assassin, Desperate Gamble and other songs",
+				by = "Sushi",
+				inspired = { "the opening, the results, role scenes and dances" },
+			},
 			{ work = "Smooth Criminal", by = "Michael Jackson", inspired = { "Impossible Lean" } },
 			{ work = "Caramelldansen", by = "Caramell", inspired = { "Bunny Ears" } },
 			{ work = "The Rat Dance, to Chess Type Beat", by = "Joyful", inspired = { "Rat Dance" } },

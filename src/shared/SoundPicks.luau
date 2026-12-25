@@ -424,11 +424,14 @@ SoundPicks.music = {
 	-- tune, same speed, a recording of their own. No voice in either.
 	vote = { id = "112443545214138", volume = 0.18, over = true }, -- Hornet (Hollow Knight), played by pian0
 	defeat = { id = "110301431002910", volume = 1, over = true }, -- By Your Side (OMORI), Comfy Chillout Edit by Misaki
-	musicOperative = { id = "129636839800962", volume = 0.35 }, -- Fear & Hunger 2 Termina: Desperation
+	-- Songs Roblox links to Jujutsu Shenanigans, by Sushi, on DistroKid (the owner, 2026-12-26: "use the ones jjs uses").
+	intro = { id = "131649240815291", volume = 0.2, over = true }, -- Infinitely Expanding
+	results = { id = "79817911287935", volume = 0.35, over = true }, -- Walk Ahead
+	musicOperative = { id = "138174948335297", volume = 0.15 }, -- The Assassin
 	bedDiavolo = { id = "132995375905574", volume = 0.3 }, -- Deltarune: ANOTHER HIM
-	bedMuerto = { id = "90401963211160", volume = 0.3 }, -- Fear & Hunger 2 Termina: Under The Sulfur Sun
-	bedButler = { id = "85538418554276", volume = 0.35 }, -- OMORI: Waiting For
-	bedAce = { id = "102705059219535", volume = 0.35 }, -- the owner's upload "dark"
+	bedMuerto = { id = "102890330623699", volume = 0.15 }, -- Metamorphosis
+	bedButler = { id = "76848394549125", volume = 0.15 }, -- Imagination
+	bedAce = { id = "127012663233191", volume = 0.12 }, -- Desperate Gamble
 } :: { [string]: Pick }
 
 -- Songs for the emotes, by clip (Shared/EmoteMedia SOUNDS wins). start: where in the song the emote begins. An emote that
@@ -436,6 +439,21 @@ SoundPicks.music = {
 -- uploads (docs/agent-memory/emote-reference-songs.md lists every one).
 SoundPicks.dances = {
 	animatronicWelcome = { id = "120683235010406", volume = 0.5, start = 22.4 }, -- JT Music: Join Us for a Bite (Remastered), sung
+	-- By Sushi, as above
+	dance = { id = "102381037061740", volume = 0.5, start = 6.6 }, -- Switching Spots
+	dance2 = { id = "136208016606825", volume = 0.5, start = 47.3 }, -- Fever
+	dance3 = { id = "107703621534236", volume = 0.5, start = 0.2 }, -- Peak
+	twoLeggedBop = { id = "122611731399518", volume = 0.5, start = 12.6 }, -- The Same as Him!!!
+	theClassic = { id = "80546329417672", volume = 0.5, start = 60.5 }, -- Outgoing
+	bouncePump = { id = "115455369185748", volume = 0.5, start = 1 }, -- Malfunction
+	puppetDance = { id = "108134338254237", volume = 0.5, start = 39.2 }, -- Adaptation
+	glitchStep = { id = "100342664971650", volume = 0.5, start = 43 }, -- Broken Stalls
+	goalCelebration = { id = "123462196064122", volume = 0.5, start = 0.6 }, -- The One Who Stands
+	takeTheL = { id = "79094308247449", volume = 0.5, start = 4 }, -- A Whiff
+	twoWeeksNotice = { id = "71645985853741", volume = 0.5, start = 22.6 }, -- Cash Register
+	jackpotShuffle = { id = "127012663233191", volume = 0.5, start = 0.6 }, -- Desperate Gamble
+	nahIdWin = { id = "138256217765012", volume = 0.5, start = 11 }, -- The Strongest
+	blindfoldLift = { id = "97242468209506", volume = 0.5, start = 34.8 }, -- That One Scene With The Spinning Gojo
 } :: { [string]: Pick }
 
 -- The clip a slot plays, when it is the pick that plays and not the owner's own.

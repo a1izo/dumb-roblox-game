@@ -28,11 +28,13 @@ same thing for osts but choose them based on ym spotify".
   110301431002910 (By Your Side, by Misaki). **A title there proves nothing**: compare the tune with the store's 30 s preview (chroma, all keys and
   speeds) and then the waveform. Every "Gaming Legends" track (Mantis Lords, Hornet's Dance, Spider Dance, City of Tears) only borrows the title;
   "another him" 139403654397147 is the original slowed down, so a repost: not used. No true cover of the others was found.
-- **Still the old song**: intro, results, musicOperative, bedButler, bedAce, bedMuerto, mapPianoFar, and 42 emote songs
-  ([[emote-reference-songs]]). They need a file the owner has the rights to upload. Never rip them from Spotify or YouTube.
-- **"use the ones jjs uses"** (2026-12-26, Jujutsu Shenanigans): nothing from it can go in. Its emotes and scenes play famous songs and the anime's
-  soundtrack (its wiki names them), and its group has nothing public. The public songs Roblox links to it (artist "Sushi" on DistrokidOfficial) are not
-  safe: "Merging Spectrum" matches the anime's "Hollow Purple" at 0.99, same speed and key. The owner said not to spend more on checking the rest.
+- **Still without the song the owner picked**: mapPianoFar and 39 emote songs ([[emote-reference-songs]]). They need a file the owner has the
+  rights to upload. Never rip them from Spotify or YouTube.
+- **"use the ones jjs uses"** (2026-12-26, Jujutsu Shenanigans): the public songs Roblox links to it, by Sushi on DistrokidOfficial, are in: intro,
+  results, musicOperative, bedMuerto, bedButler, bedAce, the 11 plain dances, jackpotShuffle, nahIdWin and blindfoldLift. The owner was told about
+  the match below, said not to spend more on checking and to use them. Left out: "Merging Spectrum" 80767112039125, which matches the anime's
+  "Hollow Purple" at 0.99, same speed and key. The other songs were not cleared either way. If one goes silent, Roblox took it down: take its line out
+  of SoundPicks and the old song or silence is back. Its emotes' famous songs are private to that game, so none of those can play here.
 - Measure loudness in Studio (`PlaybackLoudness`), not from the downloaded file: short quiet clips come out up to 15 times louder in Studio
   (the gate and the scan did). A song by a small artist is mastered loud: the vote plays at 0.18.
 - An option on the page is only measured (length, loudness, hits) and named, nobody has heard it. A sound the owner already approved in a
