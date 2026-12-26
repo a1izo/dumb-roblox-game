@@ -167,6 +167,15 @@ return function(t)
 			expect(data.quests.daily.items[1].id ~= first).to.equal(true)
 			expect(ProgressRules.reroll(data, data.quests.daily.items[2].id, now)).to.equal(false)
 		end)
+		it("gives every Roblox badge to one achievement", function()
+			local seen = {}
+			for id, badge in pairs(Achievements.BADGES) do
+				local achievement = Achievements.byId(id)
+				expect(achievement ~= nil and achievement.badgeId == badge).to.equal(true)
+				expect(seen[badge]).to.equal(nil)
+				seen[badge] = true
+			end
+		end)
 		it("unlocks only cosmetics that exist", function()
 			for _, achievement in ipairs(Achievements.LIST) do
 				if achievement.title then

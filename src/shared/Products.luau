@@ -12,38 +12,45 @@ export type Gift = { key: string, id: number, pass: string, name: string }
 
 -- Developer products: coin packs (bought any number of times).
 Products.COIN_PACKS = {
-	{ key = "coins_500", id = 0, picture = "91525186542340", coins = 500, label = "Pocket of Reál" },
-	{ key = "coins_1200", id = 0, picture = "130121305380816", coins = 1200, label = "Case budget" },
-	{ key = "coins_3000", id = 0, picture = "109412973093619", coins = 3000, label = "Bureau grant" },
-	{ key = "coins_8000", id = 0, picture = "94075592198820", coins = 8000, label = "Black budget" },
+	{ key = "coins_500", id = 3752441329, picture = "91525186542340", coins = 500, label = "Pocket of Reál" },
+	{ key = "coins_1200", id = 3752441377, picture = "130121305380816", coins = 1200, label = "Case budget" },
+	{ key = "coins_3000", id = 3752441406, picture = "109412973093619", coins = 3000, label = "Bureau grant" },
+	{ key = "coins_8000", id = 3752441450, picture = "94075592198820", coins = 8000, label = "Black budget" },
 } :: { CoinPack }
 
 -- Game passes (bought once). What each does: VIP in Shared/VipBonus and the items whose source is "vip"; More Emotes in
--- Shared/EmoteWheel; Mass Murderer in Shared/DeathLoadout.
+-- Shared/EmoteWheel; More Deaths in Shared/DeathLoadout. (More Deaths was "Mass Murderer": Roblox filters that name and
+-- suspended the account over it on 2026-12-26, so the key keeps it and nothing a player or Roblox reads does.)
 Products.PASSES = {
 	{
 		key = "vip",
-		id = 0,
+		id = 2133328110,
 		picture = "112330780191563",
 		name = "VIP",
 		perks = { "1.5x XP and Reál", "Death's Favorite title", "VIP tag and cosmetics" },
 	},
 	{
 		key = "more_emotes",
-		id = 0,
+		id = 2133034175,
 		picture = "109700642666011",
 		name = "More Emotes",
 		perks = { "8 emote wheel slots" },
 	},
-	{ key = "mass_murderer", id = 0, picture = "121301359522239", name = "Mass Murderer", perks = { "8 death slots" } },
+	{
+		key = "mass_murderer",
+		id = 2133183638,
+		picture = "121301359522239",
+		name = "More Deaths",
+		perks = { "8 death slots" },
+	},
 } :: { Pass }
 
 -- Gifts: a game pass cannot be moved to another account, so each pass that can be given to a friend has a developer
 -- product of its own; its receipt puts the pass in the friend's saved profile (Services/GiftService).
 Products.GIFTS = {
-	{ key = "gift_vip", id = 0, pass = "vip", name = "Gift VIP" },
-	{ key = "gift_more_emotes", id = 0, pass = "more_emotes", name = "Gift More Emotes" },
-	{ key = "gift_mass_murderer", id = 0, pass = "mass_murderer", name = "Gift Mass Murderer" },
+	{ key = "gift_vip", id = 3752441499, pass = "vip", name = "Gift VIP" },
+	{ key = "gift_more_emotes", id = 3752441535, pass = "more_emotes", name = "Gift More Emotes" },
+	{ key = "gift_mass_murderer", id = 3752441572, pass = "mass_murderer", name = "Gift More Deaths" },
 } :: { Gift }
 
 -- The wrapped box beside a Gift button.

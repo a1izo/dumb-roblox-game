@@ -147,7 +147,7 @@ def survive10(c):
             x = group - 27 + i * 18
             over(c, aa(sd_segment(x, 178, x + 2, 226, 3.2)), BONE)
         over(c, aa(sd_segment(group - 38, 216, group + 38, 188, 3.2)), BONE)
-    words(c, "HARD TO KILL", 48)
+    words(c, "SURVIVOR")
 
 
 def arrest1(c):

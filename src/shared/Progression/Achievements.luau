@@ -1,7 +1,6 @@
 --!strict
 -- Lifetime achievements. Each one checks a number in the profile against a goal; many give
--- a title. badgeId: the Roblox badge to award (create badges on the Creator Dashboard and
--- paste the ids; 0 = no badge).
+-- a title. badgeId: the Roblox badge to award (BADGES below; 0 = no badge).
 
 local Terms = require(script.Parent.Parent.Terms)
 
@@ -18,6 +17,17 @@ export type Achievement = {
 	badgeId: number,
 }
 
+-- The Roblox badge of each achievement that has one, created 2026-12-26 (pictures: art/scripts/badge_icons.py, which also
+-- draws win_cultist, survive10, arrest1 and ink1: not created yet, Roblox gives five free badges a day).
+Achievements.BADGES = {
+	first_case = 889459981515845,
+	first_win = 4344183522759938,
+	win_hand = 4434666831974508,
+	win_zero = 2638475593876047,
+	win_agent = 3623165136642303,
+	win_butler = 1694233793425116,
+} :: { [string]: number }
+
 local function a(
 	id: string,
 	name: string,
@@ -27,7 +37,16 @@ local function a(
 	coins: number,
 	title: string?
 ): Achievement
-	return { id = id, name = name, text = text, path = path, goal = goal, coins = coins, title = title, badgeId = 0 }
+	return {
+		id = id,
+		name = name,
+		text = text,
+		path = path,
+		goal = goal,
+		coins = coins,
+		title = title,
+		badgeId = Achievements.BADGES[id] or 0,
+	}
 end
 
 Achievements.LIST = {

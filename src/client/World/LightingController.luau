@@ -76,8 +76,11 @@ local winner: string? = nil -- the winning side once the ending starts
 local phaseStartedAt = 0
 local blendEndsAt = 0 -- os.clock() when the blend in progress finishes
 
--- The lamps of the venue being lit, with their values as built.
-local lamps: { [Light]: Lamp } = setmetatable({}, { __mode = "k" }) :: any
+-- Every lamp met, with its values as built. Never a weak table: Roblox drops an instance's weak entry while the instance is
+-- still in the world, so a lamp forgotten during a meeting was measured again already brightened, and the map came back
+-- about twice as bright after every trip away, to plain white (found 2026-12-26). gatherLamps lets go of the lamps that
+-- left the game.
+local lamps: { [Light]: Lamp } = {}
 local keys: { [Light]: boolean } = {}
 local lampModel: Instance? = nil
 local lampVenue = ""
@@ -210,6 +213,11 @@ local function gatherLamps(venue: string, keyCount: number)
 	lampVenue = venue
 	lampKeyCount = keyCount
 	table.clear(venueLamps)
+	for light in pairs(lamps) do
+		if not light:IsDescendantOf(game) then
+			lamps[light] = nil
+		end
+	end
 	if model then
 		for _, item in ipairs(model:GetDescendants()) do
 			-- (Emergency lamps are World/Blackout's: they stay off, then on, whatever the look.)

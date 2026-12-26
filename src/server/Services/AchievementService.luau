@@ -58,6 +58,15 @@ end
 
 function AchievementService.init()
 	DataService.ProfileLoaded:Connect(function(player)
+		-- (achievements unlocked before their badge existed; one the player has already is dropped again)
+		local data = DataService.get(player)
+		if data then
+			for _, achievement in ipairs(Achievements.LIST) do
+				if achievement.badgeId ~= 0 and data.achievements[achievement.id] ~= nil then
+					data.pendingBadges[achievement.id] = true
+				end
+			end
+		end
 		AchievementService.awardPending(player)
 	end)
 end

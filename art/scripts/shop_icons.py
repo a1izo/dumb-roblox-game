@@ -338,12 +338,10 @@ def more_emotes_icon():
 
 
 def murderer_icon():
+    # (no name on the picture: Roblox suspended the account for a day over the words "Mass Murderer" on one, 2026-12-26)
     canvas = background(13, glow=RED * 0.9)
-    book(canvas, 250, 160, 0.78)
-    # (Roblox's filter blanks the words "Mass Murderer" in an item's name, so the picture does not say them either)
-    draw_text(canvas, "MORE", 256, 352, 50, BONE, track=10)
-    draw_text(canvas, "DEATHS", 256, 420, 74, BONE, track=2)
-    draw_text(canvas, "8 SLOTS", 256, 464, 28, RED, track=10, shadow=False)
+    book(canvas, 250, 190, 0.95)
+    draw_text(canvas, "8 SLOTS", 256, 440, 60, BONE, track=8)
     return canvas
 
 
@@ -351,7 +349,8 @@ def gift_icon(seed, name, size, line2=None):
     canvas = background(seed, glow=RED * 0.55)
     gift_box(canvas, 256, 200)
     draw_text(canvas, "GIFT", 256, 388, 96, BONE, track=10)
-    draw_text(canvas, name, 256, 450, size, GOLD if name == "VIP" else RED, track=4)
+    if name:
+        draw_text(canvas, name, 256, 450, size, GOLD if name == "VIP" else RED, track=4)
     if line2:
         draw_text(canvas, line2, 256, 494, 28, BONE, track=8, shadow=False)
     return canvas
@@ -371,7 +370,7 @@ ICONS = {
     "pass_mass_murderer": murderer_icon,
     "gift_vip": lambda: gift_icon(21, "VIP", 70),
     "gift_more_emotes": lambda: gift_icon(22, "MORE EMOTES", 52),
-    "gift_mass_murderer": lambda: gift_icon(23, "MORE DEATHS", 52),
+    "gift_mass_murderer": lambda: gift_icon(23, "8 SLOTS", 52),
 }
 
 

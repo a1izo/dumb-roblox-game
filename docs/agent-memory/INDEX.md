@@ -233,3 +233,4 @@
 - [Emotes play their reference's own song](emote-reference-songs.md): the song for every emote that copies something, how sure each is, and which need the owner's file
 - [Roblox items and moderation 2026-12-26](roblox-items-and-moderation-2026-12-26.md): READ before any call that creates or renames something on Roblox: the account was moderated; item ids and what is left
 - [Console controls check 2026-12-26](console-controls-check-2026-12-26.md): console is on; Studio's simulated pad buttons arrive as keyboard, so they prove nothing about a controller; D-pad suspect
+- [Weak tables lose instances](weak-tables-lose-instances.md): a weak table keyed by an Instance forgets it while it is still in the world; it turned maps white after meetings
