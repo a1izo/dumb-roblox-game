@@ -19,7 +19,7 @@ words "Mass Murderer" to Roblox. "More Deaths" and "Gift More Deaths" passed the
 
 **The account came back on 2026-12-26.** Everything below is on Roblox and connected in Products.luau and Achievements.luau.
 
-**Items, all OFF SALE until the matching version is published (owner's yes, then both together):**
+**Items, all ON SALE since 2026-12-26 01:30 UTC, together with the published v875 (the owner's yes):**
 
 | Item | Kind | Id | Robux |
 |---|---|---|---|
@@ -34,7 +34,7 @@ words "Mass Murderer" to Roblox. "More Deaths" and "Gift More Deaths" passed the
 | gift_more_emotes | product | 3752441535 | 199 |
 | gift_mass_murderer, shown as Gift More Deaths | product | 3752441572 | 149 |
 
-Put on sale: PATCH `/game-passes/v1/universes/{u}/game-passes/{id}` and `/developer-products/v2/universes/{u}/developer-products/{id}`, multipart, `isForSale` and `price`.
+How: PATCH `/game-passes/v1/universes/{u}/game-passes/{id}` and `/developer-products/v2/universes/{u}/developer-products/{id}`, multipart, `isForSale` and `price`.
 
 **Badges made (6 of 10, ids in `Achievements.BADGES`):** first_case, first_win, win_hand, win_zero, win_agent, win_butler.
 **Badges left (4):** win_cultist "Devoted", survive10 "Hard to kill", arrest1 "Warrant served", ink1 "First entry"; pictures in art/export/badges.
