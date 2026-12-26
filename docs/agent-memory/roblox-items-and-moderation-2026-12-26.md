@@ -40,7 +40,7 @@ Put on sale: PATCH `/game-passes/v1/universes/{u}/game-passes/{id}` and `/develo
 **Badges left (4):** win_cultist "Devoted", survive10 "Hard to kill", arrest1 "Warrant served", ink1 "First entry"; pictures in art/export/badges.
 Only five are free a day (UTC); a sixth answers "Expected badge cost is different". Always send `expectedCost` 0 so nothing is charged.
 
-**Page:** the description and seven pictures are up (art/export/page), private servers are free (`privateServerPriceRobux` 0).
+**Page:** the description and eight pictures are up (art/export/page; first is the owner's own drawing, its red splash and veins turned to black ink because thumbnails may not show heavy blood; the owner agreed), private servers are free (`privateServerPriceRobux` 0).
 Page pictures: upload each as an Image with `assetPrivacy` "openUse", then PATCH `/assets/v1/assets/{placeId}?updateMask=previews` as
 MULTIPART with the form field `request` = `{"assetId":..,"previews":[{"asset":"assets/<id>","altText":".."}]}`. As JSON it answers 404.
 The list replaces what is there. The genre has no API: the owner sets it in the Creator Dashboard. No trailer yet.
