@@ -44,3 +44,7 @@ Only five are free a day (UTC); a sixth answers "Expected badge cost is differen
 Page pictures: upload each as an Image with `assetPrivacy` "openUse", then PATCH `/assets/v1/assets/{placeId}?updateMask=previews` as
 MULTIPART with the form field `request` = `{"assetId":..,"previews":[{"asset":"assets/<id>","altText":".."}]}`. As JSON it answers 404.
 The list replaces what is there. The genre has no API: the owner sets it in the Creator Dashboard. No trailer yet.
+
+**Ages 16+ on the page** is Roblox's default for every new game, not a fault of ours (docs: production/publishing/kids-and-select, read 2026-12-26). Under-16s need
+from the owner: a verified account, 2-Step Verification, and a refundable fee or two months of Plus/Premium; and from the game 100 plays by highly
+engaged 16+ players in 60 days. Progress: Creator Hub > the game > Publish Settings > Manage Audience.
