@@ -30,8 +30,8 @@ same thing for osts but choose them based on ym spotify".
   "another him" 139403654397147 is the original slowed down, so a repost: not used. No true cover of the others was found.
 - **The main spots have the owner's own uploads** (2026-12-26, they sent the ids): intro 108820679374799, vote 90910271623739, results
   128161164730434, musicOperative 79254916125102, bedButler 100387728375716, bedAce 79120041210915, mapPianoFar 76529307551065. Each has the song it
-  replaced as `fallback`, which plays while Roblox blocks it. Butler and Ace were blocked on that day ("not approved for the requester"): when they
-  play, measure them and set their volume. Muerto keeps the old song: "coldnt choose". The files are the original recordings, uploaded by the owner,
+  replaced as `fallback`, which plays while Roblox blocks it. Butler and Ace were REJECTED by Roblox's review (checked
+  2026-12-26), so they will never play: those spots need another song. Muerto keeps the old song: "coldnt choose". The files are the original recordings, uploaded by the owner,
   who was told a copyright claim would land on their account. Never upload or rip songs for them.
 - **JJS songs on the emotes** (v869, Jujutsu Shenanigans): the public songs Roblox links to it, by Sushi on DistrokidOfficial, play on the 11 plain
   dances and on every emote in [[emote-reference-songs]] but Animatronic Welcome, until that emote's own song is uploaded. The owner said not to

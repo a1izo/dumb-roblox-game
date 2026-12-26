@@ -76,3 +76,10 @@ copy for the first two), Goal Celebration (Ronaldo's own shout), The Eyebrow (th
 **Nothing found**: Two Weeks' Notice, Two-Legged Bop (the best known dog dance uses an explicit song).
 
 Related: [[emote-sounds]], [[sound-picks-2026-12-25]], [[references-stay-references]].
+
+**2026-12-26, the owner on the stand-ins**: "the emotes dont have the correct audios did you genuinely just pick random ones?? they have specific
+ones to you use". The JJS stand-ins (28 songs spread over some 50 emotes) are not accepted as the answer: an emote wants its own song from the table.
+Searched again that day: no original on Roblox from its maker, no cover that is the real tune, nothing new among the owner's uploads.
+**Uploading the originals is not safe advice**: of the owner's eight uploads Roblox REJECTED three (Butler 100387728375716, Ace 79120041210915, By Your
+Side 80404096774617; `GET /assets/v1/assets/{id}`, moderationResult). "Not approved for the requester" there means rejected, sharing it does not help.
+The owner's uploads can be listed: GET `/cloud/v2/users/409214934/inventory-items?filter=inventoryItemAssetTypes=AUDIO`, scope user.inventory-item:read.
