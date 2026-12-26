@@ -1,6 +1,6 @@
 ---
 name: roblox-items-and-moderation-2026-12-26
-description: The owner's Roblox account was moderated on 2026-12-25 23:44 UTC, seconds after items named "Mass Murderer" were created; the ids of what exists, what is left, and what must not be repeated
+description: The owner's Roblox account was moderated on 2026-12-25 23:44 UTC, seconds after items named "Mass Murderer" were created; it is back; the ids of what exists, what is left, and what must not be repeated
 metadata:
   type: project
 ---
@@ -12,42 +12,35 @@ answered 403 "User is moderated". The owner's
 notice confirms it: suspended for 1 day from 2026-12-26 00:44 their time, "Real-World Sensitive Events", an automatic decision about the
 picture of "Gift Mass Murderer" (asset 91042153721850), which an agent uploaded. The owner's songs were not the reason.
 
-**In the game too:** the pass's shown name in Products.luau and its gift become "More Deaths" (key `mass_murderer` stays) at the next sync.
+**In the game too:** the pass's shown name in Products.luau and its gift are "More Deaths" (key `mass_murderer` stays), in the place since v875.
 
 **Never again:** put a name or a picture's words through a harmless check first, one item, and stop at the first "####". Do not send the
-words "Mass Murderer" to Roblox. The agreed plan was "More Deaths" and "Gift More Deaths"; art/export/shop_icons has the new pictures.
+words "Mass Murderer" to Roblox. "More Deaths" and "Gift More Deaths" passed the filter, and so did their new pictures.
 
-**Do nothing on Roblox until the owner says the account is back and what the notice said.** Do not use another account to get round it.
+**The account came back on 2026-12-26.** Everything below is on Roblox and connected in Products.luau and Achievements.luau.
 
-**Exists on Roblox (all off sale; the ids are NOT in Products.luau or Achievements.luau yet):**
+**Items, all OFF SALE until the matching version is published (owner's yes, then both together):**
 
 | Item | Kind | Id | Robux |
 |---|---|---|---|
 | vip | pass | 2133328110 | 399 |
 | more_emotes | pass | 2133034175 | 199 |
-| mass_murderer (name filtered, rename + new picture) | pass | 2133183638 | 149 |
+| mass_murderer, shown as More Deaths | pass | 2133183638 | 149 |
 | coins_500 | product | 3752441329 | 49 |
 | coins_1200 | product | 3752441377 | 99 |
 | coins_3000 | product | 3752441406 | 199 |
 | coins_8000 | product | 3752441450 | 399 |
 | gift_vip | product | 3752441499 | 399 |
 | gift_more_emotes | product | 3752441535 | 199 |
-| gift_mass_murderer (name filtered, rename + new picture) | product | 3752441572 | 149 |
-| first_case "First case" | badge | 889459981515845 | |
+| gift_mass_murderer, shown as Gift More Deaths | product | 3752441572 | 149 |
 
-**Left to do:** rename and re-picture the two items; the nine other badges drawn in art/export/badges (art/scripts/badge_icons.py; five
-free a day, `expectedCost` 0 so nothing is ever charged); ids into the code, sync, play-test; description, screenshots (Studio's
-screen_capture leaves full PNGs in %LOCALAPPDATA%\Roblox\tmp-capture-storage), genre; private servers
-(`privateServerPriceRobux` 0 on the universe is free ones, null is off); then publish and put the items on sale together, on the owner's yes.
+Put on sale: PATCH `/game-passes/v1/universes/{u}/game-passes/{id}` and `/developer-products/v2/universes/{u}/developer-products/{id}`, multipart, `isForSale` and `price`.
 
-**Description, not sent:**
+**Badges made (6 of 10, ids in `Achievements.BADGES`):** first_case, first_win, win_hand, win_zero, win_agent, win_butler.
+**Badges left (4):** win_cultist "Devoted", survive10 "Hard to kill", arrest1 "Warrant served", ink1 "First entry"; pictures in art/export/badges.
+Only five are free a day (UTC); a sixth answers "Expected badge cost is different". Always send `expectedCost` 0 so nothing is charged.
 
-    Someone in this room is Diavolo. Write a name in Death's Manual and it comes true.
-
-    Find the killer before the Bureau runs out of agents. Work case files, search for notes, call meetings and vote.
-
-    6 to 12 players
-    Five roles: Diavolo, Muerto, Ace, the Butler and the Operatives
-    Three maps: the Bureau, a campus and Tokyo at night
-    Emotes, custom deaths, quests and daily streaks
-    Duels and parkour while you wait
+**Page:** the description and seven pictures are up (art/export/page), private servers are free (`privateServerPriceRobux` 0).
+Page pictures: upload each as an Image with `assetPrivacy` "openUse", then PATCH `/assets/v1/assets/{placeId}?updateMask=previews` as
+MULTIPART with the form field `request` = `{"assetId":..,"previews":[{"asset":"assets/<id>","altText":".."}]}`. As JSON it answers 404.
+The list replaces what is there. The genre has no API: the owner sets it in the Creator Dashboard. No trailer yet.
